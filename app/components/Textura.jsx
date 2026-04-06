@@ -25,7 +25,7 @@ export const Textura = ({select, speed = 1}) => {
         },
     }
 
-    return <div style={{backgroundColor: select === 'olas' ? '#FFB9F4' : null, width: "100%", height: "100%", position: "absolute", inset: 0, zIndex: "-1"}}>{
+    return <div style={{backgroundColor: select === 'olas' ? '#FFB9F4' : select === 'azul-naranja' ? '#48AEFD' : null, width: "100%", height: "100%", position: "absolute", inset: 0, zIndex: "-1"}}>{
         select === "olas" ? <Lottie animationData={texturasOlas} {...lottieProps} />
         : select === "azul-naranja" ? <Lottie animationData={texturasAzulNaranja} {...lottieProps} />
         : null

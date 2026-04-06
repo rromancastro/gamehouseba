@@ -12,7 +12,7 @@ export const HomeSixthSection = () => {
         offset: ["start end", "end start"]
     });
 
-    const textOpacity = useTransform(scrollYProgress, [0.65, 0.8], [0, 1]);
+    const textOpacity = useTransform(scrollYProgress, [0.65, 0.75], [0, 1]);
 
     const card1right = useTransform(scrollYProgress, [0.1, 0.15], ['50%', '5%']);
     const card1Top = useTransform(scrollYProgress, [0.1, 0.15], ['50%', '20%']);

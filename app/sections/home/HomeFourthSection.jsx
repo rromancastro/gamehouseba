@@ -12,7 +12,7 @@ export const HomeFourthSection = () => {
 
         <div>
             <article>
-                <Textura speed={2} select="azul-naranja" />
+                <Textura select="gotas-rosas-aqua" />
                 <Image src="/home/fourthSection/card.png" alt="fourthSection card" width={372} height={328} />
                 <div>
                     <h3>EL NARCO <br /> MÁS BUSCADO</h3>

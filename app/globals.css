@@ -386,28 +386,71 @@ nav > a {
 }
 
 #homeHeader {
-  overflow: hidden;
-  background-image: url("/home/header.png"), radial-gradient(rgba(0, 0, 0, 0), #0A001A);
-  background-size: cover;
   width: 100%;
-  height: 100vh;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
-  align-items: flex-end;
-  gap: 64px;
-  padding: 64px;
+  min-height: 300vh;
+  background-color: #0A001A;
+  overflow: clip;
 }
 #homeHeader h1 {
   font-size: 64px;
   opacity: 0;
   position: absolute;
 }
+#homeHeader .homeHeader__sticky {
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+  background-color: #0A001A;
+}
+#homeHeader .homeHeader__backdrop {
+  position: absolute;
+  inset: 0;
+  background: #0A001A;
+  z-index: 0;
+}
+#homeHeader .homeHeader__window {
+  --octagon-width: 155vmax;
+  --octagon-height: 145vmax;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--octagon-width);
+  height: var(--octagon-height);
+  transform: translate(-50%, -50%) rotate(22deg);
+  overflow: hidden;
+  clip-path: polygon(29% 0%, 71% 0%, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0% 71%, 0% 29%);
+  z-index: 1;
+}
+#homeHeader .homeHeader__scene {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100vw;
+  height: 100vh;
+  transform: translate(-50%, -50%) rotate(-22deg);
+  background-image: url("/home/header.png"), radial-gradient(circle at center, #1a0a35 0%, #0A001A 72%);
+  background-size: cover;
+  background-position: center;
+}
+#homeHeader .homeHeader__content {
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: flex-end;
+  gap: 64px;
+  padding: 64px;
+  will-change: transform, opacity;
+}
 #homeHeader #homeHeaderImg {
   min-width: 0;
   width: 100%;
   height: auto;
+  z-index: 0;
 }
-#homeHeader div {
+#homeHeader .homeHeader__copy {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -415,17 +458,64 @@ nav > a {
   margin-bottom: 25px;
   width: max-content;
 }
-#homeHeader div p:first-child {
+#homeHeader .homeHeader__copy p:first-child {
   font-size: 40px;
   font-weight: 700;
 }
-#homeHeader div p:last-child {
+#homeHeader .homeHeader__copy p:last-child {
   font-size: 14px;
 }
-#homeHeader div a {
+#homeHeader .homeHeader__copy a {
   width: 400px;
 }
 
+@media (max-width: 960px) {
+  #homeHeader {
+    min-height: 240vh;
+  }
+  #homeHeader .homeHeader__content {
+    grid-template-columns: 1fr;
+    align-items: center;
+    gap: 48px;
+    padding: 32px 24px 48px;
+  }
+  #homeHeader #homeHeaderImg {
+    width: min(100%, 720px);
+  }
+  #homeHeader .homeHeader__copy {
+    width: 100%;
+    max-width: 420px;
+    margin-bottom: 0;
+    justify-self: center;
+    align-self: end;
+  }
+  #homeHeader .homeHeader__copy p:first-child {
+    font-size: 32px;
+  }
+  #homeHeader .homeHeader__copy a {
+    width: 100%;
+  }
+  #homeHeader .homeHeader__window {
+    --octagon-width: 172vmax;
+    --octagon-height: 160vmax;
+  }
+}
+@media (max-width: 640px) {
+  #homeHeader {
+    min-height: 220vh;
+  }
+  #homeHeader .homeHeader__content {
+    gap: 32px;
+    padding-top: 96px;
+  }
+  #homeHeader .homeHeader__copy {
+    height: auto;
+    gap: 20px;
+  }
+  #homeHeader .homeHeader__copy p:first-child {
+    font-size: 28px;
+  }
+}
 #homeSecondSection {
   height: 100%;
   display: flex;
@@ -678,7 +768,7 @@ nav > a {
   top: 20vh;
 }
 #homeFifthSection article:not(:last-child) {
-  margin-bottom: 32px;
+  margin-bottom: 62px;
 }
 #homeFifthSection article div {
   display: flex;
