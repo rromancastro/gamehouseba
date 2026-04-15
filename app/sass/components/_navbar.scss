@@ -19,9 +19,24 @@ nav {
         a {
             font-size: 20px;
         }
-    }
-}
 
-nav>a {
-    width: 200px;
+        &:nth-child(3) {
+            align-items: center;
+            gap: 24px;
+            a {
+                width: 200px;
+            }
+            p {
+                height: 40px;
+                width: 40px;
+                border-radius: 8px;
+                background-color: #9B3FAA;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 500;
+                font-size: 20px;
+            }
+        }
+    }
 }

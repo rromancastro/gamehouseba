@@ -7,6 +7,7 @@
 #salaComponentHeader {
     height: 100vh;
     width: 100%;
+
     #salaComponentHeaderTextura {
         width: 60%;
         height: 65vh;
@@ -15,60 +16,131 @@
         border-radius: 0 40px 40px 0;
         overflow: hidden;
     }
+
+    #salaComponentHeaderContent {
+        display: flex;
+        flex-direction: column;
+        width: fit-content;
+        gap: 40px;
+        position: absolute;
+        top: 35vh;
+        left: 10vw;
+
+        h1 {
+            text-align: center;
+            font-size: 96px;
+            text-shadow: 8px 8px 0px 0px #0A001A, 16px 16px 0px 0px #0A001A, -3px -3px 0px 0px #0A001A, 3px -3px 0px 0px #0A001A, -3px 3px 0px 0px #0A001A, 3px 3px 0px 0px #0A001A;
+            font-weight: 900;;
+            font-weight: 900;
+        }
+
+        p {
+            display: flex;
+            width: 100%;
+            justify-content: space-between;
+            gap: 16px;
+
+            span {
+                background-color: #fff;
+                color: #0A001A;
+                padding: 8px 16px;
+                border-radius: 40px;
+                font-size: 14px;
+                width: 100%;
+                display: flex;
+                flex-direction: row;
+                text-wrap: nowrap;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                margin-top: 1px;
+
+                &:nth-child(3) {
+                    width: fit-content;
+                }
+
+                svg {
+                    position: relative;
+                    z-index: 1;
+                }
+            }
+        }
+    }
+
+    #salaComponentHeaderVideoContainer {
+        background-color: blue;
+        height: 75vh;
+        width: 35vw;
+        bottom: 5vh;
+        position: absolute;
+        right: 10vw;
+        border-radius: 24px;
+    }
 }
 
 #salaComponentSecondSection {
-    padding: 80px;
+    padding: 80px 64px;
     display: flex;
-    align-items: center;
-    justify-content: center;
-
-    article {
-        width: 100%;
-        display: grid;
-        grid-template-columns: auto auto;
-        background-color: #00E1A6;
-        border-radius: 24px;
-        padding: 4% 5%;
-
-        div {
+    gap: 24px;
+    #salaComponentSecondSectionText {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 40px 80px;
+        height: auto;
+        h3 {
+            font-size: 48px;
+        }
+        p {
+            font-size: 24px;
+        }
+    }
+    #salaComponentSecondSectionCards {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        article {
             display: flex;
             flex-direction: column;
-            p {
-                font-size: 24px;
-                color: #000;
-            }
+            border-radius: 24px;
+            width: 411px;
 
-            &:first-child {
+            &:nth-child(1) {
+                padding: 40px;
+                background-color: #00E1A6;
                 gap: 32px;
-                width: 100%;
-
+                align-items: center;
+                justify-content: center;
                 h3 {
+                    color: #000;    
                     font-size: 48px;
-                    color: #000;
+                    text-align: center;
                 }
-
-                p {
-                    width: 70%;
+                li {
+                    color: #000;
+                    font-size: 24px;
+                    width: 331px;
+                    margin-left: 48px;
                 }
             }
-            &:last-child {
-                background-color: #C6EF4C;
-                gap: 24px;
-                border-radius: 24px;
-                width: fit-content;
-                align-items: end;
+
+            &:nth-child(2) {
                 padding: 24px;
-                span {
+                gap: 24px;
+                background-color: #C6EF4C;
+                align-items: flex-end;
+                div {
                     display: flex;
                     gap: 8px;
-                    font-size: 24px;
-                    path {
-                        fill: #000;
+                    svg {
+                        font-size: 24px;
                     }
                 }
                 p {
-                    text-align: center;
+                    color: #000;
+                    font-size: 24px;
+                    text-align: end;
+                    width: 90%;
                 }
             }
         }
@@ -88,7 +160,8 @@
         display: flex;
         flex-direction: column;
         text-align: center;
-        font-size: 48px;
+        font-size: 96px;
+
         span {
             font-size: 96px;
         }
@@ -120,6 +193,7 @@
             display: flex;
             flex-direction: column;
             gap: 64px;
+
             img {
                 height: 130px;
                 width: 208px;

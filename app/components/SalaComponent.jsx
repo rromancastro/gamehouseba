@@ -2,7 +2,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { IoIosStar, IoIosStarHalf, IoIosStarOutline } from "react-icons/io";
-import { Textura } from ".";
+import { Star, Textura } from ".";
 import { TbClock } from "react-icons/tb";
 import { FaUsers } from "react-icons/fa";
 
@@ -13,6 +13,8 @@ export const SalaComponent = () => {
 
     return (<main id="salaComponent">
         <section id="salaComponentHeader">
+            <Star width={'20vh'} top={'64vh'} right={'50vw'} />
+            <Star width={'10vh'} top={'19vh'} right={'9vw'} />
             <div id="salaComponentHeaderTextura">
                 <Textura select={'curvas-verde-aqua'} />
             </div>
@@ -30,27 +32,38 @@ export const SalaComponent = () => {
         </section>
         
         <section id="salaComponentSecondSection">
-            <article>
-                <div>
-                    <h3>¿Podrás contra el cartel?</h3>
-                    <p>Fuiste elegido para desmantelar el cartel del narco mas buscado, y deberías llevar a cabo un operativo de alto riesgo antes que sea demasiado tarde.</p>
-                </div>
-
-                <div>
-                    <span>
+            <div id="salaComponentSecondSectionText">
+                <h3>¿Podrás contra <br /> el cartel?</h3>
+                <p>La DEA tiene información clave. <br />Un cartel sigue operativo y el objetivo fue localizado. <br />
+                Infiltrense, sigan las pistas y desmantelen la red criminal mas grande de la historia.</p>
+                <p><b>Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.</b></p>
+            </div>
+            <div id="salaComponentSecondSectionCards">
+                <article>
+                    <h3>JUGADORES</h3>
+                    <ul>
+                        <li>De 2 a 6 personas</li>
+                        <li>Desde 11 años</li>
+                        <li>Ideal para amigos, parejas, cumpleaños y empresas</li>
+                        <li>No se necesita experiencia previa</li>
+                    </ul>
+                </article>
+                <article>
+                    <div>
                         <IoIosStar />
                         <IoIosStar />
                         <IoIosStar />
-                        <IoIosStarHalf />
+                        <IoIosStar />
                         <IoIosStarOutline />
-                    </span>
-                    <p>Una de nuestras salas <br /> más valorada por los usuarios. </p>
-                </div>
-            </article>
+                    </div>
+                    <p><b>Dificultad: intermedia</b></p>
+                    <p>La que dudás en elegir... y termina siendo tu favorita.</p>
+                </article>
+            </div>
         </section>
 
         <section id="salaComponentThirdSection">
-            <h2>hechá <span>un vistazo</span></h2>
+            <h2>LAS FOTOS NO ALCANZAN. <br /> Tenés que vivirlo.</h2>
             <article>
                 <Image id="imagenPrincipal" src={`/recoleta/operacion-medellin/foto${fotoSelected}.png?v=${galleryVersion}`} alt="foto 1" width={1000} height={1000} />
                 <div>

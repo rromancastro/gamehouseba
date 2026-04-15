@@ -9,8 +9,12 @@ export const Navbar = () => {
             <Link href={'/sedes'}>Salas</Link>
             <Link href={'/'}>Empresas</Link>
             <Link href={'/'}>Cumpleaños</Link>
+            <Link href={'/'}>Gift Card</Link>
         </div>
 
-        <Link className="button-g" href={'/'}>Ver turnos</Link>
+        <div>
+            <Link className="button-g" href={'/'}>Ver turnos</Link>
+            <p>Es</p>
+        </div>
     </nav>
 }
