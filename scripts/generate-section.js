@@ -111,7 +111,6 @@ if (!ensureInsideRoot(sectionPath, sectionsRoot) || !ensureInsideRoot(scssPath, 
 const sectionFile = `export const ${sectionName} = () => {
     return (
         <section id="${scssName}">
-            <h2>${sectionName}</h2>
         </section>
     );
 };

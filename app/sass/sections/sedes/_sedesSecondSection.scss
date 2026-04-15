@@ -32,6 +32,19 @@
             border-radius: 24px;
             img {
                 position: absolute;
+                transition: .5s ease-in-out;
+                width: 100%;
+                height: 100%;
+                &:hover {
+                    transform: scale(1.1);
+                }
+            }
+
+            .sedesSecondSectionArticleImagenContainer {
+                position: absolute;
+                width: 100%;
+                height: 100%;
+                overflow: hidden;
             }
 
             &:nth-child(1) {
@@ -42,8 +55,6 @@
                 align-items: center;
                 justify-content: center;
                 img {
-                    top: 40px;
-                    left: 40px;
                     filter: brightness(.7);
                 }
                 h3 {
@@ -73,13 +84,11 @@
                 justify-content: space-between;
                 align-items: center;
                 img {
-                    position: absolute;
-                    left: 40px;
-                    filter: brightness(.7);
+                    filter: brightness(.6);
                 }
                 h3 {
                     margin-top: 128px;
-                    margin-left: 0px;
+                    margin-left: 64px;
                     color: #C6EF4C;
                     font-size: 128px;
                     display: flex;

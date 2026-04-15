@@ -13,7 +13,8 @@ export * from "./sedes/SedesSecondSection"
 export * from "./recoleta/RecoletaHeader"
 export * from "./recoleta/RecoletaSecondSection"
 export * from "./recoleta/RecoletaThirdSection"
-export * from "./recoleta/RecoletaFourthSection"
+export * from "./recoleta/RecoletaFifthSection"
 export * from "./recoleta/RecoletaSixthSection"
 
 export * from "./salas/SalaHeader";
+export * from "./recoleta/RecoletaFourthSection";

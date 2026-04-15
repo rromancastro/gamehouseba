@@ -4,6 +4,19 @@
     width: 100%;
 }
 
+#salaComponentHeader {
+    height: 100vh;
+    width: 100%;
+    #salaComponentHeaderTextura {
+        width: 60%;
+        height: 65vh;
+        position: absolute;
+        top: 10vh;
+        border-radius: 0 40px 40px 0;
+        overflow: hidden;
+    }
+}
+
 #salaComponentSecondSection {
     padding: 80px;
     display: flex;

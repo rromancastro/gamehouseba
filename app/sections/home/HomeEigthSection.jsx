@@ -34,31 +34,37 @@ export const HomeEigthSection = () => {
             <article>
                 <p>¿Hace falta experiencia?</p>
                 <p>
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Dolorem est, magni eaque minima quasi amet laborum corporis saepe nam at.
+                    No. No necesitás experiencia previa. <br /> Solo ganas de jugar, pensar y trabajar en equipo.
                 </p>
             </article>
             <article>
                 <p>¿Se puede salir antes?</p>
                 <p>
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Dolorem est, magni eaque minima quasi amet laborum corporis saepe nam at.
+                    Sí. Podés salir en cualquier momento si lo necesitás. <br />Igual, la mayoría quiere quedarse hasta el final.
                 </p>
             </article>
             <article>
                 <p>¿Edad mínima?</p>
                 <p>
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Dolorem est, magni eaque minima quasi amet laborum corporis saepe nam at.
+                    Recomendamos a partir de los 9 años. <br />Los menores deben venir acompañados por un adulto.
                 </p>
             </article>
             <article>
                 <p>¿Qué pasa si llegamos tarde?</p>
                 <p>
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Dolorem est, magni eaque minima quasi amet laborum corporis saepe nam at.
+                    Te recomendamos llegar 10 minutos antes. <br />Si llegás tarde, el tiempo de juego puede reducirse para no afectar a otros turnos.
                 </p>
             </article>
             <article>
                 <p>¿Cual es el precio?</p>
                 <p>
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Dolorem est, magni eaque minima quasi amet laborum corporis saepe nam at.
+                    El precio varía según la cantidad de jugadores. <br /> Podés ver los valores actualizados al seleccionar tu turno.
+                </p>
+            </article>
+            <article>
+                <p>¿Tenés otra duda? </p>
+                <p>
+                    Escribinos por WhatsApp y te respondemos al instante.
                 </p>
             </article>
 

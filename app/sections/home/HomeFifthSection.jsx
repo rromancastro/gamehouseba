@@ -17,8 +17,8 @@ export const HomeFifthSection = () => {
     return <section id="homeFifthSection">
         <article>
             <div>
-                <h3>FESTEJÁ TU <span>CUMPLE</span></h3>
-                <p>Juegos en equipo, adrenalina y celebración. Planes especiales para grupos.</p>
+                <h3>EL MEJOR <br />CUMPLE ES EL <br />QUE SE JUEGA</h3>
+                <p>Menos celular, más acción y un festejo que no se olvida.</p>
                 <Link href={'/'}>Ver packs de cumpleaños</Link>
                 <p>*Consultar fecha disponible</p>
             </div>
@@ -74,8 +74,8 @@ export const HomeFifthSection = () => {
         </article>
         <article>
             <div>
-                <h3>TEAM <span>BUILDING</span></h3>
-                <p>Comunicación, liderazgo y resolución bajo presión real.</p>
+                <h3>no es <br />un team <br />building más</h3>
+                <p>Es una experiencia donde tu equipo se pone a prueba de verdad.</p>
                 <Link href={'/'}>Cotizar evento corporativo</Link>
                 <p>*Fechas corporativas se reservan con anticipación</p>
             </div>
@@ -185,8 +185,8 @@ export const HomeFifthSection = () => {
         </article>
         <article>
             <div>
-                <h3>REGALÁ UNA <span>EXPERIENCIA</span></h3>
-                <p>Gift cards digitales listas para usar. Sin fecha cerrada.</p>
+                <h3>REGALÁ UNA <br /> EXPERIENCIA</h3>
+                <p>Gift cards digitales listas para usar.</p>
                 <Link href={'/'}>Comprar gift card</Link>
                 <p>Ideal para regalos de último momento</p>
             </div>

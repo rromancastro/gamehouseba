@@ -1,47 +1,21 @@
-import Link from "next/link"
-import { FaUsers } from "react-icons/fa"
-import { TbClock } from "react-icons/tb"
-import { IoIosStarOutline, IoIosStar , IoIosStarHalf} from "react-icons/io";
+import Image from "next/image";
+import Link from "next/link";
 
 export const RecoletaFourthSection = () => {
-    return <section id="recoletaFourthSetion">
-        <h2>una sala <span>un desafío</span></h2>
-        <div id="recoletaFourthSetionCardsContainer">
-            <article>
-                <div>
-                    <IoIosStar />
-                    <IoIosStar />
-                    <IoIosStar />
-                    <IoIosStarHalf />
-                    <IoIosStarOutline />
-                </div>
-                <img src="/home/fourthSection/card.png " alt="" />
-                <h3>operación <br /> medellín</h3>
-                <p>
-                    <span>Hasta 8 <FaUsers size={24} /></span>
-                    <span>60 min <TbClock size={24} /></span>
-                    <span>Dificultad <b>8/10</b></span>
-                </p>
-                <Link href={'/'}>Ver sala</Link>
-            </article>
-            
-            <article>
-                <div>
-                    <IoIosStar />
-                    <IoIosStar />
-                    <IoIosStar />
-                    <IoIosStarHalf />
-                    <IoIosStarOutline />
-                </div>
-                <img src="/home/fourthSection/card.png " alt="" />
-                <h3>operación <br /> medellín</h3>
-                <p>
-                    <span>Hasta 8 <FaUsers size={24} /></span>
-                    <span>60 min <TbClock size={24} /></span>
-                    <span>Dificultad <b>8/10</b></span>
-                </p>
-                <Link href={'/'}>Ver sala</Link>
-            </article>
-        </div>
-    </section>
-}
+    return (
+        <section id="recoletaFourthSection">
+            <Image src="/recoleta/casa.png" alt="Casa" width={653} height={566} />
+            <div>
+                <h3>Como reservar</h3>
+                <p><span>1.</span>Elegí sede y salao</p>
+                <p><span>2.</span>Seleccioná fecha y horario</p>
+                <p><span>3.</span>Indicá jugadores</p>
+                <p><span>4.</span>Confirmá sin seña (pagás en el local)</p>
+                <p><span>5.</span>Recibís info por mail + WhatsApp previo</p>
+                <p><span>6.</span>Venís y jugás</p>
+                <Link href={'/'} className="button-a">Ver turnos disponibles</Link>
+                <p>Reservás en 1 minuto</p>
+            </div>
+        </section>
+    );
+};

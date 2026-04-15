@@ -9,7 +9,7 @@ export const FooterMini = () => {
         <article>
             <h3>DONDE ESTAMOS</h3>
             <p>
-                <Link href={'/'}>Recoleta <PiMapPinFill /></Link>
+                <Link  href={'https://maps.app.goo.gl/fWmcbpJ12GNTUyL56'} target="_blank">Recoleta <PiMapPinFill /></Link>
                 <Link href={'/'}>Palermo <PiMapPinFill /></Link>
             </p>
         </article>

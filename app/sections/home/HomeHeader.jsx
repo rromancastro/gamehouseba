@@ -33,21 +33,23 @@ export const HomeHeader = () => {
                 const { desktop } = context.conditions
                 const steps = desktop
                     ? [
-                        { width: "155vmax", height: "145vmax" },
-                        { width: "82vmin", height: "82vmin" },
-                        { width: "74vmin", height: "74vmin" },
-                        { width: "68vmin", height: "68vmin" },
+                        { scaleX: 2.35, scaleY: 2.2 },
+                        { scaleX: 1.2, scaleY: 1.2 },
+                        { scaleX: 0.96, scaleY: 0.96 },
+                        { scaleX: 0.33, scaleY: 0.33 },
                     ]
                     : [
-                        { width: "172vmax", height: "160vmax" },
-                        { width: "72vmin", height: "72vmin" },
-                        { width: "54vmin", height: "54vmin" },
-                        { width: "38vmin", height: "38vmin" },
+                        { scaleX: 2.7, scaleY: 2.5 },
+                        { scaleX: 1.32, scaleY: 1.32 },
+                        { scaleX: 1.02, scaleY: 1.02 },
+                        { scaleX: 0.72, scaleY: 0.72 },
                     ]
 
                 gsap.set(windowElement, {
-                    "--octagon-width": steps[0].width,
-                    "--octagon-height": steps[0].height,
+                    scaleX: steps[0].scaleX,
+                    scaleY: steps[0].scaleY,
+                    rotation: 22,
+                    svgOrigin: "50 50",
                 })
 
                 gsap.set(contentElement, {
@@ -70,20 +72,20 @@ export const HomeHeader = () => {
                         ease: "none",
                     })
                     .to(windowElement, {
-                        "--octagon-width": steps[1].width,
-                        "--octagon-height": steps[1].height,
+                        scaleX: steps[1].scaleX,
+                        scaleY: steps[1].scaleY,
                         duration: 1,
                         ease: "none",
                     }, 0.35)
                     .to(windowElement, {
-                        "--octagon-width": steps[2].width,
-                        "--octagon-height": steps[2].height,
+                        scaleX: steps[2].scaleX,
+                        scaleY: steps[2].scaleY,
                         duration: 1,
                         ease: "none",
                     })
                     .to(windowElement, {
-                        "--octagon-width": steps[3].width,
-                        "--octagon-height": steps[3].height,
+                        scaleX: steps[3].scaleX,
+                        scaleY: steps[3].scaleY,
                         duration: 1,
                         ease: "none",
                     })
@@ -97,26 +99,40 @@ export const HomeHeader = () => {
 
     return <section id="homeHeader" ref={sectionRef}>
         <div className="homeHeader__sticky">
-            <div className="homeHeader__backdrop" />
+            <div className="homeHeader__scene">
+                <h1>
+                    LA DIVERSIÓN<br />
+                    ESTÁ GARANTIZADA. <br />
+                    ESCAPAR NO.
+                </h1>
 
-            <div className="homeHeader__window" ref={windowRef}>
-                <div className="homeHeader__scene">
-                    <h1>
-                        ESCAPÁ DE<br />
-                        LA RUTINA
-                    </h1>
+                <div className="homeHeader__content" ref={contentRef}>
+                    <Image id="homeHeaderImg" src="/home/headerText.png" alt="header" width={2000} height={2000} quality={100} priority />
 
-                    <div className="homeHeader__content" ref={contentRef}>
-                        <Image id="homeHeaderImg" src="/home/headerText.png" alt="header" width={2000} height={2000} priority />
-
-                        <div className="homeHeader__copy">
-                            <p>Viví los 60 minutos <br /> más intensos de <br /> Buenos Aires.</p>
-                            <Link className="button-g" href={"/"}>Ver turnos disponibles</Link>
-                            <p>*Cupos limitados, reserva con tiempo.</p>
-                        </div>
+                    <div className="homeHeader__copy">
+                        <p>Viví los 60 minutos <br /> más intensos de <br /> Buenos Aires.</p>
+                        <Link className="button-g" href={"/"}>Ver turnos disponibles</Link>
+                        <p>*Cupos limitados, reserva con tiempo.</p>
                     </div>
                 </div>
             </div>
+
+            <svg className="homeHeader__mask" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 100">
+                <defs>
+                    <mask id="homeHeaderMask" maskUnits="userSpaceOnUse">
+                        <rect x="-120" y="-120" width="340" height="340" fill="white" />
+                        <g ref={windowRef}>
+                            <polygon
+                                className="homeHeader__windowShape"
+                                points="29,0 71,0 100,29 100,71 71,100 29,100 0,71 0,29"
+                                fill="black"
+                            />
+                        </g>
+                    </mask>
+                </defs>
+
+                <rect x="-120" y="-120" width="340" height="340" fill="#0A001A" mask="url(#homeHeaderMask)" />
+            </svg>
         </div>
     </section>
 }

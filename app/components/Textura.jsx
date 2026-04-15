@@ -1,33 +1,90 @@
 "use client"
+
 import { useEffect, useRef } from "react"
 import Lottie from "lottie-react"
-import texturasOlas from "../../public/texturas/texturas-olas.json"
-import texturasAzulNaranja from "../../public/texturas/texturas-azul-naranja.json"
+import curvasVerdeAqua from "../../public/texturas/curvas-verde-aqua.json"
+import espiralNaranjaVerde from "../../public/texturas/espiral-naranja-verde.json"
+import espiralRosaCeleste from "../../public/texturas/espiral-rosa-celeste.json"
+import espiralRosaVerde from "../../public/texturas/espiral-rosa-verde.json"
+import gotasRosaVerde from "../../public/texturas/gotas-rosa-verde.json"
+import gotasRosasAqua from "../../public/texturas/gotas-rosas-aqua.json"
+import ondasNaranjaCeleste from "../../public/texturas/ondas-naranja-celeste.json"
+import ondasNaranjaVerde from "../../public/texturas/ondas-naranja-verde.json"
 
-export const Textura = ({select, speed = 1}) => {
+const TEXTURAS = {
+    "curvas-verde-aqua": {
+        animationData: curvasVerdeAqua,
+        backgroundColor: "#FFB9F4",
+    },
+    "espiral-naranja-verde": {
+        animationData: espiralNaranjaVerde,
+        backgroundColor: "#C6EF4C",
+    },
+    "espiral-rosa-celeste": {
+        animationData: espiralRosaCeleste,
+        backgroundColor: "#48AEFD",
+    },
+    "espiral-rosa-verde": {
+        animationData: espiralRosaVerde,
+        backgroundColor: "#FFB9F4",
+    },
+    "gotas-rosa-verde": {
+        animationData: gotasRosaVerde,
+        backgroundColor: "#FFB9F4",
+    },
+    "gotas-rosas-aqua": {
+        animationData: gotasRosasAqua,
+        backgroundColor: "#FFB9F4",
+    },
+    "ondas-naranja-celeste": {
+        animationData: ondasNaranjaCeleste,
+        backgroundColor: "#48AEFD",
+    },
+    "ondas-naranja-verde": {
+        animationData: ondasNaranjaVerde,
+        backgroundColor: "#C6EF4C",
+    },
+}
+
+const TEXTURA_ALIASES = {
+    olas: "curvas-verde-aqua",
+    "azul-naranja": "ondas-naranja-celeste",
+}
+
+export const Textura = ({ select, speed = 1 }) => {
     const lottieRef = useRef(null)
 
-    const lottieStyle = {
-        width: "100%",
-        height: "100%",
-    }
+    const textureKey = TEXTURA_ALIASES[select] ?? select
+    const textura = TEXTURAS[textureKey]
 
     useEffect(() => {
         lottieRef.current?.setSpeed(speed)
-    }, [speed, select])
+    }, [speed, textureKey])
 
     const lottieProps = {
         loop: true,
-        style: lottieStyle,
+        style: {
+            width: "100%",
+            height: "100%",
+        },
         lottieRef,
         rendererSettings: {
             preserveAspectRatio: "xMidYMid slice",
         },
     }
 
-    return <div style={{backgroundColor: select === 'olas' ? '#FFB9F4' : select === 'azul-naranja' ? '#48AEFD' : null, width: "100%", height: "100%", position: "absolute", inset: 0, zIndex: "-1"}}>{
-        select === "olas" ? <Lottie animationData={texturasOlas} {...lottieProps} />
-        : select === "azul-naranja" ? <Lottie animationData={texturasAzulNaranja} {...lottieProps} />
-        : null
-    }</div>
+    return (
+        <div
+            style={{
+                backgroundColor: textura?.backgroundColor ?? null,
+                width: "100%",
+                height: "100%",
+                position: "absolute",
+                inset: 0,
+                zIndex: "-1",
+            }}
+        >
+            {textura ? <Lottie animationData={textura.animationData} {...lottieProps} /> : null}
+        </div>
+    )
 }

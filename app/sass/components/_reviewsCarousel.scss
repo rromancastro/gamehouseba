@@ -1,0 +1,57 @@
+#reviewsCarousel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 64px 0;
+    gap: 32px;
+    overflow: hidden;
+    height: auto;
+    width: 100%;
+
+    h2 {
+        font-size: 64px;
+        text-align: center;
+    }
+}
+
+#reviewsCarouselViewport {
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+}
+
+#reviewsCarouselCardsContainer {
+    display: flex;
+    transition: .5s ease-in-out;
+    align-items: center;
+    gap: 28px;
+    padding: 32px 0;
+    height: 214px;
+    width: auto;
+    will-change: transform;
+    .reviewsCarouselCardWrapper {
+        flex: 0 0 auto;
+    }
+    .sixthSectionCard {
+        transition: .5s ease-in-out;
+        .sixthSectionCardInfo {
+            flex-wrap: nowrap;
+        }
+        .sixthSectionCardOpinion {
+            width: 240px;
+        }
+    }
+}
+
+#carouselController {
+    display: flex;
+    gap: 6px;
+    svg {
+        font-size: 16px;
+        cursor: pointer;
+        path {
+            fill: #fff;
+        }
+    }
+}

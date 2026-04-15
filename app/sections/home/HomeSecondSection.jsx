@@ -85,7 +85,7 @@ export const HomeSecondSection = () => {
 
         <div style={{width: inView ? '800px' : '430px'}}>
             <article style={{width: inView ? '560px' : '200px'}} id="homeSecondSectionCard2">
-                <h3 style={{opacity: animStep >= 1 ? '1' : 0}}>+50K</h3>
+                <h3 style={{opacity: animStep >= 1 ? '1' : 0}}>+3000K</h3>
                 <p style={{opacity: animStep >= 1 ? '1' : 0}}>Reviews 5 estrellas</p>
             </article>
 
@@ -95,12 +95,12 @@ export const HomeSecondSection = () => {
             </article>
 
             <article id="homeSecondSectionCard4">
-                <h3 style={{opacity: animStep >= 2 ? '1' : 0}}>7</h3>
+                <h3 style={{opacity: animStep >= 2 ? '1' : 0}}>8</h3>
                 <p style={{opacity: animStep>= 2 ? '1' : 0}}>Salas</p>
             </article>
 
             <article style={{width: inView ? '560px' : '200px'}} id="homeSecondSectionCard5">
-                <h3 style={{opacity: animStep >= 3 ? '1' : 0}}>+8K</h3>
+                <h3 style={{opacity: animStep >= 3 ? '1' : 0}}>+200K</h3>
                 <p style={{opacity: animStep >= 3 ? '1' : 0}}>Jugadores</p>
             </article>
         </div>

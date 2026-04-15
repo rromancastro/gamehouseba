@@ -25,16 +25,16 @@ export const RecoletaSecondSection = () => {
 
     return <section ref={ref} id="recoletaSecondSetion">
         <article style={{width: animStep < 1 ? '211px' : '435px'}}>
-            <h3 style={{opacity: animStep < 2 ? '0' : '1'}}>varias habitaciones <br /> por sala </h3>
-            <p style={{opacity: animStep < 2 ? '0' : '1'}}>Justo cuando creías que estabas por <br /> escapar, chan... ¡Otro nuevo desafío!</p>
+            <h3 style={{opacity: animStep < 2 ? '0' : '1'}}>varias salas <br /> en una misma <br />experiencia </h3>
+            <p style={{opacity: animStep < 2 ? '0' : '1'}}>Cuando creés que terminaste... <br /> empieza algo nuevo.</p>
         </article>
         <article style={{width: animStep < 3 ? '211px' : '323px', height: animStep < 3 ? '211px' : '272px'}}>
-            <h3 style={{opacity: animStep < 4 ? '0' : '1'}}>Salas para todos los niveles y edades</h3>
-            <p style={{opacity: animStep < 4 ? '0' : '1'}}>Ideal para amigos, familias, <br /> principiantes <br /> y entusiastas.</p>
+            <h3 style={{opacity: animStep < 4 ? '0' : '1'}}>Salas para todos los niveles</h3>
+            <p style={{opacity: animStep < 4 ? '0' : '1'}}>Desde tu primera vez hasta <br /> los más expertos.</p>
         </article>
         <article style={{width: animStep < 5 ? '211px' : '323px'}}>
-            <h3 style={{opacity: animStep < 6 ? '0' : '1'}}>Pistas ilimitadas</h3>
-            <p style={{opacity: animStep < 6 ? '0' : '1'}}>No hay límites, no hay <br /> penalizaciones, y no juzgamos. <br /> ¡Pedí todas las pistas que quieras <br /> para escapar!</p>
+            <h3 style={{opacity: animStep < 6 ? '0' : '1'}}>Experiencia <br /> 100% <br /> Inmersiva</h3>
+            <p style={{opacity: animStep < 6 ? '0' : '1'}}>No venís a jugar. Venís a vivirlo.</p>
         </article>
     </section>
 }
