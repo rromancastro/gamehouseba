@@ -1,0 +1,39 @@
+#empresasThirdSection {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 128px;
+    padding: 128px 0;
+    padding-bottom: 64px;
+    h2 {
+        font-size: 64px;
+        text-align: center;
+    }
+    .empresas-carousel {
+        width: 100%;
+        overflow: hidden;
+    }
+    .empresas-carousel__track {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 96px;
+        flex-wrap: nowrap;
+        min-width: max-content;
+        animation: empresasCarouselLoop 22s linear infinite;
+        img {
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+    }
+}
+
+@keyframes empresasCarouselLoop {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(calc(-50% - 48px));
+    }
+}

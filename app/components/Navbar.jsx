@@ -6,7 +6,7 @@ export const Navbar = () => {
         <Image src="/logo.png" alt="Logo" width={119} height={44} />
 
         <div>
-            <Link href={'/sedes'}>Salas</Link>
+            <Link href={'/sedes'}>Sedes</Link>
             <Link href={'/'}>Empresas</Link>
             <Link href={'/'}>Cumpleaños</Link>
             <Link href={'/'}>Gift Card</Link>

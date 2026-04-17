@@ -51,7 +51,7 @@ const TEXTURA_ALIASES = {
     "azul-naranja": "ondas-naranja-celeste",
 }
 
-export const Textura = ({ select, speed = 1 }) => {
+export const Textura = ({ select, speed = 1, autoplay = true, id = '' }) => {
     const lottieRef = useRef(null)
 
     const textureKey = TEXTURA_ALIASES[select] ?? select
@@ -63,6 +63,7 @@ export const Textura = ({ select, speed = 1 }) => {
 
     const lottieProps = {
         loop: true,
+        autoplay: autoplay,
         style: {
             width: "100%",
             height: "100%",
@@ -75,6 +76,7 @@ export const Textura = ({ select, speed = 1 }) => {
 
     return (
         <div
+        id={id}
             style={{
                 backgroundColor: textura?.backgroundColor ?? null,
                 width: "100%",

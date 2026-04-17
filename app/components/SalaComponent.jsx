@@ -1,20 +1,30 @@
 "use client";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { IoIosStar, IoIosStarHalf, IoIosStarOutline } from "react-icons/io";
 import { Star, Textura } from ".";
 import { TbClock } from "react-icons/tb";
 import { FaUsers } from "react-icons/fa";
+import Link from "next/link";
 
 export const SalaComponent = () => {
+
+    const [animStep, setAnimStep] = useState(1);
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setAnimStep(prev => (prev < 2 ? prev + 1 : 1));
+        }, 600);
+
+        return () => clearInterval(interval);
+    }, []);
 
     const [fotoSelected, setFotoSelected] = useState(1);
     const galleryVersion = "20260327";
 
     return (<main id="salaComponent">
         <section id="salaComponentHeader">
-            <Star width={'20vh'} top={'64vh'} right={'50vw'} />
-            <Star width={'10vh'} top={'19vh'} right={'9vw'} />
+            <Star width={'17vh'} top={'70vh'} right={'50vw'} opacity={animStep == 1 ? 1 : 0} />
+            <Star width={'10vh'} top={'19vh'} right={'9vw'} opacity={animStep == 2 ? 1 : 0} />
             <div id="salaComponentHeaderTextura">
                 <Textura select={'curvas-verde-aqua'} />
             </div>
@@ -30,12 +40,12 @@ export const SalaComponent = () => {
 
             </div>
         </section>
-        
+
         <section id="salaComponentSecondSection">
             <div id="salaComponentSecondSectionText">
                 <h3>¿Podrás contra <br /> el cartel?</h3>
                 <p>La DEA tiene información clave. <br />Un cartel sigue operativo y el objetivo fue localizado. <br />
-                Infiltrense, sigan las pistas y desmantelen la red criminal mas grande de la historia.</p>
+                    Infiltrense, sigan las pistas y desmantelen la red criminal mas grande de la historia.</p>
                 <p><b>Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.</b></p>
             </div>
             <div id="salaComponentSecondSectionCards">
@@ -73,6 +83,35 @@ export const SalaComponent = () => {
                     <Image onClick={() => setFotoSelected(4)} style={{ opacity: fotoSelected == 4 ? '1' : '.5' }} src={`/recoleta/operacion-medellin/foto4.png?v=${galleryVersion}`} alt="foto 1" width={300} height={300} />
                 </div>
             </article>
+        </section>
+
+        <section id="salaComponentVideoContainer">
+            <Textura autoplay={false} select={'curvas-verde-aqua'} />
+        </section>
+
+        <section id="salaComponentGalery">
+            <article>
+                <Image src={`/recoleta/operacion-medellin/foto1.png?v=${galleryVersion}`} alt="foto 1" width={300} height={300} />
+                <div>
+                    <Image src={`/recoleta/operacion-medellin/foto1.png?v=${galleryVersion}`} alt="foto 1" width={300} height={300} />
+                    <p>Fuiste elegido para desmantelar el cartel del narco mas buscado, y deberías llevar a cabo un operativo de alto riesgo antes que sea demasiado tarde.</p>
+                </div>
+            </article>
+            <article>
+                <div>
+                    <div id="salaComponentGaleryTexturaContainer">
+                        <Textura select={'curvas-verde-aqua'} />
+                    </div>
+                    <Image src={`/recoleta/operacion-medellin/foto1.png?v=${galleryVersion}`} alt="foto 1" width={300} height={300} />
+                </div>
+                <Image src={`/recoleta/operacion-medellin/foto1.png?v=${galleryVersion}`} alt="foto 1" width={300} height={300} />
+            </article>
+        </section>
+
+        <section id="salaComponentLastSection">
+            <h3>ESTO ES SOLO UNA <br /> parte. reservá y viví <br />la experiencia</h3>
+            <p>Si lo dejás para después, te quedás sin turno.</p>
+            <Link href={'/'} className="button-g">Ver turnos disponibles</Link>
         </section>
     </main>
     );

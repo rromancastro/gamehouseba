@@ -1,0 +1,48 @@
+#empresasEighthSection {
+    padding: 64px;
+    article {
+        background-color: #C6EF4C;
+        border-radius: 24px;
+        padding: 64px 80px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        justify-content: center;
+
+        h3 {
+            font-size: 48px;
+            color: #000;
+            text-align: center;
+        }
+        div {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            p {
+            color: #000;
+                &:nth-child(1) {
+                    font-weight: 500;
+                    font-size: 20px;
+                    margin-bottom: 24px;
+                    text-align: center;
+                }
+            }
+
+            a {
+                background-color: #5A189A;
+                padding: 16px 0;
+                width: 400px;
+                font-size: 20px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                border-radius: 40px;
+                font-weight: 500;
+
+            }
+
+        }
+    }
+}

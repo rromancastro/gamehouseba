@@ -18,3 +18,12 @@ export * from "./recoleta/RecoletaSixthSection"
 
 export * from "./salas/SalaHeader";
 export * from "./recoleta/RecoletaFourthSection";
+export * from "./empresas/EmpresasHeader";
+export * from "./empresas/EmpresasSecondSection";
+export * from "./empresas/EmpresasThirdSection";
+export * from "./empresas/EmpresasFourthSection";
+export * from "./empresas/EmpresasFifthSection";
+export * from "./empresas/EmpresasSixthSection";
+export * from "./empresas/EmpresasSeventhSection";
+export * from "./empresas/EmpresasEighthSection";
+export * from "./cumpleanios/CumpleaniosHeader";

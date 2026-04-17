@@ -114,8 +114,9 @@ nav div:nth-child(3) p {
   grid-column: 1/3;
   height: 180px;
   flex-direction: row;
-  justify-content: space-between;
+  justify-content: center;
   padding: 64px 128px;
+  gap: 64px;
   overflow: hidden;
 }
 #footer article:nth-child(4) p {
@@ -123,24 +124,13 @@ nav div:nth-child(3) p {
   font-weight: 600;
 }
 #footer article:nth-child(4) img {
-  width: 140vw;
-  height: auto;
-  position: absolute;
-  z-index: -1;
-  right: -40%;
-  bottom: -400%;
-  animation: rotate360 20s linear infinite;
-  transform-origin: center center;
+  height: 46px;
+  width: auto;
+}
+#footer article:nth-child(4) div {
+  rotate: 90deg;
 }
 
-@keyframes rotate360 {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
 #footerMini {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -208,7 +198,8 @@ nav div:nth-child(3) p {
   height: 180px;
   flex-direction: row;
   width: 100%;
-  justify-content: space-between;
+  gap: 64px;
+  justify-content: center;
   padding: 64px 128px;
   overflow: hidden;
 }
@@ -217,14 +208,11 @@ nav div:nth-child(3) p {
   font-weight: 600;
 }
 #footerMini article:nth-child(3) img {
-  width: 140vw;
-  height: auto;
-  position: absolute;
-  z-index: -1;
-  right: -40%;
-  bottom: -400%;
-  animation: rotate360 20s linear infinite;
-  transform-origin: center center;
+  height: 46px;
+  width: auto;
+}
+#footerMini article:nth-child(3) div {
+  rotate: 90deg;
 }
 
 #salaComponent {
@@ -252,7 +240,7 @@ nav div:nth-child(3) p {
   gap: 40px;
   position: absolute;
   top: 35vh;
-  left: 10vw;
+  left: 15vw;
 }
 #salaComponentHeader #salaComponentHeaderContent h1 {
   text-align: center;
@@ -378,7 +366,7 @@ nav div:nth-child(3) p {
   display: flex;
   flex-direction: column;
   text-align: center;
-  font-size: 96px;
+  font-size: 64px;
 }
 #salaComponentThirdSection h2 span {
   font-size: 96px;
@@ -414,6 +402,79 @@ nav div:nth-child(3) p {
   object-fit: cover;
   object-position: center;
   cursor: pointer;
+}
+
+#salaComponentVideoContainer {
+  width: 100%;
+  height: 100vh;
+}
+
+#salaComponentGalery {
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+  padding: 128px 160px;
+}
+#salaComponentGalery article {
+  gap: 64px;
+  display: grid;
+  height: 720px;
+}
+#salaComponentGalery article img {
+  border-radius: 24px;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#salaComponentGalery article:nth-child(1) {
+  grid-template-columns: 65% 35%;
+}
+#salaComponentGalery article:nth-child(1) div {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  gap: 40px;
+}
+#salaComponentGalery article:nth-child(1) div img {
+  height: auto;
+}
+#salaComponentGalery article:nth-child(1) div p {
+  font-size: 24px;
+  line-height: 1.1;
+}
+#salaComponentGalery article:nth-child(2) {
+  grid-template-columns: 35% 65%;
+}
+#salaComponentGalery article:nth-child(2) div {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+#salaComponentGalery article:nth-child(2) div #salaComponentGaleryTexturaContainer {
+  height: 111px;
+  width: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+}
+#salaComponentGalery article:nth-child(2) div img {
+  height: auto;
+}
+
+#salaComponentLastSection {
+  display: flex;
+  padding: 64px;
+  padding-top: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+#salaComponentLastSection h3 {
+  font-size: 64px;
+  text-align: center;
+}
+#salaComponentLastSection a {
+  width: 400px;
 }
 
 .sixthSectionCard {
@@ -1131,6 +1192,385 @@ nav div:nth-child(3) p {
   width: 400px;
   margin: 16px 0;
   margin-bottom: 0;
+}
+
+#empresasHeader {
+  height: 100%;
+}
+#empresasHeader #empresasHeaderTextura {
+  border-radius: 0 0 80px 80px;
+  overflow: hidden;
+  height: 100vh;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+}
+#empresasHeader article {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  padding-top: 30vh;
+}
+#empresasHeader article h1 {
+  color: #000;
+  font-size: 64px;
+  text-align: center;
+}
+#empresasHeader article p {
+  color: #000;
+}
+#empresasHeader article a {
+  background-color: #5A189A;
+  padding: 16px 0;
+  width: 400px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: 500;
+  border-radius: 40px;
+}
+#empresasHeader article #empresasHeaderVideo {
+  background-color: #fff;
+  width: 70%;
+  height: 80vh;
+  border-radius: 24px;
+  margin-top: 40px;
+}
+
+#empresasSecondSection {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 128px;
+  padding: 128px 0 80px 0;
+}
+#empresasSecondSection h2 {
+  font-size: 64px;
+  text-align: center;
+}
+#empresasSecondSection div {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 32px;
+}
+#empresasSecondSection div article {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+#empresasSecondSection div article h3 {
+  color: #000;
+  text-align: center;
+  font-size: 32px;
+}
+#empresasSecondSection div article:nth-child(1) {
+  background-color: #C6EF4C;
+  padding: 24px 64px;
+  border-radius: 200px;
+}
+#empresasSecondSection div article:nth-child(2) {
+  background-color: #FFB9F4;
+  padding: 48px 32px;
+}
+#empresasSecondSection div article:nth-child(3) {
+  border-radius: 24px;
+  overflow: hidden;
+  padding: 40px 32px;
+}
+#empresasSecondSection div article:nth-child(4) {
+  background-color: #47B3FF;
+  padding: 24px 32px;
+}
+
+#empresasThirdSection {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 128px;
+  padding: 128px 0;
+  padding-bottom: 64px;
+}
+#empresasThirdSection h2 {
+  font-size: 64px;
+  text-align: center;
+}
+#empresasThirdSection .empresas-carousel {
+  width: 100%;
+  overflow: hidden;
+}
+#empresasThirdSection .empresas-carousel__track {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 96px;
+  flex-wrap: nowrap;
+  min-width: max-content;
+  animation: empresasCarouselLoop 22s linear infinite;
+}
+#empresasThirdSection .empresas-carousel__track img {
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+@keyframes empresasCarouselLoop {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-50% - 48px));
+  }
+}
+#empresasFourthSection {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 64px 0;
+  gap: 128px;
+}
+#empresasFourthSection h2 {
+  font-size: 64px;
+  text-align: center;
+}
+#empresasFourthSection div {
+  display: grid;
+  grid-template-columns: repeat(3, 420px);
+  gap: 32px;
+  flex-wrap: wrap;
+}
+#empresasFourthSection article {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 440px;
+  border-radius: 24px;
+  padding: 32px 0;
+  gap: 16px;
+}
+#empresasFourthSection article h3 {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  color: #000;
+  font-size: 32px;
+  gap: 6px;
+}
+#empresasFourthSection article h3 span {
+  font-family: "Roboto";
+  font-size: 16px;
+  text-transform: none;
+  font-weight: 500;
+}
+#empresasFourthSection article div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  align-items: center;
+  gap: 8px;
+}
+#empresasFourthSection article div p {
+  margin-bottom: auto;
+  font-weight: 500;
+  color: #000;
+}
+#empresasFourthSection article div ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: auto;
+  margin-top: auto;
+}
+#empresasFourthSection article div ul li {
+  color: #000;
+}
+#empresasFourthSection article div a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: 500;
+  color: #000;
+  gap: 10px;
+}
+#empresasFourthSection article div a:not(:last-child) {
+  padding: 16px 0;
+  width: 90%;
+  background-color: #000;
+  border-radius: 40px;
+  color: #fff;
+}
+#empresasFourthSection article:nth-child(1) {
+  background-color: #FFB9F4;
+}
+#empresasFourthSection article:nth-child(2) {
+  background-color: #C6EF4C;
+}
+#empresasFourthSection article:nth-child(3) {
+  background-color: #00E1A6;
+}
+#empresasFourthSection article:nth-child(4) {
+  background-color: #FF9869;
+}
+#empresasFourthSection article:nth-child(5) {
+  background-color: #47B3FF;
+}
+#empresasFourthSection article:nth-child(6) {
+  background-image: url("/empresas/textura.png");
+  background-size: cover;
+  background-position: center;
+}
+
+#empresasFifthSection {
+  padding: 64px;
+}
+#empresasFifthSection article {
+  background: linear-gradient(180deg, #5A189A 0%, #461475 100%);
+  padding: 64px 128px;
+  display: flex;
+  justify-content: center;
+  gap: 15%;
+  border-radius: 24px;
+}
+#empresasFifthSection article img {
+  height: 100%;
+  width: auto;
+}
+#empresasFifthSection article div {
+  display: flex;
+  justify-content: space-between;
+  flex-direction: column;
+  margin: 32px 0;
+}
+#empresasFifthSection article div h3 {
+  font-size: 48px;
+}
+#empresasFifthSection article div p {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+#empresasFifthSection article div p span {
+  font-family: "Vastago Grotesk";
+  font-weight: 700;
+  font-size: 24px;
+  color: #FFB9F4;
+}
+#empresasFifthSection article div p b {
+  font-weight: 500;
+}
+#empresasFifthSection article div a {
+  background-color: #F8773D;
+  font-size: 20px;
+  padding: 16px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 40px;
+  gap: 10px;
+}
+
+#empresasSixthSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 80px;
+  gap: 64px;
+}
+#empresasSixthSection h2 {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  font-size: 64px;
+}
+#empresasSixthSection h2 span {
+  font-size: 96px;
+}
+#empresasSixthSection article {
+  width: 100%;
+  height: 712px;
+  display: flex;
+  gap: 64px;
+}
+#empresasSixthSection article img {
+  border-radius: 24px;
+}
+#empresasSixthSection article #imagenPrincipal {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+#empresasSixthSection article div {
+  width: 208px;
+  height: auto;
+  justify-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+#empresasSixthSection article div img {
+  height: 130px;
+  width: 208px;
+  object-fit: cover;
+  object-position: center;
+  cursor: pointer;
+}
+
+#empresasEighthSection {
+  padding: 64px;
+}
+#empresasEighthSection article {
+  background-color: #C6EF4C;
+  border-radius: 24px;
+  padding: 64px 80px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  justify-content: center;
+}
+#empresasEighthSection article h3 {
+  font-size: 48px;
+  color: #000;
+  text-align: center;
+}
+#empresasEighthSection article div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+#empresasEighthSection article div p {
+  color: #000;
+}
+#empresasEighthSection article div p:nth-child(1) {
+  font-weight: 500;
+  font-size: 20px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+#empresasEighthSection article div a {
+  background-color: #5A189A;
+  padding: 16px 0;
+  width: 400px;
+  font-size: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 40px;
+  font-weight: 500;
 }
 
 #sedesHeaderSetion {

@@ -78,7 +78,8 @@
             height: 180px;
             flex-direction: row;
             width: 100%;
-            justify-content: space-between;
+            gap: 64px;
+            justify-content: center;
             padding: 64px 128px;
             overflow: hidden;
 
@@ -86,16 +87,12 @@
                 color: #000;
                 font-weight: 600;
             }
-
             img {
-                width: 140vw;
-                height: auto;
-                position: absolute;
-                z-index: -1;
-                right: -40%;
-                bottom: -400%;
-                animation: rotate360 20s linear infinite;
-                transform-origin: center center;
+                height: 46px;
+                width: auto;
+            }
+            div {
+                rotate: 90deg;
             }
         }
     }
