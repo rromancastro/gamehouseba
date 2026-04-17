@@ -27,3 +27,5 @@ export * from "./empresas/EmpresasSixthSection";
 export * from "./empresas/EmpresasSeventhSection";
 export * from "./empresas/EmpresasEighthSection";
 export * from "./cumpleanios/CumpleaniosHeader";
+export * from "./cumpleanios/CumpleaniosSecondSection";
+export * from "./cumpleanios/CumpleaniosThirdSection";

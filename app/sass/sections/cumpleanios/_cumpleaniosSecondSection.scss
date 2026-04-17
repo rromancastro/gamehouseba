@@ -1,0 +1,71 @@
+#cumpleaniosSecondSection {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 128px;
+    padding-bottom: 40px;
+    gap: 128px;
+    h2 {
+        font-size: 64px;
+        text-align: center;
+    }
+    div {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 40px;
+        article {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+                width: 300px;
+            align-items: center;
+            h3 {
+                display: flex;
+                flex-direction: column;
+                height: 152px;
+                width: 300px;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                font-size: 64px;
+                text-align: center;
+                color: #000;
+                span {
+                    font-size: 32px;
+                }
+            }
+            p {
+                text-align: center;
+            }
+
+            &:nth-child(1) {
+                h3 {
+                    background-color: #FFB9F4;
+                    border-radius: 40px;
+                }
+            }
+
+            &:nth-child(2) {
+                h3 {
+                    background-color: #C6EF4C;
+                }
+            }
+
+            &:nth-child(3) {
+                h3 {
+                    background-color: #FF9869;
+                    border-radius: 150px;
+                }
+            }
+
+            &:nth-child(4) {
+                h3 {
+                    background-color: #47B3FF;
+                    border-radius: 24px;
+                }
+            }
+        }
+    }
+}
