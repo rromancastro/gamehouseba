@@ -1,0 +1,378 @@
+#giftCardComponent {
+    width: 90%;
+    justify-self: center;
+    height: 100%;
+    background: linear-gradient(180deg, #00E1A6 0%, #03A177 100%);
+    padding: 64px 128px;
+    border-radius: 24px;
+}
+
+#giftCardComponentError {
+    position: fixed;
+    top: 0;
+    left: 0;
+    backdrop-filter: blur(20px) brightness(0.5);
+    width: 100%;
+    height: 100vh;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    article {
+        background: linear-gradient(180deg, #00E1A6 0%, #03A177 100%);
+        padding: 32px 40px 40px 40px;
+        border-radius: 24px;
+        gap: 32px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        width: 800px;
+
+        p {
+            text-align: center;
+        }
+
+        button {
+            cursor: pointer;
+
+            &:nth-child(1) {
+                align-self: flex-end;
+                border: 2px solid #fff;
+                border-radius: 8px;
+                font-size: 20px;
+                background-color: transparent;
+                width: 40px;
+                height: 40px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            &:nth-child(3) {
+                background-color: #F8773D;
+                padding: 16px 24px;
+                border-radius: 40px;
+                border: none;
+                font-size: 20px;
+                width: 160px;
+            }
+        }
+    }
+}
+
+#giftCardComponentStep1 {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 80px;
+
+    img {
+        width: 100%;
+        height: auto;
+        align-self: center;
+    }
+}
+
+#giftCardComponentStep1Container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 572px;
+    width: 572px;
+
+    h2 {
+        font-size: 48px;
+        margin-bottom: 16px;
+    }
+
+    p {
+        color: #fff;
+
+        b {
+            font-size: 20px;
+            font-weight: 500;
+        }
+    }
+
+    #seleccionarCantidadContainer {
+        display: flex;
+        gap: 16px;
+        margin: 16px 0;
+
+        article {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+
+            p {
+                &:nth-child(1) {
+                    padding: 16px 24px;
+                    padding-bottom: 12px;
+                    border-radius: 40px;
+                    background-color: #fff;
+                    color: #000;
+                    font-weight: 500;
+                    font-size: 20px;
+                    cursor: pointer;
+                }
+
+                &:nth-child(2) {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+
+                    svg {
+                        height: 16px;
+                        width: 20px;
+                    }
+                }
+            }
+        }
+    }
+
+    form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-top: 16px;
+
+        input {
+            border: none;
+            outline: none;
+            border-radius: 40px;
+            padding: 16px 24px;
+            color: #000;
+            width: 100%;
+            font-size: 16px;
+            width: 572px;
+        }
+
+        label {
+            text-align: end;
+            color: #F8773D;
+            font-size: 14px;
+        }
+    }
+
+    #fechaDeEntregaSelect {
+        margin: 0;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+
+        label {
+            margin-top: 16px;
+            text-align: end;
+            color: #F8773D;
+            font-size: 14px;
+        }
+
+        #fechaDeEntregaSelectDropButton {
+            background-color: #fff;
+            border: none;
+            border-radius: 40px;
+            padding: 16px 24px;
+            color: grey;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            font-size: 16px;
+            max-width: 572px;
+            cursor: pointer;
+
+            svg {
+                color: grey;
+                transition: transform 0.2s ease;
+            }
+        }
+
+    }
+
+    #buttonNextStep {
+        background-color: #F8773D;
+        width: 100%;
+        text-align: center;
+        border: none;
+        border-radius: 40px;
+        padding: 16px 0;
+        font-size: 20px;
+        cursor: pointer;
+        width: 572px;
+    }
+}
+
+#giftCardComponentStep2 {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 80px;
+}
+
+#giftCardComponentStep2Datos {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    h2 {
+        font-size: 48px;
+    }
+
+    p {
+        &:nth-child(2) {
+            font-weight: 500;
+            margin: 16px 0;
+            font-size: 20px;
+        }
+
+        &:nth-child(3) {
+            background-color: #fff;
+            border: none;
+            border-radius: 40px;
+            padding: 8px 24px;
+            color: #000;
+            display: flex;
+            border: 1px solid #FFB9F4;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+            font-size: 16px;
+            max-width: 572px;
+        }
+
+        &:nth-child(5) {
+            font-weight: 500;
+            margin: 16px 0;
+            font-size: 20px;
+        }
+    }
+
+    form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+
+        input {
+            border: none;
+            outline: none;
+            border-radius: 40px;
+            padding: 16px 24px;
+            color: #000;
+            width: 100%;
+            font-size: 16px;
+            max-width: 572px;
+        }
+
+        label {
+            text-align: end;
+            color: #F8773D;
+            font-size: 14px;
+        }
+    }
+
+    button {
+        background-color: #F8773D;
+        padding: 16px 0;
+        border-radius: 40px;
+        border: none;
+        font-size: 20px;
+        width: 100%;
+        max-width: 572px;
+        cursor: pointer;
+    }
+}
+
+#giftCardComponentStep2Resumen {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    p {
+        &:nth-child(1) {
+            font-weight: 500;
+            font-size: 20px;
+        }
+        &:nth-child(3), &:nth-child(4) {
+            font-size: 14px;
+        }
+        &:nth-child(5) {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 16px;
+        }
+        &:nth-child(6) {
+            display: flex;
+            justify-content: space-between;
+            font-size: 24px;
+            font-weight: 500;
+        }
+    }
+
+    div {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        margin: 16px 0;
+
+        img {
+            width: 160px;
+            height: auto;
+        }
+
+        div {
+            flex-direction: column;
+
+            h3 {
+                font-size: 24px;
+            }
+
+            p {
+                display: flex;
+                align-items: center;
+                font-size: 20px;
+                gap: 8px;
+                span {
+                    background-color: #FFB9F4;
+                    color: #000;
+                    font-weight: 500;
+                    padding: 16px 24px;
+                    border-radius: 40px;
+                    font-size: 16px;
+                }
+            }
+        }
+    }
+}
+
+#giftCardComponentStep3 {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-content: center;
+    gap: 80px;
+    div {
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+        width: 100%;
+        h3 {
+            font-size: 48px;
+            text-align: center;
+            text-wrap: nowrap;
+        }
+        a {
+            background-color: #F8773D;
+            padding: 16px 0;
+            width: 100%;
+            max-width: 572px;
+            text-align: center;
+            border-radius: 40px;
+            font-weight: 500;
+        }
+    }
+    img {
+        width: 100%;
+        height: auto;
+    }
+}

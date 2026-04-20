@@ -1,0 +1,116 @@
+#cumpleaniosFifthSection {
+    padding: 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    article {
+        background: linear-gradient(180deg, #0084FA 0%, #0264BC 100%);
+        padding: 64px 128px;
+        display: flex;
+        justify-content: center;
+        gap: 15%;
+        border-radius: 24px;
+        svg {
+            height: 100%;
+            align-self: center;
+            width: auto;
+        }
+        div {
+            display: flex;
+            justify-content: space-between;
+            flex-direction: column;
+            gap: 24px;
+            h3 {
+                font-size: 48px;
+            }
+            p {
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                span {
+                    font-family: "Vastago Grotesk";
+                    font-weight: 700;
+                    font-size: 24px;
+                    margin-right: 12px;
+                    color: #FFB9F4;
+                }
+                b {
+                    font-weight: 500;
+                }
+                &:nth-child(2) {
+                    margin-bottom: 16px;
+                }
+                &:nth-child(7) {
+                    margin: 16px 0;
+                }
+            }
+            a {
+                background-color: #F8773D;
+                font-size: 20px;
+                padding: 16px;
+                width: 100%;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                border-radius: 40px;
+                gap: 10px;
+            }
+        }
+    }
+    section {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        justify-content: center;
+        gap: 24px;
+        div {
+            width: 100%;
+            padding: 40px 40px;
+            padding-bottom: 24px;
+            gap: 24px;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            h3 {
+                color: #000;
+                font-size: 48px;
+                text-align: center;
+            }
+            p {
+                color: #000;
+                display: flex;
+                align-items: center;
+                &:not(:nth-child(2)) {
+                    width: 100%;
+                }
+                svg {
+                    margin-right: 16px;
+                    min-width: 10px;
+                    min-height: 10px;
+                }
+            }
+            a {
+                color: #fff;
+                padding: 16px;
+                background-color: #5A189A;
+                border-radius: 40px;
+                width: 100%;
+                text-align: center;
+                font-weight: 500;
+            }
+
+            &:nth-child(1) {
+                background-color: #C6EF4C;
+            }
+
+            &:nth-child(2) {
+                background-color: #FFB9F4;
+            }
+
+            &:nth-child(3) {
+                background-color: #FF9869;
+            }
+        }
+    }
+}

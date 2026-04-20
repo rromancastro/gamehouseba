@@ -6,6 +6,8 @@
 @use "./components/salaComponent";
 @use "./components/sixthSectionCard";
 @use "./components/reviewsCarousel";
+@use "./components/giftCardComponent";
+@use "./components/calendarComponent";
 
 @use "./sections/home/homeHeader";
 @use "./sections/home/homeSecondSection";
@@ -27,6 +29,12 @@
 @use "./sections/cumpleanios/cumpleaniosHeader";
 @use "./sections/cumpleanios/cumpleaniosSecondSection";
 @use "./sections/cumpleanios/cumpleaniosThirdSection";
+@use "./sections/cumpleanios/cumpleaniosFourthSection";
+@use "./sections/cumpleanios/cumpleaniosFifthSection";
+@use "./sections/cumpleanios/cumpleaniosSixthSection";
+@use "./sections/cumpleanios/cumpleaniosSeventhSection";
+@use "./sections/cumpleanios/cumpleaniosEighthSection";
+@use "./sections/gift-card/giftCardHeader";
 
 @use "./sections/salas/salaHeader";
 
@@ -106,6 +114,14 @@
     font-family: "Montserrat";
     src: url("/fonts/Montserrat.ttf") format("truetype");
     font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url("/fonts/Inter-Regular.ttf") format("truetype");
+    font-weight: 500;
     font-style: normal;
     font-display: swap;
 }

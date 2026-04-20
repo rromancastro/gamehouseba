@@ -601,6 +601,528 @@ nav div:nth-child(3) p {
   fill: #fff;
 }
 
+#giftCardComponent {
+  width: 90%;
+  justify-self: center;
+  height: 100%;
+  background: linear-gradient(180deg, #00E1A6 0%, #03A177 100%);
+  padding: 64px 128px;
+  border-radius: 24px;
+}
+
+#giftCardComponentError {
+  position: fixed;
+  top: 0;
+  left: 0;
+  backdrop-filter: blur(20px) brightness(0.5);
+  width: 100%;
+  height: 100vh;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#giftCardComponentError article {
+  background: linear-gradient(180deg, #00E1A6 0%, #03A177 100%);
+  padding: 32px 40px 40px 40px;
+  border-radius: 24px;
+  gap: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 800px;
+}
+#giftCardComponentError article p {
+  text-align: center;
+}
+#giftCardComponentError article button {
+  cursor: pointer;
+}
+#giftCardComponentError article button:nth-child(1) {
+  align-self: flex-end;
+  border: 2px solid #fff;
+  border-radius: 8px;
+  font-size: 20px;
+  background-color: transparent;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#giftCardComponentError article button:nth-child(3) {
+  background-color: #F8773D;
+  padding: 16px 24px;
+  border-radius: 40px;
+  border: none;
+  font-size: 20px;
+  width: 160px;
+}
+
+#giftCardComponentStep1 {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 80px;
+}
+#giftCardComponentStep1 img {
+  width: 100%;
+  height: auto;
+  align-self: center;
+}
+
+#giftCardComponentStep1Container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 572px;
+  width: 572px;
+}
+#giftCardComponentStep1Container h2 {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+#giftCardComponentStep1Container p {
+  color: #fff;
+}
+#giftCardComponentStep1Container p b {
+  font-size: 20px;
+  font-weight: 500;
+}
+#giftCardComponentStep1Container #seleccionarCantidadContainer {
+  display: flex;
+  gap: 16px;
+  margin: 16px 0;
+}
+#giftCardComponentStep1Container #seleccionarCantidadContainer article {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+#giftCardComponentStep1Container #seleccionarCantidadContainer article p:nth-child(1) {
+  padding: 16px 24px;
+  padding-bottom: 12px;
+  border-radius: 40px;
+  background-color: #fff;
+  color: #000;
+  font-weight: 500;
+  font-size: 20px;
+  cursor: pointer;
+}
+#giftCardComponentStep1Container #seleccionarCantidadContainer article p:nth-child(2) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#giftCardComponentStep1Container #seleccionarCantidadContainer article p:nth-child(2) svg {
+  height: 16px;
+  width: 20px;
+}
+#giftCardComponentStep1Container form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+#giftCardComponentStep1Container form input {
+  border: none;
+  outline: none;
+  border-radius: 40px;
+  padding: 16px 24px;
+  color: #000;
+  width: 100%;
+  font-size: 16px;
+  width: 572px;
+}
+#giftCardComponentStep1Container form label {
+  text-align: end;
+  color: #F8773D;
+  font-size: 14px;
+}
+#giftCardComponentStep1Container #fechaDeEntregaSelect {
+  margin: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+#giftCardComponentStep1Container #fechaDeEntregaSelect label {
+  margin-top: 16px;
+  text-align: end;
+  color: #F8773D;
+  font-size: 14px;
+}
+#giftCardComponentStep1Container #fechaDeEntregaSelect #fechaDeEntregaSelectDropButton {
+  background-color: #fff;
+  border: none;
+  border-radius: 40px;
+  padding: 16px 24px;
+  color: grey;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 16px;
+  max-width: 572px;
+  cursor: pointer;
+}
+#giftCardComponentStep1Container #fechaDeEntregaSelect #fechaDeEntregaSelectDropButton svg {
+  color: grey;
+  transition: transform 0.2s ease;
+}
+#giftCardComponentStep1Container #buttonNextStep {
+  background-color: #F8773D;
+  width: 100%;
+  text-align: center;
+  border: none;
+  border-radius: 40px;
+  padding: 16px 0;
+  font-size: 20px;
+  cursor: pointer;
+  width: 572px;
+}
+
+#giftCardComponentStep2 {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 80px;
+}
+
+#giftCardComponentStep2Datos {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+#giftCardComponentStep2Datos h2 {
+  font-size: 48px;
+}
+#giftCardComponentStep2Datos p:nth-child(2) {
+  font-weight: 500;
+  margin: 16px 0;
+  font-size: 20px;
+}
+#giftCardComponentStep2Datos p:nth-child(3) {
+  background-color: #fff;
+  border: none;
+  border-radius: 40px;
+  padding: 8px 24px;
+  color: #000;
+  display: flex;
+  border: 1px solid #FFB9F4;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  font-size: 16px;
+  max-width: 572px;
+}
+#giftCardComponentStep2Datos p:nth-child(5) {
+  font-weight: 500;
+  margin: 16px 0;
+  font-size: 20px;
+}
+#giftCardComponentStep2Datos form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+#giftCardComponentStep2Datos form input {
+  border: none;
+  outline: none;
+  border-radius: 40px;
+  padding: 16px 24px;
+  color: #000;
+  width: 100%;
+  font-size: 16px;
+  max-width: 572px;
+}
+#giftCardComponentStep2Datos form label {
+  text-align: end;
+  color: #F8773D;
+  font-size: 14px;
+}
+#giftCardComponentStep2Datos button {
+  background-color: #F8773D;
+  padding: 16px 0;
+  border-radius: 40px;
+  border: none;
+  font-size: 20px;
+  width: 100%;
+  max-width: 572px;
+  cursor: pointer;
+}
+
+#giftCardComponentStep2Resumen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+#giftCardComponentStep2Resumen p:nth-child(1) {
+  font-weight: 500;
+  font-size: 20px;
+}
+#giftCardComponentStep2Resumen p:nth-child(3), #giftCardComponentStep2Resumen p:nth-child(4) {
+  font-size: 14px;
+}
+#giftCardComponentStep2Resumen p:nth-child(5) {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+#giftCardComponentStep2Resumen p:nth-child(6) {
+  display: flex;
+  justify-content: space-between;
+  font-size: 24px;
+  font-weight: 500;
+}
+#giftCardComponentStep2Resumen div {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 16px 0;
+}
+#giftCardComponentStep2Resumen div img {
+  width: 160px;
+  height: auto;
+}
+#giftCardComponentStep2Resumen div div {
+  flex-direction: column;
+}
+#giftCardComponentStep2Resumen div div h3 {
+  font-size: 24px;
+}
+#giftCardComponentStep2Resumen div div p {
+  display: flex;
+  align-items: center;
+  font-size: 20px;
+  gap: 8px;
+}
+#giftCardComponentStep2Resumen div div p span {
+  background-color: #FFB9F4;
+  color: #000;
+  font-weight: 500;
+  padding: 16px 24px;
+  border-radius: 40px;
+  font-size: 16px;
+}
+
+#giftCardComponentStep3 {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  gap: 80px;
+}
+#giftCardComponentStep3 div {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: 100%;
+}
+#giftCardComponentStep3 div h3 {
+  font-size: 48px;
+  text-align: center;
+  text-wrap: nowrap;
+}
+#giftCardComponentStep3 div a {
+  background-color: #F8773D;
+  padding: 16px 0;
+  width: 100%;
+  max-width: 572px;
+  text-align: center;
+  border-radius: 40px;
+  font-weight: 500;
+}
+#giftCardComponentStep3 img {
+  width: 100%;
+  height: auto;
+}
+
+#calendarContainer {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  z-index: 5;
+}
+#calendarContainer button {
+  border: none;
+}
+
+.giftCardCalendar {
+  width: 380px;
+  background-color: #1585ed;
+  border: none;
+  border-radius: 24px;
+  padding: 32px 24px;
+  color: #fff;
+  box-shadow: none;
+}
+
+.giftCardCalendar,
+.giftCardCalendar *,
+.giftCardCalendar *::before,
+.giftCardCalendar *::after {
+  box-sizing: border-box;
+}
+
+.giftCardCalendar button {
+  width: auto;
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  color: inherit;
+}
+
+.giftCardCalendar .react-calendar__navigation {
+  display: grid;
+  grid-template-columns: 36px 1fr 36px;
+  align-items: center;
+  height: auto;
+  margin-bottom: 8px;
+}
+
+.giftCardCalendar .react-calendar__navigation button {
+  min-width: auto;
+  height: 36px;
+  cursor: pointer;
+  font-size: 0;
+}
+
+.giftCardCalendar .react-calendar__navigation__label {
+  pointer-events: none;
+  font-size: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.giftCardCalendar .react-calendar__navigation__label__labelText {
+  font-size: 16px;
+  font-family: "Vastago Grotesk", sans-serif;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+.giftCardCalendar .react-calendar__navigation__arrow {
+  position: relative;
+}
+
+.giftCardCalendar .react-calendar__navigation__arrow::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  border-top: 2px solid #fff;
+  border-right: 2px solid #fff;
+  transform-origin: center;
+}
+
+.giftCardCalendar .react-calendar__navigation__prev-button::before {
+  transform: translate(-35%, -50%) rotate(-135deg);
+}
+
+.giftCardCalendar .react-calendar__navigation__next-button::before {
+  transform: translate(-65%, -50%) rotate(45deg);
+}
+
+.giftCardCalendar .react-calendar__month-view__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.giftCardCalendar .react-calendar__month-view__weekdays__weekday {
+  padding: 10px 0 0px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 300;
+  text-transform: uppercase;
+}
+
+.giftCardCalendar .react-calendar__month-view__weekdays__weekday abbr {
+  text-decoration: none;
+  font-family: "Roboto", sans-serif;
+  font-size: 12px;
+  font-weight: 300;
+}
+
+.giftCardCalendar .react-calendar__month-view__days {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.giftCardCalendar .react-calendar__tile {
+  position: relative;
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+  height: 44px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  place-self: stretch;
+  cursor: pointer;
+}
+
+.giftCardCalendar .react-calendar__tile abbr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0 auto;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.giftCardCalendar .react-calendar__tile:disabled {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.35);
+  cursor: default;
+}
+
+.giftCardCalendar .react-calendar__tile:enabled:hover,
+.giftCardCalendar .react-calendar__tile:enabled:focus {
+  background: transparent;
+}
+
+.giftCardCalendar .react-calendar__tile--now {
+  background: transparent;
+}
+
+.giftCardCalendar .react-calendar__tile--active {
+  background: transparent;
+}
+
+.giftCardCalendar .react-calendar__tile--active abbr {
+  position: relative;
+  z-index: 1;
+  color: #1c1031;
+}
+
+.giftCardCalendar .react-calendar__tile--active::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: #f2a7ee;
+  transform: translate(-50%, -50%);
+}
+
 #homeHeader {
   width: 100%;
   min-height: 300vh;
@@ -854,11 +1376,6 @@ nav div:nth-child(3) p {
   font-size: 64px;
   display: flex;
   flex-direction: column;
-  line-height: 1.3;
-}
-#homeFourthSection h2 span {
-  font-size: 96px;
-  font-family: inherit;
 }
 #homeFourthSection div {
   height: 100%;
@@ -1699,12 +2216,11 @@ nav div:nth-child(3) p {
 }
 #cumpleaniosThirdSection article {
   display: flex;
-  background-image: url("/cumpleanios/textura.png");
-  background-size: cover;
   border-radius: 24px;
   padding: 64px;
   height: 180px;
   justify-content: space-between;
+  overflow: hidden;
 }
 #cumpleaniosThirdSection article div {
   display: flex;
@@ -1713,7 +2229,207 @@ nav div:nth-child(3) p {
 #cumpleaniosThirdSection article div p {
   color: #000;
   flex-wrap: nowrap;
+  font-weight: 600;
+}
+#cumpleaniosThirdSection article > svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  background-color: #C6EF4C;
+}
+
+#cumpleaniosFourthSection {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 64px;
+  gap: 128px;
+  justify-content: center;
+  align-items: center;
+}
+#cumpleaniosFourthSection img {
+  height: 90%;
+  justify-self: flex-end;
+  width: auto;
+}
+#cumpleaniosFourthSection div {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 65%;
+}
+#cumpleaniosFourthSection div h2 {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+#cumpleaniosFourthSection div p:nth-child(3) {
+  margin-bottom: 16px;
+}
+#cumpleaniosFourthSection div p:nth-child(5) svg, #cumpleaniosFourthSection div p:nth-child(6) svg, #cumpleaniosFourthSection div p:nth-child(7) svg {
+  margin-right: 16px;
+}
+#cumpleaniosFourthSection div p:nth-child(8) {
+  margin-top: 16px;
+  display: flex;
+}
+#cumpleaniosFourthSection div p:nth-child(8) svg {
+  margin-right: 16px;
+}
+#cumpleaniosFourthSection div a {
+  background-color: #00E1A6;
+  padding: 16px;
+  width: 400px;
+  border-radius: 40px;
+  text-align: center;
+  color: #000;
   font-weight: 500;
+  font-size: 20px;
+}
+
+#cumpleaniosFifthSection {
+  padding: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+#cumpleaniosFifthSection article {
+  background: linear-gradient(180deg, #0084FA 0%, #0264BC 100%);
+  padding: 64px 128px;
+  display: flex;
+  justify-content: center;
+  gap: 15%;
+  border-radius: 24px;
+}
+#cumpleaniosFifthSection article svg {
+  height: 100%;
+  align-self: center;
+  width: auto;
+}
+#cumpleaniosFifthSection article div {
+  display: flex;
+  justify-content: space-between;
+  flex-direction: column;
+  gap: 24px;
+}
+#cumpleaniosFifthSection article div h3 {
+  font-size: 48px;
+}
+#cumpleaniosFifthSection article div p {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#cumpleaniosFifthSection article div p span {
+  font-family: "Vastago Grotesk";
+  font-weight: 700;
+  font-size: 24px;
+  margin-right: 12px;
+  color: #FFB9F4;
+}
+#cumpleaniosFifthSection article div p b {
+  font-weight: 500;
+}
+#cumpleaniosFifthSection article div p:nth-child(2) {
+  margin-bottom: 16px;
+}
+#cumpleaniosFifthSection article div p:nth-child(7) {
+  margin: 16px 0;
+}
+#cumpleaniosFifthSection article div a {
+  background-color: #F8773D;
+  font-size: 20px;
+  padding: 16px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 40px;
+  gap: 10px;
+}
+#cumpleaniosFifthSection section {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  justify-content: center;
+  gap: 24px;
+}
+#cumpleaniosFifthSection section div {
+  width: 100%;
+  padding: 40px 40px;
+  padding-bottom: 24px;
+  gap: 24px;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+#cumpleaniosFifthSection section div h3 {
+  color: #000;
+  font-size: 48px;
+  text-align: center;
+}
+#cumpleaniosFifthSection section div p {
+  color: #000;
+  display: flex;
+  align-items: center;
+}
+#cumpleaniosFifthSection section div p:not(:nth-child(2)) {
+  width: 100%;
+}
+#cumpleaniosFifthSection section div p svg {
+  margin-right: 16px;
+  min-width: 10px;
+  min-height: 10px;
+}
+#cumpleaniosFifthSection section div a {
+  color: #fff;
+  padding: 16px;
+  background-color: #5A189A;
+  border-radius: 40px;
+  width: 100%;
+  text-align: center;
+  font-weight: 500;
+}
+#cumpleaniosFifthSection section div:nth-child(1) {
+  background-color: #C6EF4C;
+}
+#cumpleaniosFifthSection section div:nth-child(2) {
+  background-color: #FFB9F4;
+}
+#cumpleaniosFifthSection section div:nth-child(3) {
+  background-color: #FF9869;
+}
+
+#giftCardHeader {
+  height: 100%;
+}
+#giftCardHeader #giftCardHeaderTextura {
+  border-radius: 0 0 80px 80px;
+  overflow: hidden;
+  height: 100vh;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+}
+#giftCardHeader article {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  padding-top: 40vh;
+}
+#giftCardHeader article h1 {
+  color: #000;
+  font-size: 64px;
+  text-align: center;
+}
+#giftCardHeader article p {
+  color: #000;
+  margin-bottom: 15vh;
 }
 
 #sedesHeaderSetion {
@@ -2252,6 +2968,13 @@ nav div:nth-child(3) p {
   font-family: "Montserrat";
   src: url("/fonts/Montserrat.ttf") format("truetype");
   font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter-Regular.ttf") format("truetype");
+  font-weight: 500;
   font-style: normal;
   font-display: swap;
 }

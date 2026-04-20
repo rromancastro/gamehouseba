@@ -5,7 +5,7 @@ export const CumpleaniosSecondSection = () => {
             <div>
                 <article>
                     <h3>1. <span>bienvenida</span></h3>
-                    <p>Los chicos llegan, reciben su eqipamento y se forman los equipos de <br /> <b>6-8 jugadores.</b></p>
+                    <p>Los chicos llegan, reciben su equipamento y se forman los equipos de <br /> <b>6-8 jugadores.</b></p>
                 </article>
                 <article>
                     <h3>2. <span>¡a jugar!</span></h3>

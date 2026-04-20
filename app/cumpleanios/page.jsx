@@ -1,5 +1,5 @@
 import { FooterMini, Navbar } from "../components";
-import { CumpleaniosHeader, CumpleaniosSecondSection, CumpleaniosThirdSection } from "../sections";
+import { CumpleaniosEighthSection, CumpleaniosFifthSection, CumpleaniosFourthSection, CumpleaniosHeader, CumpleaniosSecondSection, CumpleaniosSeventhSection, CumpleaniosSixthSection, CumpleaniosThirdSection } from "../sections";
 
 export default function Cumpleanios() {
     return <>
@@ -7,6 +7,11 @@ export default function Cumpleanios() {
         <CumpleaniosHeader />
         <CumpleaniosSecondSection />
         <CumpleaniosThirdSection />
+        <CumpleaniosFourthSection />
+        <CumpleaniosFifthSection />
+        <CumpleaniosSixthSection />
+        <CumpleaniosSeventhSection />
+        <CumpleaniosEighthSection />
         <FooterMini />
     </>
 }
