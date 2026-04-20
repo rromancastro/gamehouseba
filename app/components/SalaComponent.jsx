@@ -43,10 +43,16 @@ export const SalaComponent = () => {
 
         <section id="salaComponentSecondSection">
             <div id="salaComponentSecondSectionText">
-                <h3>¿Podrás contra <br /> el cartel?</h3>
-                <p>La DEA tiene información clave. <br />Un cartel sigue operativo y el objetivo fue localizado. <br />
-                    Infiltrense, sigan las pistas y desmantelen la red criminal mas grande de la historia.</p>
-                <p><b>Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.</b></p>
+                <div>
+                    <h3>¿Podrás contra <br /> el cartel?</h3>
+                    <p>La DEA tiene información clave.</p>
+                    <p>Un cartel sigue operativo y el objetivo fue localizado.</p>
+                    <p>Infiltrense, sigan las pistas y desmantelen la red criminal mas grande de la historia.</p>
+                </div>
+                <div>
+                    <Image src='/cumpleanios/reloj.png' alt='reloj' width={300} height={300} />
+                    <p><b>Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.</b></p>
+                </div>
             </div>
             <div id="salaComponentSecondSectionCards">
                 <article>
@@ -94,6 +100,7 @@ export const SalaComponent = () => {
                 <Image src={`/recoleta/operacion-medellin/foto1.png?v=${galleryVersion}`} alt="foto 1" width={300} height={300} />
                 <div>
                     <Image src={`/recoleta/operacion-medellin/foto1.png?v=${galleryVersion}`} alt="foto 1" width={300} height={300} />
+                    <h3>¿podrás <br /> contra <br /> el cartel?</h3>
                     <p>Fuiste elegido para desmantelar el cartel del narco mas buscado, y deberías llevar a cabo un operativo de alto riesgo antes que sea demasiado tarde.</p>
                 </div>
             </article>
