@@ -1,0 +1,9 @@
+{
+    "navbar": {
+        "link1": "Locations",
+        "link2": "Companies",
+        "link3": "Birthday",
+        "link4": "Gift Card",
+        "button": "View appointments"
+    }
+}
