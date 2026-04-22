@@ -15,6 +15,12 @@ export * from "./recoleta/RecoletaSecondSection"
 export * from "./recoleta/RecoletaThirdSection"
 export * from "./recoleta/RecoletaFifthSection"
 export * from "./recoleta/RecoletaSixthSection"
+export * from "./new-york/NewYorkHeader"
+export * from "./new-york/NewYorkSecondSection"
+export * from "./new-york/NewYorkThirdSection"
+export * from "./new-york/NewYorkFourthSection"
+export * from "./new-york/NewYorkFifthSection"
+export * from "./new-york/NewYorkSixthSection"
 
 export * from "./salas/SalaHeader";
 export * from "./recoleta/RecoletaFourthSection";

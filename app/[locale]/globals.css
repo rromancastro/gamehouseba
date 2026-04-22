@@ -23,10 +23,6 @@ nav div a {
 nav div a:hover {
   color: #FFB9F4;
 }
-nav div a:active {
-  color: #C6EF4C;
-  text-decoration: underline 2px;
-}
 nav div:nth-child(3) {
   align-items: center;
   gap: 24px;
@@ -85,12 +81,8 @@ nav div:nth-child(3) p {
 #footer article:nth-child(1) p:last-child a path {
   color: #C6EF4C;
 }
-#footer article:nth-child(1) p:last-child a:nth-child(1):hover {
+#footer article:nth-child(1) p:last-child a:hover {
   color: #C6EF4C;
-}
-#footer article:nth-child(1) p:last-child a:nth-child(2) {
-  opacity: 0.5;
-  cursor: default;
 }
 #footer article:nth-child(2) {
   background-color: #C6EF4C;
@@ -186,12 +178,8 @@ nav div:nth-child(3) p {
 #footerMini article:nth-child(1) p:last-child a path {
   color: #C6EF4C;
 }
-#footerMini article:nth-child(1) p:last-child a:nth-child(1):hover {
+#footerMini article:nth-child(1) p:last-child a:hover {
   color: #C6EF4C;
-}
-#footerMini article:nth-child(1) p:last-child a:nth-child(2) {
-  opacity: 0.5;
-  cursor: default;
 }
 #footerMini article:nth-child(2) {
   background: linear-gradient(180deg, #0084FA 0%, #0155A0 100%);
@@ -322,6 +310,7 @@ nav div:nth-child(3) p {
   display: flex;
   height: auto;
   gap: 64px;
+  width: 1104px;
 }
 #salaComponentSecondSection #salaComponentSecondSectionText h3 {
   font-size: 48px;
@@ -351,8 +340,7 @@ nav div:nth-child(3) p {
 #salaComponentSecondSection #salaComponentSecondSectionCards {
   display: grid;
   grid-template-columns: 65% 35%;
-  width: 100%;
-  max-width: 1056px;
+  width: 1104px;
   align-items: center;
   gap: 24px;
 }
@@ -374,6 +362,9 @@ nav div:nth-child(3) p {
   color: #000;
   font-size: 48px;
   text-align: center;
+}
+#salaComponentSecondSection #salaComponentSecondSectionCards article:nth-child(1) ul {
+  align-self: self-start;
 }
 #salaComponentSecondSection #salaComponentSecondSectionCards article:nth-child(1) li {
   color: #000;
@@ -652,7 +643,7 @@ nav div:nth-child(3) p {
 }
 
 #giftCardComponent {
-  width: 90%;
+  width: 93%;
   justify-self: center;
   height: 100%;
   background: linear-gradient(180deg, #00E1A6 0%, #03A177 100%);
@@ -1702,13 +1693,9 @@ nav div:nth-child(3) p {
   transition: 0.5s;
 }
 #homeSixthSectionContentText h2 {
-  font-size: 48px;
+  font-size: 64px;
   display: flex;
   flex-direction: column;
-  line-height: 1.4;
-}
-#homeSixthSectionContentText h2 span {
-  font-size: 96px;
 }
 
 #recoletaFourthSection {
@@ -2006,7 +1993,7 @@ nav div:nth-child(3) p {
   gap: 15%;
   border-radius: 24px;
 }
-#empresasFifthSection article img {
+#empresasFifthSection article svg {
   height: 100%;
   width: auto;
 }
@@ -2343,6 +2330,11 @@ nav div:nth-child(3) p {
   flex-direction: column;
   gap: 24px;
 }
+#cumpleaniosFifthSection h2 {
+  text-align: center;
+  font-size: 64px;
+  margin-bottom: 40px;
+}
 #cumpleaniosFifthSection article {
   background: linear-gradient(180deg, #0084FA 0%, #0264BC 100%);
   padding: 64px 128px;
@@ -2531,13 +2523,9 @@ nav div:nth-child(3) p {
 #sedesSecondSetion h2 {
   display: flex;
   flex-direction: column;
-  font-size: 48px;
+  font-size: 64px;
   text-align: center;
   gap: 16px;
-}
-#sedesSecondSetion h2 span {
-  font-size: 96px;
-  font-family: inherit;
 }
 #sedesSecondSetion div {
   display: grid;
@@ -2581,13 +2569,9 @@ nav div:nth-child(3) p {
   filter: brightness(0.7);
 }
 #sedesSecondSetion div article:nth-child(1) h3 {
-  font-size: 48px;
+  font-size: 96px;
   text-align: center;
   margin-top: auto;
-}
-#sedesSecondSetion div article:nth-child(1) h3 span {
-  font-size: 96px;
-  font-family: inherit;
 }
 #sedesSecondSetion div article:nth-child(1) a {
   width: 200px;
@@ -2599,6 +2583,7 @@ nav div:nth-child(3) p {
   font-size: 20px;
 }
 #sedesSecondSetion div article:nth-child(2) {
+  padding: 32px 0;
   background-color: rgba(255, 185, 244, 0.6862745098);
   display: flex;
   flex-direction: column;
@@ -2620,19 +2605,14 @@ nav div:nth-child(3) p {
   color: #fff;
   font-size: 48px;
 }
-#sedesSecondSetion div article:nth-child(2) p {
-  padding: 16px 0;
+#sedesSecondSetion div article:nth-child(2) a {
   width: 200px;
-  font-size: 20px;
-  color: rgba(255, 255, 255, 0.4);
-  background-color: #0A001A;
   display: flex;
-  gap: 10px;
+  margin-top: auto;
   align-items: center;
   justify-content: center;
-  border-radius: 40px;
-  cursor: default;
-  margin-bottom: 32px;
+  gap: 10px;
+  font-size: 20px;
 }
 
 #recoletaHeader {
@@ -2667,6 +2647,7 @@ nav div:nth-child(3) p {
   right: 0;
   width: 55%;
   height: 60%;
+  overflow: hidden;
   border-radius: 0 0 0 80px;
 }
 #recoletaHeader img {
@@ -2886,6 +2867,7 @@ nav div:nth-child(3) p {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 64px;
+  width: 100%;
 }
 #recoletaInfo article {
   background-color: #C6EF4C;
@@ -2911,6 +2893,7 @@ nav div:nth-child(3) p {
   flex-direction: column;
   gap: 8px;
   line-height: 1.3;
+  width: 250px;
 }
 #recoletaInfo article div p span {
   font-weight: 600;
@@ -2923,10 +2906,13 @@ nav div:nth-child(3) p {
   display: flex;
   gap: 4px;
 }
+#recoletaInfo article div p:nth-child(2) {
+  justify-self: flex-end;
+}
 #recoletaInfo article a {
   color: #000;
   background-color: #FFB9F4;
-  padding: 16px 0;
+  padding: 20px 0;
   width: 200px;
   text-align: center;
   border-radius: 40px;
@@ -2947,7 +2933,392 @@ nav div:nth-child(3) p {
 #recoletaInfo #sixthSectionIframeContainer a {
   color: #000;
   background-color: #FFB9F4;
-  padding: 16px 0;
+  padding: 20px 0;
+  width: 200px;
+  text-align: center;
+  border-radius: 40px;
+  font-size: 20px;
+  bottom: 40px;
+  font-weight: 500;
+  align-self: center;
+  position: absolute;
+}
+
+#newYorkHeader {
+  height: 100vh;
+  padding: 128px 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0px;
+}
+#newYorkHeader h1 {
+  font-size: 64px;
+}
+#newYorkHeader h2 {
+  font-size: 64px;
+  margin-bottom: 24px;
+}
+#newYorkHeader p {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24px;
+}
+#newYorkHeader p path {
+  color: #FF9869;
+}
+#newYorkHeader a {
+  width: 400px;
+}
+#newYorkHeader div {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 55%;
+  height: 60%;
+  border-radius: 0 0 0 80px;
+  overflow: hidden;
+}
+#newYorkHeader img {
+  position: absolute;
+  width: 45%;
+  height: auto;
+  right: 0;
+  border-radius: 24px 0 0 24px;
+}
+
+#newYorkSecondSetion {
+  height: 400px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+#newYorkSecondSetion article {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  transition: 0.7s ease-in-out;
+}
+#newYorkSecondSetion article h3 {
+  font-size: 36px;
+  text-align: center;
+  transition: 0.7s ease-in-out;
+}
+#newYorkSecondSetion article p {
+  text-align: center;
+  transition: 0.7s ease-in-out;
+  line-height: 1.4;
+}
+#newYorkSecondSetion article:nth-child(1) {
+  background-color: #F8773D;
+  border-radius: 106px;
+  height: 211px;
+}
+#newYorkSecondSetion article:nth-child(2) {
+  background-color: #0084FA;
+}
+#newYorkSecondSetion article:nth-child(3) {
+  background-color: #9B3FAA;
+  border-radius: 24px;
+  height: 211px;
+}
+
+#newYorkThirdSetion {
+  width: 100%;
+  height: auto;
+  padding: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 80px;
+}
+#newYorkThirdSetion h2 {
+  display: flex;
+  flex-direction: column;
+  font-size: 64px;
+  text-align: center;
+}
+#newYorkThirdSetion div {
+  background-image: url("/recoleta/preciosBG.png");
+  background-color: #FFB9F4;
+  background-size: cover;
+  background-position: center;
+  width: 100%;
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 64px;
+  border-radius: 24px;
+}
+#newYorkThirdSetion div p {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 500;
+  font-size: 20px;
+  color: #0A001A;
+}
+#newYorkThirdSetion div p span {
+  font-size: 32px;
+  font-family: "Vastago Grotesk";
+  font-weight: 900;
+  color: #0A001A;
+}
+
+#newYorkFourthSection {
+  height: 100vh;
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr 1fr;
+  padding: 64px;
+  gap: 64px;
+}
+#newYorkFourthSection img {
+  justify-self: flex-end;
+  width: auto;
+  object-fit: contain;
+  align-self: center;
+}
+#newYorkFourthSection div {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+  gap: 24px;
+}
+#newYorkFourthSection div h3 {
+  font-size: 48px;
+}
+#newYorkFourthSection div p {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 300;
+}
+#newYorkFourthSection div p span {
+  font-family: "Vastago Grotesk";
+  color: #FFB9F4;
+  font-size: 24px;
+  font-weight: 700;
+}
+#newYorkFourthSection div p:last-child {
+  font-size: 14px;
+  width: 400px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+#newYorkFourthSection div a {
+  width: 400px;
+  margin: 16px 0;
+  margin-bottom: 0;
+}
+
+#newYorkFifthSection {
+  width: 100%;
+  height: auto;
+  padding: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 128px;
+}
+#newYorkFifthSection h2 {
+  font-size: 64px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+}
+#newYorkFifthSection h2 span {
+  font-size: 96px;
+}
+
+#newYorkFifthSectionCardsContainer {
+  width: 100%;
+  display: flex;
+  gap: 80px;
+  justify-content: center;
+}
+#newYorkFifthSectionCardsContainer article {
+  width: 100%;
+  max-width: 600px;
+  background-color: orange;
+  padding: 24px;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+}
+#newYorkFifthSectionCardsContainer article div {
+  position: absolute;
+  top: 40px;
+  right: 40px;
+  z-index: 10;
+  font-size: 24px;
+}
+#newYorkFifthSectionCardsContainer article div path {
+  color: #C6EF4C;
+}
+#newYorkFifthSectionCardsContainer article img {
+  width: 100%;
+  border-radius: 24px;
+}
+#newYorkFifthSectionCardsContainer article h3 {
+  font-size: 48px;
+  color: #0A001A;
+  text-align: center;
+}
+#newYorkFifthSectionCardsContainer article p {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 16px;
+}
+#newYorkFifthSectionCardsContainer article p span {
+  background-color: #fff;
+  color: #0A001A;
+  padding: 8px 16px;
+  border-radius: 40px;
+  font-size: 14px;
+  display: flex;
+  flex-direction: row;
+  text-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 1px;
+  width: 100%;
+}
+#newYorkFifthSectionCardsContainer article p span svg {
+  position: relative;
+  z-index: 1;
+}
+#newYorkFifthSectionCardsContainer article a {
+  background-color: #0A001A;
+  color: #fff;
+  font-size: 20px;
+  text-align: center;
+  width: 100%;
+  height: 58px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 40px;
+}
+
+#newYorkSixthSetion {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 64px;
+  gap: 128px;
+}
+#newYorkSixthSetion h2 {
+  font-size: 64px;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  line-height: 1.15;
+}
+#newYorkSixthSetion h2 span {
+  font-size: 96px;
+  font-family: "Vastago Grotesk";
+}
+
+#newYorkInfo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  width: 100%;
+}
+#newYorkInfo article {
+  background-color: #47B3FF;
+  padding: 80px 40px;
+  padding-bottom: 40px;
+  border-radius: 24px;
+  gap: 64px;
+  display: flex;
+  flex-direction: column;
+}
+#newYorkInfo article h3 {
+  text-align: center;
+  font-size: 48px;
+  color: #000;
+}
+#newYorkInfo article div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+#newYorkInfo article div p {
+  color: #000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  line-height: 1.3;
+  width: 216px;
+}
+#newYorkInfo article div p span {
+  font-weight: 600;
+  text-transform: uppercase;
+}
+#newYorkInfo article div p span:not(:first-child) {
+  margin-top: 16px;
+}
+#newYorkInfo article div p b {
+  display: flex;
+  gap: 4px;
+}
+#newYorkInfo article div p ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-left: 32px;
+}
+#newYorkInfo article div p ul li {
+  color: #000;
+}
+#newYorkInfo article div p:nth-child(2) {
+  justify-self: flex-end;
+}
+#newYorkInfo article a {
+  color: #000;
+  background-color: #FFB9F4;
+  padding: 20px 0;
+  width: 200px;
+  text-align: center;
+  border-radius: 40px;
+  font-size: 20px;
+  align-self: center;
+  font-weight: 500;
+}
+#newYorkInfo #sixthSectionIframeContainer {
+  display: flex;
+  flex-direction: column;
+}
+#newYorkInfo #sixthSectionIframeContainer iframe {
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  border: none;
+}
+#newYorkInfo #sixthSectionIframeContainer a {
+  color: #000;
+  background-color: #FFB9F4;
+  padding: 20px 0;
   width: 200px;
   text-align: center;
   border-radius: 40px;

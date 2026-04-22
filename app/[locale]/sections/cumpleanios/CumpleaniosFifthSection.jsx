@@ -17,10 +17,11 @@ export const CumpleaniosFifthSection = () => {
     }, []);
     return (
         <section id="cumpleaniosFifthSection">
+            <h2>Elegí tu tipo <br />de cumple</h2>
             <article>
                 <div>
                     <h3>como reservar</h3>
-                    <p>Reservar es muy fácil y rápido, escribinos por WhatsApp</p>
+                    <p>Reservar es muy fácil y rápido, escribinos por whatsApp</p>
                     <p><span>1.</span>Definí la <b>cantidad</b> de chicos</p>
                     <p><span>2.</span>Elegí <b>la fecha y hora</b> del evento</p>
                     <p><span>3.</span>Seleccioná <b>Cumple Full</b> o <b>Smart</b></p>
@@ -174,7 +175,7 @@ export const CumpleaniosFifthSection = () => {
                                 </radialGradient>
                             </defs>
                         </svg>
-                        Solo juego en salas, Sin salón
+                        Solo juego en salas, sin salón
                     </p>
                     <p>
                         <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">

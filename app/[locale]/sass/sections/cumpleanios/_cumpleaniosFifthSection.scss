@@ -3,6 +3,11 @@
     display: flex;
     flex-direction: column;
     gap: 24px;
+    h2 {
+        text-align: center;
+        font-size: 64px;
+        margin-bottom: 40px;
+    }
     article {
         background: linear-gradient(180deg, #0084FA 0%, #0264BC 100%);
         padding: 64px 128px;

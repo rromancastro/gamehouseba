@@ -16,8 +16,8 @@ export const CumpleaniosFourthSection = () => {
                     <path d="M5 10C7.76142 10 10 7.76144 10 5.00001C10 2.23858 7.76142 0 5 0C2.23858 0 0 2.23858 0 5.00001C0 7.76144 2.23858 10 5 10Z" fill="url(#paint0_radial_491_5841)" />
                     <defs>
                         <radialGradient id="paint0_radial_491_5841" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(5 5) scale(5)">
-                            <stop stop-color="#C6EF4C" />
-                            <stop offset="1" stop-color="#00E1A6" />
+                            <stop stopColor="#C6EF4C" />
+                            <stop offset="1" stopColor="#00E1A6" />
                         </radialGradient>
                     </defs>
                 </svg>
@@ -26,8 +26,8 @@ export const CumpleaniosFourthSection = () => {
                     <path d="M5 10C7.76142 10 10 7.76144 10 5.00001C10 2.23858 7.76142 0 5 0C2.23858 0 0 2.23858 0 5.00001C0 7.76144 2.23858 10 5 10Z" fill="url(#paint0_radial_491_5841)" />
                     <defs>
                         <radialGradient id="paint0_radial_491_5841" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(5 5) scale(5)">
-                            <stop stop-color="#C6EF4C" />
-                            <stop offset="1" stop-color="#00E1A6" />
+                            <stop stopColor="#C6EF4C" />
+                            <stop offset="1" stopColor="#00E1A6" />
                         </radialGradient>
                     </defs>
                 </svg>
@@ -36,8 +36,8 @@ export const CumpleaniosFourthSection = () => {
                     <path d="M5 10C7.76142 10 10 7.76144 10 5.00001C10 2.23858 7.76142 0 5 0C2.23858 0 0 2.23858 0 5.00001C0 7.76144 2.23858 10 5 10Z" fill="url(#paint0_radial_491_5841)" />
                     <defs>
                         <radialGradient id="paint0_radial_491_5841" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(5 5) scale(5)">
-                            <stop stop-color="#C6EF4C" />
-                            <stop offset="1" stop-color="#00E1A6" />
+                            <stop stopColor="#C6EF4C" />
+                            <stop offset="1" stopColor="#00E1A6" />
                         </radialGradient>
                     </defs>
                 </svg>

@@ -11,25 +11,24 @@ export const RecoletaSixthSection = () => {
                     <p>
                         <span>DIRECCIÓN:</span>
                         Paraná 1022 <br />
-                        Cdad. Autónoma de Buenos Aires <br />
-                        C1018
+                        Entre Santa Fe y Marcelo T. <br />
+                        CABA (C1018)
                         <span>contacto:</span>
                         Teléfono: 011 15-6499-0581
                         <span>horarios:</span>
-                        lunes a jueves 16-23 hs <br />
-                        viernes 15-1:30 hs sábado11 -1:30hs <br />
-                        domingo 13:30–23hs <br />
+                        Lunes a jueves: 16:00 a 23:00 <br />
+                        Viernes: 15:00 a 01:30 <br />
+                        Sábados: 11:00 a 01:30 <br />
+                        Domingos: 13:30 a 23:00 <br />
                         <span>salas:</span>
-                        7 temáticas
+                        7 experiencias temáticas
                     </p>
                     <p>
-                        <b><IoIosStar />4.8 (3.200 google reviews)</b>
                         <span>estacionamiento:</span>
-                        Paraná 1022 <br />
-                        Cdad. Autónoma de Buenos Aires <br />
-                        C1018
+                        Marcelo T. de Alvear 1566 <br />
+                        A pocos metros de la sede <br />
                         <span>la ubicación:</span>
-                        Lorem ipsum dolor sit amet consectetur. Tortor in tempor nibh rhoncus elementum volutpat fermentum nibh. Varius fringilla diam sit dolor viverra. Gravida lacus mi ipsum orci.
+                        En el corazón de Recoleta, con fácil acceso y múltiples medios de transporte.
                     </p>
                 </div>
                 <Link href={'/'}>Ver salas</Link>

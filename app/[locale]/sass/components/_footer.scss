@@ -37,17 +37,9 @@
                         path {
                             color: #C6EF4C;
                         }
-
-                        &:nth-child(1) {
                             &:hover {
                                 color: #C6EF4C;
                             }
-                        }
-
-                        &:nth-child(2) {
-                            opacity: .5;
-                            cursor: default;
-                        }
                     }
                 }
             }

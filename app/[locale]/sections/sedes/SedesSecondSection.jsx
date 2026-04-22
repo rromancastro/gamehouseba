@@ -18,7 +18,7 @@ export const SedesSecondSection = () => {
                     <Image src="/sedes/card2.png" alt="Sede2" width={600} height={800} />
                 </div>
                 <h3>PRÓXI <br />MAME <br />NTE <span>NEW YORK EN BUENOS AIRES</span></h3>
-                <p>Ver salas<MdOutlineRemoveRedEye size={24} /></p>
+                <Link href={'/'} className="button-g">Ver salas<MdOutlineRemoveRedEye size={24} /></Link>
             </article>
         </div>
     </section>

@@ -13,7 +13,7 @@ export const EmpresasFourthSection = () => {
                         <p>JUEGO</p>
                         <ul>
                             <li>60 min de juego en salas en simultáneo</li>
-                            <li>Hasta 38 personas (6 experiencias en paralelo)</li>
+                            <li>Hasta 37 personas (6 experiencias en paralelo)</li>
                             <li>Equipos divididos en distintos turnos</li>
                             <li>Ranking final</li>
                             <li>Ideal para grupos que quieren ir directo a jugar</li>
@@ -32,7 +32,7 @@ export const EmpresasFourthSection = () => {
                         <p>JUEGO + SALON + PICOTEO</p>
                         <ul>
                             <li>Básico: 60 + 45 min · Picoteo</li>
-                            <li>Plus: 60 + 120 min · Pizza + bebidas</li>
+                            <li>Plus: 60 + 120 min · Pizza, picada o pernil</li>
                             <li>Premium: 60 + 150 min · Catering completo</li>
                             <li>15 a 50 personas</li>
                             <li>Espacio exclusivo</li>

@@ -90,6 +90,7 @@
         display: flex;
         height: auto;
         gap: 64px;
+        width: 1104px;
 
         h3 {
             font-size: 48px;
@@ -124,8 +125,7 @@
     #salaComponentSecondSectionCards {
         display: grid;
         grid-template-columns: 65% 35%;
-        width: 100%;
-        max-width: 1056px;
+        width: 1104px;
         align-items: center;
         gap: 24px;
 
@@ -147,6 +147,10 @@
                     color: #000;
                     font-size: 48px;
                     text-align: center;
+                }
+
+                ul {
+                    align-self: self-start;
                 }
 
                 li {

@@ -8,7 +8,7 @@ export const EmpresasSeventhSection = () => {
     const [carouselPosition, setCarouselPosition] = useState(4);
 
     return <section id="reviewsCarousel">
-        <h2>el publico <br /> habló</h2>
+        <h2>algunos <br /> comentarios</h2>
         <p>Miles de equipos ya lo jugaron y esta es su opinión.</p>
         <div 
             style={{transform: 
