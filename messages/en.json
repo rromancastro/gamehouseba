@@ -1,9 +1,76 @@
 {
     "navbar": {
-        "link1": "Locations",
-        "link2": "Companies",
-        "link3": "Birthday",
+        "link1": "Salas",
+        "link2": "Empresas",
+        "link3": "Cumpleaños",
         "link4": "Gift Card",
-        "button": "View appointments"
+        "button": "Ver turnos"
+    },
+    "home": {
+        "header": {
+            "subtitle": "Viví los 60 minutos más intensos de Buenos Aires.",
+            "button": "Ver turnos disponibles",
+            "p": "*Cupos limitados, reserva con tiempo."
+        },
+        "secondSection": {
+            "card1": "Reviews 5 estrellas",
+            "card2": "Sedes",
+            "card3": "Salas",
+            "card4": "Jugadores"
+        },
+        "thirdSection": {
+            "text1": "una ciudad",
+            "text4": "que todavía no conoces",
+            "text3": "próximamente",
+            "text2": "nueva york en Buenos aires"
+        },
+        "fourthSection": {
+            "title": "los turnos vuelan",
+            "subtitle": "Reservá antes de que se agoten.",
+            "card1title1": "Parana",
+            "card1title2": "Airlines",
+            "card1cantidad": "3 a 6",
+            "card1dificultad": "9/10",
+            "card2title1": "operación",
+            "card2title2": "medellin",
+            "card2cantidad": "2 a 6",
+            "card2dificultad": "7,5/10",
+            "card3title1": "El otro lado",
+            "card3title2": "",
+            "card3cantidad": "2 a 6",
+            "card3dificultad": "6/10",
+            "button": "Ver todas"
+        },
+        "fifthSection": {
+            "card1title1": "EL MEJOR",
+            "card1title2": "CUMPLE ES EL",
+            "card1title3": "QUE SE JUEGA",
+            "card1subtitle": "Menos celular, más acción y un festejo que no se olvida.",
+            "card1link": "Ver packs de cumpleaños",
+            "card1p": "*Consultar fecha disponible",
+            "card2title1": "NO ES",
+            "card2title2": "UN TEAM",
+            "card2title3": "BUILDING MÁS",
+            "card2subtitle": "Es una experiencia donde tu equipo se pone a prueba de verdad.",
+            "card2link": "Cotizar evento corporativo",
+            "card2p": "*Fechas corporativas se reservan con anticipación",
+            "card3title1": "Regalá una",
+            "card3title2": "Experiencia",
+            "card3subtitle": "Gift cards digitales listas para usar.",
+            "card3link": "Comprar gift card",
+            "card3p": "Ideal para regalos de último momento"
+        },
+        "sixthSection": {
+            "title1": "el publico",
+            "title2": "habló",
+            "subtitle": "Miles de equipos ya lo jugaron y esta es su opinión."
+        },
+        "seventhSection": {
+            "title": "turnos limitados. ¡Reserva el tuyo!"
+        },
+        "eighthSection": {
+            "title": "¿Preguntas?",
+            "subtitle": "¿Tienes dudas? ¿Preguntas?"
+        }
     }
 }

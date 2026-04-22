@@ -1,76 +1,673 @@
 {
-    "navbar": {
-        "link1": "Salas",
-        "link2": "Empresas",
-        "link3": "Cumpleaños",
-        "link4": "Gift Card",
-        "button": "Ver turnos"
+  "navbar": {
+    "link1": "Salas",
+    "link2": "Empresas",
+    "link3": "Cumpleaños",
+    "link4": "Gift Card",
+    "button": "Ver turnos"
+  },
+  "home": {
+    "header": {
+      "titleLine1": "LA DIVERSIÓN",
+      "titleLine2": "ESTÁ GARANTIZADA.",
+      "titleLine3": "ESCAPAR NO.",
+      "subtitle": "Viví los 60 minutos más intensos de Buenos Aires.",
+      "button": "Ver turnos disponibles",
+      "caption": "*Cupos limitados, reserva con tiempo."
     },
-    "home": {
-        "header": {
-            "subtitle": "Viví los 60 minutos más intensos de Buenos Aires.",
-            "button": "Ver turnos disponibles",
-            "p": "*Cupos limitados, reserva con tiempo."
+    "secondSection": {
+      "card1": "Reviews 5 estrellas",
+      "card2": "Sedes",
+      "card3": "Salas",
+      "card4": "Jugadores"
+    },
+    "thirdSection": {
+      "text1": "una nueva ciudad",
+      "text2": "que todavía no conoces",
+      "text3": "próximamente",
+      "text4": "nueva york en Buenos Aires"
+    },
+    "fourthSection": {
+      "title": "los turnos vuelan",
+      "subtitle": "Reservá antes de que se agoten.",
+      "button": "Ver todas",
+      "viewRoom": "Ver sala",
+      "capacity": "Hasta 8",
+      "duration": "60 min",
+      "difficultyLabel": "Dificultad",
+      "cards": {
+        "card1": {
+          "titleLine1": "PARANA",
+          "titleLine2": "airlines",
+          "difficulty": "8/10"
         },
-        "secondSection": {
-            "card1": "Reviews 5 estrellas",
-            "card2": "Sedes",
-            "card3": "Salas",
-            "card4": "Jugadores"
+        "card2": {
+          "titleLine1": "EL NARCO",
+          "titleLine2": "MÁS BUSCADO",
+          "difficulty": "8/10"
         },
-        "thirdSection": {
-            "text1": "una ciudad",
-            "text4": "que todavía no conoces",
-            "text3": "próximamente",
-            "text2": "nueva york en Buenos aires"
-        },
-        "fourthSection": {
-            "title": "los turnos vuelan",
-            "subtitle": "Reservá antes de que se agoten.",
-            "card1title1": "Parana",
-            "card1title2": "Airlines",
-            "card1cantidad": "3 a 6",
-            "card1dificultad": "9/10",
-            "card2title1": "operación",
-            "card2title2": "medellin",
-            "card2cantidad": "2 a 6",
-            "card2dificultad": "7,5/10",
-            "card3title1": "El otro lado",
-            "card3title2": "",
-            "card3cantidad": "2 a 6",
-            "card3dificultad": "6/10",
-            "button": "Ver todas"
-        },
-        "fifthSection": {
-            "card1title1": "EL MEJOR",
-            "card1title2": "CUMPLE ES EL",
-            "card1title3": "QUE SE JUEGA",
-            "card1subtitle": "Menos celular, más acción y un festejo que no se olvida.",
-            "card1link": "Ver packs de cumpleaños",
-            "card1p": "*Consultar fecha disponible",
-            "card2title1": "NO ES",
-            "card2title2": "UN TEAM",
-            "card2title3": "BUILDING MÁS",
-            "card2subtitle": "Es una experiencia donde tu equipo se pone a prueba de verdad.",
-            "card2link": "Cotizar evento corporativo",
-            "card2p": "*Fechas corporativas se reservan con anticipación",
-            "card3title1": "Regalá una",
-            "card3title2": "Experiencia",
-            "card3subtitle": "Gift cards digitales listas para usar.",
-            "card3link": "Comprar gift card",
-            "card3p": "Ideal para regalos de último momento"
-        },
-        "sixthSection": {
-            "title1": "el publico",
-            "title2": "habló",
-            "subtitle": "Miles de equipos ya lo jugaron y esta es su opinión."
-        },
-        "seventhSection": {
-            "title": "turnos limitados. ¡Reserva el tuyo!"
-        },
-        "eighthSection": {
-            "title": "¿Preguntas?",
-            "subtitle": "¿Tienes dudas? ¿Preguntas?"
+        "card3": {
+          "titleLine1": "EL NARCO",
+          "titleLine2": "MÁS BUSCADO",
+          "difficulty": "8/10"
         }
+      }
+    },
+    "fifthSection": {
+      "card1": {
+        "titleLine1": "EL MEJOR",
+        "titleLine2": "CUMPLE ES EL",
+        "titleLine3": "QUE SE JUEGA",
+        "subtitle": "Menos celular, más acción y un festejo que no se olvida.",
+        "link": "Ver packs de cumpleaños",
+        "caption": "*Consultar fecha disponible"
+      },
+      "card2": {
+        "titleLine1": "NO ES",
+        "titleLine2": "UN TEAM",
+        "titleLine3": "BUILDING MÁS",
+        "subtitle": "Es una experiencia donde tu equipo se pone a prueba de verdad.",
+        "link": "Cotizar evento corporativo",
+        "caption": "*Fechas corporativas se reservan con anticipación"
+      },
+      "card3": {
+        "titleLine1": "REGALÁ UNA",
+        "titleLine2": "EXPERIENCIA",
+        "subtitle": "Gift cards digitales listas para usar.",
+        "link": "Comprar gift card",
+        "caption": "Ideal para regalos de último momento"
+      }
+    },
+    "sixthSection": {
+      "titleLine1": "el publico",
+      "titleLine2": "habló",
+      "subtitle": "Miles de equipos ya lo jugaron y esta es su opinión."
+    },
+    "seventhSection": {
+      "title": "turnos limitados. ¡Reserva el tuyo!"
+    },
+    "eighthSection": {
+      "title": "¿PREGUNTAS?",
+      "subtitle": "Te dejamos algunas preguntas frecuentes y sus respuestas.",
+      "faqs": {
+        "faq1": "¿Hace falta experiencia?",
+        "faq2": "¿Se puede salir antes?",
+        "faq3": "¿Edad mínima?",
+        "faq4": "¿Qué pasa si llegamos tarde?",
+        "faq5": "¿Cuál es el precio?",
+        "faq6": "¿Tenés otra duda?"
+      },
+      "button": "Contactanos"
     }
+  },
+  "cumpleanios": {
+    "header": {
+      "titleLine1": "cumpleaños",
+      "titleLine2": "en game house",
+      "subtitle": "Escape rooms inmersivos + salón exclusivo + gastronomía",
+      "button": "Reservá tu fecha"
+    },
+    "secondSection": {
+      "titleLine1": "dinámica",
+      "titleLine2": "del evento",
+      "steps": {
+        "step1": {
+          "title": "1. bienvenida",
+          "description": "Los chicos llegan, reciben su equipamiento y se forman los equipos de 6-8 jugadores."
+        },
+        "step2": {
+          "title": "2. ¡a jugar!",
+          "description": "60 minutos de sala de escape. Deben resolver enigmas y escapar antes de que el tiempo se acabe."
+        },
+        "step3": {
+          "title": "3. festejo",
+          "description": "60 minutos en el salón exclusivo con metegol, juegos de mesa y espacio al aire libre."
+        },
+        "step4": {
+          "title": "4. gran final",
+          "description": "El cumpleañero sopla las velas y recibe su regalo sorpresa. ¡Momento único!"
+        }
+      }
+    },
+    "thirdSection": {
+      "note": "El cronograma puede variar en función al horario que reserven",
+      "features": {
+        "feature1": "Tarjeta de invitación digital",
+        "feature2": "Salón + espacio al aire libre",
+        "feature3": "Personal de servicio incluido",
+        "feature4": "Regalo al cumpleañero"
+      }
+    },
+    "fourthSection": {
+      "titleLine1": "¿Qué es esta",
+      "titleLine2": "experiencia?",
+      "description1": "Durante 60 minutos vas a formar parte de una misión inmersiva donde vos y tu equipo serán los protagonistas.",
+      "description2": "¿La misión? Resolver los enigmas a tiempo.",
+      "listTitle": "Dinámica del juego",
+      "items": {
+        "item1": "Contamos con 6 salas de escape diferentes.",
+        "item2": "Los jugadores se dividen en equipos de 5, 6 u 8 personas.",
+        "item3": "Cada grupo juega una temática distinta a la misma vez.",
+        "item4": "Eso sí: ¡no se puede usar el celular!"
+      },
+      "button": "Escribinos por WhatsApp"
+    },
+    "fifthSection": {
+      "titleLine1": "Elegí tu tipo",
+      "titleLine2": "de cumple",
+      "reservationCard": {
+        "title": "como reservar",
+        "subtitle": "Reservar es muy fácil y rápido, escribinos por WhatsApp",
+        "step1": "Definí la cantidad de chicos",
+        "step2": "Elegí la fecha y hora del evento",
+        "step3": "Seleccioná Cumple Full o Smart",
+        "step4": "Abonás el 50% para confirmar",
+        "pdfNote": "Descargá el PDF para ver más",
+        "pdfButton": "Descargar PDF"
+      },
+      "plans": {
+        "full": {
+          "titleLine1": "CUMPLE",
+          "titleLine2": "Full",
+          "subtitle": "EL MÁS ELEGIDO",
+          "feature1": "Juego + salón exclusivo",
+          "feature2": "Comida incluida",
+          "feature3": "Para cumpleaños completos, sin preocuparte por nada",
+          "button": "Quiero este cumple"
+        },
+        "smart": {
+          "titleLine1": "CUMPLE",
+          "titleLine2": "smart",
+          "subtitle": "Mismo cumple, a tu manera",
+          "feature1": "Juego + salón exclusivo",
+          "feature2": "Vos traes tu comida",
+          "feature3": "Todo el cumple, pero con tu organización",
+          "button": "Quiero este cumple"
+        },
+        "play": {
+          "titleLine1": "CUMPLE",
+          "titleLine2": "play",
+          "subtitle": "Rápido, directo y divertido",
+          "feature1": "Solo juego en salas, sin salón",
+          "feature2": "Ideal para grupos chicos",
+          "feature3": "Venís, jugás y listo",
+          "button": "Quiero este cumple"
+        }
+      }
+    },
+    "sixthSection": {
+      "titleLine1": "hechá",
+      "titleLine2": "un vistazo"
+    },
+    "seventhSection": {
+      "titleLine1": "LAS SALAS MAS",
+      "titleLine2": "elegidas",
+      "button": "Ver todas",
+      "viewRoom": "Ver sala",
+      "capacity": "Hasta 8",
+      "duration": "60 min",
+      "difficultyLabel": "Dificultad",
+      "cards": {
+        "card1": {
+          "titleLine1": "PARANA",
+          "titleLine2": "airlines",
+          "difficulty": "8/10"
+        },
+        "card2": {
+          "titleLine1": "EL NARCO",
+          "titleLine2": "MÁS BUSCADO",
+          "difficulty": "8/10"
+        },
+        "card3": {
+          "titleLine1": "EL NARCO",
+          "titleLine2": "MÁS BUSCADO",
+          "difficulty": "8/10"
+        }
+      }
+    },
+    "eighthSection": {
+      "titleLine1": "algunos",
+      "titleLine2": "comentarios",
+      "subtitle": "Miles de equipos ya lo jugaron y esta es su opinión."
+    }
+  },
+  "empresas": {
+    "header": {
+      "titleLine1": "Organizá tu evento",
+      "titleLine2": "con nosotros",
+      "subtitle": "Nada mejor para fortalecer a tu equipo que encerrarlos en una sala de escape.",
+      "button": "Contactános por whatsapp"
+    },
+    "secondSection": {
+      "titleLine1": "ya organizamos eventos",
+      "titleLine2": "para más de 1000 empresas",
+      "cards": {
+        "card1": "espacio exclusivo",
+        "card2": "atención personalizada",
+        "card3": "producto premium",
+        "card4": "respondemos en el día"
+      }
+    },
+    "thirdSection": {
+      "titleLine1": "Confiaron",
+      "titleLine2": "en nosotros"
+    },
+    "fourthSection": {
+      "titleLine1": "una propuesta",
+      "titleLine2": "para cada necesidad",
+      "consultButton": "Consultar",
+      "moreButton": "Ver más",
+      "cards": {
+        "card1": {
+          "title": "misión equipo",
+          "subtitle": "Competencia real que revela cómo funciona tu equipo",
+          "label": "JUEGO",
+          "items": [
+            "60 min de juego en salas en simultáneo",
+            "Hasta 37 personas (6 experiencias en paralelo)",
+            "Equipos divididos en distintos turnos",
+            "Ranking final",
+            "Ideal para grupos que quieren ir directo a jugar",
+            "No incluye uso de salón exclusivo",
+            "Para grupos chicos se puede gestionar online"
+          ]
+        },
+        "card2": {
+          "title": "experiencia total",
+          "subtitle": "Un evento distinto que tu equipo realmente disfruta",
+          "label": "JUEGO + SALON + PICOTEO",
+          "items": [
+            "Básico: 60 + 45 min · Picoteo",
+            "Plus: 60 + 120 min · Pizza, picada o pernil",
+            "Premium: 60 + 150 min · Catering completo",
+            "15 a 50 personas",
+            "Espacio exclusivo"
+          ]
+        },
+        "card3": {
+          "title": "JORNADA GH",
+          "subtitle": "Trabajá como siempre. Terminá como nunca",
+          "label": "JUEGO + SALON + PICOTEO",
+          "items": [
+            "Uso del salón como espacio de trabajo",
+            "Proyector + dinámica de reunión",
+            "Experiencia de juego incluida",
+            "Ideal para offsites, planning o equipos creativos",
+            "Combina productividad + team building",
+            "Se puede sumar catering o coffee break"
+          ]
+        },
+        "card4": {
+          "title": "assessment center",
+          "subtitle": "No te quedes con el CV. Mirá cómo actúan de verdad",
+          "items": [
+            "Juego en situaciones reales",
+            "Observación del equipo en acción",
+            "Devolución con insights clave",
+            "Liderazgo",
+            "Comunicación",
+            "Toma de decisiones",
+            "Ideal para selección y desarrollo de equipos"
+          ]
+        },
+        "card5": {
+          "title": "game house a domicilio",
+          "subtitle": "Llevamos la experiencia a tu empresa o evento",
+          "items": [
+            "Instalamos el juego en tu espacio",
+            "Dinámica adaptada al equipo",
+            "Experiencia lista para jugar",
+            "Ideal para oficinas, eventos o activaciones",
+            "No requiere traslado del equipo"
+          ]
+        },
+        "card6": {
+          "title": "experiencia a medida",
+          "subtitle": "Diseñamos algo único para tu equipo",
+          "items": [
+            "Adaptamos la experiencia a tu objetivo",
+            "Posibilidad de reservar todo el espacio",
+            "Eventos corporativos",
+            "Lanzamientos de producto/marca",
+            "Integraciones",
+            "Experiencias temáticas"
+          ]
+        }
+      }
+    },
+    "fifthSection": {
+      "title": "ASÍ de fácil",
+      "step1": "Llegan y los organizamos en equipos",
+      "step2": "Cada grupo juega una sala distinta (60 min en simultáneo)",
+      "step3": "Después, espacio para comer y relajarse",
+      "step4": "Elegís cuánto tiempo quedarte: de 45 min a 2,5 hs",
+      "pdfNote": "Descargá el PDF para ver más",
+      "pdfButton": "Descargar PDF"
+    },
+    "sixthSection": {
+      "titleLine1": "hechá",
+      "titleLine2": "un vistazo"
+    },
+    "seventhSection": {
+      "titleLine1": "algunos",
+      "titleLine2": "comentarios",
+      "subtitle": "Miles de equipos ya lo jugaron y esta es su opinión."
+    },
+    "eighthSection": {
+      "titleLine1": "¿sos agencia?",
+      "titleLine2": "elevá tus eventos",
+      "titleLine3": "con experiencias",
+      "titleLine4": "inmersivas que",
+      "titleLine5": "impactan.",
+      "description": "Sumá Game House a tus propuestas y ofrecé algo que realmente se recuerde.",
+      "button": "Coordinemos tu próximo evento",
+      "caption": "Nos encargamos de todo para que tu propuesta destaque."
+    }
+  },
+  "sedes": {
+    "header": {
+      "titleLine1": "la experiencia que",
+      "titleLine2": "todos quieren vivir",
+      "titleLine3": "en BUENOS AIRES",
+      "subtitle": "Y después volver a jugar.",
+      "button": "Ver turnos disponibles"
+    },
+    "secondSection": {
+      "title": "ELEGÍ TU SEDE MÁS CERCANA",
+      "button": "Ver salas",
+      "cards": {
+        "card1": {
+          "title": "SEDE RECOLETA"
+        },
+        "card2": {
+          "titleLine1": "PRÓXIMAMENTE",
+          "titleLine2": "NEW YORK EN BUENOS AIRES"
+        }
+      }
+    }
+  },
+  "recoleta": {
+    "header": {
+      "rating": "4.8 (+3.200 google reviews)",
+      "title": "RECOLETA",
+      "subtitleLine1": "nuestra sede",
+      "subtitleLine2": "original.",
+      "description": "Las mejores salas de Buenos Aires",
+      "button": "Ver turnos disponibles"
+    },
+    "fourthSection": {
+      "title": "Como reservar",
+      "step1": "Elegí sede y sala",
+      "step2": "Seleccioná fecha y horario",
+      "step3": "Indicá jugadores",
+      "step4": "Confirmá sin seña (pagás en el local)",
+      "step5": "Recibís info por mail + WhatsApp previo",
+      "step6": "Venís y jugás",
+      "button": "Ver turnos disponibles",
+      "caption": "Reservás en 1 minuto"
+    },
+    "fifthSection": {
+      "titleLine1": "cada sala",
+      "titleLine2": "un desafío",
+      "viewRoom": "Ver sala",
+      "capacity": "Hasta 8",
+      "duration": "60 min",
+      "difficultyLabel": "Dificultad",
+      "cards": {
+        "card1": {
+          "titleLine1": "operación",
+          "titleLine2": "medellín",
+          "difficulty": "8/10"
+        },
+        "card2": {
+          "titleLine1": "operación",
+          "titleLine2": "medellín",
+          "difficulty": "8/10"
+        }
+      }
+    },
+    "sixthSection": {
+      "titleLine1": "en esta sede",
+      "titleLine2": "planificá tu visita",
+      "venueTitle": "SEDE RECOLETA",
+      "labels": {
+        "address": "DIRECCIÓN:",
+        "contact": "contacto:",
+        "hours": "horarios:",
+        "rooms": "salas:",
+        "parking": "estacionamiento:",
+        "location": "la ubicación:"
+      },
+      "addressLines": [
+        "Paraná 1022",
+        "Entre Santa Fe y Marcelo T.",
+        "CABA (C1018)"
+      ],
+      "contact": "Teléfono: 011 15-6499-0581",
+      "hours": [
+        "Lunes a jueves: 16:00 a 23:00",
+        "Viernes: 15:00 a 01:30",
+        "Sábados: 11:00 a 01:30",
+        "Domingos: 13:30 a 23:00"
+      ],
+      "rooms": "7 experiencias temáticas",
+      "parkingLines": [
+        "Marcelo T. de Alvear 1566",
+        "A pocos metros de la sede"
+      ],
+      "locationDescription": "En el corazón de Recoleta, con fácil acceso y múltiples medios de transporte.",
+      "viewRoomsButton": "Ver salas",
+      "howToGetButton": "Cómo llegar"
+    }
+  },
+  "newYork": {
+    "header": {
+      "title": "Nueva YORK",
+      "subtitleLine1": "llegó a",
+      "subtitleLine2": "palermo.",
+      "description": "No es un juego, es una ciudad",
+      "button": "Ver turnos disponibles"
+    },
+    "fourthSection": {
+      "title": "Como reservar",
+      "step1": "Elegí sede y sala",
+      "step2": "Seleccioná fecha y horario",
+      "step3": "Indicá jugadores",
+      "step4": "Confirmá sin seña (pagás en el local)",
+      "step5": "Recibís info por mail + WhatsApp previo",
+      "step6": "Venís y jugás",
+      "button": "Ver turnos disponibles",
+      "caption": "Reservás en 1 minuto"
+    },
+    "fifthSection": {
+      "titleLine1": "cada sala",
+      "titleLine2": "un desafío",
+      "viewRoom": "Ver sala",
+      "capacity": "Hasta 8",
+      "duration": "60 min",
+      "difficultyLabel": "Dificultad",
+      "cards": {
+        "card1": {
+          "titleLine1": "operación",
+          "titleLine2": "medellín",
+          "difficulty": "8/10"
+        },
+        "card2": {
+          "titleLine1": "operación",
+          "titleLine2": "medellín",
+          "difficulty": "8/10"
+        }
+      }
+    },
+    "sixthSection": {
+      "titleLine1": "en esta sede",
+      "titleLine2": "planificá tu visita",
+      "venueTitle": "SEDE palermo",
+      "labels": {
+        "address": "DIRECCIÓN:",
+        "contact": "contacto:",
+        "hours": "horarios:",
+        "rooms": "salas:",
+        "parking": "estacionamiento:",
+        "location": "la ubicación:"
+      },
+      "addressLines": [
+        "Av. Santa Fe 4569.",
+        "Esquina Godoy Cruz.",
+        "CABA (C1018)"
+      ],
+      "contact": "Teléfono: 011 2463-516",
+      "hours": [
+        "Lunes a jueves: 16:00 a 23:00",
+        "Viernes: 15:00 a 01:30",
+        "Sábados: 11:00 a 01:30",
+        "Domingos: 13:30 a 23:00"
+      ],
+      "rooms": "1 experiencia temática",
+      "parkingLines": [
+        "Godoy Cruz 2747, C1425",
+        "Godoy Cruz 2750, C1425"
+      ],
+      "locationDescription": "En Palermo, zona pacifico con acceso a todos los medios de transporte:",
+      "transport": [
+        "Subte D (Palermo)",
+        "Tren San Martín (Palermo)",
+        "Más de 20 líneas de colectivo",
+        "Dársena para ascenso y descenso en la puerta"
+      ],
+      "viewRoomsButton": "Ver salas",
+      "howToGetButton": "Cómo llegar"
+    }
+  },
+  "giftCard": {
+    "header": {
+      "titleLine1": "una gift card",
+      "titleLine2": "para cuando quieras",
+      "subtitle": "Regalá una experiencia inolvidable, usala cuando quieras."
+    },
+    "component": {
+      "error": {
+        "message": "Los datos solicitados son necesarios para poder generar un gift card. Por favor rellene todos los campos obligatorios.",
+        "button": "Aceptar"
+      },
+      "step1": {
+        "title": "pedí tu gift card",
+        "subtitle": "El monto seleccionado corresponde a la cantidad de jugadores que indica debajo.",
+        "recipientTitle": "Datos del destinatario",
+        "deliveryDatePlaceholder": "Fecha de entrega",
+        "buyButton": "Comprar gift card",
+        "fields": {
+          "recipientName": "Nombre del destinatario",
+          "recipientEmail": "Email del destinatario"
+        }
+      },
+      "step2": {
+        "title": "Página de pago",
+        "paymentLabel": "Pago",
+        "paymentMethod": "Mercado pago",
+        "paymentDescription": "Despúes de realizar el pedido, se te redireccionará a MercadoPago para completar el pago.",
+        "clientDataTitle": "Datos del cliente",
+        "payButton": "Realizar pedido y pagar",
+        "summaryTitle": "Resumen del pedido",
+        "productTitle": "gift card",
+        "recipientLabel": "Destinatario:",
+        "recipientEmailLabel": "Email del destinatario:",
+        "subtotal": "Subtotal:",
+        "total": "Total",
+        "fields": {
+          "name": "Nombre",
+          "lastName": "Apellido",
+          "email": "Email",
+          "phone": "Teléfono (Solo numeros, sin -, +, ni espacios)",
+          "address": "Dirección"
+        }
+      },
+      "step3": {
+        "titleLine1": "FELICITACIONES",
+        "titleLine2": "compraste una",
+        "titleLine3": "gift card",
+        "button": "Volver al inicio"
+      },
+      "requiredField": "*Campo obligatorio"
+    }
+  },
+  "shared": {
+    "reviewsCarousel": {
+      "titleLine1": "el publico",
+      "titleLine2": "habló",
+      "subtitle": "Miles de equipos ya lo jugaron y esta es su opinión.",
+      "review": {
+        "name": "Andrea Utard",
+        "meta": "Local Guide - 37 opiniones - 57 fotos",
+        "text": "Festejamos el cumple de nuestra hija (11 años) y todos la pasaron súper bien! Optamos por la versión Smart (nosotros llevamos la comida fría y bebida) y tanto la coordinación previa con Vicky como el durante, impecable!"
+      }
+    },
+    "footer": {
+      "locationTitle": "DONDE ESTAMOS",
+      "locationSubtitle": "Selecciona el lugar para ver la ubicación.",
+      "locations": {
+        "recoleta": "Recoleta",
+        "palermo": "Palermo"
+      },
+      "socialTitle": "REDES",
+      "contactTitle": "CONTACTO",
+      "email": "hola@gamehousba.com",
+      "phone": "+54 9 11 6499-0581",
+      "button": "Tengo una consulta",
+      "copyright": "2026 GAME HOUSE SA ©",
+      "privacy": "Política de Privacidad"
+    },
+    "footerMini": {
+      "locationTitle": "DONDE ESTAMOS",
+      "locations": {
+        "recoleta": "Recoleta",
+        "palermo": "Palermo"
+      },
+      "contactTitle": "CONTACTO",
+      "button": "Tengo una consulta",
+      "copyright": "2026 GAME HOUSE SA ©",
+      "privacy": "Política de Privacidad"
+    },
+    "salaComponent": {
+      "header": {
+        "titleLine1": "OPERACIÓN",
+        "titleLine2": "MEDELLÍN",
+        "capacity": "Hasta 8",
+        "duration": "60 min",
+        "difficultyLabel": "Dificultad",
+        "difficultyValue": "8/10"
+      },
+      "secondSection": {
+        "titleLine1": "¿Podrás contra",
+        "titleLine2": "el cartel?",
+        "description1": "La DEA tiene información clave.",
+        "description2": "Un cartel sigue operativo y el objetivo fue localizado.",
+        "description3": "Infiltrense, sigan las pistas y desmantelen la red criminal mas grande de la historia.",
+        "highlight": "Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.",
+        "playersTitle": "JUGADORES",
+        "players": [
+          "De 2 a 6 personas",
+          "Desde 11 años",
+          "Ideal para amigos, parejas, cumpleaños y empresas",
+          "No se necesita experiencia previa"
+        ],
+        "difficultyTitle": "Dificultad: intermedia",
+        "difficultyDescription": "La que dudás en elegir... y termina siendo tu favorita."
+      },
+      "thirdSection": {
+        "titleLine1": "LAS FOTOS NO ALCANZAN.",
+        "titleLine2": "Tenés que vivirlo."
+      },
+      "gallery": {
+        "description": "Fuiste elegido para desmantelar el cartel del narco mas buscado, y deberías llevar a cabo un operativo de alto riesgo antes que sea demasiado tarde."
+      },
+      "lastSection": {
+        "titleLine1": "ESTO ES SOLO UNA",
+        "titleLine2": "parte. reservá y viví",
+        "titleLine3": "la experiencia",
+        "subtitle": "Si lo dejás para después, te quedás sin turno.",
+        "button": "Ver turnos disponibles"
+      }
+    }
+  }
 }
