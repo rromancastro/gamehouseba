@@ -100,17 +100,18 @@ export const HomeHeader = () => {
     return <section id="homeHeader" ref={sectionRef}>
         <div className="homeHeader__sticky">
             <div className="homeHeader__scene">
-                <h1>
-                    LA DIVERSIÓN<br />
-                    ESTÁ GARANTIZADA. <br />
-                    ESCAPAR NO.
-                </h1>
 
                 <div className="homeHeader__content" ref={contentRef}>
                     <Image id="homeHeaderImg" src="/home/headerText.png" alt="header" width={2000} height={2000} quality={100} priority />
 
+                <h1>
+                    LA DIVERSIÓN<br />
+                     ESTÁ 
+                    <br /> GARANTIZADA. <br />
+                    ESCAPAR NO.
+                </h1>
                     <div className="homeHeader__copy">
-                        <p>Viví los 60 minutos <br /> más intensos de <br /> Buenos Aires.</p>
+                        <p>Viví los 60 minutos más intensos de Buenos Aires.</p>
                         <Link className="button-g" href={"/"}>Ver turnos disponibles</Link>
                         <p>*Cupos limitados, reserva con tiempo.</p>
                     </div>

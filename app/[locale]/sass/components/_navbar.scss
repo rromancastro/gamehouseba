@@ -12,6 +12,20 @@ nav {
     justify-self: center;
     top: 40px;
 
+    #whatsapp {
+        position: fixed;
+        bottom: 48px;
+        right: 0px;
+        border-radius: 50px 0 0 50px;
+        padding: 16px;
+        padding-right: 64px;
+        background-color: #00E1A6;
+        svg {
+            width: 40px;
+            height: 41px;
+        }
+    }
+
     div {
         display: flex;
         gap: 64px;

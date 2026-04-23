@@ -17,6 +17,7 @@
             color: #0A001A;
             transition: .5s ease-in-out;
         }
+
         p {
             color: #0A001A;
             font-size: 36px;
@@ -80,4 +81,57 @@
     width: 200px;
     background-color: #00E1A6;
     transition: 1s ease-in-out;
+}
+
+@media (max-width: 1252px) {
+    #homeSecondSection {
+        padding: 64px 16px;
+        flex-direction: column;
+        gap: 16px;
+
+        article {
+            h3 {
+                font-size: 42px;
+            }
+
+            p {
+                font-size: 16px;
+            }
+        }
+
+        div {
+            gap: 16px;
+            max-width: 358px;
+            justify-content: center;
+            align-items: center;
+        }
+    }
+
+    #homeSecondSectionCard1 {
+        height: 148px;
+        width: 358px;
+        padding: 50px;
+    }
+
+    #homeSecondSectionCard2 {
+        height: 120px;
+        order: 2;
+    }
+
+    #homeSecondSectionCard3 {
+        height: 120px;
+        order: 1;
+        width: 120px;
+    }
+
+    #homeSecondSectionCard4 {
+        height: 120px;
+        order: 4;
+        width: 120px;
+    }
+
+    #homeSecondSectionCard5 {
+        height: 120px;
+        order: 3;
+    }
 }
