@@ -30,14 +30,18 @@
     height: 214px;
     width: auto;
     will-change: transform;
+
     .reviewsCarouselCardWrapper {
         flex: 0 0 auto;
     }
+
     .sixthSectionCard {
         transition: .5s ease-in-out;
+
         .sixthSectionCardInfo {
             flex-wrap: nowrap;
         }
+
         .sixthSectionCardOpinion {
             width: 240px;
         }
@@ -47,11 +51,36 @@
 #carouselController {
     display: flex;
     gap: 6px;
+
     svg {
         font-size: 16px;
         cursor: pointer;
+
         path {
             fill: #fff;
         }
     }
+}
+
+@media (max-width: 1252px) {
+    #reviewsCarousel {
+        padding: 32px 0;
+        gap: 24px;
+        h2 {
+            font-size: 36px;
+        }
+        p {
+            font-size: 14px;
+        }
+    }
+    #reviewsCarouselCardsContainer {
+        padding: 16px 0;
+    }
+
+    #carouselController {
+        svg {
+            font-size: 20px;
+        }
+    }
+
 }

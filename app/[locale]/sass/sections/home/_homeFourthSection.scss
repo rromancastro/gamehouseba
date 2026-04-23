@@ -37,6 +37,7 @@
                 height: 100%;
                 width: auto;
             }
+
             img {
                 border-radius: 24px;
                 width: 100%;
@@ -78,6 +79,7 @@
                         svg {
                             position: relative;
                             z-index: 1;
+                            font-size: 24px;
                         }
                     }
                 }
@@ -122,4 +124,77 @@
     width: 200px;
     font-size: 20px;
     margin-top: 32px;
+}
+
+@media (max-width: 1252px) {
+    #homeFourthSection {
+        padding: 32px 16px;
+        gap: 16px;
+
+        h2 {
+            text-align: center;
+            font-size: 36px;
+            width: 270px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        p {
+            font-size: 14px;
+        }
+
+
+        div {
+            height: 100%;
+            width: 100%;
+
+            article {
+                max-width: 310px;
+                width: 310px;
+                padding: 16px;
+                height: 100%;
+                gap: 16px;
+
+                div {
+                    gap: 16px;
+                    h3 {
+                        font-size: 24px;
+                    }
+                    p {
+                        gap: 8px;
+                        span {
+                            padding: 4px 8px;
+                            gap: 6px;
+                            font-size: 11px;
+
+                            svg {
+                                font-size: 16px;
+                            }
+                            &:last-child {
+                                width: 100%;
+                            }
+                        }
+                    }
+
+                    a {
+                        font-size: 16px;
+                        height: 40px;
+                    }
+                }
+
+            }
+        }
+
+    }
+    #homeFourthSection>div {
+        overflow: scroll;
+        width: 100%;
+    }
+
+
+    #homeFourthSection>a {
+        height: 40px;
+        font-size: 16px;
+    }
+
 }

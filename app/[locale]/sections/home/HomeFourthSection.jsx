@@ -17,8 +17,8 @@ export const HomeFourthSection = () => {
                 <div>
                     <h3>PARANA <br /> airlines</h3>
                     <p>
-                        <span>Hasta 8 <FaUsers size={24}/></span>
-                        <span>60 min <TbClock size={24}/></span>
+                        <span>Hasta 8 <FaUsers /></span>
+                        <span>60 min <TbClock /></span>
                         <span>Dificultad <b>8/10</b></span>
                     </p>
                     <Link href={'/'}>Ver sala</Link>
@@ -30,8 +30,8 @@ export const HomeFourthSection = () => {
                 <div>
                     <h3>EL NARCO <br /> MÁS BUSCADO</h3>
                     <p>
-                        <span>Hasta 8 <FaUsers size={24}/></span>
-                        <span>60 min <TbClock size={24}/></span>
+                        <span>Hasta 8 <FaUsers /></span>
+                        <span>60 min <TbClock /></span>
                         <span>Dificultad <b>8/10</b></span>
                     </p>
                     <Link href={'/'}>Ver sala</Link>
@@ -43,8 +43,8 @@ export const HomeFourthSection = () => {
                 <div>
                     <h3>EL NARCO <br /> MÁS BUSCADO</h3>
                     <p>
-                        <span>Hasta 8 <FaUsers size={24}/></span>
-                        <span>60 min <TbClock size={24}/></span>
+                        <span>Hasta 8 <FaUsers /></span>
+                        <span>60 min <TbClock /></span>
                         <span>Dificultad <b>8/10</b></span>
                     </p>
                     <Link href={'/'}>Ver sala</Link>

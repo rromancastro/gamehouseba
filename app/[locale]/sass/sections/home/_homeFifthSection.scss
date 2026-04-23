@@ -71,3 +71,35 @@
         }
     }
 }
+
+@media (max-width: 1252px) {
+    #homeFifthSection {
+        padding: 32px 16px;
+
+        article {
+            height: 55vh;
+            padding: 0 64px;
+            top: 20vh;
+
+            div {
+                gap: 16px;
+
+                h3 {
+                    font-size: 36px;
+                }
+
+                p {
+                    font-size: 14px;
+                    &:last-child {
+                        font-size: 12px;
+                    }
+                }
+
+                a {
+                    font-size: 16px;
+                }
+            }
+        }
+    }
+
+}

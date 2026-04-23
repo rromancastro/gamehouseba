@@ -48,15 +48,19 @@
 
 @media (max-width: 1252px) {
     #homeThirdSection {
-        padding: 64px 16px;
+        padding: 32px 16px;
 
         div {
             padding: 120px 16px;
             width: 100%;
+            gap: 8px;
         }
 
         h3 {
             font-size: 24px;
+            &:nth-child(3) {
+                transform: translateY(8px);
+            }
             &:last-child {
                 width: 316px;
                 text-align: center;

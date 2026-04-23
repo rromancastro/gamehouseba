@@ -2,8 +2,14 @@
 import { Star } from "../../components"
 import Link from "next/link"
 import { useEffect, useState } from "react";
+import { useIsMobile } from "../../helpers/useIsMobile";
+import { IoIosArrowDown } from "react-icons/io";
 
 export const HomeEigthSection = () => {
+
+    const [dropdown, setDropdown] = useState(0);
+
+    const isMobile = useIsMobile(1252);
 
     const [animStep, setAnimStep] = useState(1);
     useEffect(() => {
@@ -32,36 +38,36 @@ export const HomeEigthSection = () => {
             <p>Te dejamos algunas <b>preguntas frecuentes</b> y sus <b>respuestas.</b></p>
 
             <article>
-                <p>¿Hace falta experiencia?</p>
+                <p>¿Hace falta experiencia? <IoIosArrowDown color="#C6EF4C"/></p>
                 <p>
                     No. No necesitás experiencia previa. <br /> Solo ganas de jugar, pensar y trabajar en equipo.
                 </p>
             </article>
             <article>
-                <p>¿Se puede salir antes?</p>
+                <p>¿Se puede salir antes? <IoIosArrowDown color="#C6EF4C"/></p>
                 <p>
                     Sí. Podés salir en cualquier momento si lo necesitás. <br />Igual, la mayoría quiere quedarse hasta el final.
                 </p>
             </article>
             <article>
-                <p>¿Edad mínima?</p>
+                <p>¿Edad mínima? <IoIosArrowDown color="#C6EF4C"/></p>
                 <p>
                     Recomendamos a partir de los 9 años. <br />Los menores deben venir acompañados por un adulto.
                 </p>
             </article>
             <article>
-                <p>¿Qué pasa si llegamos tarde?</p>
+                <p>¿Qué pasa si llegamos tarde? <IoIosArrowDown color="#C6EF4C"/></p>
                 <p>
                     Te recomendamos llegar 10 minutos antes. <br />Si llegás tarde, el tiempo de juego puede reducirse para no afectar a otros turnos.
                 </p>
             </article>
             <article>
-                <p>¿Cual es el precio?</p>
+                <p>¿Cual es el precio? <IoIosArrowDown color="#C6EF4C"/></p>
                 <p>
                     El precio varía según la cantidad de jugadores. <br /> Podés ver los valores actualizados al seleccionar tu turno.
                 </p>
             </article>
-            <article>
+            <article id="dudaWhatsapp">
                 <p>¿Tenés otra duda? </p>
                 <p>
                     Escribinos por WhatsApp y te respondemos al instante.
@@ -90,9 +96,9 @@ export const HomeEigthSection = () => {
             <path d="M288.846 55.1199C291.742 49.2163 296.968 40.4052 306.056 32.1897C311.606 27.1708 316.565 24.2102 319.974 22.1991C334.011 13.9247 346.543 11.2176 349.067 10.6986C365.062 7.39595 378.674 9.20064 387.066 11.0584C383.646 9.71963 378.809 8.05649 372.865 6.76491C372.865 6.76491 366.324 5.34357 360.232 4.90714C354.788 4.5179 327.883 3.84556 307.129 23.874C295.582 35.0147 290.858 47.8185 288.846 55.1316V55.1199Z" fill="#FFF8EB" />
             <path d="M411.194 125.857C417.805 116.456 421.509 108.017 423.667 101.895C424.847 98.545 425.69 96.127 426.115 92.9481C427.666 81.4477 422.246 71.8109 418.778 66.792C421.178 76.0454 421.226 83.5473 420.872 88.4836C420.347 95.8734 418.631 101.783 415.635 112.098C413.942 117.919 412.332 122.655 411.194 125.863V125.857Z" fill="#FFF8EB" />
         </svg>
-        <Star width={'3%'} opacity={animStep == 1 ? '1' : '0'} top={'45%'} right={"40%"} />
-        <Star width={'3%'} opacity={animStep == 2 ? '1' : '0'} top={'69%'} right={"26%"} />
-        <Star width={'4%'} opacity={animStep == 3 ? '1' : '0'} top={'15%'} right={"23%"} />
+        <Star width={'3%'} opacity={animStep == 1 ? '1' : '0'} top={isMobile ? "5%":'45%'} right={isMobile ? "40%":"40%"} />
+        <Star width={'3%'} opacity={animStep == 2 ? '1' : '0'} top={isMobile ? "25%":'69%'} right={isMobile ? "40%":"26%"} />
+        <Star width={'4%'} opacity={animStep == 3 ? '1' : '0'} top={isMobile ? "15%":'15%'} right={isMobile ? "55%":"23%"} />
 
 
     </section>

@@ -6,6 +6,9 @@ import { useIsMobile } from "../../helpers/useIsMobile";
 
 export const HomeSecondSection = () => {
 
+    const isMobile = useIsMobile(1252);
+
+
     const { ref, inView } = useInView({
         threshold: 1,
         triggerOnce: true,
@@ -34,7 +37,7 @@ export const HomeSecondSection = () => {
 
     return <section ref={ref} id="homeSecondSection">
         <article id="homeSecondSectionCard1">
-            {   useIsMobile('1252px') ? 
+            {   !isMobile ? 
                 <Image src="/home/secondSection/card1.png" alt="secondSection card" width={235} height={288} />
                 :
                 <Image src="/home/secondSection/card1mobile.png" alt="secondSection card" width={235} height={288} />
@@ -89,7 +92,7 @@ export const HomeSecondSection = () => {
             </svg>
         </article>
 
-        {useIsMobile('1252px') ? <div style={{ width: inView ? '800px' : '430px' }}>
+        {!isMobile ? <div style={{ width: inView ? '800px' : '430px' }}>
             <article style={{ width: inView ? '560px' : '200px' }} id="homeSecondSectionCard2">
                 <h3 style={{ opacity: animStep >= 1 ? '1' : 0 }}>+3000K</h3>
                 <p style={{ opacity: animStep >= 1 ? '1' : 0 }}>Reviews 5 estrellas</p>

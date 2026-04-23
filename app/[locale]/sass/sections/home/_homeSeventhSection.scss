@@ -35,3 +35,13 @@
         transform: translateX(-50%);
     }
 }
+
+@media (max-width: 1252px) {#homeSeventhSection {
+    height: 200px;
+    margin: 32px 0;
+
+    p {
+        font-size: 64px;
+    }
+}
+}
