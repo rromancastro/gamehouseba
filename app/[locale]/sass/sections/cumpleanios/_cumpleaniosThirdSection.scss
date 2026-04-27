@@ -1,4 +1,4 @@
-#cumpleaniosThirdSection {
+﻿#cumpleaniosThirdSection {
     display: flex;
     flex-direction: column;
     padding: 80px 64px;
@@ -31,7 +31,7 @@
         }
     }
     
-    article>svg {
+    article > .cumpleaniosThirdSection__background {
         position: absolute;
         width: 100%;
         height: 100%;
@@ -41,3 +41,17 @@
     }
 }
 
+@media (max-width: 1252px) {
+    #cumpleaniosThirdSection {
+        article {
+            padding: 32px;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            gap: 24px;
+            div {
+                width: 280px;
+            }
+        }
+    }
+}

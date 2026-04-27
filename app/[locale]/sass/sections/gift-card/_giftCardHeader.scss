@@ -25,6 +25,23 @@
         p {
             color: #000;
             margin-bottom: 15vh;
+            font-weight: 500;
         }
+    }
+}
+
+@media (max-width: 1252px) {
+    #giftCardHeader {
+        article {
+            padding-top: 32vh;
+            h1 {
+                font-size: 36px;
+            }
+            p {
+                font-size: 14px;
+                margin-bottom: 40px;
+            }
+        }
+
     }
 }

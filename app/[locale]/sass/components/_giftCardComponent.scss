@@ -1,10 +1,10 @@
 #giftCardComponent {
-    width: 93%;
     justify-self: center;
     height: 100%;
     background: linear-gradient(180deg, #00E1A6 0%, #03A177 100%);
     padding: 64px 128px;
     border-radius: 24px;
+    width: calc(100% - 128px);
 }
 
 #giftCardComponentError {
@@ -288,20 +288,30 @@
     flex-direction: column;
     gap: 16px;
 
+    h2 {
+        font-size: 48px;
+        display: none;
+    }
+
+
     p {
-        &:nth-child(1) {
+        &:nth-child(2) {
             font-weight: 500;
             font-size: 20px;
         }
-        &:nth-child(3), &:nth-child(4) {
+
+        &:nth-child(4),
+        &:nth-child(5) {
             font-size: 14px;
         }
-        &:nth-child(5) {
+
+        &:nth-child(6) {
             display: flex;
             justify-content: space-between;
             margin-top: 16px;
         }
-        &:nth-child(6) {
+
+        &:nth-child(7) {
             display: flex;
             justify-content: space-between;
             font-size: 24px;
@@ -332,6 +342,7 @@
                 align-items: center;
                 font-size: 20px;
                 gap: 8px;
+
                 span {
                     background-color: #FFB9F4;
                     color: #000;
@@ -351,16 +362,19 @@
     align-items: center;
     justify-content: center;
     gap: 80px;
+
     div {
         display: flex;
         flex-direction: column;
         gap: 32px;
         width: 100%;
+
         h3 {
             font-size: 48px;
             text-align: center;
             text-wrap: nowrap;
         }
+
         a {
             background-color: #F8773D;
             padding: 16px 0;
@@ -371,8 +385,187 @@
             font-weight: 500;
         }
     }
+
     img {
         width: 100%;
         height: auto;
     }
+}
+
+@media (max-width: 1252px) {
+    #giftCardComponent {
+        padding: 32px 64px !important;
+    }
+}
+
+@media (max-width: 1024px) {
+    #giftCardComponent {
+        padding: 32px 16px !important;
+        width: calc(100% - 32px);
+    }
+
+    #giftCardComponentStep1 {
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: center;
+        gap: 32px;
+
+        img {
+            width: 300px;
+        }
+    }
+
+    #giftCardComponentStep1Container {
+        min-width: fit-content;
+        align-items: center;
+        min-width: 326px;
+        width: 326px;
+
+        h2 {
+            width: 230px;
+            text-align: center;
+            margin-bottom: 0;
+        }
+
+        p {
+            width: 326px;
+            font-size: 14px;
+            text-align: center;
+
+            b {
+                font-size: 16px;
+                text-align: start;
+                display: flex;
+                width: 326px;
+            }
+        }
+
+        #seleccionarCantidadContainer {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: auto auto;
+
+            article {
+                p {
+                    &:nth-child(1) {
+                        font-size: 16px;
+                        width: 155px;
+                    }
+
+                    &:nth-child(2) {
+                        font-size: 16px;
+                        width: 155px;
+                        justify-content: center;
+                    }
+                }
+            }
+        }
+
+        form {
+            margin-top: 0;
+            gap: 16px;
+
+            input {
+                width: 326px;
+                font-size: 14px;
+                padding: 12px 24px;
+            }
+
+            label {
+                font-size: 12px;
+            }
+        }
+
+        #fechaDeEntregaSelect {
+            width: 326px;
+
+            label {
+                font-size: 12px;
+            }
+
+            #fechaDeEntregaSelectDropButton {
+                font-size: 14px;
+                padding: 13px 24px;
+            }
+        }
+
+        #buttonNextStep {
+            font-size: 16px;
+            padding: 12px 0;
+            width: 326px;
+        }
+    }
+
+    #giftCardComponentStep2 {
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: center;
+        gap: 32px;
+    }
+
+    #giftCardComponentStep2Datos {
+        width: 326px;
+        gap: 24px;
+        h2 {
+            display: none;
+        }
+        p {
+            &:nth-child(2) {
+                margin: 0;
+                font-size: 16px;
+            }
+            &:nth-child(4) {
+                margin: 0;
+                font-size: 14px;
+            }
+            &:nth-child(5) {
+                margin: 0;
+                font-size: 16px;
+            }
+        }
+        form {
+
+            input {
+                width: 326px;
+                font-size: 14px;
+                padding: 12px 24px;
+            }
+
+            label {
+                font-size: 12px;
+            }
+        }
+        button {
+            font-size: 16px;
+            padding: 12px 0;
+            width: 326px;
+        }
+    }
+
+    #giftCardComponentStep2Resumen {
+        width: 326px;
+        gap: 8px;
+        h2 {
+            display: inline;
+            width: 200px;
+            text-align: center;
+            align-self: center;
+            margin-bottom: 24px;
+        }
+
+        div {
+            div {
+                p {
+                    width: 139px;
+                    flex-wrap: wrap;
+                    justify-content: center;
+                    span {
+                        width: 139px;
+                        text-align: center;
+                    }
+                }
+            }
+        }
+    }
+
 }

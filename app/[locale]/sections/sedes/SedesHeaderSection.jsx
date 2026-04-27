@@ -17,7 +17,7 @@ export const SedesHeaderSection = () => {
     return <section id="sedesHeaderSetion">
         <div>
             <Textura select={"ondas-naranja-celeste"} rotate="0deg" />
-            <h1>la experiencia que <br />todos quieren vivir <br /> en BUENOS AIRES</h1>
+            <h1>la experiencia que todos quieren vivir en BUENOS AIRES</h1>
             <p>Y después volver a jugar.</p>
             <Link href={'/'} className="button-g">Ver turnos disponibles</Link>
             <Star width={'10vh'} top={'22vh'} right={'80vw'} opacity={animStep == 1 ? 1 : 0} />

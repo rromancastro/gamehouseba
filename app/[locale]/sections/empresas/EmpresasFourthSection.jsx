@@ -5,7 +5,7 @@ import { MdOutlineRemoveRedEye } from "react-icons/md";
 export const EmpresasFourthSection = () => {
     return (
         <section id="empresasFourthSection">
-            <h2>una propuesta <br /> para cada necesidad</h2>
+            <h2>una propuesta para cada necesidad</h2>
             <div>
                 <article>
                     <h3>misión equipo <span>Competencia real que revela cómo funciona tu equipo</span></h3>
@@ -21,7 +21,6 @@ export const EmpresasFourthSection = () => {
                             <li>Para grupos chicos se puede gestionar online</li>
                         </ul>
                         <Link href={'/'}>Consultar</Link>
-                        <Link href={'/'}>Ver más <MdOutlineRemoveRedEye size={24} /></Link>
                     </div>
                 </article>
 
@@ -38,7 +37,6 @@ export const EmpresasFourthSection = () => {
                             <li>Espacio exclusivo</li>
                         </ul>
                         <Link href={'/'}>Consultar</Link>
-                        <Link href={'/'}>Ver más <MdOutlineRemoveRedEye size={24} /></Link>
                     </div>
                 </article>
 
@@ -56,7 +54,6 @@ export const EmpresasFourthSection = () => {
                             <li>Se puede sumar catering o coffee break</li>
                         </ul>
                         <Link href={'/'}>Consultar</Link>
-                        <Link href={'/'}>Ver más <MdOutlineRemoveRedEye size={24} /></Link>
                     </div>
                 </article>
 
@@ -74,7 +71,6 @@ export const EmpresasFourthSection = () => {
                             <li>Ideal para selección y desarrollo de equipos</li>
                         </ul>
                         <Link href={'/'}>Consultar</Link>
-                        <Link href={'/'}>Ver más <MdOutlineRemoveRedEye size={24} /></Link>
                     </div>
                 </article>
 
@@ -90,7 +86,6 @@ export const EmpresasFourthSection = () => {
                             <li>No requiere traslado del equipo</li>
                         </ul>
                         <Link href={'/'}>Consultar</Link>
-                        <Link href={'/'}>Ver más <MdOutlineRemoveRedEye size={24} /></Link>
                     </div>
                 </article>
 
@@ -107,7 +102,6 @@ export const EmpresasFourthSection = () => {
                             <li>Experiencias temáticas</li>
                         </ul>
                         <Link href={'/'}>Consultar</Link>
-                        <Link href={'/'}>Ver más <MdOutlineRemoveRedEye size={24} /></Link>
                     </div>
                 </article>
             </div>

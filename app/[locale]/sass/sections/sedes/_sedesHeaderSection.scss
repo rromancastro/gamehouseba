@@ -3,7 +3,7 @@
     width: 100%;
     display: flex;
     justify-content: center;
-    
+
     div {
         overflow: hidden;
         display: flex;
@@ -19,11 +19,14 @@
             color: #0A001A;
             font-size: 64px;
             text-align: center;
+            width: 800px;
         }
+
         p {
             color: #0A001A;
             font-weight: 500;
         }
+
         a {
             width: 400px;
         }
@@ -36,5 +39,38 @@
         position: absolute;
         bottom: 0;
         border-radius: 40px;
+    }
+}
+
+@media (max-width: 1252px) {
+    #sedesHeaderSetion {
+        div {
+            gap: 16px;
+            height: 100vh;
+
+            h1 {
+                font-size: 36px;
+                width: 358px;
+            }
+
+            p {
+                font-size: 14px;
+                margin-bottom: 16px;
+            }
+
+            a {
+                width: 350px;
+                font-size: 16px;
+            }
+        }
+
+        article {
+            background-color: green;
+            width: 95%;
+            height: 90vh;
+            position: absolute;
+            bottom: 0;
+            border-radius: 40px;
+        }
     }
 }

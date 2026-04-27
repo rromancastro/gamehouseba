@@ -9,6 +9,7 @@
     h2 {
         font-size: 64px;
         text-align: center;
+        width: 520px;
     }
     .empresas-carousel {
         width: 100%;
@@ -35,5 +36,14 @@
     }
     to {
         transform: translateX(calc(-50% - 48px));
+    }
+}
+
+@media (max-width: 1252px) {
+    #empresasThirdSection {
+        gap: 32px;
+        .empresas-carousel {
+            margin: 32px 0;
+        }
     }
 }

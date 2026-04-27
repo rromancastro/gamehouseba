@@ -4,7 +4,7 @@ export const EmpresasSecondSection = () => {
 
     return (
         <section id="empresasSecondSection">
-            <h2>ya organizamos eventos <br /> para más de 1000 empresas</h2>
+            <h2>ya organizamos eventos para más de 1000 empresas</h2>
             <div>
                 <article>
                     <h3>espacio <br /> exclusivo</h3>

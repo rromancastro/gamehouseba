@@ -64,7 +64,6 @@ export const GiftCardComponent = () => {
             } else {
                 setDataError(prev => ({ ...prev, fechaDeEntrega: false }));
             }
-            setShowError(true);
         } else {
             setStep(2);
         }
@@ -106,7 +105,6 @@ export const GiftCardComponent = () => {
             } else {
                 setDataError(prev => ({ ...prev, direccionCliente: false }));
             }
-            setShowError(true);
             return;
         }
         try {
@@ -212,7 +210,7 @@ export const GiftCardComponent = () => {
                             </svg>
                             Mercado pago
                         </p>
-                        <p>Despúes de realizar el pedido, se te <b>redireccionará a <br /> MercadoPago</b> para completar el pago.</p>
+                        <p>Despúes de realizar el pedido, se te <b>redireccionará a MercadoPago</b> para completar el pago.</p>
                         <p>Datos del cliente</p>
                         <form>
                             <input style={{ border: dataError.nombreCliente ? '3px solid #F8773D' : null }} type="text" name="nombre-cliente" placeholder="Nombre" id="nombre-cliente" value={nombreCliente} onChange={(e) => setNombreCliente(e.target.value)} />
@@ -229,6 +227,7 @@ export const GiftCardComponent = () => {
                         <button onClick={checkoutPago}>Realizar pedido y pagar</button>
                     </div>
                     <div id="giftCardComponentStep2Resumen">
+                        <h2>Página de pago</h2>
                         <p>Resumen del pedido</p>
                         <div>
                             <Image src={'/gift-card/gift-card.png'} alt="foto 1" width={300} height={300} />

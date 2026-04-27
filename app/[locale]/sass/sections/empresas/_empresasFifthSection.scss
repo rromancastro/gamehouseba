@@ -47,3 +47,24 @@
         }
     }
 }
+
+@media (max-width: 1252px) {
+    #empresasFifthSection {
+        article {
+            padding: 32px 16px;
+            div {
+                gap: 24px;
+                justify-content: center;
+                p {
+                    font-size: 14px;
+                    span {
+                        font-size: 20px;
+                    }
+                }
+                a {
+                    font-size: 16px;
+                }
+            }
+        }
+    }
+}

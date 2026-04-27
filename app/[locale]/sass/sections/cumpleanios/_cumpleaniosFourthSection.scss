@@ -48,3 +48,37 @@
         }
     }
 }
+
+@media (max-width: 1252px) {
+    #cumpleaniosFourthSection {
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+        img {
+            height: 355px;
+        }
+        div {
+            align-items: center;
+            p {
+                font-size: 14px;
+                &:nth-child(4) {
+                    font-size: 16px;
+                    width: 334px;
+                }
+                &:nth-child(5), &:nth-child(6), &:nth-child(7) {
+                    width: 334px;
+                    transform: translateX(24px);
+                    svg {
+                        position: absolute;
+                        left: -24px;
+                    }
+                }
+            }
+            a {
+                font-size: 16px;
+                width: 334px;
+                padding: 12px 0;
+            }
+        }
+    }
+}

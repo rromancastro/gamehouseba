@@ -2,8 +2,11 @@
 import { useEffect, useState } from "react";
 import { Star, Textura } from "../../components";
 import Link from "next/link";
+import { useIsMobile } from "../../helpers/useIsMobile";
 
 export const CumpleaniosHeader = () => {
+
+    const isMobile = useIsMobile(1252);
 
     const [animStep, setAnimStep] = useState(1);
     useEffect(() => {
@@ -16,17 +19,15 @@ export const CumpleaniosHeader = () => {
 
     return (
         <section id="cumpleaniosHeader">
-            <Star width={'17vh'} top={'45vh'} right={'15vw'} opacity={animStep == 1 ? 1 : 0} />
-            <Star width={'10vh'} top={'25vh'} right={'80vw'} opacity={animStep == 2 ? 1 : 0} />
-            <div id="cumpleaniosHeaderTextura">
-                <Textura select={'curvas-verde-aqua'} />
-            </div>
-            <article>
-                <h1>cumpleaños <br /> en game house</h1>
-                <p>Escape rooms inmersivos + salón exclusivo + gastronomìa</p>
-                <Link href={'/'}>Reservá tu fecha</Link>
-                <div id="cumpleaniosHeaderVideo"></div>
-            </article>
-        </section>
+        <div>
+            <Textura select={"curvas-verde-aqua"} rotate="0deg" />
+            <h1>cumpleaños en game house</h1>
+            <p>Escape rooms inmersivos + salón exclusivo + gastronomìa</p>
+            <Link href={'/'} className="button-g">Reservá tu fecha</Link>
+            <Star width={'10vh'} top={'22vh'} right={'80vw'} opacity={animStep == 1 ? 1 : 0} />
+            <Star width={'20vh'} top={'46vh'} right={'15vw'} opacity={animStep == 2 ? 1 : 0} />
+        </div>
+        <article></article>
+    </section>
     );
 };

@@ -60,26 +60,39 @@
             fill: #fff;
         }
     }
+
+    .carouselControllerIcon {
+        display: none;
+        cursor: pointer;
+    }
 }
 
 @media (max-width: 1252px) {
     #reviewsCarousel {
         padding: 32px 0;
         gap: 24px;
-        h2 {
-            font-size: 36px;
-        }
-        p {
-            font-size: 14px;
-        }
     }
+
+    #reviewsCarousel>h2 {
+        font-size: 36px;
+    }
+
+    #reviewsCarousel>p {
+        font-size: 14px;
+    }
+
     #reviewsCarouselCardsContainer {
         padding: 16px 0;
     }
 
     #carouselController {
+        align-items: center;
         svg {
             font-size: 20px;
+        }
+        .carouselControllerIcon {
+            display: flex;
+            font-size: 32px;
         }
     }
 

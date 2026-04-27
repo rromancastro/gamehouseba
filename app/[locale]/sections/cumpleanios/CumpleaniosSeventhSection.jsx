@@ -7,7 +7,8 @@ import { Textura } from "../../components";
 
 export const CumpleaniosSeventhSection = () => {
     return <section id="homeFourthSection">
-        <h2>LAS SALAS MAS <br /> elegidas</h2>
+        <h2>los turnos <br /> vuelan</h2>
+        <p>Reservá antes de que se agoten.</p>
 
         <div>
             <article>

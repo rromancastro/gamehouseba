@@ -13,7 +13,7 @@ export const EmpresasThirdSection = () => {
 
     return (
         <section id="empresasThirdSection">
-            <h2>Confiaron <br /> en nosotros</h2>
+            <h2>Confiaron en nosotros</h2>
             <div className="empresas-carousel">
                 <div className="empresas-carousel__track">
                     {[...logos, ...logos].map((logo, index) => (

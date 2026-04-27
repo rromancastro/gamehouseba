@@ -3,11 +3,13 @@
     display: flex;
     flex-direction: column;
     gap: 24px;
+
     h2 {
         text-align: center;
         font-size: 64px;
         margin-bottom: 40px;
     }
+
     article {
         background: linear-gradient(180deg, #0084FA 0%, #0264BC 100%);
         padding: 64px 128px;
@@ -15,23 +17,28 @@
         justify-content: center;
         gap: 15%;
         border-radius: 24px;
+
         svg {
             height: 100%;
             align-self: center;
             width: auto;
         }
+
         div {
             display: flex;
             justify-content: space-between;
             flex-direction: column;
             gap: 24px;
+
             h3 {
                 font-size: 48px;
             }
+
             p {
                 display: flex;
                 align-items: center;
                 gap: 4px;
+
                 span {
                     font-family: "Vastago Grotesk";
                     font-weight: 700;
@@ -39,16 +46,20 @@
                     margin-right: 12px;
                     color: #FFB9F4;
                 }
+
                 b {
                     font-weight: 500;
                 }
+
                 &:nth-child(2) {
                     margin-bottom: 16px;
                 }
+
                 &:nth-child(7) {
                     margin: 16px 0;
                 }
             }
+
             a {
                 background-color: #F8773D;
                 font-size: 20px;
@@ -62,11 +73,13 @@
             }
         }
     }
+
     section {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         justify-content: center;
         gap: 24px;
+
         div {
             width: 100%;
             padding: 40px 40px;
@@ -77,24 +90,29 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
+
             h3 {
                 color: #000;
                 font-size: 48px;
                 text-align: center;
             }
+
             p {
                 color: #000;
                 display: flex;
                 align-items: center;
+
                 &:not(:nth-child(2)) {
                     width: 100%;
                 }
+
                 svg {
                     margin-right: 16px;
                     min-width: 10px;
                     min-height: 10px;
                 }
             }
+
             a {
                 color: #fff;
                 padding: 16px;
@@ -115,6 +133,74 @@
 
             &:nth-child(3) {
                 background-color: #FF9869;
+            }
+        }
+    }
+}
+
+@media (max-width: 1252px) {
+    #cumpleaniosFifthSection {
+        h2 {
+            margin-bottom: 0;
+        }
+
+        article {
+            padding: 32px 16px;
+
+            div {
+                gap: 24px;
+                justify-content: center;
+
+                p {
+                    font-size: 14px;
+
+                    span {
+                        font-size: 20px;
+                    }
+                }
+
+                a {
+                    font-size: 16px;
+                }
+            }
+        }
+
+        section {
+            overflow: scroll;
+            padding: 0 !important;
+            justify-content: start;
+            div {
+                min-width: 310px;
+                gap: 16px;
+
+                h3 {
+                    margin-bottom: 8px;
+                }
+
+                p {
+                    color: #000;
+                    display: flex;
+                    align-items: center;
+
+                    &:nth-child(2) {
+                        margin-bottom: 8px;
+                    }
+
+                    &:not(:nth-child(2)) {
+                        width: 100%;
+                        font-size: 14px;
+                    }
+
+                    svg {
+                        margin-right: 16px;
+                        min-width: 10px;
+                        min-height: 10px;
+                    }
+                }
+
+                a {
+                    margin-top: 8px;
+                }
             }
         }
     }

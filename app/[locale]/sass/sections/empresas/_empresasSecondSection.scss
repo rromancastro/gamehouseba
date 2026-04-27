@@ -8,6 +8,7 @@
     h2 {
         font-size: 64px;
         text-align: center;
+        width: 1100px;
     }
     div {
         display: flex;
@@ -41,6 +42,45 @@
             &:nth-child(4) {
                 background-color: #47B3FF;
                 padding: 24px 32px;
+            }
+        }
+    }
+}
+
+@media (max-width: 1252px) {
+    #empresasSecondSection {
+        padding-top: 64px !important;
+        gap: 64px;
+        h2 {
+            width: 100%;
+            max-width: 600px;
+        }
+        div {
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            article {
+                h3 {
+                    font-size: 24px;
+                    text-wrap: nowrap;
+                }
+                &:nth-child(1) {
+                    width: 301px;
+                    padding: 24px 0;
+                }
+                &:nth-child(2) {
+                    width: 326px;
+                    padding: 24px 0;
+                }
+                &:nth-child(3) {
+                    width: 277px;
+                    padding: 24px 0;
+                }
+                &:nth-child(4) {
+                    width: 326px;
+                    padding: 24px 0;
+                }
             }
         }
     }

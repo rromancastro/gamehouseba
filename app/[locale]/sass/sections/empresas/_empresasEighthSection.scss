@@ -1,5 +1,6 @@
 #empresasEighthSection {
     padding: 64px;
+
     article {
         background-color: #C6EF4C;
         border-radius: 24px;
@@ -10,23 +11,29 @@
         justify-content: center;
 
         h3 {
-            font-size: 48px;
+            font-size: 48px !important;
             color: #000;
             text-align: center;
+            width: 582px;
+            justify-self: center;
         }
+
         div {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             gap: 16px;
+
             p {
-            color: #000;
+                color: #000;
+                font-weight: 500;
+
                 &:nth-child(1) {
-                    font-weight: 500;
                     font-size: 20px;
                     margin-bottom: 24px;
                     text-align: center;
+                    width: 400px;
                 }
             }
 
@@ -43,6 +50,37 @@
 
             }
 
+        }
+    }
+}
+
+@media (max-width: 1252px) {
+    #empresasEighthSection {
+        article {
+            display: flex;
+            flex-direction: column;
+            padding: 32px 16px;
+            gap: 32px;
+            h3 {
+                font-size: 36px !important;
+                max-width: 390px;
+                width: 100%;
+            }
+            div {
+                p {
+                    width: 270px;
+                    text-align: center;
+                    font-size: 14px;
+                    &:nth-child(1) {
+                        font-size: 16px;
+                        width: 100%;
+                        max-width: 426px;
+                    }
+                }
+                a {
+                    font-size: 16px;
+                }
+            }
         }
     }
 }

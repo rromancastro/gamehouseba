@@ -22,7 +22,6 @@ export * from "./new-york/NewYorkFourthSection"
 export * from "./new-york/NewYorkFifthSection"
 export * from "./new-york/NewYorkSixthSection"
 
-export * from "./salas/SalaHeader";
 export * from "./recoleta/RecoletaFourthSection";
 export * from "./empresas/EmpresasHeader";
 export * from "./empresas/EmpresasSecondSection";

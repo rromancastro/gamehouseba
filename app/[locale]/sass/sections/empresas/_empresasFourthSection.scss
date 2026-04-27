@@ -9,11 +9,12 @@
     h2 {
         font-size: 64px;
         text-align: center;
+        width: 790px;
     }
 
     div {
         display: grid;
-        grid-template-columns: repeat(3, 420px);
+        grid-template-columns: repeat(3, 1fr);
         gap: 32px;
         flex-wrap: wrap;
     }
@@ -24,7 +25,7 @@
         width: 100%;
         height: 440px;
         border-radius: 24px;
-        padding: 32px 0;
+        padding: 32px 24px;
         gap: 16px;
 
         h3 {
@@ -76,14 +77,11 @@
                 font-weight: 500;
                 color: #000;
                 gap: 10px;
-
-                &:not(:last-child) {
-                    padding: 16px 0;
-                    width: 90%;
-                    background-color: #000;
-                    border-radius: 40px;
-                    color: #fff;
-                }
+                padding: 16px 0;
+                width: 90%;
+                background-color: #000;
+                border-radius: 40px;
+                color: #fff;
             }
         }
 
@@ -91,22 +89,73 @@
         &:nth-child(1) {
             background-color: #FFB9F4;
         }
+
         &:nth-child(2) {
             background-color: #C6EF4C;
         }
+
         &:nth-child(3) {
             background-color: #00E1A6;
         }
+
         &:nth-child(4) {
             background-color: #FF9869;
         }
+
         &:nth-child(5) {
             background-color: #47B3FF;
         }
+
         &:nth-child(6) {
             background-image: url('/empresas/textura.png');
             background-size: cover;
             background-position: center;
+        }
+    }
+}
+
+@media (max-width: 1252px) {
+    #empresasFourthSection {
+        gap: 64px;
+
+        h2 {
+            max-width: 500px;
+        }
+
+        div {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow: scroll;
+            width: 100%;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            gap: 16px;
+        }
+
+        div::-webkit-scrollbar {
+            display: none;
+        }
+
+        article {
+            min-width: 310px;
+            height: 480px;
+            h3 {
+                span {
+                    font-size: 14px;
+                }
+            }
+            div {
+                ul {
+                    margin-left: 24px;
+                    li {
+                        font-size: 14px;
+                        line-height: 1.2;
+                    }
+                }
+                a {
+                    padding: 12px 0;
+                }
+            }
         }
     }
 }

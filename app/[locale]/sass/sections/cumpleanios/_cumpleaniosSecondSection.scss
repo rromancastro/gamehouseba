@@ -69,3 +69,26 @@
         }
     }
 }
+
+@media (max-width: 1252px) {
+    #cumpleaniosSecondSection {
+        gap: 64px;
+        margin-top: 32px;
+        div {
+            flex-wrap: wrap;
+            article {
+                height: 200px;
+                gap: 24px;
+                h3 {
+                    font-size: 48px !important;
+                    span {
+                        font-size: 24px;
+                    }
+                }
+                p {
+                    font-size: 14px;
+                }
+            }
+        }
+    }
+}

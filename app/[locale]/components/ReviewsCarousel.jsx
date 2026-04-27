@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { SixthSectionCard } from "."
 import { GoDot, GoDotFill } from "react-icons/go";
+import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 
 export const ReviewsCarousel = () => {
 
@@ -129,6 +130,7 @@ export const ReviewsCarousel = () => {
                 opinion={'Festejamos el cumple de nuestra hija (11 años) y todos la pasaron súper bien! Optamos por la versión Smart (nosotros llevamos la comida fría y bebida) y tanto la coordinación previa con Vicky como el durante, impecable!'} />
         </div>
         <div id="carouselController">
+            <IoIosArrowBack className="carouselControllerIcon"/>
             {carouselPosition === 1 ? <GoDotFill /> : <GoDot onClick={() => setCarouselPosition(1)}/>}
             {carouselPosition === 2 ? <GoDotFill /> : <GoDot onClick={() => setCarouselPosition(2)}/>}
             {carouselPosition === 3 ? <GoDotFill /> : <GoDot onClick={() => setCarouselPosition(3)}/>}
@@ -136,6 +138,7 @@ export const ReviewsCarousel = () => {
             {carouselPosition === 5 ? <GoDotFill /> : <GoDot onClick={() => setCarouselPosition(5)}/>}
             {carouselPosition === 6 ? <GoDotFill /> : <GoDot onClick={() => setCarouselPosition(6)}/>}
             {carouselPosition === 7 ? <GoDotFill /> : <GoDot onClick={() => setCarouselPosition(7)}/>}
+            <IoIosArrowForward className="carouselControllerIcon"/>
         </div>
     </section>
 }
