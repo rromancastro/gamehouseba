@@ -6,6 +6,7 @@ import { Star, Textura } from ".";
 import { TbClock } from "react-icons/tb";
 import { FaUsers } from "react-icons/fa";
 import Link from "next/link";
+import { PiMapPinFill } from "react-icons/pi";
 
 export const SalaComponent = () => {
 
@@ -35,6 +36,7 @@ export const SalaComponent = () => {
                     <span>60 min <TbClock size={24} /></span>
                     <span>Dificultad <b>8/10</b></span>
                 </p>
+                <p>Recoleta <PiMapPinFill /></p>
             </div>
             <div id="salaComponentHeaderVideoContainer">
 

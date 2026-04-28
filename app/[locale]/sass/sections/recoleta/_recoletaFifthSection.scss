@@ -84,6 +84,7 @@
                 svg {
                     position: relative;
                     z-index: 1;
+                    font-size: 24px;
                 }
             }
         }
@@ -102,4 +103,52 @@
         }
 
     }
+}
+
+@media (max-width: 1252px) {
+    #recoletaFifthSection {
+        gap: 40px;
+    }
+
+    #recoletaFifthSectionCardsContainer {
+        padding: 0;
+        gap: 32px;
+        flex-wrap: wrap;
+        article {
+            width: 358px;
+            max-width: none;
+            padding: 16px;
+            gap: 16px;
+
+            h3 {
+                height: 45px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            p {
+                gap: 8px;
+
+                span {
+                    font-size: 11px;
+                    gap: 6px;
+
+                    svg {
+                        font-size: 20px;
+                    }
+                    b {
+                        font-size: 14px;
+                    }
+                }
+            }
+
+            a {
+                font-size: 16px;
+                height: 40px;
+            }
+
+        }
+    }
+
 }

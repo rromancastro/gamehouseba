@@ -41,9 +41,9 @@ export const Footer = () => {
                         <FaWhatsapp />
                     </Link>
                 </div>
+            </div>
                 <p>hola@gamehousba.com <br />
                 +54 9 11 6499-0581</p>
-            </div>
 
             <Link className="button-g" href={'/'}>Tengo una consulta</Link>
         </article>

@@ -11,8 +11,8 @@ export const RecoletaFifthSection = () => {
                 <img src="/home/fourthSection/card.png " alt="" />
                 <h3>operación <br /> medellín</h3>
                 <p>
-                    <span>Hasta 8 <FaUsers size={24} /></span>
-                    <span>60 min <TbClock size={24} /></span>
+                    <span>Hasta 8 <FaUsers /></span>
+                    <span>60 min <TbClock /></span>
                     <span>Dificultad <b>8/10</b></span>
                 </p>
                 <Link href={'/'}>Ver sala</Link>
@@ -22,8 +22,8 @@ export const RecoletaFifthSection = () => {
                 <img src="/home/fourthSection/card.png " alt="" />
                 <h3>operación <br /> medellín</h3>
                 <p>
-                    <span>Hasta 8 <FaUsers size={24} /></span>
-                    <span>60 min <TbClock size={24} /></span>
+                    <span>Hasta 8 <FaUsers /></span>
+                    <span>60 min <TbClock /></span>
                     <span>Dificultad <b>8/10</b></span>
                 </p>
                 <Link href={'/'}>Ver sala</Link>

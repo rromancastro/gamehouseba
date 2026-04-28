@@ -1,5 +1,5 @@
 #recoletaFourthSection {
-    height: 100vh;
+    height: 100%;
     display: grid;
     width: 100%;
     grid-template-columns: 1fr 1fr;
@@ -8,7 +8,7 @@
 
     img {
         justify-self: flex-end;
-        width: auto;
+        width: 400px;
         object-fit: contain;
         align-self: center;
     }

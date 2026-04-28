@@ -5,37 +5,47 @@
     gap: 128px;
     justify-content: center;
     align-items: center;
+
     img {
         height: 90%;
         justify-self: flex-end;
         width: auto;
     }
+
     div {
         display: flex;
         flex-direction: column;
         gap: 24px;
         width: 65%;
+
         h2 {
             font-size: 48px;
             margin-bottom: 16px;
         }
+
         p {
             &:nth-child(3) {
                 margin-bottom: 16px;
             }
-            &:nth-child(5), &:nth-child(6), &:nth-child(7) {
+
+            &:nth-child(5),
+            &:nth-child(6),
+            &:nth-child(7) {
                 svg {
                     margin-right: 16px;
                 }
             }
+
             &:nth-child(8) {
                 margin-top: 16px;
                 display: flex;
+
                 svg {
                     margin-right: 16px;
                 }
             }
         }
+
         a {
             background-color: #00E1A6;
             padding: 16px;
@@ -54,26 +64,39 @@
         display: flex;
         flex-direction: column;
         gap: 40px;
+
         img {
             height: 355px;
         }
+
         div {
             align-items: center;
+
             p {
                 font-size: 14px;
+
+                &:nth-child(2) {
+                    text-align: center;
+                }
+
                 &:nth-child(4) {
                     font-size: 16px;
                     width: 334px;
                 }
-                &:nth-child(5), &:nth-child(6), &:nth-child(7) {
+
+                &:nth-child(5),
+                &:nth-child(6),
+                &:nth-child(7) {
                     width: 334px;
                     transform: translateX(24px);
+
                     svg {
                         position: absolute;
                         left: -24px;
                     }
                 }
             }
+
             a {
                 font-size: 16px;
                 width: 334px;
