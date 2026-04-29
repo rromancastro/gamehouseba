@@ -2257,14 +2257,22 @@ nav div:nth-child(3) p {
     flex-direction: column-reverse;
     padding: 32px 16px;
     gap: 32px;
-    height: fit-content;
+    height: 580px;
   }
   #homeFifthSection article .fifthSectionSvg {
     max-width: 310px;
     height: auto;
   }
+  #homeFifthSection article:nth-child(1) {
+    margin-bottom: 24px;
+  }
   #homeFifthSection article:nth-child(2) {
     flex-direction: column-reverse;
+    top: 150px;
+    margin-bottom: 16px;
+  }
+  #homeFifthSection article:nth-child(3) {
+    top: 0;
   }
 }
 #homeSeventhSection {
