@@ -56,6 +56,51 @@ nav div:nth-child(3) p {
   font-weight: 500;
   font-size: 20px;
 }
+nav #navDivMobile {
+  display: none;
+}
+
+#navDrop {
+  position: fixed;
+  height: 100vh;
+  width: 100vw;
+  backdrop-filter: blur(16px);
+  top: 0;
+  left: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+}
+#navDrop article {
+  background-color: #5A189A;
+  width: calc(100% - 32px);
+  top: 58px;
+  padding-top: 58px;
+  padding-bottom: 58px;
+  border-radius: 0 0 24px 24px;
+  height: fit-content;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 64px;
+}
+#navDrop article .button-g {
+  width: 140px;
+}
+#navDrop article p {
+  height: 32px;
+  width: 32px;
+  border-radius: 8px;
+  background-color: #9B3FAA;
+  display: flex;
+  cursor: pointer;
+  text-transform: capitalize;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  font-size: 14px;
+}
 
 @media (max-width: 1251px) {
   nav {
@@ -69,6 +114,45 @@ nav div:nth-child(3) p {
   }
   nav div:nth-child(3) p {
     font-size: 16px;
+  }
+  nav #whatsapp svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+@media (max-width: 768px) {
+  nav {
+    height: 70px;
+    padding: 0 20px;
+    width: calc(100% - 32px);
+    top: 16px;
+  }
+  nav div {
+    display: none;
+  }
+  nav img {
+    height: 30px;
+    width: auto;
+  }
+  nav #navDivMobile {
+    display: flex;
+    width: 100%;
+    justify-content: flex-end;
+    gap: 24px;
+  }
+  nav #navDivMobile a {
+    padding: 0 24px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  nav #navDivMobile button {
+    background-color: transparent;
+    border: none;
+  }
+  nav #whatsapp {
+    display: none;
   }
 }
 #footer {
@@ -1962,7 +2046,7 @@ nav div:nth-child(3) p {
     gap: 8px;
   }
   #homeThirdSection h3 {
-    font-size: 24px;
+    font-size: 20px !important;
   }
   #homeThirdSection h3:nth-child(3) {
     transform: translateY(8px);

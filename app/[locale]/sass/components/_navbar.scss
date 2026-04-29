@@ -20,6 +20,7 @@ nav {
         padding: 16px;
         padding-right: 64px;
         background-color: #00E1A6;
+
         svg {
             width: 40px;
             height: 41px;
@@ -30,8 +31,10 @@ nav {
         display: flex;
         gap: 64px;
         justify-content: center;
+
         a {
             font-size: 20px;
+
             &:hover {
                 color: #FFB9F4;
             }
@@ -40,9 +43,11 @@ nav {
         &:nth-child(3) {
             align-items: center;
             gap: 24px;
+
             a {
                 min-width: 200px;
             }
+
             p {
                 height: 40px;
                 width: 40px;
@@ -58,23 +63,124 @@ nav {
             }
         }
     }
+
+    #navDivMobile {
+        display: none;
+    }
+}
+
+#navDrop {
+    position: fixed;
+    height: 100vh;
+    width: 100vw;
+    backdrop-filter: blur(16px);
+    top: 0;
+    left: 0;
+    z-index: 40;
+    display: flex;
+    justify-content: center;
+
+    article {
+        background-color: #5A189A;
+        width: calc(100% - 32px);
+        top: 58px;
+        padding-top: 58px;
+        padding-bottom: 58px;
+        border-radius: 0 0 24px 24px;
+        height: fit-content;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 64px;
+
+        .button-g {
+            width: 140px;
+        }
+
+        p {
+            height: 32px;
+            width: 32px;
+            border-radius: 8px;
+            background-color: #9B3FAA;
+            display: flex;
+            cursor: pointer;
+            text-transform: capitalize;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+            font-size: 14px;
+        }
+    }
 }
 
 @media (max-width: 1251px) {
     nav {
         height: 90px;
+
         div {
             a {
                 font-size: 16px;
             }
+
             &:nth-child(3) {
                 a {
                     min-width: 140px;
                 }
+
                 p {
                     font-size: 16px;
                 }
             }
+        }
+
+        #whatsapp {
+            svg {
+                width: 24px;
+                height: 24px;
+            }
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    nav {
+        height: 70px;
+        padding: 0 20px;
+        width: calc(100% - 32px);
+        top: 16px;
+
+        div {
+            display: none;
+        }
+
+        img {
+            height: 30px;
+            width: auto;
+        }
+
+        #navDivMobile {
+            display: flex;
+            width: 100%;
+            justify-content: flex-end;
+            gap: 24px;
+
+            a {
+                padding: 0 24px;
+                height: 40px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            button {
+                background-color: transparent;
+                border: none;
+            }
+        }
+
+        #whatsapp {
+            display: none;
         }
     }
 }
