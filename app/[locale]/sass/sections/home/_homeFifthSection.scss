@@ -44,7 +44,8 @@
 
             a {
                 background-color: #F8773D;
-                width: 400px;
+                max-width: 400px;
+                width: 100%;
                 padding: 16px;
                 border-radius: 40px;
                 text-align: center;
@@ -81,11 +82,15 @@
             padding: 0 64px;
             top: 20vh;
 
+            .fifthSectionSvg {
+                height: calc(100% - 64px);
+            }
+
             div {
                 gap: 16px;
 
                 h3 {
-                    font-size: 36px;
+                    font-size: 36px !important;
                 }
 
                 p {
@@ -102,4 +107,25 @@
         }
     }
 
+}
+
+@media (max-width: 768px) {
+    #homeFifthSection {
+        article {
+            display: flex;
+            flex-direction: column-reverse;
+            padding: 32px 16px;
+            gap: 32px;
+            height: fit-content;
+
+            .fifthSectionSvg {
+                max-width: 310px;
+                height: auto;
+            }
+
+            &:nth-child(2) {
+                flex-direction: column-reverse;
+            }
+        }
+    }
 }

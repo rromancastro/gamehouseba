@@ -7,6 +7,7 @@ import { TbClock } from "react-icons/tb";
 import { FaUsers } from "react-icons/fa";
 import Link from "next/link";
 import { PiMapPinFill } from "react-icons/pi";
+import { MdOutlineRemoveRedEye } from "react-icons/md";
 
 export const SalaComponent = () => {
 
@@ -46,10 +47,8 @@ export const SalaComponent = () => {
         <section id="salaComponentSecondSection">
             <div id="salaComponentSecondSectionText">
                 <div>
-                    <h3>¿Podrás contra <br /> el cartel?</h3>
-                    <p>La DEA tiene información clave.</p>
-                    <p>Un cartel sigue operativo y el objetivo fue localizado.</p>
-                    <p>Infiltrense, sigan las pistas y desmantelen la red criminal mas grande de la historia.</p>
+                    <h3>¿Tenés lo necesario para infiltrarte en el cartel más peligroso?</h3>
+                    <p>La DEA tiene información clave. Un cartel sigue operativo. Infiltrense y desmantelen la red criminal más grande de la historia.</p>
                 </div>
                 <div>
                     <Image src='/cumpleanios/reloj.png' alt='reloj' width={300} height={300} />
@@ -65,10 +64,16 @@ export const SalaComponent = () => {
                         <li>Ideal para amigos, parejas, cumpleaños y empresas</li>
                         <li>No se necesita experiencia previa</li>
                     </ul>
+                    <p><b>
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M20.9945 28.5962L20.784 27.2805C20.363 24.5218 19.984 21.5934 19.6893 18.4952C19.3524 15.397 19.2261 11.832 19.2261 7.80005H29.3735C29.3735 11.832 29.2051 15.397 28.9103 18.4528C28.5735 21.5085 28.2366 24.4369 27.8156 27.2381L27.6051 28.5962H20.9945ZM19.7314 37.4663C18.763 36.8297 18.2998 35.7687 18.2998 34.2408C18.2998 31.4822 20.2788 30.0816 24.2788 30.0816C28.2788 30.0816 30.2998 31.4822 30.2998 34.2408C30.2998 35.7687 29.7945 36.8297 28.8261 37.4663C27.8156 38.103 26.2998 38.4001 24.2788 38.4001C22.1735 38.4001 20.6577 38.103 19.7314 37.4663Z" fill="#FF9869" />
+                        </svg>
+                        No apto cardíacos
+                    </b></p>
                 </article>
                 <article>
-                    <p><b>Dificultad: intermedia</b></p>
-                    <p>La que dudás en elegir... y termina siendo tu favorita.</p>
+                    <p>Dificultad: <b>Intermedia <span>7,5/10</span></b></p>
+                    <p><b>La que dudás en elegir... y termina siendo tu favorita.</b></p>
                 </article>
             </div>
         </section>
@@ -88,6 +93,7 @@ export const SalaComponent = () => {
 
         <section id="salaComponentVideoContainer">
             <Textura autoplay={false} select={'curvas-verde-aqua'} />
+            <iframe width="560" height="315" src="https://www.youtube.com/embed/TLOa43GJ58c?si=riNpGqzRTRz2mdXC" title="YouTube video player" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin"></iframe>
         </section>
 
         <section id="salaComponentGalery">
@@ -113,6 +119,54 @@ export const SalaComponent = () => {
             <h3>ESTO ES SOLO UNA <br /> parte. reservá y viví <br />la experiencia</h3>
             <p>Si lo dejás para después, te quedás sin turno.</p>
             <Link href={'/'} className="button-g">Ver turnos disponibles</Link>
+        </section>
+
+        <section id="homeFourthSection">
+            <h2>OTRAS SALAS <br /> RECOMENDADAS</h2>
+
+            <div>
+                <article>
+                    <Textura select="gotas-rosas-aqua" rotate="0deg" />
+                    <Image src="/home/fourthSection/card.png" alt="fourthSection card" width={372} height={328} />
+                    <div>
+                        <h3>PARANA <br /> airlines</h3>
+                        <p>
+                            <span>Hasta 8 <FaUsers /></span>
+                            <span>60 min <TbClock /></span>
+                            <span>Dificultad <b>8/10</b></span>
+                        </p>
+                        <Link href={'/'}>Ver sala</Link>
+                    </div>
+                </article>
+                <article>
+                    <Textura select="curvas-verde-aqua" />
+                    <Image src="/home/fourthSection/card.png" alt="fourthSection card" width={372} height={328} />
+                    <div>
+                        <h3>EL NARCO <br /> MÁS BUSCADO</h3>
+                        <p>
+                            <span>Hasta 8 <FaUsers /></span>
+                            <span>60 min <TbClock /></span>
+                            <span>Dificultad <b>8/10</b></span>
+                        </p>
+                        <Link href={'/'}>Ver sala</Link>
+                    </div>
+                </article>
+                <article>
+                    <Textura select='espiral-naranja-verde' rotate="90deg" scale={'0.7'} x={0} />
+                    <Image src="/home/fourthSection/card.png" alt="fourthSection card" width={372} height={328} />
+                    <div>
+                        <h3>EL NARCO <br /> MÁS BUSCADO</h3>
+                        <p>
+                            <span>Hasta 8 <FaUsers /></span>
+                            <span>60 min <TbClock /></span>
+                            <span>Dificultad <b>8/10</b></span>
+                        </p>
+                        <Link href={'/'}>Ver sala</Link>
+                    </div>
+                </article>
+            </div>
+
+            <Link className="button-g" href={'/'}>Ver todas<MdOutlineRemoveRedEye size={24} /></Link>
         </section>
     </main>
     );

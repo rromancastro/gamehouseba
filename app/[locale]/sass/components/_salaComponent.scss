@@ -12,7 +12,7 @@
         width: 60%;
         height: 65vh;
         position: absolute;
-        top: 10vh;
+        top: 90px;
         border-radius: 0 40px 40px 0;
         overflow: hidden;
     }
@@ -32,8 +32,6 @@
             font-size: 96px;
             text-shadow: 8px 8px 0px 0px #0A001A, 16px 16px 0px 0px #0A001A, -3px -3px 0px 0px #0A001A, 3px -3px 0px 0px #0A001A, -3px 3px 0px 0px #0A001A, 3px 3px 0px 0px #0A001A;
             font-weight: 900;
-            ;
-            font-weight: 900;
         }
 
         p {
@@ -45,7 +43,7 @@
             span {
                 background-color: #fff;
                 color: #0A001A;
-                padding: 8px 16px;
+                padding: 8px 32px;
                 border-radius: 40px;
                 font-size: 14px;
                 width: 100%;
@@ -80,6 +78,7 @@
                 color: #000;
                 font-size: 20px;
                 font-weight: 500;
+
                 svg {
                     font-size: 32px;
                 }
@@ -89,7 +88,7 @@
 
     #salaComponentHeaderVideoContainer {
         background-color: blue;
-        height: 75vh;
+        height: calc(100vh - 250px);
         width: 35vw;
         bottom: 5vh;
         position: absolute;
@@ -99,7 +98,7 @@
 }
 
 #salaComponentSecondSection {
-    padding: 80px 128px;
+    padding: 80px 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -107,9 +106,11 @@
 
     #salaComponentSecondSectionText {
         display: flex;
+        align-items: center;
+        justify-content: center;
         height: auto;
         gap: 64px;
-        width: 1104px;
+        width: 1254px;
 
         h3 {
             font-size: 48px;
@@ -121,17 +122,21 @@
 
         div {
             display: flex;
+
             &:nth-child(1) {
                 flex-direction: column;
                 gap: 32px;
-                width: 509px;
+                width: 661px;
             }
+
             &:nth-child(2) {
                 gap: 64px;
                 align-items: center;
+
                 p {
                     width: 267px;
                 }
+
                 img {
                     height: 200px;
                     width: auto;
@@ -144,14 +149,13 @@
     #salaComponentSecondSectionCards {
         display: grid;
         grid-template-columns: 65% 35%;
-        width: 1104px;
+        width: 1254px;
         align-items: center;
         gap: 24px;
 
         article {
             display: flex;
             flex-direction: column;
-            width: 411px;
 
             &:nth-child(1) {
                 padding: 40px;
@@ -177,29 +181,50 @@
                     font-size: 24px;
                     margin-left: 48px;
                 }
+
+                b {
+                    text-align: center;
+                    font-size: 24px;
+                    display: flex;
+                    align-items: center;
+                    gap: 16px;
+                    color: #000;
+                    font-weight: 500;
+
+                    svg {
+                        font-size: 48px;
+                    }
+                }
             }
 
             &:nth-child(2) {
                 padding: 24px;
                 gap: 24px;
                 width: 100%;
-                height: fit-content;
+                height: 200px;
                 background-color: #C6EF4C;
-                align-items: flex-end;
-
-                div {
-                    display: flex;
-                    gap: 8px;
-
-                    svg {
-                        font-size: 24px;
-                    }
-                }
+                align-items: center;
+                justify-content: center;
 
                 p {
                     color: #000;
                     font-size: 24px;
-                    text-align: end;
+                    text-align: center;
+                    display: flex;
+                    gap: 16px;
+                    align-items: center;
+
+                    b {
+                        display: flex;
+                        align-items: center;
+                        gap: 16px;
+                        max-width: 291px;
+                    }
+
+                    span {
+                        font-family: "Vastago Grotesk";
+                        font-size: 32px;
+                    }
                 }
             }
         }
@@ -268,18 +293,32 @@
 #salaComponentVideoContainer {
     width: 100%;
     height: 100vh;
+    padding: 80px 64px;
+
+    iframe {
+        width: 100%;
+        height: 100%;
+        border-radius: 24px;
+    }
 }
 
 #salaComponentGalery {
     display: flex;
     flex-direction: column;
+    max-width: 100%;
     gap: 64px;
-    padding: 128px 160px;
+    padding: 128px clamp(24px, 8vw, 160px);
 
     article {
         gap: 64px;
         display: grid;
-        height: 720px;
+        width: 100%;
+        max-width: 100%;
+        height: 100%;
+
+        > * {
+            min-width: 0;
+        }
 
         img {
             border-radius: 24px;
@@ -289,7 +328,7 @@
         }
 
         &:nth-child(1) {
-            grid-template-columns: 65% 35%;
+            grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
 
             div {
                 display: flex;
@@ -313,7 +352,7 @@
         }
 
         &:nth-child(2) {
-            grid-template-columns: 35% 65%;
+            grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
 
             div {
                 display: flex;
@@ -357,9 +396,150 @@
 @media (max-width: 1252px) {
     #salaComponentHeader {
         #salaComponentHeaderContent {
+            left: 10vw;
+            top: 35vh;
+
             h1 {
                 font-size: 64px !important;
                 text-shadow: 4px 4px 0px 0px #0A001A, 8px 8px 0px 0px #0A001A, -1.5px -1.5px 0px 0px #0A001A, 1.5px -1.5px 0px 0px #0A001A, -1.5px 1.5px 0px 0px #0A001A, 1.5px 1.5px 0px 0px #0A001A;
+            }
+
+            p {
+                width: 405px;
+
+                span {
+                    padding: 6px 16px;
+                }
+
+                &:last-child {
+                    margin-top: 0;
+                    font-size: 16px;
+
+                    svg {
+                        font-size: 20px;
+                    }
+                }
+            }
+        }
+    }
+
+    #salaComponentSecondSection {
+        gap: 40px;
+
+        #salaComponentSecondSectionText {
+            gap: 40px;
+            flex-direction: column;
+            width: 100%;
+
+            h3 {
+                text-align: center;
+            }
+
+            p {
+                font-size: 16px;
+                text-align: center;
+            }
+
+            div {
+                &:nth-child(1) {
+                    flex-direction: column;
+                    gap: 40px;
+                    width: 100%;
+                    max-width: 661px;
+                }
+
+                &:nth-child(2) {
+                    gap: 32px;
+                    align-items: center;
+
+                    p {
+                        width: 267px;
+                        text-align: start;
+                        line-height: 1.2;
+                    }
+
+                    img {
+                        height: 95px;
+                        width: auto;
+                    }
+                }
+            }
+        }
+
+        #salaComponentSecondSectionCards {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            gap: 16px;
+
+            article {
+                max-width: 661px;
+
+                &:nth-child(1) {
+                    padding: 24px;
+                    gap: 24px;
+
+                    ul {
+                        align-self: center;
+                    }
+
+                    li {
+                        font-size: 16px;
+                    }
+
+                    b {
+                        font-size: 20px;
+                        gap: 0px;
+
+                        svg {
+                            font-size: 12px;
+                            transform: scale(.7);
+                        }
+                    }
+                }
+
+                &:nth-child(2) {
+                    gap: 16px;
+                    height: fit-content;
+
+                    p {
+                        font-size: 16px;
+                        gap: 8px;
+
+                        b {
+                            gap: 8px;
+                        }
+
+                        span {
+                            font-size: 20px;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #salaComponentThirdSection {
+        gap: 64px;
+        article {
+            gap: 16px;
+            div {
+                gap: 16px;
+            }
+        }
+    }
+
+    #salaComponentGalery {
+        gap: 32px;
+        article {
+            gap: 32px;
+            &:nth-child(1) {
+                div {
+                    gap: 32px;
+                    p {
+                        font-size: 20px;
+                    }
+                }
             }
         }
     }

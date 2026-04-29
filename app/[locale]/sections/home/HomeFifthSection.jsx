@@ -22,7 +22,7 @@ export const HomeFifthSection = () => {
                 <Link href={'/'}>Ver packs de cumpleaños</Link>
                 <p>*Consultar fecha disponible</p>
             </div>
-            <svg width="549" height="424" viewBox="0 0 549 424" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg className="fifthSectionSvg" width="549" height="424" viewBox="0 0 549 424" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <mask id="mask0_1_36" maskUnits="userSpaceOnUse" x="150" y="12" width="246" height="313">
                     <path d="M282.507 12.2537L150.256 292.671L395.194 324.095L282.507 12.2537Z" fill="white" />
                 </mask>
@@ -79,7 +79,7 @@ export const HomeFifthSection = () => {
                 <Link href={'/'}>Cotizar evento corporativo</Link>
                 <p>*Fechas corporativas se reservan con anticipación</p>
             </div>
-            <svg width="502" height="438" viewBox="0 0 502 438" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg className="fifthSectionSvg" width="502" height="438" viewBox="0 0 502 438" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M249.907 437.477C248.226 437.477 246.869 435.916 246.869 433.982V359.388C246.869 357.454 248.226 355.893 249.907 355.893C251.589 355.893 252.946 357.454 252.946 359.388V433.982C252.946 435.916 251.589 437.477 249.907 437.477Z" fill="white" />
                 <path d="M283.45 426.065C281.769 426.065 280.412 424.504 280.412 422.571V347.976C280.412 346.042 281.769 344.481 283.45 344.481C285.132 344.481 286.489 346.042 286.489 347.976V422.571C286.489 424.504 285.132 426.065 283.45 426.065Z" fill="white" />
                 <path d="M249.908 384.297C248.632 384.297 247.437 383.342 247.011 381.874C246.505 380.033 247.376 378.077 248.976 377.471L282.539 365.077C284.139 364.495 285.84 365.497 286.367 367.337C286.873 369.177 286.002 371.134 284.402 371.74L250.84 384.134C250.536 384.25 250.212 384.297 249.908 384.297Z" fill="white" />
@@ -190,7 +190,7 @@ export const HomeFifthSection = () => {
                 <Link href={'/'}>Comprar gift card</Link>
                 <p>Ideal para regalos de último momento</p>
             </div>
-            <svg width="484" height="276" viewBox="0 0 484 276" fill="none" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink">
+            <svg className="fifthSectionSvg" width="484" height="276" viewBox="0 0 484 276" fill="none" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink">
                 <rect width="484" height="276" fill="url(#pattern0_1_223)" />
                 <defs>
                     <pattern id="pattern0_1_223" patternContentUnits="objectBoundingBox" width="1" height="1">

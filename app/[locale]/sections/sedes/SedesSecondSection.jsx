@@ -1,6 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { MdOutlineRemoveRedEye } from "react-icons/md"
+import { LinkComponent } from "../../components/LinkComponent"
 
 export const SedesSecondSection = () => {
     return <section id="sedesSecondSetion">
@@ -11,7 +12,7 @@ export const SedesSecondSection = () => {
                     <Image src="/sedes/card1.png" alt="Sede1" width={600} height={800} />
                 </div>
                 <h3>SEDE <span>RECOLETA</span></h3>
-                <Link href={'/'} className="button-g">Ver salas<MdOutlineRemoveRedEye size={24} /></Link>
+                <LinkComponent href={'/salas/recoleta'} className="button-g">Ver salas<MdOutlineRemoveRedEye size={24} /></LinkComponent>
             </article>
             <article>
                 <div className="sedesSecondSectionArticleImagenContainer">

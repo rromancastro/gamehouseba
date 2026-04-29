@@ -59,3 +59,22 @@ nav {
         }
     }
 }
+
+@media (max-width: 1251px) {
+    nav {
+        height: 90px;
+        div {
+            a {
+                font-size: 16px;
+            }
+            &:nth-child(3) {
+                a {
+                    min-width: 140px;
+                }
+                p {
+                    font-size: 16px;
+                }
+            }
+        }
+    }
+}

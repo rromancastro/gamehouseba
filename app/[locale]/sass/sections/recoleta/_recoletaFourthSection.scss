@@ -49,3 +49,30 @@
         }
     }
 }
+
+@media (max-width: 1251px) {
+    #recoletaFourthSection {
+        img {
+            height: 340px;
+            width: auto;
+        }
+        div {
+            gap: 16px;
+            p {
+                font-size: 14px;
+                span {
+                    font-size: 20px;
+                }
+                &:last-child {
+                    width: 100%;
+                    max-width: 358px;
+                    font-size: 12px;
+                }
+            }
+            a {
+                width: 100%;
+                max-width: 358px;
+            }
+        }
+    }
+}
