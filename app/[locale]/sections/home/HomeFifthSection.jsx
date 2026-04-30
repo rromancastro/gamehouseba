@@ -77,7 +77,7 @@ export const HomeFifthSection = () => {
         </article>
         <article>
             <div>
-                <h3>no es <br />un team <br />building más</h3>
+                <h3>no es {!isMobile && <br />}un team <br />building más</h3>
                 <p>Es una experiencia donde tu equipo se pone a prueba de verdad.</p>
                 <Link href={'/'}>Cotizar evento corporativo</Link>
                 <p>*Fechas corporativas se reservan con anticipación</p>

@@ -112,6 +112,7 @@
 @media (max-width: 768px) {
     #homeFifthSection {
         article {
+            top: 100px;
             display: flex;
             flex-direction: column-reverse;
             padding: 32px 16px;
@@ -129,7 +130,7 @@
 
             &:nth-child(2) {
                 flex-direction: column-reverse;
-                top: 210px;
+                top: 120px;
                 margin-bottom: 16px;
             }
 

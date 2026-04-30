@@ -125,6 +125,7 @@ nav #navDivMobile {
     height: 70px;
     padding: 0 20px;
     width: calc(100% - 32px);
+    margin: 0 16px;
     top: 16px;
   }
   nav div {
@@ -981,6 +982,72 @@ nav #navDivMobile {
     right: auto;
     left: auto;
     justify-self: center;
+  }
+  #salaComponentVideoContainer {
+    height: 58.8235294118vw;
+    padding: 24px 16px !important;
+  }
+  #salaComponentVideoContainer iframe {
+    width: 100%;
+    height: 100%;
+    border-radius: 24px;
+  }
+  #salaComponentGalery article {
+    display: flex;
+    flex-direction: column;
+  }
+  #salaComponentGalery article:nth-child(1) {
+    margin-top: 24px;
+  }
+  #salaComponentGalery article:nth-child(1) img {
+    height: 153px;
+    width: 60%;
+    align-self: flex-end;
+  }
+  #salaComponentGalery article:nth-child(1) div img {
+    height: 308px;
+    width: 75%;
+    align-self: flex-start;
+  }
+  #salaComponentGalery article:nth-child(1) div p {
+    font-size: 16px;
+    text-align: center;
+    align-self: center;
+    max-width: 358px;
+    width: 100%;
+  }
+  #salaComponentGalery article:nth-child(2) img {
+    height: 308px;
+    width: 80%;
+    align-self: flex-end;
+  }
+  #salaComponentGalery article:nth-child(2) div {
+    gap: 32px;
+  }
+  #salaComponentGalery article:nth-child(2) div #salaComponentGaleryTexturaContainer {
+    height: 80px;
+  }
+  #salaComponentGalery article:nth-child(2) div img {
+    height: 153px;
+    width: 60%;
+    align-self: flex-start;
+  }
+  #salaComponentLastSection {
+    gap: 32px;
+  }
+  #salaComponentLastSection h3 {
+    font-size: 36px !important;
+    text-align: center;
+    max-width: 358px;
+    width: 100%;
+    line-height: 1.2;
+  }
+  #salaComponentLastSection p {
+    font-size: 14px;
+  }
+  #salaComponentLastSection a {
+    max-width: 358px;
+    width: 100%;
   }
 }
 .sixthSectionCard {
@@ -2221,7 +2288,7 @@ nav #navDivMobile {
   #homeFourthSection h2 {
     text-align: center;
     font-size: 36px;
-    width: 270px;
+    width: 350px;
     display: flex;
     flex-direction: column;
   }
@@ -2380,6 +2447,7 @@ nav #navDivMobile {
 }
 @media (max-width: 768px) {
   #homeFifthSection article {
+    top: 100px;
     display: flex;
     flex-direction: column-reverse;
     padding: 32px 16px;
@@ -2395,7 +2463,7 @@ nav #navDivMobile {
   }
   #homeFifthSection article:nth-child(2) {
     flex-direction: column-reverse;
-    top: 210px;
+    top: 120px;
     margin-bottom: 16px;
   }
   #homeFifthSection article:nth-child(3) {

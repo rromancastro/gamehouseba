@@ -8,8 +8,11 @@ import { FaUsers } from "react-icons/fa";
 import Link from "next/link";
 import { PiMapPinFill } from "react-icons/pi";
 import { MdOutlineRemoveRedEye } from "react-icons/md";
+import { useIsMobile } from "../helpers/useIsMobile";
 
 export const SalaComponent = () => {
+
+    const isMobile = useIsMobile(769);
 
     const [animStep, setAnimStep] = useState(1);
     useEffect(() => {
@@ -25,8 +28,8 @@ export const SalaComponent = () => {
 
     return (<main id="salaComponent">
         <section id="salaComponentHeader">
-            <Star width={'17vh'} top={'70vh'} right={'50vw'} opacity={animStep == 1 ? 1 : 0} />
-            <Star width={'10vh'} top={'19vh'} right={'9vw'} opacity={animStep == 2 ? 1 : 0} />
+            <Star width={isMobile ? '30px' : '17vh'} top={isMobile ? '150px' : '70vh'} right={isMobile ? '90%' : '50vw'} opacity={animStep == 1 ? 1 : 0} />
+            <Star width={isMobile ? '50px' : '10vh'} top={isMobile ? '400px' : '19vh'} right={isMobile ? '4%' : '9vw'} opacity={animStep == 2 ? 1 : 0} />
             <div id="salaComponentHeaderTextura">
                 <Textura select={'curvas-verde-aqua'} />
             </div>
@@ -116,7 +119,7 @@ export const SalaComponent = () => {
         </section>
 
         <section id="salaComponentLastSection">
-            <h3>ESTO ES SOLO UNA <br /> parte. reservá y viví <br />la experiencia</h3>
+            <h3>ESTO ES SOLO UNA {!isMobile &&<br />} parte. reservá y viví {!isMobile &&<br />}la experiencia</h3>
             <p>Si lo dejás para después, te quedás sin turno.</p>
             <Link href={'/'} className="button-g">Ver turnos disponibles</Link>
         </section>
