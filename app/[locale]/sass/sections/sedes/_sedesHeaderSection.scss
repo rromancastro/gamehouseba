@@ -33,12 +33,13 @@
     }
 
     article {
-        background-color: green;
+        background-color: #0A001A;
         width: 80%;
         height: 90vh;
         position: absolute;
         bottom: 0;
         border-radius: 40px;
+        overflow: hidden;
     }
 }
 

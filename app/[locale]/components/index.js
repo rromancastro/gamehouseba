@@ -8,3 +8,4 @@ export * from "./SixthSectionCard";
 export * from "./ReviewsCarousel";
 export * from "./GiftCardComponent";
 export * from "./CalendarComponent";
+export * from "./Video"
