@@ -7,45 +7,44 @@ import { Textura } from "../../components";
 
 export const CumpleaniosSeventhSection = () => {
     return <section id="homeFourthSection">
-        <h2>los turnos <br /> vuelan</h2>
-        <p>Reservá antes de que se agoten.</p>
+        <h2>las salas más<br /> elegídas</h2>
 
         <div>
             <article>
-                <Textura select="gotas-rosas-aqua" rotate="0deg" />
-                <Image src="/home/fourthSection/card.png" alt="fourthSection card" width={372} height={328} />
+                <Textura select="gotas-rosa-verde" />
+                <Image src="/salas/paranaairlines1.png" alt="fourthSection card" width={372} height={328} />
                 <div>
                     <h3>PARANA <br /> airlines</h3>
                     <p>
-                        <span>Hasta 8 <FaUsers size={24}/></span>
-                        <span>60 min <TbClock size={24}/></span>
-                        <span>Dificultad <b>8/10</b></span>
+                        <span>3 a 6 <FaUsers /></span>
+                        <span>60 min <TbClock /></span>
+                        <span>Dificultad <b>9/10</b></span>
                     </p>
                     <Link href={'/'}>Ver sala</Link>
                 </div>
             </article>
             <article>
                 <Textura select="curvas-verde-aqua" />
-                <Image src="/home/fourthSection/card.png" alt="fourthSection card" width={372} height={328} />
+                <Image src="/salas/operacionmedellin1.png" alt="fourthSection card" width={372} height={328} />
                 <div>
-                    <h3>EL NARCO <br /> MÁS BUSCADO</h3>
+                    <h3>operación <br /> medellin</h3>
                     <p>
-                        <span>Hasta 8 <FaUsers size={24}/></span>
-                        <span>60 min <TbClock size={24}/></span>
-                        <span>Dificultad <b>8/10</b></span>
+                        <span>2 a 6 <FaUsers /></span>
+                        <span>60 min <TbClock /></span>
+                        <span>Dificultad <b>7,5/10</b></span>
                     </p>
                     <Link href={'/'}>Ver sala</Link>
                 </div>
             </article>
             <article>
-                <Textura select='espiral-naranja-verde' rotate="90deg" scale={'0.7'} x={0} />
-                <Image src="/home/fourthSection/card.png" alt="fourthSection card" width={372} height={328} />
+                <Textura select='gotas-rosas-aqua' rotate="90deg" scale={'0.7'} x={0} />
+                <Image src="/salas/elotrolado1.png" alt="fourthSection card" width={372} height={328} />
                 <div>
-                    <h3>EL NARCO <br /> MÁS BUSCADO</h3>
+                    <h3>EL <br /> otro lado</h3>
                     <p>
-                        <span>Hasta 8 <FaUsers size={24}/></span>
-                        <span>60 min <TbClock size={24}/></span>
-                        <span>Dificultad <b>8/10</b></span>
+                        <span>2 a 8 <FaUsers /></span>
+                        <span>60 min <TbClock /></span>
+                        <span>Dificultad <b>6/10</b></span>
                     </p>
                     <Link href={'/'}>Ver sala</Link>
                 </div>

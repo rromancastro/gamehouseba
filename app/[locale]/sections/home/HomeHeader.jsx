@@ -64,10 +64,10 @@ export const HomeHeader = () => {
                         end: "bottom bottom",
                         scrub: 1,
                     },
-                })
+                    })
                     .to(contentElement, {
                         opacity: 0,
-                        y: desktop ? 96 : 64,
+                        y: desktop ? -96 : -64,
                         duration: 1.15,
                         ease: "none",
                     })
@@ -100,6 +100,17 @@ export const HomeHeader = () => {
     return <section id="homeHeader" ref={sectionRef}>
         <div className="homeHeader__sticky">
             <div className="homeHeader__scene">
+                <video
+                    className="homeHeader__video"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    aria-hidden="true"
+                >
+                    <source src="/home/heroVideo.mp4" type="video/mp4" />
+                </video>
 
                 <div className="homeHeader__content" ref={contentRef}>
                     <Image id="homeHeaderImg" src="/home/headerText.png" alt="header" width={2000} height={2000} quality={100} priority />

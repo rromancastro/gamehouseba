@@ -1,10 +1,10 @@
 #giftCardComponent {
-    justify-self: center;
     height: 100%;
     background: linear-gradient(180deg, #00E1A6 0%, #03A177 100%);
     padding: 64px 128px;
     border-radius: 24px;
     width: calc(100% - 128px);
+    margin: 0 32px;
 }
 
 #giftCardComponentError {
@@ -400,6 +400,7 @@
 
 @media (max-width: 1024px) {
     #giftCardComponent {
+        margin: 0 16px;
         padding: 32px 16px !important;
         width: calc(100% - 32px);
     }
