@@ -165,10 +165,17 @@
             }
         }
 
+        section::-webkit-scrollbar {
+            display: none;
+        }
+
         section {
             overflow: scroll;
             padding: 0 !important;
             justify-content: start;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+
             div {
                 min-width: 310px;
                 gap: 16px;
@@ -202,6 +209,53 @@
                     margin-top: 8px;
                 }
             }
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    #cumpleaniosFifthSection {
+        article {
+            gap: 24px;
+            flex-direction: column-reverse;
+            align-items: center;
+            height: fit-content;
+
+            div {
+                max-width: 326px;
+                width: 100%;
+                margin: 0;
+
+                h3 {
+                    align-self: center;
+                }
+
+                p {
+                    &:nth-child(2) {
+                        text-align: center;
+                        align-self: center;
+                        width: 260px;
+                        margin: 0;
+                    }
+
+                    &:nth-child(7) {
+                        align-self: center;
+                        margin: 0;
+                    }
+                }
+
+                a {
+                    padding: 10px 0;
+                    max-width: 358px;
+                    width: 100%;
+                    margin-top: 0px;
+                }
+            }
+        }
+
+        article>svg {
+            width: 275px;
+            margin-bottom: 8px;
         }
     }
 }

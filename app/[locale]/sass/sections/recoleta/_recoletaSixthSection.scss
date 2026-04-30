@@ -147,7 +147,7 @@
             }
 
             a {
-                padding: 16px 0;
+                padding: 12px 0;
                 font-size: 16px;
             }
         }
@@ -164,9 +164,34 @@
             }
 
             a {
-                padding: 16px 0;
+                padding: 12px 0;
                 font-size: 16px;
                 bottom: 32px;
+            }
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    #recoletaInfo {
+        display: flex;
+        flex-direction: column;
+        #sixthSectionIframeContainer {
+            height: 336px;
+        }
+    }
+}
+
+@media (max-width: 562px) {
+    #recoletaInfo {
+        article {
+            div {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                p {
+                    text-align: center;
+                }
             }
         }
     }

@@ -74,3 +74,24 @@
         }
     }
 }
+
+@media (max-width: 768px) {
+    #sedesHeaderSetion {
+        height: fit-content;
+        margin-bottom: 40vw;
+        .texturaContainer {
+            transform: scale(2);
+        }
+        div {
+            height: fit-content;
+        }
+        article {
+            height: 50vw;
+            top: 390px;
+        }
+    }
+    #sedesHeaderSetion>div {
+        padding-top: 120px;
+        padding-bottom: 120px;
+    }
+}

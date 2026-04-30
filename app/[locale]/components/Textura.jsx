@@ -77,6 +77,7 @@ export const Textura = ({ select, speed = 1, autoplay = true, id = '' }) => {
     return (
         <div
         id={id}
+        className="texturaContainer"
             style={{
                 backgroundColor: textura?.backgroundColor ?? null,
                 width: "100%",

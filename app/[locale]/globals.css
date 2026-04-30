@@ -120,7 +120,7 @@ nav #navDivMobile {
     height: 24px;
   }
 }
-@media (max-width: 768px) {
+@media (max-width: 888px) {
   nav {
     height: 70px;
     padding: 0 20px;
@@ -290,10 +290,11 @@ nav #navDivMobile {
     gap: 24px;
     height: 100%;
     padding: 24px 16px;
+    justify-content: center;
   }
   #footer article:nth-child(3) div {
     gap: 16px;
-    transform: translateX(-40px);
+    transform: translateX(-30px);
   }
   #footer article:nth-child(3) div div {
     transform: translateX(0);
@@ -311,7 +312,7 @@ nav #navDivMobile {
   #footer article:nth-child(3) a {
     grid-column: 1/3;
     width: 100%;
-    max-width: 400px;
+    max-width: 358px;
     justify-self: center;
     font-size: 16px;
   }
@@ -461,7 +462,7 @@ nav #navDivMobile {
     text-align: center;
   }
   #footerMini article:nth-child(2) #consultaButton {
-    max-width: 400px;
+    max-width: 358px;
     width: 100%;
     font-size: 16px;
   }
@@ -702,8 +703,9 @@ nav #navDivMobile {
   font-size: 96px;
 }
 #salaComponentThirdSection article {
-  width: 960px;
-  height: 712px;
+  width: 100%;
+  max-width: 960px;
+  height: fit-content;
   display: grid;
   grid-template-rows: 70% 30%;
   gap: 64px;
@@ -718,8 +720,9 @@ nav #navDivMobile {
   object-position: center;
 }
 #salaComponentThirdSection article div {
-  width: 960px;
-  height: auto;
+  width: 100%;
+  max-width: 960px;
+  height: fit-content;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 64px;
@@ -938,6 +941,46 @@ nav #navDivMobile {
   }
   #salaComponentGalery article:nth-child(1) div p {
     font-size: 20px;
+  }
+}
+@media (max-width: 930px) {
+  #salaComponentHeader {
+    height: 850px;
+  }
+  #salaComponentHeader #salaComponentHeaderTextura {
+    width: calc(100% - 32px);
+    height: 518px;
+  }
+  #salaComponentHeader #salaComponentHeaderContent {
+    width: 100%;
+    left: 0;
+    top: 170px;
+  }
+  #salaComponentHeader #salaComponentHeaderContent h1 {
+    font-size: 40px !important;
+  }
+  #salaComponentHeader #salaComponentHeaderContent p {
+    width: 100%;
+    max-width: 358px;
+  }
+  #salaComponentHeader #salaComponentHeaderContent p span {
+    font-size: 12px;
+  }
+  #salaComponentHeader #salaComponentHeaderContent p:last-child {
+    font-size: 14px;
+    margin-top: 16px;
+  }
+  #salaComponentHeader #salaComponentHeaderContent p:last-child svg {
+    font-size: 16px;
+  }
+  #salaComponentHeader #salaComponentHeaderVideoContainer {
+    height: 412px;
+    width: calc(100% - 32px);
+    top: 420px;
+    bottom: none;
+    right: auto;
+    left: auto;
+    justify-self: center;
   }
 }
 .sixthSectionCard {
@@ -2348,11 +2391,11 @@ nav #navDivMobile {
     height: auto;
   }
   #homeFifthSection article:nth-child(1) {
-    margin-bottom: 24px;
+    margin-bottom: 39px;
   }
   #homeFifthSection article:nth-child(2) {
     flex-direction: column-reverse;
-    top: 150px;
+    top: 210px;
     margin-bottom: 16px;
   }
   #homeFifthSection article:nth-child(3) {
@@ -2513,7 +2556,8 @@ nav #navDivMobile {
   #homeEigthSection #homeEigthSectionClock {
     align-self: center;
     left: auto;
-    height: 275px;
+    width: 300px;
+    height: auto;
   }
 }
 #homeSixthSection {
@@ -2622,6 +2666,21 @@ nav #navDivMobile {
     max-width: 358px;
   }
 }
+@media (max-width: 768px) {
+  #recoletaFourthSection {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #recoletaFourthSection div {
+    max-width: 358px;
+    width: 100%;
+  }
+  #recoletaFourthSection div h3 {
+    align-self: center;
+    margin-bottom: 16px;
+  }
+}
 #empresasHeader {
   height: 165vh;
   width: 100%;
@@ -2651,8 +2710,6 @@ nav #navDivMobile {
 }
 #empresasHeader div a {
   width: 400px;
-  background-color: #5A189A;
-  color: #fff;
 }
 #empresasHeader article {
   background-color: green;
@@ -2675,8 +2732,6 @@ nav #navDivMobile {
   #empresasHeader div p {
     font-size: 14px;
     margin-bottom: 16px;
-    width: 350px;
-    text-align: center;
   }
   #empresasHeader div a {
     width: 350px;
@@ -2689,6 +2744,30 @@ nav #navDivMobile {
     position: absolute;
     bottom: 0;
     border-radius: 40px;
+  }
+}
+@media (max-width: 768px) {
+  #empresasHeader {
+    height: fit-content;
+    margin-bottom: 40vw;
+  }
+  #empresasHeader p {
+    max-width: 358px;
+    text-align: center;
+  }
+  #empresasHeader .texturaContainer {
+    transform: scale(2);
+  }
+  #empresasHeader div {
+    height: fit-content;
+  }
+  #empresasHeader article {
+    height: 50vw;
+    top: 390px;
+  }
+  #empresasHeader > div {
+    padding-top: 120px;
+    padding-bottom: 120px;
   }
 }
 #empresasSecondSection {
@@ -2819,6 +2898,10 @@ nav #navDivMobile {
 @media (max-width: 1252px) {
   #empresasThirdSection {
     gap: 32px;
+    padding: 32px 0 !important;
+  }
+  #empresasThirdSection h2 {
+    width: fit-content;
   }
   #empresasThirdSection .empresas-carousel {
     margin: 32px 0;
@@ -2960,6 +3043,11 @@ nav #navDivMobile {
     padding: 12px 0;
   }
 }
+@media (max-width: 768px) {
+  #empresasFourthSection h2 {
+    max-width: 358px;
+  }
+}
 #empresasFifthSection {
   padding: 64px;
 }
@@ -3026,6 +3114,34 @@ nav #navDivMobile {
   }
   #empresasFifthSection article div a {
     font-size: 16px;
+  }
+}
+@media (max-width: 768px) {
+  #empresasFifthSection article {
+    gap: 24px;
+    flex-direction: column;
+    align-items: center;
+    height: fit-content;
+  }
+  #empresasFifthSection article div {
+    max-width: 326px;
+    width: 100%;
+    margin: 0;
+  }
+  #empresasFifthSection article div h3 {
+    align-self: center;
+  }
+  #empresasFifthSection article div p:nth-child(6) {
+    align-self: center;
+  }
+  #empresasFifthSection article div a {
+    padding: 10px 0;
+    max-width: 358px;
+    width: 100%;
+  }
+  #empresasFifthSection article > svg {
+    width: 275px;
+    margin-bottom: 8px;
   }
 }
 #empresasSixthSection {
@@ -3170,6 +3286,15 @@ nav #navDivMobile {
     font-size: 16px;
   }
 }
+@media (max-width: 768px) {
+  #empresasEighthSection article div p:nth-child(1) {
+    max-width: 326px;
+  }
+  #empresasEighthSection article div a {
+    width: 100%;
+    max-width: 326px;
+  }
+}
 #cumpleaniosHeader {
   height: 165vh;
   width: 100%;
@@ -3191,7 +3316,7 @@ nav #navDivMobile {
   color: #0A001A;
   font-size: 64px;
   text-align: center;
-  width: 580px;
+  width: 800px;
 }
 #cumpleaniosHeader div p {
   color: #0A001A;
@@ -3217,13 +3342,11 @@ nav #navDivMobile {
   }
   #cumpleaniosHeader div h1 {
     font-size: 36px;
-    width: 322px;
+    width: 358px;
   }
   #cumpleaniosHeader div p {
     font-size: 14px;
     margin-bottom: 16px;
-    width: 100%;
-    text-align: center;
   }
   #cumpleaniosHeader div a {
     width: 350px;
@@ -3236,6 +3359,30 @@ nav #navDivMobile {
     position: absolute;
     bottom: 0;
     border-radius: 40px;
+  }
+}
+@media (max-width: 768px) {
+  #cumpleaniosHeader {
+    height: fit-content;
+    margin-bottom: 40vw;
+  }
+  #cumpleaniosHeader p {
+    max-width: 358px;
+    text-align: center;
+  }
+  #cumpleaniosHeader .texturaContainer {
+    transform: scale(2);
+  }
+  #cumpleaniosHeader div {
+    height: fit-content;
+  }
+  #cumpleaniosHeader article {
+    height: 50vw;
+    top: 330px;
+  }
+  #cumpleaniosHeader > div {
+    padding-top: 120px;
+    padding-bottom: 120px;
   }
 }
 #cumpleaniosSecondSection {
@@ -3596,10 +3743,15 @@ nav #navDivMobile {
   #cumpleaniosFifthSection article div a {
     font-size: 16px;
   }
+  #cumpleaniosFifthSection section::-webkit-scrollbar {
+    display: none;
+  }
   #cumpleaniosFifthSection section {
     overflow: scroll;
     padding: 0 !important;
     justify-content: start;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
   #cumpleaniosFifthSection section div {
     min-width: 310px;
@@ -3627,6 +3779,42 @@ nav #navDivMobile {
   }
   #cumpleaniosFifthSection section div a {
     margin-top: 8px;
+  }
+}
+@media (max-width: 768px) {
+  #cumpleaniosFifthSection article {
+    gap: 24px;
+    flex-direction: column-reverse;
+    align-items: center;
+    height: fit-content;
+  }
+  #cumpleaniosFifthSection article div {
+    max-width: 326px;
+    width: 100%;
+    margin: 0;
+  }
+  #cumpleaniosFifthSection article div h3 {
+    align-self: center;
+  }
+  #cumpleaniosFifthSection article div p:nth-child(2) {
+    text-align: center;
+    align-self: center;
+    width: 260px;
+    margin: 0;
+  }
+  #cumpleaniosFifthSection article div p:nth-child(7) {
+    align-self: center;
+    margin: 0;
+  }
+  #cumpleaniosFifthSection article div a {
+    padding: 10px 0;
+    max-width: 358px;
+    width: 100%;
+    margin-top: 0px;
+  }
+  #cumpleaniosFifthSection article > svg {
+    width: 275px;
+    margin-bottom: 8px;
   }
 }
 #giftCardHeader {
@@ -3671,6 +3859,19 @@ nav #navDivMobile {
   #giftCardHeader article p {
     font-size: 14px;
     margin-bottom: 40px;
+  }
+}
+@media (max-width: 768px) {
+  #giftCardHeader #giftCardHeaderTextura {
+    height: 500px;
+  }
+  #giftCardHeader article {
+    padding-top: 120px;
+    gap: 16px;
+  }
+  #giftCardHeader article p {
+    max-width: 358px;
+    text-align: center;
   }
 }
 #sedesHeaderSetion {
@@ -3736,6 +3937,26 @@ nav #navDivMobile {
     position: absolute;
     bottom: 0;
     border-radius: 40px;
+  }
+}
+@media (max-width: 768px) {
+  #sedesHeaderSetion {
+    height: fit-content;
+    margin-bottom: 40vw;
+  }
+  #sedesHeaderSetion .texturaContainer {
+    transform: scale(2);
+  }
+  #sedesHeaderSetion div {
+    height: fit-content;
+  }
+  #sedesHeaderSetion article {
+    height: 50vw;
+    top: 390px;
+  }
+  #sedesHeaderSetion > div {
+    padding-top: 120px;
+    padding-bottom: 120px;
   }
 }
 #sedesSecondSetion {
@@ -4063,6 +4284,11 @@ nav #navDivMobile {
     width: calc(100% - 32px);
     height: 50vw;
     overflow: hidden;
+  }
+}
+@media (max-width: 768px) {
+  #recoletaHeader {
+    margin-top: 100px;
   }
 }
 #recoletaSecondSetion {
@@ -4474,7 +4700,7 @@ nav #navDivMobile {
     margin-top: 8px;
   }
   #recoletaInfo article a {
-    padding: 16px 0;
+    padding: 12px 0;
     font-size: 16px;
   }
   #recoletaInfo #sixthSectionIframeContainer {
@@ -4488,9 +4714,28 @@ nav #navDivMobile {
     border: none;
   }
   #recoletaInfo #sixthSectionIframeContainer a {
-    padding: 16px 0;
+    padding: 12px 0;
     font-size: 16px;
     bottom: 32px;
+  }
+}
+@media (max-width: 768px) {
+  #recoletaInfo {
+    display: flex;
+    flex-direction: column;
+  }
+  #recoletaInfo #sixthSectionIframeContainer {
+    height: 336px;
+  }
+}
+@media (max-width: 562px) {
+  #recoletaInfo article div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #recoletaInfo article div p {
+    text-align: center;
   }
 }
 #newYorkHeader {

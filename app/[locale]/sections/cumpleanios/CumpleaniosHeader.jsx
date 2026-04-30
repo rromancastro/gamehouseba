@@ -24,8 +24,8 @@ export const CumpleaniosHeader = () => {
             <h1>cumpleaños en game house</h1>
             <p>Escape rooms inmersivos + salón exclusivo + gastronomìa</p>
             <Link href={'/'} className="button-g">Reservá tu fecha</Link>
-            <Star width={'10vh'} top={'22vh'} right={'80vw'} opacity={animStep == 1 ? 1 : 0} />
-            <Star width={'20vh'} top={'46vh'} right={'15vw'} opacity={animStep == 2 ? 1 : 0} />
+            <Star width={isMobile ? '5vh' : '10vh'} top={isMobile ? '11vh' : '22vh'} right={isMobile ? '83vw' : '80vw'} opacity={animStep == 1 ? 1 : 0} />
+            <Star width={isMobile ? '8vh' : '20vh'} top={isMobile ? '30vh':'46vh'} right={isMobile ? '5vw':'15vw'} opacity={animStep == 2 ? 1 : 0} />
         </div>
         <article></article>
     </section>

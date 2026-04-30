@@ -45,3 +45,19 @@
 
     }
 }
+
+@media (max-width: 768px) {
+    #giftCardHeader {
+        #giftCardHeaderTextura {
+            height: 500px;
+        }
+        article {
+            padding-top: 120px;
+            gap: 16px;
+            p {
+                max-width: 358px;
+                text-align: center;
+            }
+        }
+    }
+}

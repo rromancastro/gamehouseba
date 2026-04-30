@@ -4,8 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { RiDownloadLine } from "react-icons/ri";
+import { useIsMobile } from "../../helpers/useIsMobile";
 
 export const CumpleaniosFifthSection = () => {
+
+    const isMobile = useIsMobile(769);
 
     const [animStep, setAnimStep] = useState(1);
     useEffect(() => {
@@ -74,10 +77,10 @@ export const CumpleaniosFifthSection = () => {
                         </radialGradient>
                     </defs>
                 </svg>
-                <Star width={'6%'} opacity={animStep == 1 ? 1 : 0} top={'25%'} right={"32%"} />
-                <Star width={'3%'} opacity={animStep == 2 ? 1 : 0} top={'40%'} right={"40%"} />
-                <Star width={'3%'} opacity={animStep == 2 ? 1 : 0} top={'24%'} right={"20%"} />
-                <Star width={'5%'} opacity={animStep == 3 ? 1 : 0} top={'55%'} right={"21%"} />
+                <Star width={isMobile ? '10%' : '6%'} opacity={animStep == 1 ? 1 : 0} top={isMobile ? '80px' : '25%'} right={isMobile ? '60%' : "32%"} />
+                <Star width={isMobile ? '6%' : '3%'} opacity={animStep == 2 ? 1 : 0} top={isMobile ? '100px' : '40%'} right={isMobile ? '35%' : "40%"} />
+                <Star width={isMobile ? '6%' : '3%'} opacity={animStep == 2 ? 1 : 0} top={isMobile ? '120px' : '24%'} right={isMobile ? '70%' : "20%"} />
+                <Star width={isMobile ? '10%' : '5%'} opacity={animStep == 3 ? 1 : 0} top={isMobile ? '170px' : '55%'} right={isMobile ? '30%' : "21%"} />
             </article>
             <section>
                 <div>

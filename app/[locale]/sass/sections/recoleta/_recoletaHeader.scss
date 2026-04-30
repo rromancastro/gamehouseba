@@ -124,3 +124,9 @@
         overflow: hidden;
     }
 }
+
+@media (max-width: 768px) {
+    #recoletaHeader {
+        margin-top: 100px;
+    }
+}

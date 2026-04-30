@@ -42,6 +42,10 @@
 @media (max-width: 1252px) {
     #empresasThirdSection {
         gap: 32px;
+        padding: 32px 0 !important;
+        h2 {
+            width: fit-content;
+        }
         .empresas-carousel {
             margin: 32px 0;
         }

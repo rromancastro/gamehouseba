@@ -40,9 +40,9 @@ export const HomeHeader = () => {
                     ]
                     : [
                         { scaleX: 2.7, scaleY: 2.5 },
-                        { scaleX: 1.32, scaleY: 1.32 },
-                        { scaleX: 1.02, scaleY: 1.02 },
                         { scaleX: 0.72, scaleY: 0.72 },
+                        { scaleX: 0.52, scaleY: 0.52 },
+                        { scaleX: 0.32, scaleY: 0.32 },
                     ]
 
                 gsap.set(windowElement, {

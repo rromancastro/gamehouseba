@@ -29,8 +29,6 @@
 
         a {
             width: 400px;
-            background-color: #5A189A;
-            color: #fff;
         }
     }
 
@@ -58,8 +56,6 @@
             p {
                 font-size: 14px;
                 margin-bottom: 16px;
-                width: 350px;
-                text-align: center;
             }
 
             a {
@@ -76,5 +72,30 @@
             bottom: 0;
             border-radius: 40px;
         }
+    }
+}
+
+@media (max-width: 768px) {
+    #empresasHeader {
+        height: fit-content;
+        margin-bottom: 40vw;
+        p {
+            max-width: 358px;
+            text-align: center;
+        }
+        .texturaContainer {
+            transform: scale(2);
+        }
+        div {
+            height: fit-content;
+        }
+        article {
+            height: 50vw;
+            top: 390px;
+        }
+    }
+    #empresasHeader>div {
+        padding-top: 120px;
+        padding-bottom: 120px;
     }
 }

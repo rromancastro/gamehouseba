@@ -84,3 +84,21 @@
         }
     }
 }
+
+@media (max-width: 768px) {
+    #empresasEighthSection {
+        article {
+            div {
+                p {
+                    &:nth-child(1) {
+                        max-width: 326px;
+                    }
+                }
+                a {
+                    width: 100%;
+                    max-width: 326px;
+                }
+            }
+        }
+    }
+}

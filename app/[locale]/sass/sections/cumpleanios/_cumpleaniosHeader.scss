@@ -19,7 +19,7 @@
             color: #0A001A;
             font-size: 64px;
             text-align: center;
-            width: 580px;
+            width: 800px;
         }
 
         p {
@@ -51,14 +51,12 @@
 
             h1 {
                 font-size: 36px;
-                width: 322px;
+                width: 358px;
             }
 
             p {
                 font-size: 14px;
                 margin-bottom: 16px;
-                width: 100%;
-                text-align: center;
             }
 
             a {
@@ -75,5 +73,30 @@
             bottom: 0;
             border-radius: 40px;
         }
+    }
+}
+
+@media (max-width: 768px) {
+    #cumpleaniosHeader {
+        height: fit-content;
+        margin-bottom: 40vw;
+        p {
+            max-width: 358px;
+            text-align: center;
+        }
+        .texturaContainer {
+            transform: scale(2);
+        }
+        div {
+            height: fit-content;
+        }
+        article {
+            height: 50vw;
+            top: 330px;
+        }
+    }
+    #cumpleaniosHeader>div {
+        padding-top: 120px;
+        padding-bottom: 120px;
     }
 }

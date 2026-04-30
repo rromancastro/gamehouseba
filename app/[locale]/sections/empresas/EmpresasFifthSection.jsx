@@ -2,8 +2,11 @@
 import { useEffect, useState } from "react";
 import { RiDownloadLine } from "react-icons/ri";
 import { Star } from "../../components";
+import { useIsMobile } from "../../helpers/useIsMobile";
 
 export const EmpresasFifthSection = () => {
+
+    const isMobile = useIsMobile(769);
 
     const [animStep, setAnimStep] = useState(1);
     useEffect(() => {
@@ -117,15 +120,15 @@ export const EmpresasFifthSection = () => {
                         </linearGradient>
                     </defs>
                 </svg>
-                <Star width={'6%'} opacity={animStep == 1 ? 1 : 0} top={'60%'} right={"57%"} />
-                <Star width={'3%'} opacity={animStep == 2 ? 1 : 0} top={'38%'} right={"83%"} />
-                <Star width={'3%'} opacity={animStep == 3 ? 1 : 0} top={'20%'} right={"55%"} />
+                <Star width={'6%'} opacity={animStep == 1 ? 1 : 0} top={isMobile ? '190px' : '60%'} right={isMobile ? '34%' : "57%"} />
+                <Star width={'3%'} opacity={animStep == 2 ? 1 : 0} top={isMobile ? '50px' : '38%'} right={isMobile ? '60%' : "83%"} />
+                <Star width={'3%'} opacity={animStep == 3 ? 1 : 0} top={isMobile ? '30px' : '20%'} right={isMobile ? '29%' : "55%"} />
                 <div>
                     <h3>ASí de fácil</h3>
                     <p><span>1.</span>Llegan y los organizamos en equipos</p>
                     <p><span>2.</span>Cada grupo juega una sala distinta (60 min en simultáneo)</p>
                     <p><span>3.</span>Después, espacio para comer y relajarse</p>
-                    <p><span>4.</span>Elegís cuánto tiempo quedarte: de 45 min a 2,5 hs</p>
+                    <p><span>4.</span>Elegís cuánto tiempo quedarte: de 45 min a {isMobile && <br/>} 2,5 hs</p>
                     <p><b>Descargá el PDF para ver más</b></p>
                     <a href="">Descargar PDF <RiDownloadLine /></a>
                 </div>
