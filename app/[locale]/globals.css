@@ -516,6 +516,7 @@ nav #navDivMobile {
   font-size: 96px;
   text-shadow: 8px 8px 0px 0px #0A001A, 16px 16px 0px 0px #0A001A, -3px -3px 0px 0px #0A001A, 3px -3px 0px 0px #0A001A, -3px 3px 0px 0px #0A001A, 3px 3px 0px 0px #0A001A;
   font-weight: 900;
+  z-index: 20;
 }
 #salaComponentHeader #salaComponentHeaderContent p {
   display: flex;
@@ -563,13 +564,15 @@ nav #navDivMobile {
   font-size: 32px;
 }
 #salaComponentHeader #salaComponentHeaderVideoContainer {
-  background-color: blue;
-  height: calc(100vh - 250px);
-  width: 35vw;
+  background-color: #0A001A;
+  height: calc(100vh - 220px);
+  width: calc((100vh - 250px) * 0.9);
   bottom: 5vh;
   position: absolute;
-  right: 10vw;
+  left: 55vw;
   border-radius: 24px;
+  overflow: hidden;
+  z-index: -1;
 }
 
 #salaComponentSecondSection {
@@ -846,6 +849,10 @@ nav #navDivMobile {
   }
   #salaComponentHeader #salaComponentHeaderContent p:last-child svg {
     font-size: 20px;
+  }
+  #salaComponentHeader #salaComponentHeaderVideoContainer {
+    height: calc(100vh - 190px);
+    width: calc((100vh - 190px) * 0.9);
   }
   #salaComponentSecondSection {
     gap: 40px;
@@ -2223,7 +2230,8 @@ nav #navDivMobile {
 #homeFourthSection div article img {
   border-radius: 24px;
   width: 100%;
-  height: 50%;
+  height: 328px;
+  object-fit: cover;
 }
 #homeFourthSection div article div {
   display: flex;
@@ -2235,7 +2243,10 @@ nav #navDivMobile {
   color: #0A001A;
   font-size: 32px;
   text-align: center;
-  line-height: 1.1;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 #homeFourthSection div article div p {
   display: flex;
@@ -2318,6 +2329,9 @@ nav #navDivMobile {
     padding: 16px;
     height: 100%;
     gap: 16px;
+  }
+  #homeFourthSection div article img {
+    height: 240px;
   }
   #homeFourthSection div article div {
     gap: 16px;
@@ -2993,7 +3007,7 @@ nav #navDivMobile {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 64px 0;
+  padding: 64px;
   gap: 128px;
 }
 #empresasFourthSection h2 {
@@ -3011,7 +3025,7 @@ nav #navDivMobile {
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 440px;
+  height: auto;
   border-radius: 24px;
   padding: 32px 24px;
   gap: 16px;
@@ -3036,7 +3050,7 @@ nav #navDivMobile {
   justify-content: flex-end;
   height: 100%;
   align-items: center;
-  gap: 8px;
+  gap: 16px;
 }
 #empresasFourthSection article div p {
   margin-bottom: auto;
@@ -3049,6 +3063,7 @@ nav #navDivMobile {
   gap: 10px;
   margin-bottom: auto;
   margin-top: auto;
+  margin-left: 20px;
 }
 #empresasFourthSection article div ul li {
   color: #000;
@@ -4298,11 +4313,11 @@ nav #navDivMobile {
   overflow: hidden;
   border-radius: 0 0 0 80px;
 }
-#recoletaHeader img {
+#recoletaHeader video {
   position: absolute;
-  width: 55%;
-  top: 30%;
-  height: auto;
+  width: 55% !important;
+  top: 25%;
+  height: 60% !important;
   right: 0;
   border-radius: 24px 0 0 24px;
 }
@@ -4352,11 +4367,11 @@ nav #navDivMobile {
   #recoletaHeader div {
     border-radius: 40px 0 0 40px;
   }
-  #recoletaHeader img {
+  #recoletaHeader video {
     position: absolute;
-    width: calc(100% - 64px);
+    width: calc(100% - 64px) !important;
     top: 330px;
-    height: calc(50vw - 64px);
+    height: calc(50vw - 64px) !important;
     right: 0;
     border-radius: 24px 0 0 24px;
   }

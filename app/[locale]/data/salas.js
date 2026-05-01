@@ -1,7 +1,7 @@
 const salas = [
     {
-        nombre: "Operación Medellin",
-        imagen: "/salas/operacionmedellin1.png",
+        nombre: "Operación Medellín",
+        imagen: "/salas/operacion-medellin/1.png",
         cantidad: '2 a 6',
         tiempo: '60 min',
         dificultad: '7,5/10',
@@ -11,7 +11,7 @@ const salas = [
     },
     {
         nombre: "El Otro Lado",
-        imagen: "/salas/elotrolado1.png",
+        imagen: "/salas/el-otro-lado/1.png",
         cantidad: '2 a 8',
         tiempo: '60 min',
         dificultad: '6/10',
@@ -21,7 +21,7 @@ const salas = [
     },
     {
         nombre: 'La Gran Estafa',
-        imagen: '/salas/lagranestafa1.png',
+        imagen: '/salas/la-gran-estafa/1.png',
         cantidad: '3 a 5',
         tiempo: '60 min',
         dificultad: '8/10',
@@ -31,7 +31,7 @@ const salas = [
     },
     {
         nombre: 'Infiltrados en la Casa Blanca',
-        imagen: '/salas/infiltrados1.png',
+        imagen: '/salas/infiltrados/1.png',
         cantidad: '3 a 6',
         tiempo: '60 min',
         dificultad: '7/10',
@@ -41,7 +41,7 @@ const salas = [
     },
     {
         nombre: "Paraná Airlines",
-        imagen: "/salas/paranaairlines1.png",
+        imagen: "/salas/parana-airlines/1.png",
         cantidad: '3 a 6',
         tiempo: '60 min',
         dificultad: '9/10',
@@ -50,13 +50,14 @@ const salas = [
         sede: 'recoleta'
     },
     {
-        title: 'El Guardian de la Noche',
-        imagen: '/salas/guardian1.png',
+        nombre: 'El Guardian de la Noche',
+        imagen: '/salas/guardian/1.png',
         cantidad: '3 a 6',
         tiempo: '60 min',
         dificultad: '8,5/10',
         link: '/salas/recoleta/el-guardian-de-la-noche',
         textura: 'ondas-naranja-verde',
+        sede: 'recoleta'
     }
 ]
 

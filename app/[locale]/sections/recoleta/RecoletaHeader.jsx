@@ -1,5 +1,5 @@
 "use client";
-import { Star, Textura } from "../../components"
+import { Star, Textura, Video } from "../../components"
 import Image from "next/image";
 import Link from "next/link"
 import { useEffect, useState } from "react";
@@ -29,6 +29,7 @@ export const RecoletaHeader = () => {
         <div>
             <Textura select={'espiral-rosa-verde'} />
         </div>
-        <Image src="/home/header.png" alt="header" width={1000} height={500} />
+        <Video src="/home/heroVideo.mp4" />
+        
     </section>
 }

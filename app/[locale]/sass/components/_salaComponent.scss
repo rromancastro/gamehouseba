@@ -32,6 +32,7 @@
             font-size: 96px;
             text-shadow: 8px 8px 0px 0px #0A001A, 16px 16px 0px 0px #0A001A, -3px -3px 0px 0px #0A001A, 3px -3px 0px 0px #0A001A, -3px 3px 0px 0px #0A001A, 3px 3px 0px 0px #0A001A;
             font-weight: 900;
+        z-index: 20;
         }
 
         p {
@@ -87,13 +88,15 @@
     }
 
     #salaComponentHeaderVideoContainer {
-        background-color: blue;
-        height: calc(100vh - 250px);
-        width: 35vw;
+        background-color: #0A001A;
+        height: calc(100vh - 220px);
+        width: calc((100vh - 250px) * .9);
         bottom: 5vh;
         position: absolute;
-        right: 10vw;
+        left: 55vw;
         border-radius: 24px;
+        overflow: hidden;
+        z-index: -1;
     }
 }
 
@@ -422,6 +425,11 @@
                     }
                 }
             }
+        }
+
+        #salaComponentHeaderVideoContainer {
+            height: calc(100vh - 190px);
+            width: calc((100vh - 190px) * .9);
         }
     }
 
