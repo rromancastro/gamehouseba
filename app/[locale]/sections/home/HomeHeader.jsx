@@ -5,6 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
+import { LinkComponent } from "../../components/LinkComponent"
 
 export const HomeHeader = () => {
     const sectionRef = useRef(null)
@@ -123,7 +124,7 @@ export const HomeHeader = () => {
                 </h1>
                     <div className="homeHeader__copy">
                         <p>Viví los 60 minutos más intensos de Buenos Aires.</p>
-                        <Link className="button-g" href={"/"}>Ver turnos disponibles</Link>
+                        <LinkComponent className="button-g" href={"/reservar"}>Ver turnos disponibles</LinkComponent>
                         <p>*Cupos limitados, reserva con tiempo.</p>
                     </div>
                 </div>
