@@ -22,6 +22,7 @@ export const NewYorkFifthSection = () => {
                 image="/salas/the-barber-shop/1.png"
                 isMobile={isMobile}
                 linkText="Ver sala"
+                href={'/salas/new-york/the-barber-shop'}
                 setHovered={setHovered}
                 texture="ondas-naranja-verde"
                 title={<>the <br /> barber shop</>}
@@ -42,7 +43,7 @@ export const NewYorkFifthSection = () => {
     </section>
 }
 
-const NewYorkSalaCard = ({ hovered, id, image, isMobile, linkText, setHovered, texture, title, avaliable = true }) => {
+const NewYorkSalaCard = ({ hovered, id, image, isMobile, linkText, href, setHovered, texture, title, avaliable = true }) => {
 
     const { ref, inView } = useInView({
         threshold: 1,
@@ -64,6 +65,6 @@ const NewYorkSalaCard = ({ hovered, id, image, isMobile, linkText, setHovered, t
             <span>Dificultad <b>8/10</b></span>
         </p>
         <Textura speed={isActive ? 1 : 0} select={texture} />
-        {avaliable ? <LinkComponent href={'/'}>{linkText}</LinkComponent> : <p>Próximamente</p>}
+        {avaliable ? <LinkComponent href={href}>{linkText}</LinkComponent> : <p>Próximamente</p>}
     </article>
 }

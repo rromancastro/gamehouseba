@@ -7,7 +7,7 @@ export const NewYorkFourthSection = () => {
             <Image src="/recoleta/casa.png" alt="Casa" width={653} height={566} />
             <div>
                 <h3>Como reservar</h3>
-                <p><span>1.</span>Elegí sede y salao</p>
+                <p><span>1.</span>Elegí sede y sala</p>
                 <p><span>2.</span>Seleccioná fecha y horario</p>
                 <p><span>3.</span>Indicá jugadores</p>
                 <p><span>4.</span>Confirmá sin seña (pagás en el local)</p>
