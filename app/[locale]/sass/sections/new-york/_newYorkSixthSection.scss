@@ -46,13 +46,14 @@
         div {
             display: grid;
             grid-template-columns: 1fr 1fr;
+
             p {
                 color: #000;
                 display: flex;
                 flex-direction: column;
                 gap: 8px;
                 line-height: 1.3;
-                width: 216px;
+                width: 250px;
 
                 span {
                     font-weight: 600;
@@ -62,22 +63,29 @@
                         margin-top: 16px;
                     }
                 }
+
                 b {
                     display: flex;
                     gap: 4px;
                 }
-                ul {
-                    display: flex;
-                    flex-direction: column;
-                    gap: 8px;
-                    margin-left: 32px;
-                    li {
-                        color: #000;
-                    }
-                }
 
                 &:nth-child(2) {
                     justify-self: flex-end;
+                }
+            }
+
+            div {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                justify-self: flex-end;
+                width: 250px;
+                ul {
+                    li {
+                        color: #000;
+                        line-height: 1.3;
+                        margin-left: 24px;
+                    }
                 }
             }
         }
@@ -98,6 +106,7 @@
     #sixthSectionIframeContainer {
         display: flex;
         flex-direction: column;
+
         iframe {
             width: 100%;
             height: 100%;
@@ -117,6 +126,93 @@
             font-weight: 500;
             align-self: center;
             position: absolute;
+
+        }
+    }
+}
+
+@media (max-width: 1252px) {
+    #newYorkSixthSetion {
+        gap: 40px;
+    }
+
+    #newYorkInfo {
+        gap: 40px;
+
+        article {
+            padding: 32px 16px;
+            padding-bottom: 32px;
+            gap: 32px;
+
+            h3 {
+                font-size: 48px !important;
+            }
+
+            div {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+
+                p {
+                    gap: 16px;
+
+                    span {
+                        &:not(:first-child) {
+                            margin-top: 8px;
+                        }
+                    }
+                }
+            }
+
+            a {
+                padding: 12px 0;
+                font-size: 16px;
+            }
+        }
+
+        #sixthSectionIframeContainer {
+            display: flex;
+            flex-direction: column;
+
+            iframe {
+                width: 100%;
+                height: 100%;
+                border-radius: 24px;
+                border: none;
+            }
+
+            a {
+                padding: 12px 0;
+                font-size: 16px;
+                bottom: 32px;
+            }
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    #newYorkInfo {
+        display: flex;
+        flex-direction: column;
+
+        #sixthSectionIframeContainer {
+            height: 336px;
+        }
+    }
+}
+
+@media (max-width: 562px) {
+    #newYorkInfo {
+        article {
+            div {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 24px;   
+
+                p {
+                    text-align: center;
+                }
+            }
         }
     }
 }

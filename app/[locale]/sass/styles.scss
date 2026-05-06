@@ -8,6 +8,7 @@
 @use "./components/reviewsCarousel";
 @use "./components/giftCardComponent";
 @use "./components/calendarComponent";
+@use "./components/turneraComponent";
 
 @use "./sections/home/homeHeader";
 @use "./sections/home/homeSecondSection";
@@ -209,4 +210,8 @@ p {
     b {
         font-weight: 500;
     }
+}
+
+button {
+    cursor: pointer;
 }

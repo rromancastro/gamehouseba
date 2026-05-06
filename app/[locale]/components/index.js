@@ -9,3 +9,5 @@ export * from "./ReviewsCarousel";
 export * from "./GiftCardComponent";
 export * from "./CalendarComponent";
 export * from "./Video"
+export * from "./TurneraComponent";
+export * from "./PreguntasTurneraComponent";

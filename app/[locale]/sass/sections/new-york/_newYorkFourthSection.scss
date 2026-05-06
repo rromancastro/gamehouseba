@@ -1,5 +1,5 @@
 #newYorkFourthSection {
-    height: 100vh;
+    height: 100%;
     display: grid;
     width: 100%;
     grid-template-columns: 1fr 1fr;
@@ -8,7 +8,7 @@
 
     img {
         justify-self: flex-end;
-        width: auto;
+        width: 400px;
         object-fit: contain;
         align-self: center;
     }
@@ -46,6 +46,49 @@
             width: 400px;
             margin: 16px 0;
             margin-bottom: 0;
+        }
+    }
+}
+
+@media (max-width: 1251px) {
+    #newYorkFourthSection {
+        img {
+            height: 340px;
+            width: auto;
+        }
+        div {
+            gap: 16px;
+            p {
+                font-size: 14px;
+                span {
+                    font-size: 20px;
+                }
+                &:last-child {
+                    width: 100%;
+                    max-width: 358px;
+                    font-size: 12px;
+                }
+            }
+            a {
+                width: 100%;
+                max-width: 358px;
+            }
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    #newYorkFourthSection {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        div {
+            max-width: 358px;
+            width: 100%;
+            h3 {
+                align-self: center;
+                margin-bottom: 16px;
+            }
         }
     }
 }

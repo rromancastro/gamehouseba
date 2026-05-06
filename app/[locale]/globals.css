@@ -1878,6 +1878,1090 @@ nav #navDivMobile {
   transform: translate(-50%, -50%);
 }
 
+#turneraStep1 {
+  display: flex;
+  flex-direction: column;
+}
+
+#turneraHeader {
+  height: 584px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: visible !important;
+  gap: 24px;
+  border-radius: 0 0 80px 80px;
+  z-index: 60;
+  isolation: isolate;
+}
+#turneraHeader h1 {
+  color: #000;
+  text-align: center;
+  font-size: 64px;
+  margin-top: 190px;
+  z-index: 1;
+}
+#turneraHeader p {
+  color: #000;
+  font-weight: 500;
+  z-index: 1;
+}
+#turneraHeader .texturaContainer {
+  border-radius: 0 0 80px 80px !important;
+  bottom: auto !important;
+  height: 634px !important;
+  overflow: hidden !important;
+  z-index: 0 !important;
+}
+
+#turneraStep1SelectContainer {
+  z-index: 1;
+}
+
+#turneraStep1SelectNav {
+  position: sticky;
+  top: 0;
+  background-color: #000;
+  z-index: 50;
+  width: 100%;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 64px;
+  padding: 0 64px;
+  padding-top: 80px;
+  padding-bottom: 64px;
+}
+#turneraStep1SelectNav p {
+  display: flex;
+  gap: 24px;
+  font-size: 20px;
+  font-weight: 500;
+}
+#turneraStep1SelectNav p span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-radius: 40px;
+  height: 48px;
+  cursor: pointer;
+}
+#turneraStep1SelectNav > div {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+#turneraStep1SelectNav > div > button {
+  background-color: #FFB9F4;
+  color: #000;
+  padding: 16px 24px;
+  border-radius: 40px;
+  text-align: center;
+  font-size: 20px;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  z-index: 60;
+}
+#turneraStep1SelectNav > div > button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+#turneraStep1SelectNav > div h2 {
+  display: flex;
+  align-items: center;
+  gap: 64px;
+  font-size: 48px;
+  text-wrap: nowrap;
+}
+#turneraStep1SelectNav > div h2 svg {
+  cursor: pointer;
+}
+#turneraStep1SelectNav #calendarContainer {
+  left: 50%;
+  right: initial;
+  top: calc(100% + 8px);
+  transform: translateX(-27%);
+}
+
+#bookeo {
+  width: 100%;
+  text-align: center;
+  padding: 40px 0;
+  font-size: 14px;
+}
+#bookeo b {
+  font-weight: 500;
+}
+
+#cardsContainer {
+  display: flex;
+  justify-content: center;
+  gap: 64px;
+  flex-wrap: wrap;
+  padding: 24px 64px;
+}
+
+.cardReservar {
+  height: 100%;
+  width: fit-content;
+  padding: 24px;
+  border-radius: 24px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.cardReservar h3 {
+  font-size: 32px;
+  color: #000;
+}
+.cardReservar > p {
+  color: #000;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.cardReservarFotosContainer {
+  height: 328px;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.cardReservarFotosContainer img {
+  object-fit: cover;
+}
+.cardReservarFotosContainer button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: transparent;
+  border: 1px solid #fff;
+  height: 40px;
+  width: 40px;
+  border-radius: 50%;
+}
+.cardReservarFotosContainer button:nth-child(2) {
+  left: 16px;
+}
+.cardReservarFotosContainer button:nth-child(3) {
+  right: 16px;
+}
+.cardReservarFotosContainer p {
+  position: absolute;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 6px;
+  color: #fff;
+}
+
+.cardReservarHorariosContainer {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: auto;
+  width: 100%;
+  gap: 16px;
+}
+.cardReservarHorariosContainer button {
+  border-radius: 16px;
+  padding: 8px 0;
+  width: 100%;
+  background-color: #fff;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.cardReservarHorariosContainer button p {
+  color: #000;
+  cursor: pointer;
+}
+.cardReservarHorariosContainer button p svg path {
+  fill: #000;
+}
+.cardReservarHorariosContainer button p:nth-child(1) {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cardReservarHorariosContainer button p:nth-child(2) {
+  font-size: 12px;
+}
+
+.cardReservarContainer {
+  display: flex;
+  gap: 16px;
+}
+.cardReservarContainer a {
+  color: #000;
+  font-weight: 500;
+  border: 3px solid #000;
+  width: 120px;
+  display: flex;
+  justify-content: center;
+  padding: 9px 0;
+  border-radius: 40px;
+}
+.cardReservarContainer button {
+  background-color: #5A189A;
+  cursor: pointer;
+  border-radius: 40px;
+  padding: 9px 0;
+  width: 160px;
+  font-size: 16px;
+}
+
+#turneraStep2 {
+  padding: 64px;
+  padding-top: 128px;
+}
+
+.turneraStep2Card {
+  margin-bottom: 64px;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  background: linear-gradient(180deg, #FFB9F4 0%, #EF86DE 100%);
+  padding: 64px;
+  border-radius: 24px;
+  gap: 64px;
+}
+.turneraStep2Card :where(h3, p, button):not(#calendarContainer *) {
+  color: #000;
+}
+.turneraStep2Card > div {
+  display: flex;
+  flex-direction: column;
+}
+.turneraStep2Card > div:nth-child(1) > h3 {
+  font-size: 48px;
+  margin-top: 8px;
+}
+.turneraStep2Card > div:nth-child(1) > p:nth-child(2) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  margin: 13px 0;
+}
+.turneraStep2Card > div:nth-child(1) > p:nth-child(5) {
+  font-size: 20px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+.turneraStep2Card > div:nth-child(1) > p:nth-child(6) {
+  font-size: 24px;
+  align-self: flex-end;
+  font-weight: 500;
+}
+.turneraStep2Card > div:nth-child(1) > p:nth-child(7) {
+  margin-top: 64px;
+}
+.turneraStep2Card > div:nth-child(1) > p:nth-child(8) {
+  width: 438px;
+  margin: 24px 0;
+}
+.turneraStep2Card > div:nth-child(1) > div:nth-child(3) {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  margin: 24px 0;
+  margin-bottom: 16px;
+}
+.turneraStep2Card > div:nth-child(1) > div:nth-child(3) > button {
+  border: none;
+  cursor: pointer;
+  background-color: #fff;
+  width: 100%;
+  height: 48px;
+  font-weight: 500;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 40px;
+}
+.turneraStep2Card > div:nth-child(1) > div:nth-child(4) {
+  display: flex;
+  justify-content: end;
+  margin: 16px 0;
+  gap: 8px;
+  align-items: center;
+}
+.turneraStep2Card > div:nth-child(1) > div:nth-child(4) > p {
+  margin-right: auto;
+  font-size: 20px;
+}
+.turneraStep2Card > div:nth-child(1) > div:nth-child(4) > button {
+  height: 48px;
+  width: 48px;
+  align-items: center;
+  background-color: #fff;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+.turneraStep2Card > div:nth-child(1) > div:nth-child(4) > button:nth-child(3) {
+  width: 120px;
+  border-radius: 40px;
+  gap: 32px;
+  font-size: 20px;
+}
+.turneraStep2Card > div:nth-child(1) > div:nth-child(4) > div {
+  position: absolute;
+  background-color: #0084FA;
+  padding: 24px;
+  border-radius: 24px;
+  gap: 16px;
+  display: flex;
+  flex-direction: column;
+  top: 100%;
+  right: 56px;
+  z-index: 50;
+}
+.turneraStep2Card > div:nth-child(1) > div:nth-child(4) > div p {
+  background-color: #fff;
+  height: 32px;
+  width: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  cursor: pointer;
+}
+.turneraStep2Card > div:nth-child(1) > div:nth-child(4) > div p:hover {
+  background-color: #FFB9F4;
+}
+.turneraStep2Card > div:nth-child(1) > div:nth-child(9) {
+  margin-bottom: 32px;
+}
+.turneraStep2Card > div:nth-child(1) > div:nth-child(9) > button {
+  height: 58px;
+  display: flex;
+  align-items: center;
+  font-size: 20px;
+  border-radius: 40px;
+  color: #fff !important;
+  display: flex;
+  gap: 10px;
+  background-color: #0084FA;
+  border: none;
+  width: 233px;
+  justify-content: center;
+}
+.turneraStep2Card > div:nth-child(1) > div:nth-child(9) > div {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background-color: #0084FA;
+  width: 100%;
+  border-radius: 40px;
+  padding: 8px;
+  display: flex;
+  gap: 16px;
+}
+.turneraStep2Card > div:nth-child(1) > div:nth-child(9) > div input {
+  width: 100%;
+  border-radius: 40px;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  color: #000;
+  padding: 0 24px;
+}
+.turneraStep2Card > div:nth-child(1) > div:nth-child(9) > div button {
+  border-radius: 40px;
+  background-color: #00E1A6;
+  border: none;
+  width: 120px;
+  font-size: 16px;
+}
+.turneraStep2Card > div:nth-child(1) > button {
+  height: 58px;
+  display: flex;
+  align-items: center;
+  font-size: 20px;
+  border-radius: 40px;
+}
+.turneraStep2Card > div:nth-child(1) > button:nth-child(10) {
+  display: flex;
+  gap: 10px;
+  background-color: transparent;
+  border: 3px solid #000;
+  width: 160px;
+  justify-content: center;
+}
+.turneraStep2Card > div:nth-child(2) > p:nth-child(1) {
+  font-size: 20px;
+  font-weight: 500;
+  margin-bottom: 32px;
+}
+.turneraStep2Card > div:nth-child(2) > p:nth-child(2) {
+  display: flex;
+  margin-bottom: 32px;
+  gap: 16px;
+}
+.turneraStep2Card > div:nth-child(2) > p:nth-child(2) > button {
+  background-color: #fff;
+  border: none;
+  cursor: pointer;
+  width: 242px;
+  font-size: 16px;
+  padding-left: 8px;
+  border-radius: 40px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.turneraStep2Card > div:nth-child(2) > p:nth-child(4) {
+  font-size: 20px;
+  font-weight: 500;
+  margin-bottom: 32px;
+}
+.turneraStep2Card > div:nth-child(2) > p:nth-child(5) {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.turneraStep2Card > div:nth-child(2) > p:nth-child(6) {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+.turneraStep2Card > div:nth-child(2) > p:nth-child(7) {
+  font-size: 14px;
+  margin-bottom: 32px;
+}
+.turneraStep2Card > div:nth-child(2) > p:nth-child(8) {
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.turneraStep2Card > div:nth-child(2) > p:nth-child(8) > button {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 3px solid #000;
+  background-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.turneraStep2Card > div:nth-child(2) form {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  margin-bottom: 32px;
+}
+.turneraStep2Card > div:nth-child(2) form input {
+  background-color: #fff;
+  border: none;
+  border-radius: 40px;
+  height: 48px;
+  padding: 0 24px;
+  font-size: 16px;
+}
+.turneraStep2Card > div:nth-child(2) > button {
+  height: 58px;
+  display: flex;
+  align-items: center;
+  font-size: 20px;
+  border-radius: 40px;
+  background-color: #00E1A6;
+  width: 160px;
+  justify-content: center;
+  justify-self: flex-end;
+  align-self: flex-end;
+  border: none;
+}
+
+#horariosContainer {
+  position: absolute;
+  top: 100%;
+  background-color: #0084FA;
+  padding: 24px;
+  border-radius: 24px;
+  gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: auto;
+  z-index: 50;
+  width: 392px;
+}
+#horariosContainer button {
+  border-radius: 16px;
+  padding: 8px 0;
+  width: 100%;
+  background-color: #fff;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+#horariosContainer button p {
+  color: #000;
+  cursor: pointer;
+}
+#horariosContainer button p svg path {
+  fill: #000;
+}
+#horariosContainer button p:nth-child(1) {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#horariosContainer button p:nth-child(2) {
+  font-size: 12px;
+}
+
+#preguntasTurneraComponent {
+  width: 100%;
+  padding: 80px 160px;
+  height: auto;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+#preguntasTurneraComponent div {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  width: 50%;
+}
+#preguntasTurneraComponent div h3 {
+  font-size: 48px;
+}
+#preguntasTurneraComponent div article {
+  height: 24px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: fit-content;
+  transition: 0.5s ease-in-out;
+  cursor: pointer;
+}
+#preguntasTurneraComponent div article p {
+  width: 534px;
+}
+#preguntasTurneraComponent div article p:nth-child(1) {
+  font-size: 24px;
+  font-weight: 500;
+}
+#preguntasTurneraComponent div article p:nth-child(1) svg {
+  display: none;
+}
+#preguntasTurneraComponent div article p:nth-child(2) {
+  width: 534px;
+}
+#preguntasTurneraComponent div article:nth-child(3):hover {
+  height: 100px;
+}
+#preguntasTurneraComponent div article:nth-child(4):hover {
+  height: 210px;
+}
+#preguntasTurneraComponent div article:nth-child(5):hover {
+  height: 66px;
+}
+#preguntasTurneraComponent div article:nth-child(6):hover {
+  height: 66px;
+}
+#preguntasTurneraComponent div a {
+  background-color: #00E1A6;
+  color: #0A001A;
+  font-size: 20px;
+  font-weight: 500;
+  width: 400px;
+  padding: 20px 0;
+  text-align: center;
+  border-radius: 40px;
+}
+#preguntasTurneraComponent div > p {
+  font-size: 20px;
+}
+#preguntasTurneraComponent #homeEigthSectionClock {
+  position: absolute;
+  left: 60%;
+  width: 30%;
+  transition: 1.5s ease-in-out;
+}
+
+@media (max-width: 1252px) {
+  #preguntasTurneraComponent {
+    padding: 32px 16px;
+    gap: 32px;
+    flex-direction: column;
+  }
+  #preguntasTurneraComponent div {
+    margin-top: 330px;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+  #preguntasTurneraComponent div h3 {
+    font-size: 36px;
+  }
+  #preguntasTurneraComponent div p {
+    text-align: center;
+    width: fit-content;
+  }
+  #preguntasTurneraComponent div article {
+    width: 100%;
+    align-items: center;
+  }
+  #preguntasTurneraComponent div article p:nth-child(1) {
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  #preguntasTurneraComponent div article p:nth-child(1) svg {
+    display: flex;
+  }
+  #preguntasTurneraComponent div article p:nth-child(1):hover svg {
+    rotate: 180deg;
+    transition: 0.5s ease-in-out;
+  }
+  #preguntasTurneraComponent div article p:nth-child(2) {
+    font-size: 12px;
+    width: 358px;
+  }
+  #preguntasTurneraComponent div article:nth-child(3):hover {
+    height: 80px;
+  }
+  #preguntasTurneraComponent div article:nth-child(4):hover {
+    height: 170px;
+  }
+  #preguntasTurneraComponent div article:nth-child(5):hover {
+    height: 66px;
+  }
+  #preguntasTurneraComponent div article:nth-child(6):hover {
+    height: 66px;
+  }
+  #preguntasTurneraComponent div #dudaWhatsapp {
+    height: 50px;
+  }
+  #preguntasTurneraComponent div a {
+    font-size: 16px;
+    padding: 16px 0;
+    width: 350px;
+  }
+  #preguntasTurneraComponent div > p {
+    font-size: 14px;
+  }
+  #preguntasTurneraComponent #homeEigthSectionClock {
+    align-self: center;
+    left: auto;
+    width: 300px;
+    height: auto;
+  }
+}
+#turneraStep3 {
+  padding: 64px;
+  padding-top: 128px;
+}
+
+#turneraStep3Card {
+  width: 100%;
+  margin-bottom: 64px;
+  height: 100%;
+  background: linear-gradient(180deg, #FFB9F4 0%, #EF86DE 100%);
+  padding: 64px;
+  border-radius: 24px;
+  gap: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+#turneraStep3Card h3,
+#turneraStep3Card p,
+#turneraStep3Card button {
+  color: #000;
+}
+#turneraStep3Card h3 {
+  font-size: 48px;
+  align-self: flex-start;
+}
+#turneraStep3Card div {
+  display: flex;
+  background-color: #fff;
+  border-radius: 40px;
+  height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  width: 100%;
+}
+#turneraStep3Card div h3 {
+  font-size: 20px;
+  font-weight: 700;
+  align-self: center;
+}
+#turneraStep3Card div p:nth-child(2) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+#turneraStep3Card div p:nth-child(3) {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  font-size: 20px;
+  font-weight: 500;
+  margin-right: 40px;
+  margin-left: 80px;
+}
+#turneraStep3Card p:nth-child(3), #turneraStep3Card p:nth-child(4) {
+  font-size: 20px;
+}
+#turneraStep3Card button {
+  background-color: #00E1A6;
+  height: 58px;
+  width: 400px;
+  text-align: center;
+  font-size: 20px;
+  border: none;
+  border-radius: 40px;
+}
+
+@media (max-width: 1252px) {
+  #turneraStep2 {
+    padding: 16px;
+    padding-top: 80px;
+  }
+  .turneraStep2Card > div:nth-child(1) > h3 {
+    font-size: 36px !important;
+  }
+  .turneraStep2Card > div:nth-child(1) {
+    min-width: 510px;
+  }
+  .turneraStep2Card > div:nth-child(2) > p:nth-child(2) {
+    flex-direction: column;
+  }
+  #turneraStep3 {
+    padding: 32px 16px;
+    padding-top: 80px;
+  }
+  #turneraStep3Card {
+    margin-bottom: 32px;
+  }
+  #turneraStep3Card > h3 {
+    font-size: 36px !important;
+  }
+}
+@media (max-width: 1140px) {
+  #turneraStep1SelectNav {
+    padding: 0px;
+    padding-top: 100px;
+    padding-bottom: 24px;
+  }
+  #turneraStep1SelectNav p {
+    font-size: 14px;
+  }
+  #turneraStep1SelectNav p span {
+    padding: 0 8px;
+    height: 24px;
+    line-height: 0.3;
+  }
+  #turneraStep1SelectNav p span svg {
+    height: 16px;
+    width: 14px;
+  }
+  #turneraStep1SelectNav > div {
+    padding-top: 12px;
+  }
+  #turneraStep1SelectNav > div > button {
+    font-size: 16px;
+    height: 40px;
+    padding: 0 16px;
+  }
+  #turneraStep1SelectNav > div h2 {
+    position: absolute;
+    flex-direction: column;
+    gap: 20px;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  #turneraStep1SelectNav > div h2 svg {
+    height: 40px;
+    width: 40px;
+  }
+  #turneraStep1SelectNav #calendarContainer {
+    left: 50%;
+    right: initial;
+    top: calc(100% + 8px);
+    transform: translateX(-50%);
+  }
+  #cardsContainer {
+    gap: 32px;
+    padding: 32px 16px;
+  }
+  .cardReservar {
+    padding: 16px;
+  }
+  .cardReservar > p {
+    font-size: 16px;
+  }
+  .cardReservarFotosContainer {
+    height: 280px;
+  }
+  .cardReservarFotosContainer img {
+    object-fit: cover;
+  }
+  .turneraStep2Card {
+    padding: 32px;
+    gap: 32px;
+  }
+  #turneraStep3Card {
+    padding: 32px;
+    gap: 24px;
+  }
+}
+@media (max-width: 960px) {
+  #turneraStep3Card {
+    padding: 24px 16px;
+  }
+  #turneraStep3Card h3 {
+    align-self: center;
+    font-size: 24px !important;
+  }
+  #turneraStep3Card div {
+    height: 42px;
+    padding: 0 16px;
+  }
+  #turneraStep3Card div h3 {
+    font-size: 16px !important;
+  }
+  #turneraStep3Card div p {
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+  }
+  #turneraStep3Card div p svg {
+    height: 16px;
+  }
+  #turneraStep3Card div p:nth-child(2) {
+    gap: 0px;
+  }
+  #turneraStep3Card div p:nth-child(1) {
+    gap: 16px;
+    font-weight: 500;
+  }
+  #turneraStep3Card p:nth-child(4), #turneraStep3Card p:nth-child(5) {
+    font-size: 16px;
+  }
+  #turneraStep3Card p:nth-child(6), #turneraStep3Card p:nth-child(7) {
+    font-size: 14px;
+    text-align: center;
+    max-width: 304px;
+  }
+  #turneraStep3Card button {
+    height: 40px;
+    font-size: 16px;
+    width: 100%;
+  }
+}
+@media (max-width: 900px) {
+  .turneraStep2Card {
+    margin-bottom: 32px;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 16px;
+    gap: 16px;
+  }
+  .turneraStep2Card > div:nth-child(1) {
+    min-width: 0;
+  }
+  .turneraStep2Card > div:nth-child(1) > h3 {
+    font-size: 32px !important;
+    margin-top: 0px;
+    align-self: center;
+    text-align: center;
+  }
+  .turneraStep2Card > div:nth-child(1) > p:nth-child(2) {
+    margin: 0px;
+    align-self: center;
+    margin-bottom: 8px;
+  }
+  .turneraStep2Card > div:nth-child(1) > p:nth-child(5) {
+    font-size: 16px;
+  }
+  .turneraStep2Card > div:nth-child(1) > p:nth-child(6) {
+    font-size: 20px;
+    margin-top: 8px;
+  }
+  .turneraStep2Card > div:nth-child(1) > p:nth-child(7) {
+    margin-top: 24px;
+  }
+  .turneraStep2Card > div:nth-child(1) > p:nth-child(8) {
+    width: 100%;
+    margin: 16px 0;
+  }
+  .turneraStep2Card > div:nth-child(1) > div:nth-child(3) {
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .turneraStep2Card > div:nth-child(1) > div:nth-child(3) > button {
+    height: 40px;
+    font-size: 16px;
+  }
+  .turneraStep2Card > div:nth-child(1) > div:nth-child(3) > button svg {
+    width: 16px;
+    height: 16px;
+  }
+  .turneraStep2Card > div:nth-child(1) > div:nth-child(4) > p {
+    font-size: 16px;
+  }
+  .turneraStep2Card > div:nth-child(1) > div:nth-child(4) > button {
+    height: 40px;
+    width: 40px;
+  }
+  .turneraStep2Card > div:nth-child(1) > div:nth-child(4) > button:nth-child(3) {
+    width: 88px;
+    gap: 24px;
+    font-size: 16px;
+  }
+  .turneraStep2Card > div:nth-child(1) > div:nth-child(4) > div {
+    padding: 16px;
+    right: 50px;
+  }
+  .turneraStep2Card > div:nth-child(1) > div:nth-child(9) {
+    margin-bottom: 8px;
+  }
+  .turneraStep2Card > div:nth-child(1) > div:nth-child(9) > button {
+    height: 50px;
+    font-size: 16px;
+    border-radius: 40px;
+    width: 187px;
+  }
+  .turneraStep2Card > div:nth-child(1) > div:nth-child(9) > div {
+    height: 50px;
+    padding: 6px;
+  }
+  .turneraStep2Card > div:nth-child(1) > button:nth-child(10) {
+    display: none;
+  }
+  .turneraStep2Card > div:nth-child(2) > p:nth-child(1) {
+    font-size: 16px;
+    margin-bottom: 16px;
+  }
+  .turneraStep2Card > div:nth-child(2) > p:nth-child(2) {
+    display: flex;
+    flex-direction: row;
+    margin-bottom: 16px;
+    gap: 16px;
+    align-self: center;
+    width: 100%;
+  }
+  .turneraStep2Card > div:nth-child(2) > p:nth-child(2) > button {
+    width: 100%;
+    font-size: 14px;
+    padding: 0 16px;
+    justify-content: center;
+    height: 40px;
+  }
+  .turneraStep2Card > div:nth-child(2) > p:nth-child(4) {
+    font-size: 16px;
+    margin-bottom: 16px;
+  }
+  .turneraStep2Card > div:nth-child(2) > p:nth-child(5) {
+    margin-bottom: 16px;
+  }
+  .turneraStep2Card > div:nth-child(2) > p:nth-child(6) {
+    margin-bottom: 16px;
+  }
+  .turneraStep2Card > div:nth-child(2) > p:nth-child(7) {
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  .turneraStep2Card > div:nth-child(2) > p:nth-child(8) {
+    margin-bottom: 24px;
+    font-size: 14px;
+  }
+  .turneraStep2Card > div:nth-child(2) > p:nth-child(8) > button {
+    width: 32px;
+    height: 32px;
+    border: 2px solid #000;
+  }
+  .turneraStep2Card > div:nth-child(2) form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .turneraStep2Card > div:nth-child(2) form input {
+    background-color: #fff;
+    border: none;
+    border-radius: 40px;
+    height: 48px;
+    padding: 0 24px;
+    font-size: 16px;
+  }
+  .turneraStep2Card > div:nth-child(2) > div {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+  }
+  .turneraStep2Card > div:nth-child(2) > div button {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+    border-radius: 40px;
+    width: 100%;
+    justify-content: center;
+    justify-self: flex-end;
+    align-self: flex-end;
+    border: none;
+  }
+  .turneraStep2Card > div:nth-child(2) > div button:nth-child(1) {
+    border: 2px solid #000;
+    background-color: transparent;
+  }
+  .turneraStep2Card > div:nth-child(2) > div button:nth-child(2) {
+    background-color: #00E1A6;
+  }
+}
+@media (max-width: 768px) {
+  #turneraHeader {
+    height: 350px;
+  }
+  #turneraHeader h1 {
+    margin-top: 160px;
+  }
+  #turneraHeader .texturaContainer {
+    height: 406px !important;
+  }
+  #turneraStep1SelectNav {
+    padding-top: 110px;
+  }
+}
 #homeHeader {
   width: 100%;
   min-height: 300vh;
@@ -4854,7 +5938,7 @@ nav #navDivMobile {
 }
 #newYorkHeader h2 {
   font-size: 64px;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 #newYorkHeader p {
   display: flex;
@@ -4871,20 +5955,89 @@ nav #navDivMobile {
   position: absolute;
   top: 0;
   right: 0;
-  width: 55%;
+  width: 60%;
   height: 60%;
-  border-radius: 0 0 0 80px;
   overflow: hidden;
+  border-radius: 0 0 0 80px;
 }
 #newYorkHeader img {
   position: absolute;
-  width: 45%;
-  height: auto;
+  width: 55% !important;
+  top: 25%;
+  height: 60% !important;
   right: 0;
   border-radius: 24px 0 0 24px;
+  object-fit: cover;
 }
 
-#newYorkSecondSetion {
+@media (max-width: 1251px) {
+  #newYorkHeader h1 {
+    font-size: 56px !important;
+  }
+  #newYorkHeader h2 {
+    font-size: 56px !important;
+  }
+  #newYorkHeader p {
+    font-size: 16px;
+  }
+  #newYorkHeader a {
+    font-size: 20px;
+  }
+}
+@media (max-width: 1024px) {
+  #newYorkHeader {
+    height: 100%;
+    align-items: center;
+    justify-content: flex-start;
+    margin-top: 150px;
+    gap: 0px;
+  }
+  #newYorkHeader h1 {
+    font-size: 36px !important;
+  }
+  #newYorkHeader h2 {
+    font-size: 36px !important;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  #newYorkHeader p {
+    display: flex;
+    align-items: center;
+    margin-bottom: 24px;
+    font-size: 14px;
+  }
+  #newYorkHeader a {
+    max-width: 358px;
+    width: 100%;
+    font-size: 16px;
+    margin-bottom: 50vw;
+  }
+  #newYorkHeader div {
+    border-radius: 40px 0 0 40px;
+  }
+  #newYorkHeader img {
+    position: absolute;
+    width: calc(100% - 64px) !important;
+    top: 330px;
+    height: calc(50vw - 64px) !important;
+    right: 0;
+    border-radius: 24px 0 0 24px;
+  }
+  #newYorkHeader > div {
+    position: absolute;
+    top: 300px;
+    right: 0;
+    width: calc(100% - 32px);
+    height: 50vw;
+    overflow: hidden;
+  }
+}
+@media (max-width: 768px) {
+  #newYorkHeader {
+    margin-top: 100px;
+  }
+}
+#newYorkSecondSection {
   height: 400px;
   width: 100%;
   display: flex;
@@ -4892,7 +6045,7 @@ nav #navDivMobile {
   justify-content: center;
   gap: 24px;
 }
-#newYorkSecondSetion article {
+#newYorkSecondSection article {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4900,30 +6053,69 @@ nav #navDivMobile {
   gap: 16px;
   transition: 0.7s ease-in-out;
 }
-#newYorkSecondSetion article h3 {
+#newYorkSecondSection article h3 {
   font-size: 36px;
   text-align: center;
   transition: 0.7s ease-in-out;
 }
-#newYorkSecondSetion article p {
+#newYorkSecondSection article p {
   text-align: center;
   transition: 0.7s ease-in-out;
   line-height: 1.4;
 }
-#newYorkSecondSetion article:nth-child(1) {
+#newYorkSecondSection article:nth-child(1) {
   background-color: #F8773D;
   border-radius: 106px;
   height: 211px;
 }
-#newYorkSecondSetion article:nth-child(2) {
+#newYorkSecondSection article:nth-child(1) h3 {
+  width: 326px;
+}
+#newYorkSecondSection article:nth-child(1) p {
+  width: 259px;
+}
+#newYorkSecondSection article:nth-child(2) {
   background-color: #0084FA;
 }
-#newYorkSecondSetion article:nth-child(3) {
+#newYorkSecondSection article:nth-child(2) p {
+  width: 213px;
+}
+#newYorkSecondSection article:nth-child(3) {
   background-color: #9B3FAA;
   border-radius: 24px;
   height: 211px;
 }
 
+@media (max-width: 1252px) {
+  #newYorkSecondSection {
+    height: 100%;
+    margin-top: 32px;
+    flex-direction: column;
+    gap: 32px;
+  }
+  #newYorkSecondSection article p {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  #newYorkSecondSection article:nth-child(1) {
+    height: 143px;
+  }
+  #newYorkSecondSection article:nth-child(1) h3 {
+    width: 326px;
+  }
+  #newYorkSecondSection article:nth-child(1) p {
+    width: 259px;
+  }
+  #newYorkSecondSection article:nth-child(2) h3 {
+    width: 242px;
+  }
+  #newYorkSecondSection article:nth-child(2) p {
+    width: 213px;
+  }
+  #newYorkSecondSection article:nth-child(3) {
+    height: 125px;
+  }
+}
 #newYorkThirdSetion {
   width: 100%;
   height: auto;
@@ -4937,8 +6129,11 @@ nav #navDivMobile {
 #newYorkThirdSetion h2 {
   display: flex;
   flex-direction: column;
-  font-size: 64px;
+  font-size: 48px;
   text-align: center;
+}
+#newYorkThirdSetion h2 span {
+  font-size: 96px;
 }
 #newYorkThirdSetion div {
   background-image: url("/recoleta/preciosBG.png");
@@ -4970,8 +6165,26 @@ nav #navDivMobile {
   color: #0A001A;
 }
 
+@media (max-width: 1252px) {
+  #newYorkThirdSetion {
+    gap: 40px;
+  }
+  #newYorkThirdSetion div {
+    padding: 32px 40px;
+    gap: 32px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #newYorkThirdSetion div p {
+    font-size: 16px;
+    width: 278px;
+  }
+  #newYorkThirdSetion div p span {
+    font-size: 24px;
+  }
+}
 #newYorkFourthSection {
-  height: 100vh;
+  height: 100%;
   display: grid;
   width: 100%;
   grid-template-columns: 1fr 1fr;
@@ -4980,7 +6193,7 @@ nav #navDivMobile {
 }
 #newYorkFourthSection img {
   justify-self: flex-end;
-  width: auto;
+  width: 400px;
   object-fit: contain;
   align-self: center;
 }
@@ -5020,6 +6233,45 @@ nav #navDivMobile {
   margin-bottom: 0;
 }
 
+@media (max-width: 1251px) {
+  #newYorkFourthSection img {
+    height: 340px;
+    width: auto;
+  }
+  #newYorkFourthSection div {
+    gap: 16px;
+  }
+  #newYorkFourthSection div p {
+    font-size: 14px;
+  }
+  #newYorkFourthSection div p span {
+    font-size: 20px;
+  }
+  #newYorkFourthSection div p:last-child {
+    width: 100%;
+    max-width: 358px;
+    font-size: 12px;
+  }
+  #newYorkFourthSection div a {
+    width: 100%;
+    max-width: 358px;
+  }
+}
+@media (max-width: 768px) {
+  #newYorkFourthSection {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #newYorkFourthSection div {
+    max-width: 358px;
+    width: 100%;
+  }
+  #newYorkFourthSection div h3 {
+    align-self: center;
+    margin-bottom: 16px;
+  }
+}
 #newYorkFifthSection {
   width: 100%;
   height: auto;
@@ -5045,36 +6297,37 @@ nav #navDivMobile {
   display: flex;
   gap: 80px;
   justify-content: center;
+  flex-wrap: wrap;
 }
 #newYorkFifthSectionCardsContainer article {
   width: 100%;
   max-width: 600px;
-  background-color: orange;
   padding: 24px;
   border-radius: 24px;
   display: flex;
   flex-direction: column;
   gap: 24px;
   align-items: center;
-}
-#newYorkFifthSectionCardsContainer article div {
-  position: absolute;
-  top: 40px;
-  right: 40px;
-  z-index: 10;
-  font-size: 24px;
-}
-#newYorkFifthSectionCardsContainer article div path {
-  color: #C6EF4C;
+  overflow: hidden;
 }
 #newYorkFifthSectionCardsContainer article img {
   width: 100%;
+  height: 498px;
   border-radius: 24px;
+  object-fit: cover;
+  transition: filter 0.5s ease;
 }
 #newYorkFifthSectionCardsContainer article h3 {
   font-size: 48px;
   color: #0A001A;
   text-align: center;
+  margin-bottom: auto;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  width: 452px;
+  justify-content: center;
+  align-self: center;
 }
 #newYorkFifthSectionCardsContainer article p {
   display: flex;
@@ -5100,6 +6353,21 @@ nav #navDivMobile {
 #newYorkFifthSectionCardsContainer article p span svg {
   position: relative;
   z-index: 1;
+  font-size: 24px;
+}
+#newYorkFifthSectionCardsContainer article p:last-child {
+  background-color: #0A001A;
+  color: #fff;
+  font-size: 20px;
+  text-align: center;
+  width: 100%;
+  height: 58px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 40px;
+  opacity: 0.5;
+  cursor: default;
 }
 #newYorkFifthSectionCardsContainer article a {
   background-color: #0A001A;
@@ -5114,6 +6382,53 @@ nav #navDivMobile {
   border-radius: 40px;
 }
 
+@media (max-width: 1252px) {
+  #newYorkFifthSection {
+    gap: 40px;
+  }
+  #newYorkFifthSectionCardsContainer {
+    padding: 0;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  #newYorkFifthSectionCardsContainer article {
+    width: 358px;
+    max-width: none;
+    padding: 16px;
+    gap: 16px;
+  }
+  #newYorkFifthSectionCardsContainer article h3 {
+    height: 45px;
+    width: 250px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #newYorkFifthSectionCardsContainer article img {
+    height: 240px;
+  }
+  #newYorkFifthSectionCardsContainer article p {
+    gap: 8px;
+  }
+  #newYorkFifthSectionCardsContainer article p span {
+    font-size: 11px;
+    gap: 6px;
+  }
+  #newYorkFifthSectionCardsContainer article p span svg {
+    font-size: 20px;
+  }
+  #newYorkFifthSectionCardsContainer article p span b {
+    font-size: 14px;
+  }
+  #newYorkFifthSectionCardsContainer article p:last-child {
+    font-size: 16px;
+    height: 40px;
+  }
+  #newYorkFifthSectionCardsContainer article a {
+    font-size: 16px;
+    height: 40px;
+  }
+}
 #newYorkSixthSetion {
   height: 100%;
   width: 100%;
@@ -5166,7 +6481,7 @@ nav #navDivMobile {
   flex-direction: column;
   gap: 8px;
   line-height: 1.3;
-  width: 216px;
+  width: 250px;
 }
 #newYorkInfo article div p span {
   font-weight: 600;
@@ -5179,17 +6494,20 @@ nav #navDivMobile {
   display: flex;
   gap: 4px;
 }
-#newYorkInfo article div p ul {
+#newYorkInfo article div p:nth-child(2) {
+  justify-self: flex-end;
+}
+#newYorkInfo article div div {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-left: 32px;
-}
-#newYorkInfo article div p ul li {
-  color: #000;
-}
-#newYorkInfo article div p:nth-child(2) {
   justify-self: flex-end;
+  width: 250px;
+}
+#newYorkInfo article div div ul li {
+  color: #000;
+  line-height: 1.3;
+  margin-left: 24px;
 }
 #newYorkInfo article a {
   color: #000;
@@ -5226,6 +6544,71 @@ nav #navDivMobile {
   position: absolute;
 }
 
+@media (max-width: 1252px) {
+  #newYorkSixthSetion {
+    gap: 40px;
+  }
+  #newYorkInfo {
+    gap: 40px;
+  }
+  #newYorkInfo article {
+    padding: 32px 16px;
+    padding-bottom: 32px;
+    gap: 32px;
+  }
+  #newYorkInfo article h3 {
+    font-size: 48px !important;
+  }
+  #newYorkInfo article div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #newYorkInfo article div p {
+    gap: 16px;
+  }
+  #newYorkInfo article div p span:not(:first-child) {
+    margin-top: 8px;
+  }
+  #newYorkInfo article a {
+    padding: 12px 0;
+    font-size: 16px;
+  }
+  #newYorkInfo #sixthSectionIframeContainer {
+    display: flex;
+    flex-direction: column;
+  }
+  #newYorkInfo #sixthSectionIframeContainer iframe {
+    width: 100%;
+    height: 100%;
+    border-radius: 24px;
+    border: none;
+  }
+  #newYorkInfo #sixthSectionIframeContainer a {
+    padding: 12px 0;
+    font-size: 16px;
+    bottom: 32px;
+  }
+}
+@media (max-width: 768px) {
+  #newYorkInfo {
+    display: flex;
+    flex-direction: column;
+  }
+  #newYorkInfo #sixthSectionIframeContainer {
+    height: 336px;
+  }
+}
+@media (max-width: 562px) {
+  #newYorkInfo article div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+  #newYorkInfo article div p {
+    text-align: center;
+  }
+}
 @font-face {
   font-family: "Roboto";
   src: url("/fonts/Roboto.ttf") format("truetype");
@@ -5370,6 +6753,10 @@ body {
 }
 p b {
   font-weight: 500;
+}
+
+button {
+  cursor: pointer;
 }
 
 /*# sourceMappingURL=globals.css.map */

@@ -5,21 +5,26 @@
     flex-direction: column;
     justify-content: flex-end;
     gap: 0px;
+
     h1 {
         font-size: 64px;
     }
+
     h2 {
         font-size: 64px;
-        margin-bottom: 24px;
+        margin-bottom: 16px;
     }
+
     p {
         display: flex;
         align-items: center;
         margin-bottom: 24px;
+
         path {
             color: #FF9869;
         }
     }
+
     a {
         width: 400px;
     }
@@ -28,17 +33,102 @@
         position: absolute;
         top: 0;
         right: 0;
-        width: 55%;
+        width: 60%;
         height: 60%;
-        border-radius: 0 0 0 80px;
         overflow: hidden;
+        border-radius: 0 0 0 80px;
     }
 
     img {
         position: absolute;
-        width: 45%;
-        height: auto;
+        width: 55% !important;
+        top: 25%;
+        height: 60% !important;
         right: 0;
         border-radius: 24px 0 0 24px;
+        object-fit: cover;
+    }
+
+}
+
+@media (max-width: 1251px) {
+    #newYorkHeader {
+        h1 {
+            font-size: 56px !important;
+        }
+
+        h2 {
+            font-size: 56px !important;
+        }
+
+        p {
+            font-size: 16px;
+        }
+
+        a {
+            font-size: 20px;
+        }
+    }
+}
+
+@media (max-width: 1024px) {
+    #newYorkHeader {
+        height: 100%;
+        align-items: center;
+        justify-content: flex-start;
+        margin-top: 150px;
+        gap: 0px;
+
+        h1 {
+            font-size: 36px !important;
+        }
+
+        h2 {
+            font-size: 36px !important;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        p {
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+
+        a {
+            max-width: 358px;
+            width: 100%;
+            font-size: 16px;
+            margin-bottom: 50vw;
+        }
+
+        div {
+            border-radius: 40px 0 0 40px;
+        }
+
+        img {
+            position: absolute;
+            width: calc(100% - 64px) !important;
+            top: 330px;
+            height: calc(50vw - 64px) !important;
+            right: 0;
+            border-radius: 24px 0 0 24px;
+        }
+    }
+
+    #newYorkHeader>div {
+        position: absolute;
+        top: 300px;
+        right: 0;
+        width: calc(100% - 32px);
+        height: 50vw;
+        overflow: hidden;
+    }
+}
+
+@media (max-width: 768px) {
+    #newYorkHeader {
+        margin-top: 100px;
     }
 }

@@ -1,5 +1,4 @@
 import Link from "next/link"
-import { IoIosStar } from "react-icons/io"
 
 export const NewYorkSixthSection = () => {
     return <section id="newYorkSixthSetion">
@@ -23,19 +22,21 @@ export const NewYorkSixthSection = () => {
                         <span>salas:</span>
                         1 experiencia temática
                     </p>
-                    <p>
-                        <span>estacionamiento:</span>
-                        Godoy Cruz 2747, C1425 <br />
-                        Godoy Cruz 2750, C1425 <br />
-                        <span>la ubicación:</span>
-                        En Palermo, zona pacifico con acceso a todos los medios de transporte:
+                    <div>
+                        <p>
+                            <span>estacionamiento:</span>
+                            Godoy Cruz 2747, C1425 <br />
+                            Godoy Cruz 2750, C1425 <br />
+                            <span>la ubicación:</span>
+                            En Palermo, zona pacifico con acceso a todos los medios de transporte:
+                        </p>
                         <ul>
                             <li>Subte D (Palermo)</li>
                             <li>Tren San Martín (Palermo)</li>
                             <li>Más de 20 líneas de colectivo</li>
                             <li>Dársena para ascenso y descenso en la puerta</li>
                         </ul>
-                    </p>
+                    </div>
                 </div>
                 <Link href={'/'}>Ver salas</Link>
             </article>

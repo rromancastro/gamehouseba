@@ -27,6 +27,6 @@ export const NewYorkHeader = () => {
         <div>
             <Textura select={'ondas-naranja-verde'} />
         </div>
-        <Image src="/home/header.png" alt="header" width={1000} height={500} />
+        <Image src="/newyork/header.png" alt="header" width={1000} height={500} />
     </section>
 }
