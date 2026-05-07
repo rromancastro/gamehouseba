@@ -290,7 +290,7 @@ nav #navDivMobile {
     grid-template-rows: auto auto auto;
     gap: 24px;
     height: 100%;
-    padding: 24px 16px;
+    padding: 24px 32px;
     justify-content: center;
   }
   #footer article:nth-child(3) div {
@@ -312,8 +312,8 @@ nav #navDivMobile {
   }
   #footer article:nth-child(3) a {
     grid-column: 1/3;
-    width: 100%;
     max-width: 358px;
+    width: 100%;
     justify-self: center;
     font-size: 16px;
   }
@@ -446,7 +446,7 @@ nav #navDivMobile {
   }
   #footerMini article:nth-child(2) {
     height: 100%;
-    padding: 24px 0;
+    padding: 24px 16px;
     gap: 24px;
   }
   #footerMini article:nth-child(2) div {
@@ -880,7 +880,7 @@ nav #navDivMobile {
     align-items: center;
   }
   #salaComponentSecondSection #salaComponentSecondSectionText div:nth-child(2) p {
-    width: 267px;
+    max-width: 267px;
     text-align: start;
     line-height: 1.2;
   }
@@ -903,6 +903,7 @@ nav #navDivMobile {
   }
   #salaComponentSecondSection #salaComponentSecondSectionCards article:nth-child(1) ul {
     align-self: center;
+    max-width: 310px;
   }
   #salaComponentSecondSection #salaComponentSecondSectionCards article:nth-child(1) li {
     font-size: 16px;
@@ -1055,6 +1056,9 @@ nav #navDivMobile {
   #salaComponentLastSection a {
     max-width: 358px;
     width: 100%;
+  }
+  #salaComponentSecondSection #salaComponentSecondSectionText div:nth-child(2) p {
+    width: 180px;
   }
 }
 .sixthSectionCard {
@@ -2699,6 +2703,7 @@ nav #navDivMobile {
     font-size: 16px;
     height: 40px;
     padding: 0 16px;
+    width: 142px;
   }
   #turneraStep1SelectNav > div h2 {
     position: absolute;
@@ -3888,6 +3893,8 @@ nav #navDivMobile {
 }
 #empresasHeader div a {
   width: 400px;
+  background-color: #5A189A !important;
+  color: #fff !important;
 }
 #empresasHeader article {
   background-color: #0A001A;
@@ -4688,6 +4695,7 @@ nav #navDivMobile {
   top: 0;
   left: 0;
   background-color: #C6EF4C;
+  transform: scale(3);
 }
 
 @media (max-width: 1252px) {
@@ -4760,16 +4768,19 @@ nav #navDivMobile {
   }
   #cumpleaniosFourthSection div {
     align-items: center;
+    width: 100%;
+    max-width: 358px;
   }
   #cumpleaniosFourthSection div p {
     font-size: 14px;
   }
-  #cumpleaniosFourthSection div p:nth-child(2) {
+  #cumpleaniosFourthSection div p:nth-child(2), #cumpleaniosFourthSection div p:nth-child(3) {
     text-align: center;
   }
   #cumpleaniosFourthSection div p:nth-child(4) {
     font-size: 16px;
-    width: 334px;
+    width: fit-content;
+    text-align: center;
   }
   #cumpleaniosFourthSection div p:nth-child(5), #cumpleaniosFourthSection div p:nth-child(6), #cumpleaniosFourthSection div p:nth-child(7) {
     width: 334px;
@@ -5610,10 +5621,12 @@ nav #navDivMobile {
     gap: 32px;
     flex-wrap: wrap;
     justify-content: center;
+    background-image: url("/recoleta/preciosBGMobile.png");
   }
   #recoletaThirdSetion div p {
     font-size: 16px;
     width: 278px;
+    padding: 16px 0;
   }
   #recoletaThirdSetion div p span {
     font-size: 24px;

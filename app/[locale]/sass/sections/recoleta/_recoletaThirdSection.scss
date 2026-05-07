@@ -57,9 +57,11 @@
             gap: 32px;
             flex-wrap: wrap;
             justify-content: center;
+            background-image: url('/recoleta/preciosBGMobile.png');
             p {
                 font-size: 16px;
                 width: 278px;
+                padding: 16px 0;
                 span {
                     font-size: 24px;
                 }

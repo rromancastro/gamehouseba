@@ -4,8 +4,11 @@ import Image from "next/image";
 import Link from "next/link"
 import { useEffect, useState } from "react";
 import { MdStarRate } from "react-icons/md"
+import { useIsMobile } from "../../helpers/useIsMobile";
 
 export const RecoletaHeader = () => {
+
+    const isMobile = useIsMobile(1025);
 
     const [animStep, setAnimStep] = useState(1);
     useEffect(() => {
@@ -23,8 +26,8 @@ export const RecoletaHeader = () => {
         <p>Las mejores salas de Buenos Aires</p>
         <Link href={'/'} className="button-g">Ver turnos disponibles</Link>
 
-        <Star width={'4%'} top={'30%'} right={'60%'} opacity={animStep === 1 ? '1' : 0} />
-        <Star width={'5%'} top={'80%'} right={'40%'} opacity={animStep === 2 ? '1' : 0} />
+        {!isMobile && <Star width={'4%'} top={'30%'} right={'60%'} opacity={animStep === 1 ? '1' : 0} />}
+        {!isMobile && <Star width={'5%'} top={'80%'} right={'40%'} opacity={animStep === 2 ? '1' : 0} />}
 
         <div>
             <Textura select={'espiral-rosa-verde'} />
