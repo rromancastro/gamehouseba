@@ -9,6 +9,7 @@ import { FaUsers } from "react-icons/fa";
 import { TbClock } from "react-icons/tb";
 import { MdOutlineRemoveRedEye } from "react-icons/md";
 import { useIsMobile } from "../helpers/useIsMobile";
+import { LinkComponent } from "./LinkComponent";
 
 export const TurneraComponent = () => {
 
@@ -731,14 +732,14 @@ export const TurneraComponent = () => {
                                                 <span>{sala.tiempo} <TbClock /></span>
                                                 <span>Dificultad <b>{sala.dificultad}</b></span>
                                             </p>
-                                            <Link href={'/'}>Ver sala</Link>
+                                            <LinkComponent href={sala.link}>Info sala</LinkComponent>
                                         </div>
                                     </article>
                                 ))
                             }
                         </div>
 
-                        <Link className="button-g" href={'/'}>Ver todas<MdOutlineRemoveRedEye size={24} /></Link>
+                        <LinkComponent className="button-g" href={'/salas/recoleta'}>Ver todas<MdOutlineRemoveRedEye size={24} /></LinkComponent>
                     </section>
                 </div>
             }

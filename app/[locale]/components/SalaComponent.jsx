@@ -9,6 +9,7 @@ import Link from "next/link";
 import { PiMapPinFill } from "react-icons/pi";
 import { MdOutlineRemoveRedEye } from "react-icons/md";
 import { useIsMobile } from "../helpers/useIsMobile";
+import { LinkComponent } from "./LinkComponent";
 
 export const SalaComponent = () => {
 
@@ -138,7 +139,7 @@ export const SalaComponent = () => {
                             <span>60 min <TbClock /></span>
                             <span>Dificultad <b>8/10</b></span>
                         </p>
-                        <Link href={'/'}>Ver sala</Link>
+                        <LinkComponent href={'/salas/recoleta/parana-airlines'}>Info sala</LinkComponent>
                     </div>
                 </article>
                 <article>
@@ -151,7 +152,7 @@ export const SalaComponent = () => {
                             <span>60 min <TbClock /></span>
                             <span>Dificultad <b>8/10</b></span>
                         </p>
-                        <Link href={'/'}>Ver sala</Link>
+                        <LinkComponent href={'/salas/recoleta/operacion-medellin'}>Info sala</LinkComponent>
                     </div>
                 </article>
                 <article>
@@ -164,12 +165,12 @@ export const SalaComponent = () => {
                             <span>60 min <TbClock /></span>
                             <span>Dificultad <b>8/10</b></span>
                         </p>
-                        <Link href={'/'}>Ver sala</Link>
+                        <LinkComponent href={'/salas/recoleta/infiltrados-en-la-casa-blanca'}>Info sala</LinkComponent>
                     </div>
                 </article>
             </div>
 
-            <Link className="button-g" href={'/'}>Ver todas<MdOutlineRemoveRedEye size={24} /></Link>
+            <LinkComponent className="button-g" href={'/salas/recoleta'}>Ver todas<MdOutlineRemoveRedEye size={24} /></LinkComponent>
         </section>
     </main>
     );

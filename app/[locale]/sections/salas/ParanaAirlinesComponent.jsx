@@ -9,15 +9,18 @@ import { PiMapPinFill } from "react-icons/pi";
 import { MdOutlineRemoveRedEye } from "react-icons/md";
 import { useIsMobile } from "../../helpers/useIsMobile";
 import salas from "../../data/salas.js";
+import { LinkComponent } from "../../components/LinkComponent";
 
 export const ParanaAirlinesComponent = () => {
 
+    const currentSalaLink = '/salas/recoleta/parana-airlines';
+
      const salasRandom = useMemo(() => {
         return salas
-            .filter(sala => sala.nombre != 'Operación Medellín')
+            .filter(sala => sala.link !== currentSalaLink)
             .sort(() => Math.random() - 0.5)
             .slice(0, 3);
-    }, []);
+    }, [currentSalaLink]);
 
     const textura = 'gotas-rosa-verde';
     const imgRuta = 'parana-airlines';
@@ -145,14 +148,14 @@ export const ParanaAirlinesComponent = () => {
                                     <span>{sala.tiempo} <TbClock /></span>
                                     <span>Dificultad <b>{sala.dificultad}</b></span>
                                 </p>
-                                <Link href={'/'}>Ver sala</Link>
+                                <LinkComponent href={sala.link}>Info sala</LinkComponent>
                             </div>
                         </article>
                     ))
                 }
             </div>
 
-            <Link className="button-g" href={'/'}>Ver todas<MdOutlineRemoveRedEye size={24} /></Link>
+            <LinkComponent className="button-g" href={'/salas/recoleta'}>Ver todas<MdOutlineRemoveRedEye size={24} /></LinkComponent>
         </section>
     </main>
     );

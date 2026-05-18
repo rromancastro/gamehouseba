@@ -46,14 +46,16 @@ const RecoletaSalaCard = ({ hovered, isMobile, sala, setHovered }) => {
         onMouseEnter={() => !isMobile && setHovered(sala.nombre)}
         onMouseLeave={() => !isMobile && setHovered(false)}
     >
-        <img style={{ filter: isActive ? 'brightness(1)' : 'brightness(.5)' }} src={sala.imagen} alt={sala.nombre || sala.title} />
-        <h3>{sala.nombre || sala.title}</h3>
-        <p>
-            <span>{sala.cantidad} <FaUsers /></span>
-            <span>{sala.tiempo} <TbClock /></span>
-            <span>Dificultad <b>{sala.dificultad}</b></span>
-        </p>
-        <LinkComponent href={sala.link}>Ver sala</LinkComponent>
         <Textura speed={isActive ? 1 : 0} select={sala.textura} />
+        <img style={{ filter: isActive ? 'brightness(1)' : 'brightness(.5)' }} src={sala.imagen} alt={sala.nombre || sala.title} />
+        <div>
+            <h3>{sala.nombre || sala.title}</h3>
+            <p>
+                <span>{sala.cantidad} <FaUsers /></span>
+                <span>{sala.tiempo} <TbClock /></span>
+                <span>Dificultad <b>{sala.dificultad}</b></span>
+            </p>
+            <LinkComponent href={sala.link}>Info sala</LinkComponent>
+        </div>
     </article>
 }

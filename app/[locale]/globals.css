@@ -909,8 +909,9 @@ nav #navDivMobile {
     font-size: 16px;
   }
   #salaComponentSecondSection #salaComponentSecondSectionCards article:nth-child(1) b {
-    font-size: 20px;
+    font-size: 16px;
     gap: 0px;
+    transform: translateX(-10px);
   }
   #salaComponentSecondSection #salaComponentSecondSectionCards article:nth-child(1) b svg {
     font-size: 12px;
@@ -1068,7 +1069,7 @@ nav #navDivMobile {
   gap: 16px;
   padding: 16px;
   overflow: hidden;
-  transition: 0.3s;
+  transition: 0.5s;
 }
 .sixthSectionCard p {
   color: #000;
@@ -2970,7 +2971,7 @@ nav #navDivMobile {
 }
 #homeHeader {
   width: 100%;
-  min-height: 300vh;
+  min-height: 170vh;
   background-color: #0A001A;
   overflow: clip;
 }
@@ -3748,7 +3749,7 @@ nav #navDivMobile {
   display: flex;
   justify-content: center;
   width: 100%;
-  height: 600vh;
+  height: 150vh;
 }
 
 #homeSixthSectionContent {
@@ -3768,7 +3769,7 @@ nav #navDivMobile {
   justify-content: center;
   text-align: center;
   gap: 24px;
-  transition: 0.5s;
+  transition: 1s;
 }
 #homeSixthSectionContentText h2 {
   font-size: 64px;
@@ -5661,42 +5662,50 @@ nav #navDivMobile {
   flex-wrap: wrap;
 }
 #recoletaFifthSectionCardsContainer article {
-  width: 100%;
-  max-width: 600px;
-  padding: 24px;
+  max-width: 420px;
+  overflow: hidden;
   border-radius: 24px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+#recoletaFifthSectionCardsContainer article svg {
+  position: absolute;
+  z-index: -1;
+  height: 100%;
+  width: auto;
+}
+#recoletaFifthSectionCardsContainer article img {
+  border-radius: 24px;
+  width: 100%;
+  height: 328px;
+  object-fit: cover;
+  transition: 0.5s;
+}
+#recoletaFifthSectionCardsContainer article div {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  align-items: center;
-  overflow: hidden;
-}
-#recoletaFifthSectionCardsContainer article img {
   width: 100%;
-  height: 498px;
-  border-radius: 24px;
-  object-fit: cover;
-  transition: filter 0.5s ease;
 }
-#recoletaFifthSectionCardsContainer article h3 {
-  font-size: 48px;
+#recoletaFifthSectionCardsContainer article div h3 {
   color: #0A001A;
+  font-size: 32px;
   text-align: center;
-  margin-bottom: auto;
-  height: 100px;
+  height: 60px;
   display: flex;
   align-items: center;
-  width: 452px;
   justify-content: center;
-  align-self: center;
 }
-#recoletaFifthSectionCardsContainer article p {
+#recoletaFifthSectionCardsContainer article div p {
   display: flex;
   width: 100%;
   justify-content: space-between;
-  gap: 16px;
 }
-#recoletaFifthSectionCardsContainer article p span {
+#recoletaFifthSectionCardsContainer article div p span {
   background-color: #fff;
   color: #0A001A;
   padding: 8px 16px;
@@ -5709,14 +5718,13 @@ nav #navDivMobile {
   justify-content: center;
   gap: 10px;
   margin-top: 1px;
-  width: 100%;
 }
-#recoletaFifthSectionCardsContainer article p span svg {
+#recoletaFifthSectionCardsContainer article div p span svg {
   position: relative;
   z-index: 1;
   font-size: 24px;
 }
-#recoletaFifthSectionCardsContainer article a {
+#recoletaFifthSectionCardsContainer article div a {
   background-color: #0A001A;
   color: #fff;
   font-size: 20px;
@@ -5739,35 +5747,37 @@ nav #navDivMobile {
     flex-wrap: wrap;
   }
   #recoletaFifthSectionCardsContainer article {
-    width: 358px;
-    max-width: none;
+    max-width: 310px;
+    width: 310px;
+    min-width: 310px;
     padding: 16px;
+    height: 100%;
     gap: 16px;
-  }
-  #recoletaFifthSectionCardsContainer article h3 {
-    height: 45px;
-    width: 250px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
   }
   #recoletaFifthSectionCardsContainer article img {
     height: 240px;
   }
-  #recoletaFifthSectionCardsContainer article p {
+  #recoletaFifthSectionCardsContainer article div {
+    gap: 16px;
+  }
+  #recoletaFifthSectionCardsContainer article div h3 {
+    font-size: 24px;
+  }
+  #recoletaFifthSectionCardsContainer article div p {
     gap: 8px;
   }
-  #recoletaFifthSectionCardsContainer article p span {
-    font-size: 11px;
+  #recoletaFifthSectionCardsContainer article div p span {
+    padding: 4px 8px;
     gap: 6px;
+    font-size: 11px;
   }
-  #recoletaFifthSectionCardsContainer article p span svg {
-    font-size: 20px;
+  #recoletaFifthSectionCardsContainer article div p span svg {
+    font-size: 16px;
   }
-  #recoletaFifthSectionCardsContainer article p span b {
-    font-size: 14px;
+  #recoletaFifthSectionCardsContainer article div p span:last-child {
+    width: 100%;
   }
-  #recoletaFifthSectionCardsContainer article a {
+  #recoletaFifthSectionCardsContainer article div a {
     font-size: 16px;
     height: 40px;
   }

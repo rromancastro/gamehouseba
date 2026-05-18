@@ -19,7 +19,7 @@ export const HomeSixthSection = () => {
         offset: ["start end", "end start"]
     });
 
-    const textOpacity = useTransform(scrollYProgress, [0.65, 0.75], [0, 1]);
+    const textOpacity = useTransform(scrollYProgress, [0.56, 0.57], [0, 1]);
 
     const card1right = useTransform(scrollYProgress, [0.1, 0.15], ['50%', '5%']);
     const card1Top = useTransform(scrollYProgress, [0.1, 0.15], ['50%', '20%']);
@@ -57,9 +57,9 @@ export const HomeSixthSection = () => {
     const card5Top = useTransform(scrollYProgress, [0.5, 0.55], ['50%', '80%']);
     const card5X = useTransform(scrollYProgress, [0.5, 0.55], [80, 0]);
     const card5Y = useTransform(scrollYProgress, [0.5, 0.55], [-80, 0]);
-    const card5Width = useTransform(scrollYProgress, [0.55, 0.6], ['160px', '360px']);
-    const card5Height = useTransform(scrollYProgress, [0.55, 0.6], ['160px', '167px']);
-    const card5Opacity = useTransform(scrollYProgress, [0.6, 0.65], [0, 1]);
+    const card5Width = useTransform(scrollYProgress, [0.55, 0.57], ['160px', '360px']);
+    const card5Height = useTransform(scrollYProgress, [0.55, 0.57], ['160px', '167px']);
+    const card5Opacity = useTransform(scrollYProgress, [0.56, 0.57], [0, 1]);
 
     const nextPosition = () => {
         if (carouselPosition != 7) {

@@ -12,7 +12,7 @@ export const Footer = () => {
             <p>Selecciona el lugar para ver la ubicación.</p>
             <p>
                 <Link href={'https://maps.app.goo.gl/fWmcbpJ12GNTUyL56'} target="_blank">Recoleta <PiMapPinFill /></Link>
-                <Link href={''}>Palermo <PiMapPinFill /></Link>
+                <Link href={'https://maps.app.goo.gl/AixseZxz2cQ3CHf99'} target="_blank">Palermo <PiMapPinFill /></Link>
             </p>
         </article>
 
@@ -25,7 +25,7 @@ export const Footer = () => {
                 <h3>REDES</h3>
 
                 <div>
-                    <Link href={'/'}>
+                    <Link target="_blank" href={'https://www.instagram.com/gamehouseba/'}>
                         <FaInstagram />
                     </Link>
                 </div>

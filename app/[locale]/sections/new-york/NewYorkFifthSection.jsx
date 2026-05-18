@@ -21,7 +21,7 @@ export const NewYorkFifthSection = () => {
                 id="the-barber-shop"
                 image="/salas/the-barber-shop/1.png"
                 isMobile={isMobile}
-                linkText="Ver sala"
+                linkText="Info sala"
                 href={'/salas/new-york/the-barber-shop'}
                 setHovered={setHovered}
                 texture="ondas-naranja-verde"
