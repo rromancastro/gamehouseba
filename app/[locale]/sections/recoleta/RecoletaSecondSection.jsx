@@ -39,17 +39,17 @@ export const RecoletaSecondSection = () => {
             <h3 style={{opacity: animStep < 6 ? '0' : '1'}}>Experiencia 100% Inmersiva</h3>
             <p style={{opacity: animStep < 6 ? '0' : '1'}}>No venís a jugar. Venís a vivirlo.</p>
         </article>
-        </>:<><article style={{width: animStep < 1 ? '143px' : '358px'}}>
-            <h3 style={{opacity: animStep < 2 ? '0' : '1'}}>varias salas en una misma experiencia </h3>
-            <p style={{opacity: animStep < 2 ? '0' : '1'}}>Cuando creés que terminaste...  empieza algo nuevo.</p>
+        </>:<><article style={{width: '358px'}}>
+            <h3 style={{opacity: 1}}>varias salas en una misma experiencia </h3>
+            <p style={{opacity: 1}}>Cuando creés que terminaste...  empieza algo nuevo.</p>
         </article>
-        <article style={{width: animStep < 3 ? '125px' : '306px', height: animStep < 3 ? '125px' : '169px'}}>
-            <h3 style={{opacity: animStep < 4 ? '0' : '1'}}>Salas para todos los niveles</h3>
-            <p style={{opacity: animStep < 4 ? '0' : '1'}}>Desde tu primera vez hasta los más expertos.</p>
+        <article style={{width: '266px', height:'149px'}}>
+            <h3 style={{opacity: 1}}>Salas para todos los niveles</h3>
+            <p style={{opacity: 1}}>Desde tu primera vez hasta los más expertos.</p>
         </article>
-        <article style={{width: animStep < 5 ? '125px' : '353px'}}>
-            <h3 style={{opacity: animStep < 6 ? '0' : '1'}}>Experiencia 100% Inmersiva</h3>
-            <p style={{opacity: animStep < 6 ? '0' : '1'}}>No venís a jugar. Venís a vivirlo.</p>
+        <article style={{width: '313px'}}>
+            <h3 style={{opacity: 1}}>Experiencia 100% Inmersiva</h3>
+            <p style={{opacity: 1}}>No venís a jugar. Venís a vivirlo.</p>
         </article>
         </>}
     </section>

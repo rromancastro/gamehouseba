@@ -105,7 +105,6 @@
         }
 
         a {
-            background-color: #0A001A;
             color: #fff;
             font-size: 16px;
             text-align: center;
@@ -115,6 +114,10 @@
             justify-content: center;
             align-items: center;
             border-radius: 40px;
+                background-color: #5A189A;
+                &:hover {
+                    background-color: #9B3FAA;
+                }
         }
 
     }
@@ -130,8 +133,9 @@
         gap: 32px;
         flex-wrap: wrap;
         article {
-            width: 358px;
-            max-width: none;
+            max-width: 310px;
+            width: 310px;
+            min-width: 310px;
             padding: 16px;
             gap: 16px;
 
@@ -149,8 +153,8 @@
 
             p {
                 gap: 8px;
-
                 span {
+                    padding: 4px 8px;
                     font-size: 11px;
                     gap: 6px;
 

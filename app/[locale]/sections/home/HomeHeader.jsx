@@ -117,9 +117,10 @@ export const HomeHeader = () => {
                     <Image id="homeHeaderImg" src="/home/headerText.png" alt="header" width={2000} height={2000} quality={100} priority />
 
                 <h1>
-                    LA DIVERSIÓN<br />
-                     ESTÁ 
-                    <br /> GARANTIZADA. <br />
+                    DIVERSIÓN
+                    <br /> 
+                    GARANTIZADA. 
+                    <br />
                     ESCAPAR NO.
                 </h1>
                     <div className="homeHeader__copy">

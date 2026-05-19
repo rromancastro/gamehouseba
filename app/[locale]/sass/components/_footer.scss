@@ -42,6 +42,7 @@
                             height: 100%;
                             width: auto;
                             grid-column: 2/3;
+
                             path {
                                 color: #C6EF4C;
                             }
@@ -237,4 +238,26 @@
         }
     }
 
+}
+
+@media (max-width: 600px) {
+    #footer {
+        article {
+            &:nth-child(1) {
+                padding: 0;
+                p {
+                    &:last-child {
+                        gap: 6px;
+                        a {
+                            font-size: 20px;
+                        gap: 4px;
+                            span {
+                                font-size: 10px;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

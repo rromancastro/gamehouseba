@@ -70,6 +70,7 @@
         width: 100%;
         height: auto;
         z-index: 0;
+        max-width: 662px;
     }
 
     .homeHeader__copy {
@@ -78,7 +79,6 @@
         justify-content: center;
         gap: 10px;
         height: 255px;
-        margin-bottom: 25px;
         width: max-content;
 
         p {
@@ -128,19 +128,22 @@
 
             p {
                 &:first-child {
-                    font-size: 16px;
-                    width: 358px;
+                    font-size: 20px;
+                    width: 330px;
                     text-align: center;
+                    align-self: center;
                 }
                 &:nth-child(3) {
                     text-align: center;
+                    font-size: 14px;
                 }
             }
 
             a {
+                height: 40px;
                 width: 350px;
                 font-size: 16px;
-                padding: 12px 0;
+                padding: 0 16px;
             }
         }
     }

@@ -78,7 +78,9 @@
                 }
 
                 a {
+                    height: 40px;
                     font-size: 16px;
+                    padding: 0 16px;
                 }
             }
         }
@@ -87,6 +89,7 @@
 
 @media (max-width: 768px) {
     #empresasFifthSection {
+        display: none;
         article {
             gap: 24px;
             flex-direction: column;

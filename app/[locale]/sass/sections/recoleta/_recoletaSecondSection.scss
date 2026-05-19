@@ -64,13 +64,21 @@
         gap: 32px;
 
         article {
+            gap: 8px;
+            transition: 0s;
+
             p {
                 font-size: 14px;
                 line-height: 1.3;
+                transition: 0s;
+            }
+
+            h3 {
+                transition: 0s;
             }
 
             &:nth-child(1) {
-                height: 143px;
+                height: 123px;
 
                 h3 {
                     width: 326px;
@@ -85,14 +93,14 @@
                 h3 {
                     width: 242px;
                 }
-                
+
                 p {
                     width: 213px;
                 }
             }
 
             &:nth-child(3) {
-                height: 125px;
+                height: 105px;
             }
         }
     }

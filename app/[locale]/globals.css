@@ -395,6 +395,21 @@ nav #navDivMobile {
     order: 3;
   }
 }
+@media (max-width: 600px) {
+  #footer article:nth-child(1) {
+    padding: 0;
+  }
+  #footer article:nth-child(1) p:last-child {
+    gap: 6px;
+  }
+  #footer article:nth-child(1) p:last-child a {
+    font-size: 20px;
+    gap: 4px;
+  }
+  #footer article:nth-child(1) p:last-child a span {
+    font-size: 10px;
+  }
+}
 #footerMini {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -557,6 +572,21 @@ nav #navDivMobile {
   }
   #footerMini article:nth-child(3) p:nth-child(3) {
     order: 3;
+  }
+}
+@media (max-width: 600px) {
+  #footerMini article:nth-child(1) {
+    padding: 0;
+  }
+  #footerMini article:nth-child(1) p:last-child {
+    gap: 6px;
+  }
+  #footerMini article:nth-child(1) p:last-child a {
+    font-size: 20px;
+    gap: 4px;
+  }
+  #footerMini article:nth-child(1) p:last-child a span {
+    font-size: 10px;
   }
 }
 #salaComponent {
@@ -1725,8 +1755,9 @@ nav #navDivMobile {
     padding: 13px 24px;
   }
   #giftCardComponentStep1Container #buttonNextStep {
+    height: 40px;
     font-size: 16px;
-    padding: 12px 0;
+    padding: 0 16px;
     width: 326px;
   }
   #giftCardComponentStep2 {
@@ -1763,8 +1794,9 @@ nav #navDivMobile {
     font-size: 12px;
   }
   #giftCardComponentStep2Datos button {
+    height: 40px;
     font-size: 16px;
-    padding: 12px 0;
+    padding: 0 16px;
     width: 326px;
   }
   #giftCardComponentStep2Resumen {
@@ -2670,8 +2702,9 @@ nav #navDivMobile {
     height: 50px;
   }
   #preguntasTurneraComponent div a {
+    height: 40px;
     font-size: 16px;
-    padding: 16px 0;
+    padding: 0 16px;
     width: 350px;
   }
   #preguntasTurneraComponent div > p {
@@ -3134,6 +3167,7 @@ nav #navDivMobile {
   width: 100%;
   height: auto;
   z-index: 0;
+  max-width: 662px;
 }
 #homeHeader .homeHeader__copy {
   display: flex;
@@ -3141,7 +3175,6 @@ nav #navDivMobile {
   justify-content: center;
   gap: 10px;
   height: 255px;
-  margin-bottom: 25px;
   width: max-content;
 }
 #homeHeader .homeHeader__copy p:first-child {
@@ -3180,17 +3213,20 @@ nav #navDivMobile {
     margin-bottom: 0;
   }
   #homeHeader .homeHeader__copy p:first-child {
-    font-size: 16px;
-    width: 358px;
+    font-size: 20px;
+    width: 330px;
     text-align: center;
+    align-self: center;
   }
   #homeHeader .homeHeader__copy p:nth-child(3) {
     text-align: center;
+    font-size: 14px;
   }
   #homeHeader .homeHeader__copy a {
+    height: 40px;
     width: 350px;
     font-size: 16px;
-    padding: 12px 0;
+    padding: 0 16px;
   }
 }
 #homeSecondSection {
@@ -3523,6 +3559,7 @@ nav #navDivMobile {
   }
   #homeFourthSection div article img {
     height: 240px;
+    width: 278px;
   }
   #homeFourthSection div article div {
     gap: 16px;
@@ -3662,7 +3699,9 @@ nav #navDivMobile {
     font-size: 12px;
   }
   #homeFifthSection article div a {
+    height: 40px;
     font-size: 16px;
+    padding: 0 16px;
   }
 }
 @media (max-width: 768px) {
@@ -3772,7 +3811,23 @@ nav #navDivMobile {
 #homeEigthSection div article p:nth-child(2) {
   width: 70%;
 }
-#homeEigthSection div a {
+#homeEigthSection div article:nth-child(6):hover {
+  height: 86px;
+}
+#homeEigthSection div article:nth-child(7) p:nth-child(2) {
+  display: flex;
+  flex-direction: column;
+}
+#homeEigthSection div article:nth-child(7) p a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+#homeEigthSection div article:nth-child(7):hover {
+  height: 96px;
+}
+#homeEigthSection div > a {
   background-color: #00E1A6;
   color: #0A001A;
   font-size: 16px;
@@ -3833,12 +3888,22 @@ nav #navDivMobile {
     font-size: 12px;
     width: 100%;
   }
+  #homeEigthSection div article:nth-child(6) p {
+    max-width: 358px;
+  }
+  #homeEigthSection div article:nth-child(6):hover {
+    height: 66px;
+  }
+  #homeEigthSection div article:nth-child(7) p:nth-child(2) {
+    align-items: center;
+  }
   #homeEigthSection div #dudaWhatsapp {
     height: 50px;
   }
-  #homeEigthSection div a {
+  #homeEigthSection div > a {
+    height: 40px;
     font-size: 16px;
-    padding: 16px 0;
+    padding: 0 16px;
     width: 350px;
   }
   #homeEigthSection div > p {
@@ -4284,6 +4349,9 @@ nav #navDivMobile {
 #empresasFourthSection article div a:hover {
   background-color: #9B3FAA;
 }
+#empresasFourthSection article div a:last-child {
+  display: none;
+}
 #empresasFourthSection article:nth-child(1) {
   background-color: #FFB9F4;
 }
@@ -4339,12 +4407,27 @@ nav #navDivMobile {
     line-height: 1.2;
   }
   #empresasFourthSection article div a {
-    padding: 12px 0;
+    height: 40px;
+    padding: 0 16px;
   }
 }
 @media (max-width: 768px) {
   #empresasFourthSection h2 {
     max-width: 358px;
+  }
+  #empresasFourthSection article {
+    height: 520px;
+  }
+  #empresasFourthSection article div {
+    gap: 8px;
+  }
+  #empresasFourthSection article div a {
+    width: 100%;
+  }
+  #empresasFourthSection article div a:last-child {
+    display: flex;
+    background-color: #F8773D;
+    color: #fff;
   }
 }
 #empresasFifthSection {
@@ -4416,10 +4499,15 @@ nav #navDivMobile {
     font-size: 16px;
   }
   #empresasFifthSection article div a {
+    height: 40px;
     font-size: 16px;
+    padding: 0 16px;
   }
 }
 @media (max-width: 768px) {
+  #empresasFifthSection {
+    display: none;
+  }
   #empresasFifthSection article {
     gap: 24px;
     flex-direction: column;
@@ -4587,7 +4675,9 @@ nav #navDivMobile {
     max-width: 426px;
   }
   #empresasEighthSection article div a {
+    height: 40px;
     font-size: 16px;
+    padding: 0 16px;
   }
 }
 @media (max-width: 768px) {
@@ -4911,9 +5001,10 @@ nav #navDivMobile {
     left: -24px;
   }
   #cumpleaniosFourthSection div a {
+    height: 40px;
     font-size: 16px;
     width: 334px;
-    padding: 12px 0;
+    padding: 0 16px;
   }
 }
 #cumpleaniosFifthSection {
@@ -5035,6 +5126,9 @@ nav #navDivMobile {
 #cumpleaniosFifthSection section div a:hover {
   background-color: #9B3FAA;
 }
+#cumpleaniosFifthSection section div a:last-child {
+  display: none;
+}
 #cumpleaniosFifthSection section div:nth-child(1) {
   background-color: #C6EF4C;
 }
@@ -5063,7 +5157,9 @@ nav #navDivMobile {
     font-size: 16px;
   }
   #cumpleaniosFifthSection article div a {
+    height: 40px;
     font-size: 16px;
+    padding: 0 16px;
   }
   #cumpleaniosFifthSection section::-webkit-scrollbar {
     display: none;
@@ -5100,20 +5196,31 @@ nav #navDivMobile {
     min-height: 10px;
   }
   #cumpleaniosFifthSection section div a {
+    height: 40px;
     margin-top: 8px;
   }
 }
 @media (max-width: 768px) {
+  #cumpleaniosFifthSection {
+    gap: 64px;
+  }
+  #cumpleaniosFifthSection h2 {
+    order: 2;
+  }
   #cumpleaniosFifthSection article {
-    gap: 24px;
+    gap: 0px;
     flex-direction: column-reverse;
     align-items: center;
     height: fit-content;
+    background: transparent;
+    order: 1;
+    padding: 0;
   }
   #cumpleaniosFifthSection article div {
     max-width: 326px;
     width: 100%;
     margin: 0;
+    display: none;
   }
   #cumpleaniosFifthSection article div h3 {
     align-self: center;
@@ -5133,6 +5240,32 @@ nav #navDivMobile {
     max-width: 358px;
     width: 100%;
     margin-top: 0px;
+  }
+  #cumpleaniosFifthSection section {
+    order: 3;
+    gap: 16px;
+  }
+  #cumpleaniosFifthSection section div {
+    padding: 24px 16px;
+    padding-top: 40px;
+    gap: 8px;
+  }
+  #cumpleaniosFifthSection section div b {
+    margin: 8px;
+  }
+  #cumpleaniosFifthSection section div p {
+    margin: 4px;
+  }
+  #cumpleaniosFifthSection section div a {
+    width: 100%;
+    max-width: 100%;
+  }
+  #cumpleaniosFifthSection section div a:last-child {
+    display: flex;
+    margin-top: 0;
+    background-color: #F8773D;
+    color: #fff;
+    gap: 8px;
   }
   #cumpleaniosFifthSection article > svg {
     width: 275px;
@@ -5417,8 +5550,9 @@ nav #navDivMobile {
     width: 223px;
   }
   #sedesSecondSetion div article:nth-child(1) a {
+    height: 40px;
     width: fit-content;
-    padding: 12px 40px;
+    padding: 0 40px;
     gap: 10px;
     font-size: 16px !important;
   }
@@ -5437,8 +5571,9 @@ nav #navDivMobile {
     width: 255px;
   }
   #sedesSecondSetion div article:nth-child(2) a {
+    height: 40px;
     width: fit-content;
-    padding: 12px 40px;
+    padding: 0 40px;
     gap: 10px;
     font-size: 16px !important;
     align-self: center;
@@ -5670,12 +5805,20 @@ nav #navDivMobile {
     flex-direction: column;
     gap: 32px;
   }
+  #recoletaSecondSetion article {
+    gap: 8px;
+    transition: 0s;
+  }
   #recoletaSecondSetion article p {
     font-size: 14px;
     line-height: 1.3;
+    transition: 0s;
+  }
+  #recoletaSecondSetion article h3 {
+    transition: 0s;
   }
   #recoletaSecondSetion article:nth-child(1) {
-    height: 143px;
+    height: 123px;
   }
   #recoletaSecondSetion article:nth-child(1) h3 {
     width: 326px;
@@ -5690,7 +5833,7 @@ nav #navDivMobile {
     width: 213px;
   }
   #recoletaSecondSetion article:nth-child(3) {
-    height: 125px;
+    height: 105px;
   }
 }
 #recoletaThirdSetion {
@@ -5832,6 +5975,7 @@ nav #navDivMobile {
   display: flex;
   width: 100%;
   justify-content: space-between;
+  gap: 16px;
 }
 #recoletaFifthSectionCardsContainer article div p span {
   background-color: #fff;
@@ -5846,6 +5990,7 @@ nav #navDivMobile {
   justify-content: center;
   gap: 10px;
   margin-top: 1px;
+  width: 100%;
 }
 #recoletaFifthSectionCardsContainer article div p span svg {
   position: relative;
@@ -5853,7 +5998,6 @@ nav #navDivMobile {
   font-size: 20px;
 }
 #recoletaFifthSectionCardsContainer article div a {
-  background-color: #0A001A;
   color: #fff;
   font-size: 16px;
   text-align: center;
@@ -5863,6 +6007,10 @@ nav #navDivMobile {
   justify-content: center;
   align-items: center;
   border-radius: 40px;
+  background-color: #5A189A;
+}
+#recoletaFifthSectionCardsContainer article div a:hover {
+  background-color: #9B3FAA;
 }
 
 @media (max-width: 1252px) {
@@ -5884,6 +6032,7 @@ nav #navDivMobile {
   }
   #recoletaFifthSectionCardsContainer article img {
     height: 240px;
+    width: 100% !important;
   }
   #recoletaFifthSectionCardsContainer article div {
     gap: 16px;
@@ -6045,7 +6194,8 @@ nav #navDivMobile {
     margin-top: 8px;
   }
   #recoletaInfo article a {
-    padding: 12px 0;
+    height: 40px;
+    padding: 0 16px;
     font-size: 16px;
   }
   #recoletaInfo #sixthSectionIframeContainer {
@@ -6059,7 +6209,8 @@ nav #navDivMobile {
     border: none;
   }
   #recoletaInfo #sixthSectionIframeContainer a {
-    padding: 12px 0;
+    height: 40px;
+    padding: 0 16px;
     font-size: 16px;
     bottom: 32px;
   }
@@ -6528,7 +6679,6 @@ nav #navDivMobile {
   cursor: default;
 }
 #newYorkFifthSectionCardsContainer article a {
-  background-color: #0A001A;
   color: #fff;
   font-size: 16px;
   text-align: center;
@@ -6538,6 +6688,10 @@ nav #navDivMobile {
   justify-content: center;
   align-items: center;
   border-radius: 40px;
+  background-color: #5A189A;
+}
+#newYorkFifthSectionCardsContainer article a:hover {
+  background-color: #9B3FAA;
 }
 
 @media (max-width: 1252px) {
@@ -6550,8 +6704,9 @@ nav #navDivMobile {
     flex-wrap: wrap;
   }
   #newYorkFifthSectionCardsContainer article {
-    width: 358px;
-    max-width: none;
+    max-width: 310px;
+    width: 310px;
+    min-width: 310px;
     padding: 16px;
     gap: 16px;
   }
@@ -6569,6 +6724,7 @@ nav #navDivMobile {
     gap: 8px;
   }
   #newYorkFifthSectionCardsContainer article p span {
+    padding: 4px 8px;
     font-size: 11px;
     gap: 6px;
   }
@@ -6734,7 +6890,8 @@ nav #navDivMobile {
     margin-top: 8px;
   }
   #newYorkInfo article a {
-    padding: 12px 0;
+    height: 40px;
+    padding: 0 16px;
     font-size: 16px;
   }
   #newYorkInfo #sixthSectionIframeContainer {
@@ -6748,7 +6905,8 @@ nav #navDivMobile {
     border: none;
   }
   #newYorkInfo #sixthSectionIframeContainer a {
-    padding: 12px 0;
+    height: 40px;
+    padding: 0 16px;
     font-size: 16px;
     bottom: 32px;
   }
@@ -6917,8 +7075,9 @@ body {
     padding: 0 !important;
   }
   .button-a, .button-g {
+    height: 40px;
     font-size: 16px;
-    padding: 12px 0;
+    padding: 0 16px;
   }
 }
 p b {

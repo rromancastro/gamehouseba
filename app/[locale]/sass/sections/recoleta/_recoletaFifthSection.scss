@@ -73,6 +73,7 @@
                 display: flex;
                 width: 100%;
                 justify-content: space-between;
+                gap: 16px;
 
                 span {
                     background-color: #fff;
@@ -87,6 +88,7 @@
                     justify-content: center;
                     gap: 10px;
                     margin-top: 1px;
+                    width: 100%;
 
                     svg {
                         position: relative;
@@ -97,7 +99,6 @@
             }
 
             a {
-                background-color: #0A001A;
                 color: #fff;
                 font-size: 16px;
                 text-align: center;
@@ -107,6 +108,10 @@
                 justify-content: center;
                 align-items: center;
                 border-radius: 40px;
+                background-color: #5A189A;
+                &:hover {
+                    background-color: #9B3FAA;
+                }
             }
         }
 
@@ -133,6 +138,7 @@
 
             img {
                 height: 240px;
+                width: 100% !important;
             }
 
             div {

@@ -122,7 +122,11 @@ export const CumpleaniosFifthSection = () => {
                         </svg>
                         Para cumpleaños completos, sin preocuparte por nada
                     </p>
-                    <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Quiero este cumple</Link>
+                    <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Consultar</Link>
+                    <Link target="_blank" href={'/'}>Descargar PDF<svg width="15" height="16" viewBox="0 0 15 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M0 14.3158H15V16H0V14.3158ZM8.33333 9.408L13.3925 4.29474L14.5708 5.48547L7.5 12.6316L0.429167 5.48632L1.6075 4.29474L6.66667 9.40884V0H8.33333V9.408Z" fill="white" />
+                    </svg>
+                    </Link>
                 </div>
                 <div>
                     <h3>CUMPLE <br /> smart</h3>
@@ -163,7 +167,11 @@ export const CumpleaniosFifthSection = () => {
                         </svg>
                         Todo el cumple, pero con tu organización
                     </p>
-                    <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Quiero este cumple</Link>
+                    <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Consultar</Link>
+                    <Link target="_blank" href={'/'}>Descargar PDF<svg width="15" height="16" viewBox="0 0 15 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M0 14.3158H15V16H0V14.3158ZM8.33333 9.408L13.3925 4.29474L14.5708 5.48547L7.5 12.6316L0.429167 5.48632L1.6075 4.29474L6.66667 9.40884V0H8.33333V9.408Z" fill="white" />
+                    </svg>
+                    </Link>
                 </div>
                 <div>
                     <h3>CUMPLE <br /> play</h3>
@@ -204,7 +212,11 @@ export const CumpleaniosFifthSection = () => {
                         </svg>
                         Venís, jugás y listo
                     </p>
-                    <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Quiero este cumple</Link>
+                    <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Consultar</Link>
+                    <Link target="_blank" href={'/'}>Descargar PDF<svg width="15" height="16" viewBox="0 0 15 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M0 14.3158H15V16H0V14.3158ZM8.33333 9.408L13.3925 4.29474L14.5708 5.48547L7.5 12.6316L0.429167 5.48632L1.6075 4.29474L6.66667 9.40884V0H8.33333V9.408Z" fill="white" />
+                    </svg>
+                    </Link>
                 </div>
             </section>
         </section>
