@@ -31,7 +31,7 @@
 
             p {
                 &:nth-child(1) {
-                    font-size: 24px;
+                    font-size: 20px;
                     font-weight: 500;
 
                     svg {
@@ -48,17 +48,20 @@
         a {
             background-color: #00E1A6;
             color: #0A001A;
-            font-size: 20px;
+            font-size: 16px;
             font-weight: 500;
+            height: 56px;
             width: 400px;
-            padding: 20px 0;
-            text-align: center;
+            padding: 0 24px;
             border-radius: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
     }
 
     div>p {
-        font-size: 20px;
+        font-size: 16px;
     }
 
     #homeEigthSectionClock {
@@ -96,7 +99,7 @@
 
                 p {
                     &:nth-child(1) {
-                        font-size: 20px;
+                        font-size: 16px;
                         display: flex;
                         align-items: center;
                         justify-content: center;

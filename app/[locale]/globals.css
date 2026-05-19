@@ -31,7 +31,7 @@ nav div {
   justify-content: center;
 }
 nav div a {
-  font-size: 20px;
+  font-size: 16px;
 }
 nav div a:hover {
   color: #FFB9F4;
@@ -54,7 +54,7 @@ nav div:nth-child(3) p {
   align-items: center;
   justify-content: center;
   font-weight: 500;
-  font-size: 20px;
+  font-size: 16px;
 }
 nav #navDivMobile {
   display: none;
@@ -99,7 +99,7 @@ nav #navDivMobile {
   align-items: center;
   justify-content: center;
   font-weight: 500;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 @media (max-width: 1251px) {
@@ -187,7 +187,7 @@ nav #navDivMobile {
 #footer article:nth-child(1) p:last-child a {
   display: flex;
   align-items: center;
-  font-size: 24px;
+  font-size: 20px;
   gap: 8px;
 }
 #footer article:nth-child(1) p:last-child a path {
@@ -272,7 +272,7 @@ nav #navDivMobile {
     font-size: 14px;
   }
   #footer article:nth-child(1) p:last-child a {
-    font-size: 20px;
+    font-size: 16px;
   }
   #footer article:nth-child(1) p:last-child a svg {
     font-size: 40px;
@@ -366,7 +366,7 @@ nav #navDivMobile {
 #footerMini article:nth-child(1) p:last-child a {
   display: flex;
   align-items: center;
-  font-size: 24px;
+  font-size: 20px;
   gap: 8px;
 }
 #footerMini article:nth-child(1) p:last-child a path {
@@ -397,7 +397,7 @@ nav #navDivMobile {
 }
 #footerMini article:nth-child(2) #consultaButton {
   width: 400px;
-  font-size: 20px;
+  font-size: 16px;
 }
 #footerMini article:nth-child(3) {
   grid-column: 1/-1;
@@ -439,7 +439,7 @@ nav #navDivMobile {
     font-size: 14px;
   }
   #footerMini article:nth-child(1) p:last-child a {
-    font-size: 20px;
+    font-size: 16px;
   }
   #footerMini article:nth-child(1) p:last-child a svg {
     font-size: 40px;
@@ -529,7 +529,7 @@ nav #navDivMobile {
   color: #0A001A;
   padding: 8px 32px;
   border-radius: 40px;
-  font-size: 14px;
+  font-size: 12px;
   width: 100%;
   display: flex;
   flex-direction: row;
@@ -557,7 +557,7 @@ nav #navDivMobile {
   align-items: center;
   justify-content: center;
   color: #000;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 500;
 }
 #salaComponentHeader #salaComponentHeaderContent p:last-child svg {
@@ -594,7 +594,7 @@ nav #navDivMobile {
   font-size: 48px;
 }
 #salaComponentSecondSection #salaComponentSecondSectionText p {
-  font-size: 24px;
+  font-size: 20px;
 }
 #salaComponentSecondSection #salaComponentSecondSectionText div {
   display: flex;
@@ -645,12 +645,12 @@ nav #navDivMobile {
 }
 #salaComponentSecondSection #salaComponentSecondSectionCards article:nth-child(1) li {
   color: #000;
-  font-size: 24px;
+  font-size: 20px;
   margin-left: 48px;
 }
 #salaComponentSecondSection #salaComponentSecondSectionCards article:nth-child(1) b {
   text-align: center;
-  font-size: 24px;
+  font-size: 20px;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -671,7 +671,7 @@ nav #navDivMobile {
 }
 #salaComponentSecondSection #salaComponentSecondSectionCards article:nth-child(2) p {
   color: #000;
-  font-size: 24px;
+  font-size: 20px;
   text-align: center;
   display: flex;
   gap: 16px;
@@ -790,7 +790,7 @@ nav #navDivMobile {
   font-size: 48px;
 }
 #salaComponentGalery article:nth-child(1) div p {
-  font-size: 24px;
+  font-size: 20px;
   line-height: 1.1;
 }
 #salaComponentGalery article:nth-child(2) {
@@ -848,7 +848,7 @@ nav #navDivMobile {
     font-size: 16px;
   }
   #salaComponentHeader #salaComponentHeaderContent p:last-child svg {
-    font-size: 20px;
+    font-size: 16px;
   }
   #salaComponentHeader #salaComponentHeaderVideoContainer {
     height: calc(100vh - 190px);
@@ -929,7 +929,7 @@ nav #navDivMobile {
     gap: 8px;
   }
   #salaComponentSecondSection #salaComponentSecondSectionCards article:nth-child(2) p span {
-    font-size: 20px;
+    font-size: 16px;
   }
   #salaComponentThirdSection {
     gap: 64px;
@@ -950,7 +950,7 @@ nav #navDivMobile {
     gap: 32px;
   }
   #salaComponentGalery article:nth-child(1) div p {
-    font-size: 20px;
+    font-size: 16px;
   }
 }
 @media (max-width: 930px) {
@@ -1179,7 +1179,7 @@ nav #navDivMobile {
   gap: 6px;
 }
 #carouselController svg {
-  font-size: 16px;
+  font-size: 14px;
   cursor: pointer;
 }
 #carouselController svg path {
@@ -1208,7 +1208,7 @@ nav #navDivMobile {
     align-items: center;
   }
   #carouselController svg {
-    font-size: 20px;
+    font-size: 16px;
   }
   #carouselController .carouselControllerIcon {
     display: flex;
@@ -1257,7 +1257,7 @@ nav #navDivMobile {
   align-self: flex-end;
   border: 2px solid #fff;
   border-radius: 8px;
-  font-size: 20px;
+  font-size: 16px;
   background-color: transparent;
   width: 40px;
   height: 40px;
@@ -1267,11 +1267,15 @@ nav #navDivMobile {
 }
 #giftCardComponentError article button:nth-child(3) {
   background-color: #F8773D;
-  padding: 16px 24px;
+  height: 56px;
+  padding: 0 24px;
   border-radius: 40px;
   border: none;
-  font-size: 20px;
+  font-size: 16px;
   width: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 #giftCardComponentStep1 {
@@ -1300,7 +1304,7 @@ nav #navDivMobile {
   color: #fff;
 }
 #giftCardComponentStep1Container p b {
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 500;
 }
 #giftCardComponentStep1Container #seleccionarCantidadContainer {
@@ -1321,7 +1325,7 @@ nav #navDivMobile {
   background-color: #fff;
   color: #000;
   font-weight: 500;
-  font-size: 20px;
+  font-size: 16px;
   cursor: pointer;
 }
 #giftCardComponentStep1Container #seleccionarCantidadContainer article p:nth-child(2) {
@@ -1346,13 +1350,13 @@ nav #navDivMobile {
   padding: 16px 24px;
   color: #000;
   width: 100%;
-  font-size: 16px;
+  font-size: 14px;
   width: 572px;
 }
 #giftCardComponentStep1Container form label {
   text-align: end;
   color: #F8773D;
-  font-size: 14px;
+  font-size: 12px;
 }
 #giftCardComponentStep1Container #fechaDeEntregaSelect {
   margin: 0;
@@ -1364,7 +1368,7 @@ nav #navDivMobile {
   margin-top: 16px;
   text-align: end;
   color: #F8773D;
-  font-size: 14px;
+  font-size: 12px;
 }
 #giftCardComponentStep1Container #fechaDeEntregaSelect #fechaDeEntregaSelectDropButton {
   background-color: #fff;
@@ -1376,7 +1380,7 @@ nav #navDivMobile {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  font-size: 16px;
+  font-size: 14px;
   max-width: 572px;
   cursor: pointer;
 }
@@ -1390,10 +1394,14 @@ nav #navDivMobile {
   text-align: center;
   border: none;
   border-radius: 40px;
-  padding: 16px 0;
-  font-size: 20px;
+  height: 56px;
+  padding: 0 24px;
+  font-size: 16px;
   cursor: pointer;
   width: 572px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 #giftCardComponentStep2 {
@@ -1413,7 +1421,7 @@ nav #navDivMobile {
 #giftCardComponentStep2Datos p:nth-child(2) {
   font-weight: 500;
   margin: 16px 0;
-  font-size: 20px;
+  font-size: 16px;
 }
 #giftCardComponentStep2Datos p:nth-child(3) {
   background-color: #fff;
@@ -1426,13 +1434,13 @@ nav #navDivMobile {
   align-items: center;
   gap: 16px;
   width: 100%;
-  font-size: 16px;
+  font-size: 14px;
   max-width: 572px;
 }
 #giftCardComponentStep2Datos p:nth-child(5) {
   font-weight: 500;
   margin: 16px 0;
-  font-size: 20px;
+  font-size: 16px;
 }
 #giftCardComponentStep2Datos form {
   display: flex;
@@ -1446,23 +1454,27 @@ nav #navDivMobile {
   padding: 16px 24px;
   color: #000;
   width: 100%;
-  font-size: 16px;
+  font-size: 14px;
   max-width: 572px;
 }
 #giftCardComponentStep2Datos form label {
   text-align: end;
   color: #F8773D;
-  font-size: 14px;
+  font-size: 12px;
 }
 #giftCardComponentStep2Datos button {
   background-color: #F8773D;
-  padding: 16px 0;
+  height: 56px;
+  padding: 0 24px;
   border-radius: 40px;
   border: none;
-  font-size: 20px;
+  font-size: 16px;
   width: 100%;
   max-width: 572px;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 #giftCardComponentStep2Resumen {
@@ -1476,10 +1488,10 @@ nav #navDivMobile {
 }
 #giftCardComponentStep2Resumen p:nth-child(2) {
   font-weight: 500;
-  font-size: 20px;
+  font-size: 16px;
 }
 #giftCardComponentStep2Resumen p:nth-child(4), #giftCardComponentStep2Resumen p:nth-child(5) {
-  font-size: 14px;
+  font-size: 12px;
 }
 #giftCardComponentStep2Resumen p:nth-child(6) {
   display: flex;
@@ -1489,7 +1501,7 @@ nav #navDivMobile {
 #giftCardComponentStep2Resumen p:nth-child(7) {
   display: flex;
   justify-content: space-between;
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 500;
 }
 #giftCardComponentStep2Resumen div {
@@ -1506,12 +1518,12 @@ nav #navDivMobile {
   flex-direction: column;
 }
 #giftCardComponentStep2Resumen div div h3 {
-  font-size: 24px;
+  font-size: 20px;
 }
 #giftCardComponentStep2Resumen div div p {
   display: flex;
   align-items: center;
-  font-size: 20px;
+  font-size: 16px;
   gap: 8px;
 }
 #giftCardComponentStep2Resumen div div p span {
@@ -1520,7 +1532,7 @@ nav #navDivMobile {
   font-weight: 500;
   padding: 16px 24px;
   border-radius: 40px;
-  font-size: 16px;
+  font-size: 14px;
 }
 
 #giftCardComponentStep3 {
@@ -1543,12 +1555,15 @@ nav #navDivMobile {
 }
 #giftCardComponentStep3 div a {
   background-color: #F8773D;
-  padding: 16px 0;
+  height: 56px;
+  padding: 0 24px;
   width: 100%;
   max-width: 572px;
-  text-align: center;
   border-radius: 40px;
   font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 #giftCardComponentStep3 img {
   width: 100%;
@@ -1756,7 +1771,7 @@ nav #navDivMobile {
 }
 
 .giftCardCalendar .react-calendar__navigation__label__labelText {
-  font-size: 16px;
+  font-size: 14px;
   font-family: "Vastago Grotesk", sans-serif;
   font-weight: 700;
   text-align: center;
@@ -1797,7 +1812,7 @@ nav #navDivMobile {
 .giftCardCalendar .react-calendar__month-view__weekdays__weekday {
   padding: 10px 0 0px;
   color: #ffffff;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 300;
   text-transform: uppercase;
 }
@@ -1827,7 +1842,7 @@ nav #navDivMobile {
   appearance: none;
   background: transparent;
   color: #ffffff;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 400;
   display: flex;
   align-items: center;
@@ -1944,7 +1959,7 @@ nav #navDivMobile {
 #turneraStep1SelectNav p {
   display: flex;
   gap: 24px;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 500;
 }
 #turneraStep1SelectNav p span {
@@ -1964,13 +1979,14 @@ nav #navDivMobile {
 #turneraStep1SelectNav > div > button {
   background-color: #FFB9F4;
   color: #000;
-  padding: 16px 24px;
+  height: 56px;
+  padding: 0 24px;
   border-radius: 40px;
-  text-align: center;
-  font-size: 20px;
+  font-size: 16px;
   border: none;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   cursor: pointer;
   z-index: 60;
@@ -2000,7 +2016,7 @@ nav #navDivMobile {
   width: 100%;
   text-align: center;
   padding: 40px 0;
-  font-size: 14px;
+  font-size: 12px;
 }
 #bookeo b {
   font-weight: 500;
@@ -2031,7 +2047,7 @@ nav #navDivMobile {
 }
 .cardReservar > p {
   color: #000;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 500;
 }
 
@@ -2097,7 +2113,7 @@ nav #navDivMobile {
   fill: #000;
 }
 .cardReservarHorariosContainer button p:nth-child(1) {
-  font-size: 14px;
+  font-size: 12px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -2114,10 +2130,12 @@ nav #navDivMobile {
   color: #000;
   font-weight: 500;
   border: 3px solid #000;
+  height: 56px;
   width: 120px;
   display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 9px 0;
+  padding: 0 16px;
   border-radius: 40px;
 }
 .cardReservarContainer button {
@@ -2126,7 +2144,7 @@ nav #navDivMobile {
   border-radius: 40px;
   padding: 9px 0;
   width: 160px;
-  font-size: 16px;
+  font-size: 14px;
   border: none;
 }
 
@@ -2165,14 +2183,14 @@ nav #navDivMobile {
   margin: 13px 0;
 }
 .turneraStep2Card > div:nth-child(1) > p:nth-child(5) {
-  font-size: 20px;
+  font-size: 16px;
   width: 100%;
   display: flex;
   justify-content: space-between;
   margin-top: 16px;
 }
 .turneraStep2Card > div:nth-child(1) > p:nth-child(6) {
-  font-size: 24px;
+  font-size: 20px;
   align-self: flex-end;
   font-weight: 500;
 }
@@ -2195,9 +2213,9 @@ nav #navDivMobile {
   cursor: pointer;
   background-color: #fff;
   width: 100%;
-  height: 48px;
+  height: 56px;
   font-weight: 500;
-  font-size: 20px;
+  font-size: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2213,7 +2231,7 @@ nav #navDivMobile {
 }
 .turneraStep2Card > div:nth-child(1) > div:nth-child(4) > p {
   margin-right: auto;
-  font-size: 20px;
+  font-size: 16px;
 }
 .turneraStep2Card > div:nth-child(1) > div:nth-child(4) > button {
   height: 48px;
@@ -2231,7 +2249,7 @@ nav #navDivMobile {
   width: 120px;
   border-radius: 40px;
   gap: 32px;
-  font-size: 20px;
+  font-size: 16px;
 }
 .turneraStep2Card > div:nth-child(1) > div:nth-child(4) > div {
   position: absolute;
@@ -2262,10 +2280,10 @@ nav #navDivMobile {
   margin-bottom: 32px;
 }
 .turneraStep2Card > div:nth-child(1) > div:nth-child(9) > button {
-  height: 58px;
+  height: 56px;
   display: flex;
   align-items: center;
-  font-size: 20px;
+  font-size: 16px;
   border-radius: 40px;
   color: #fff !important;
   display: flex;
@@ -2291,7 +2309,7 @@ nav #navDivMobile {
   border-radius: 40px;
   border: none;
   outline: none;
-  font-size: 16px;
+  font-size: 14px;
   color: #000;
   padding: 0 24px;
 }
@@ -2300,13 +2318,14 @@ nav #navDivMobile {
   background-color: #00E1A6;
   border: none;
   width: 120px;
-  font-size: 16px;
+  font-size: 14px;
 }
 .turneraStep2Card > div:nth-child(1) > button {
-  height: 58px;
+  height: 56px;
   display: flex;
   align-items: center;
-  font-size: 20px;
+  justify-content: center;
+  font-size: 16px;
   border-radius: 40px;
 }
 .turneraStep2Card > div:nth-child(1) > button:nth-child(10) {
@@ -2318,7 +2337,7 @@ nav #navDivMobile {
   justify-content: center;
 }
 .turneraStep2Card > div:nth-child(2) > p:nth-child(1) {
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 500;
   margin-bottom: 32px;
 }
@@ -2332,7 +2351,7 @@ nav #navDivMobile {
   border: none;
   cursor: pointer;
   width: 242px;
-  font-size: 16px;
+  font-size: 14px;
   padding-left: 8px;
   border-radius: 40px;
   height: 48px;
@@ -2341,21 +2360,21 @@ nav #navDivMobile {
   gap: 10px;
 }
 .turneraStep2Card > div:nth-child(2) > p:nth-child(4) {
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 500;
   margin-bottom: 32px;
 }
 .turneraStep2Card > div:nth-child(2) > p:nth-child(5) {
-  font-size: 14px;
+  font-size: 12px;
   margin-bottom: 8px;
 }
 .turneraStep2Card > div:nth-child(2) > p:nth-child(6) {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
   margin-bottom: 8px;
 }
 .turneraStep2Card > div:nth-child(2) > p:nth-child(7) {
-  font-size: 14px;
+  font-size: 12px;
   margin-bottom: 32px;
 }
 .turneraStep2Card > div:nth-child(2) > p:nth-child(8) {
@@ -2386,13 +2405,13 @@ nav #navDivMobile {
   border-radius: 40px;
   height: 48px;
   padding: 0 24px;
-  font-size: 16px;
+  font-size: 14px;
 }
 .turneraStep2Card > div:nth-child(2) > button {
-  height: 58px;
+  height: 56px;
   display: flex;
   align-items: center;
-  font-size: 20px;
+  font-size: 16px;
   border-radius: 40px;
   background-color: #00E1A6;
   width: 160px;
@@ -2434,7 +2453,7 @@ nav #navDivMobile {
   fill: #000;
 }
 #horariosContainer button p:nth-child(1) {
-  font-size: 14px;
+  font-size: 12px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -2474,7 +2493,7 @@ nav #navDivMobile {
   width: 534px;
 }
 #preguntasTurneraComponent div article p:nth-child(1) {
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 500;
 }
 #preguntasTurneraComponent div article p:nth-child(1) svg {
@@ -2498,15 +2517,18 @@ nav #navDivMobile {
 #preguntasTurneraComponent div a {
   background-color: #00E1A6;
   color: #0A001A;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 500;
+  height: 56px;
   width: 400px;
-  padding: 20px 0;
-  text-align: center;
+  padding: 0 24px;
   border-radius: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 #preguntasTurneraComponent div > p {
-  font-size: 20px;
+  font-size: 16px;
 }
 #preguntasTurneraComponent #homeEigthSectionClock {
   position: absolute;
@@ -2539,7 +2561,7 @@ nav #navDivMobile {
     align-items: center;
   }
   #preguntasTurneraComponent div article p:nth-child(1) {
-    font-size: 20px;
+    font-size: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2623,7 +2645,7 @@ nav #navDivMobile {
   width: 100%;
 }
 #turneraStep3Card div h3 {
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 700;
   align-self: center;
 }
@@ -2637,22 +2659,24 @@ nav #navDivMobile {
   display: flex;
   align-items: center;
   gap: 32px;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 500;
   margin-right: 40px;
   margin-left: 80px;
 }
 #turneraStep3Card p:nth-child(3), #turneraStep3Card p:nth-child(4) {
-  font-size: 20px;
+  font-size: 16px;
 }
 #turneraStep3Card button {
   background-color: #00E1A6;
-  height: 58px;
+  height: 56px;
   width: 400px;
-  text-align: center;
-  font-size: 20px;
+  font-size: 16px;
   border: none;
   border-radius: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 @media (max-width: 1252px) {
@@ -2820,7 +2844,7 @@ nav #navDivMobile {
     font-size: 16px;
   }
   .turneraStep2Card > div:nth-child(1) > p:nth-child(6) {
-    font-size: 20px;
+    font-size: 16px;
     margin-top: 8px;
   }
   .turneraStep2Card > div:nth-child(1) > p:nth-child(7) {
@@ -3050,7 +3074,7 @@ nav #navDivMobile {
   width: 400px;
 }
 #homeHeader .homeHeader__copy p:last-child {
-  font-size: 14px;
+  font-size: 12px;
 }
 #homeHeader .homeHeader__copy a {
   width: 400px;
@@ -3080,7 +3104,7 @@ nav #navDivMobile {
     margin-bottom: 0;
   }
   #homeHeader .homeHeader__copy p:first-child {
-    font-size: 20px;
+    font-size: 16px;
     width: 358px;
     text-align: center;
   }
@@ -3266,7 +3290,7 @@ nav #navDivMobile {
     gap: 8px;
   }
   #homeThirdSection h3 {
-    font-size: 20px !important;
+    font-size: 16px !important;
   }
   #homeThirdSection h3:nth-child(3) {
     transform: translateY(8px);
@@ -3349,7 +3373,7 @@ nav #navDivMobile {
   color: #0A001A;
   padding: 8px 16px;
   border-radius: 40px;
-  font-size: 14px;
+  font-size: 12px;
   display: flex;
   flex-direction: row;
   text-wrap: nowrap;
@@ -3361,15 +3385,15 @@ nav #navDivMobile {
 #homeFourthSection div article div p span svg {
   position: relative;
   z-index: 1;
-  font-size: 24px;
+  font-size: 20px;
 }
 #homeFourthSection div article div a {
   background-color: #0A001A;
   color: #fff;
-  font-size: 20px;
+  font-size: 16px;
   text-align: center;
   width: 100%;
-  height: 58px;
+  height: 56px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -3390,7 +3414,7 @@ nav #navDivMobile {
   justify-content: center;
   gap: 8px;
   width: 200px;
-  font-size: 20px;
+  font-size: 16px;
   margin-top: 32px;
 }
 
@@ -3513,10 +3537,13 @@ nav #navDivMobile {
   background-color: #F8773D;
   max-width: 400px;
   width: 100%;
-  padding: 16px;
+  height: 56px;
+  padding: 0 24px;
   border-radius: 40px;
-  text-align: center;
-  font-size: 20px;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 #homeFifthSection article:nth-child(1) {
   background: linear-gradient(180deg, #0084FA 0%, #0264BC 100%);
@@ -3660,7 +3687,7 @@ nav #navDivMobile {
   height: 66px;
 }
 #homeEigthSection div article p:nth-child(1) {
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 500;
 }
 #homeEigthSection div article p:nth-child(1) svg {
@@ -3672,15 +3699,18 @@ nav #navDivMobile {
 #homeEigthSection div a {
   background-color: #00E1A6;
   color: #0A001A;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 500;
+  height: 56px;
   width: 400px;
-  padding: 20px 0;
-  text-align: center;
+  padding: 0 24px;
   border-radius: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 #homeEigthSection div > p {
-  font-size: 20px;
+  font-size: 16px;
 }
 #homeEigthSection #homeEigthSectionClock {
   position: absolute;
@@ -3710,7 +3740,7 @@ nav #navDivMobile {
     height: 55px;
   }
   #homeEigthSection div article p:nth-child(1) {
-    font-size: 20px;
+    font-size: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3811,11 +3841,11 @@ nav #navDivMobile {
 #recoletaFourthSection div p span {
   font-family: "Vastago Grotesk";
   color: #FFB9F4;
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 700;
 }
 #recoletaFourthSection div p:last-child {
-  font-size: 14px;
+  font-size: 12px;
   width: 400px;
   display: flex;
   justify-content: center;
@@ -3839,7 +3869,7 @@ nav #navDivMobile {
     font-size: 14px;
   }
   #recoletaFourthSection div p span {
-    font-size: 20px;
+    font-size: 16px;
   }
   #recoletaFourthSection div p:last-child {
     width: 100%;
@@ -4133,7 +4163,7 @@ nav #navDivMobile {
 }
 #empresasFourthSection article h3 span {
   font-family: "Roboto";
-  font-size: 16px;
+  font-size: 14px;
   text-transform: none;
   font-weight: 500;
 }
@@ -4168,7 +4198,8 @@ nav #navDivMobile {
   font-weight: 500;
   color: #000;
   gap: 10px;
-  padding: 16px 0;
+  height: 56px;
+  padding: 0 24px;
   width: 90%;
   background-color: #000;
   border-radius: 40px;
@@ -4269,7 +4300,7 @@ nav #navDivMobile {
 #empresasFifthSection article div p span {
   font-family: "Vastago Grotesk";
   font-weight: 700;
-  font-size: 24px;
+  font-size: 20px;
   color: #FFB9F4;
 }
 #empresasFifthSection article div p b {
@@ -4277,8 +4308,9 @@ nav #navDivMobile {
 }
 #empresasFifthSection article div a {
   background-color: #F8773D;
-  font-size: 20px;
-  padding: 16px;
+  font-size: 16px;
+  height: 56px;
+  padding: 0 24px;
   width: 100%;
   display: flex;
   justify-content: center;
@@ -4299,7 +4331,7 @@ nav #navDivMobile {
     font-size: 14px;
   }
   #empresasFifthSection article div p span {
-    font-size: 20px;
+    font-size: 16px;
   }
   #empresasFifthSection article div a {
     font-size: 16px;
@@ -4432,16 +4464,17 @@ nav #navDivMobile {
   font-weight: 500;
 }
 #empresasEighthSection article div p:nth-child(1) {
-  font-size: 20px;
+  font-size: 16px;
   margin-bottom: 24px;
   text-align: center;
   width: 400px;
 }
 #empresasEighthSection article div a {
   background-color: #5A189A;
-  padding: 16px 0;
+  height: 56px;
+  padding: 0 24px;
   width: 400px;
-  font-size: 20px;
+  font-size: 16px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -4671,7 +4704,7 @@ nav #navDivMobile {
   justify-content: center;
 }
 #cumpleaniosThirdSection p:first-child {
-  font-size: 24px;
+  font-size: 20px;
 }
 #cumpleaniosThirdSection article {
   display: flex;
@@ -4750,13 +4783,16 @@ nav #navDivMobile {
 }
 #cumpleaniosFourthSection div a {
   background-color: #00E1A6;
-  padding: 16px;
+  height: 56px;
+  padding: 0 24px;
   width: 400px;
   border-radius: 40px;
-  text-align: center;
   color: #000;
   font-weight: 500;
-  font-size: 20px;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 @media (max-width: 1252px) {
@@ -4839,7 +4875,7 @@ nav #navDivMobile {
 #cumpleaniosFifthSection article div p span {
   font-family: "Vastago Grotesk";
   font-weight: 700;
-  font-size: 24px;
+  font-size: 20px;
   margin-right: 12px;
   color: #FFB9F4;
 }
@@ -4854,14 +4890,18 @@ nav #navDivMobile {
 }
 #cumpleaniosFifthSection article div a {
   background-color: #F8773D;
-  font-size: 20px;
-  padding: 16px;
+  font-size: 16px;
+  height: 56px;
+  padding: 0 24px;
   width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
   border-radius: 40px;
   gap: 10px;
+}
+#cumpleaniosFifthSection article div a svg {
+  height: 24px;
 }
 #cumpleaniosFifthSection section {
   display: grid;
@@ -4900,12 +4940,15 @@ nav #navDivMobile {
 }
 #cumpleaniosFifthSection section div a {
   color: #fff;
-  padding: 16px;
+  height: 56px;
+  padding: 0 24px;
   background-color: #5A189A;
   border-radius: 40px;
   width: 100%;
-  text-align: center;
   font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 #cumpleaniosFifthSection section div:nth-child(1) {
   background-color: #C6EF4C;
@@ -4932,7 +4975,7 @@ nav #navDivMobile {
     font-size: 14px;
   }
   #cumpleaniosFifthSection article div p span {
-    font-size: 20px;
+    font-size: 16px;
   }
   #cumpleaniosFifthSection article div a {
     font-size: 16px;
@@ -5223,7 +5266,7 @@ nav #navDivMobile {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  font-size: 20px;
+  font-size: 16px;
 }
 #sedesSecondSetion div article:nth-child(2) {
   padding: 32px 0;
@@ -5256,7 +5299,7 @@ nav #navDivMobile {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  font-size: 20px;
+  font-size: 16px;
 }
 
 @media (max-width: 1252px) {
@@ -5430,7 +5473,7 @@ nav #navDivMobile {
     font-size: 16px;
   }
   #recoletaHeader a {
-    font-size: 20px;
+    font-size: 16px;
   }
 }
 @media (max-width: 1024px) {
@@ -5604,7 +5647,7 @@ nav #navDivMobile {
   justify-content: center;
   gap: 10px;
   font-weight: 500;
-  font-size: 20px;
+  font-size: 16px;
   color: #0A001A;
 }
 #recoletaThirdSetion div p span {
@@ -5710,7 +5753,7 @@ nav #navDivMobile {
   color: #0A001A;
   padding: 8px 16px;
   border-radius: 40px;
-  font-size: 14px;
+  font-size: 12px;
   display: flex;
   flex-direction: row;
   text-wrap: nowrap;
@@ -5722,15 +5765,15 @@ nav #navDivMobile {
 #recoletaFifthSectionCardsContainer article div p span svg {
   position: relative;
   z-index: 1;
-  font-size: 24px;
+  font-size: 20px;
 }
 #recoletaFifthSectionCardsContainer article div a {
   background-color: #0A001A;
   color: #fff;
-  font-size: 20px;
+  font-size: 16px;
   text-align: center;
   width: 100%;
-  height: 58px;
+  height: 56px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -5853,13 +5896,16 @@ nav #navDivMobile {
 #recoletaInfo article a {
   color: #000;
   background-color: #FFB9F4;
-  padding: 20px 0;
+  height: 56px;
+  padding: 0 24px;
   width: 200px;
-  text-align: center;
   border-radius: 40px;
-  font-size: 20px;
+  font-size: 16px;
   align-self: center;
   font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 #recoletaInfo #sixthSectionIframeContainer {
   display: flex;
@@ -5874,15 +5920,18 @@ nav #navDivMobile {
 #recoletaInfo #sixthSectionIframeContainer a {
   color: #000;
   background-color: #FFB9F4;
-  padding: 20px 0;
+  height: 56px;
+  padding: 0 24px;
   width: 200px;
-  text-align: center;
   border-radius: 40px;
-  font-size: 20px;
+  font-size: 16px;
   bottom: 40px;
   font-weight: 500;
   align-self: center;
   position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 @media (max-width: 1252px) {
@@ -6005,7 +6054,7 @@ nav #navDivMobile {
     font-size: 16px;
   }
   #newYorkHeader a {
-    font-size: 20px;
+    font-size: 16px;
   }
 }
 @media (max-width: 1024px) {
@@ -6179,7 +6228,7 @@ nav #navDivMobile {
   justify-content: center;
   gap: 10px;
   font-weight: 500;
-  font-size: 20px;
+  font-size: 16px;
   color: #0A001A;
 }
 #newYorkThirdSetion div p span {
@@ -6241,11 +6290,11 @@ nav #navDivMobile {
 #newYorkFourthSection div p span {
   font-family: "Vastago Grotesk";
   color: #FFB9F4;
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 700;
 }
 #newYorkFourthSection div p:last-child {
-  font-size: 14px;
+  font-size: 12px;
   width: 400px;
   display: flex;
   justify-content: center;
@@ -6269,7 +6318,7 @@ nav #navDivMobile {
     font-size: 14px;
   }
   #newYorkFourthSection div p span {
-    font-size: 20px;
+    font-size: 16px;
   }
   #newYorkFourthSection div p:last-child {
     width: 100%;
@@ -6364,7 +6413,7 @@ nav #navDivMobile {
   color: #0A001A;
   padding: 8px 16px;
   border-radius: 40px;
-  font-size: 14px;
+  font-size: 12px;
   display: flex;
   flex-direction: row;
   text-wrap: nowrap;
@@ -6377,15 +6426,15 @@ nav #navDivMobile {
 #newYorkFifthSectionCardsContainer article p span svg {
   position: relative;
   z-index: 1;
-  font-size: 24px;
+  font-size: 20px;
 }
 #newYorkFifthSectionCardsContainer article p:last-child {
   background-color: #0A001A;
   color: #fff;
-  font-size: 20px;
+  font-size: 16px;
   text-align: center;
   width: 100%;
-  height: 58px;
+  height: 56px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -6396,10 +6445,10 @@ nav #navDivMobile {
 #newYorkFifthSectionCardsContainer article a {
   background-color: #0A001A;
   color: #fff;
-  font-size: 20px;
+  font-size: 16px;
   text-align: center;
   width: 100%;
-  height: 58px;
+  height: 56px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -6439,7 +6488,7 @@ nav #navDivMobile {
     gap: 6px;
   }
   #newYorkFifthSectionCardsContainer article p span svg {
-    font-size: 20px;
+    font-size: 16px;
   }
   #newYorkFifthSectionCardsContainer article p span b {
     font-size: 14px;
@@ -6536,13 +6585,16 @@ nav #navDivMobile {
 #newYorkInfo article a {
   color: #000;
   background-color: #FFB9F4;
-  padding: 20px 0;
+  height: 56px;
+  padding: 0 24px;
   width: 200px;
-  text-align: center;
   border-radius: 40px;
-  font-size: 20px;
+  font-size: 16px;
   align-self: center;
   font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 #newYorkInfo #sixthSectionIframeContainer {
   display: flex;
@@ -6557,15 +6609,18 @@ nav #navDivMobile {
 #newYorkInfo #sixthSectionIframeContainer a {
   color: #000;
   background-color: #FFB9F4;
-  padding: 20px 0;
+  height: 56px;
+  padding: 0 24px;
   width: 200px;
-  text-align: center;
   border-radius: 40px;
-  font-size: 20px;
+  font-size: 16px;
   bottom: 40px;
   font-weight: 500;
   align-self: center;
   position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 @media (max-width: 1252px) {
@@ -6732,10 +6787,13 @@ h1 span, h2 span, h3 span {
 .button-g {
   background-color: #C6EF4C;
   color: #000;
-  padding: 16px 24px;
+  height: 56px;
+  padding: 0 24px;
   border-radius: 40px;
-  text-align: center;
-  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
   font-weight: 500;
 }
 .button-g:hover {
@@ -6746,10 +6804,13 @@ h1 span, h2 span, h3 span {
 .button-a {
   background-color: #00E1A6;
   color: #000;
-  padding: 16px 0;
+  height: 56px;
+  padding: 0 24px;
   border-radius: 40px;
-  text-align: center;
-  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
   font-weight: 500;
 }
 

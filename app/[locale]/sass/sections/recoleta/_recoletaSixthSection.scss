@@ -78,13 +78,16 @@
         a {
             color: #000;
             background-color: #FFB9F4;
-            padding: 20px 0;
+            height: 56px;
+            padding: 0 24px;
             width: 200px;
-            text-align: center;
             border-radius: 40px;
-            font-size: 20px;
+            font-size: 16px;
             align-self: center;
             font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
     }
 
@@ -102,15 +105,18 @@
         a {
             color: #000;
             background-color: #FFB9F4;
-            padding: 20px 0;
+            height: 56px;
+            padding: 0 24px;
             width: 200px;
-            text-align: center;
             border-radius: 40px;
-            font-size: 20px;
+            font-size: 16px;
             bottom: 40px;
             font-weight: 500;
             align-self: center;
             position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
 
         }
     }

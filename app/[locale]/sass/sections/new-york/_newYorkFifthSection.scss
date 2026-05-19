@@ -71,7 +71,7 @@
                 color: #0A001A;
                 padding: 8px 16px;
                 border-radius: 40px;
-                font-size: 14px;
+                font-size: 12px;
                 display: flex;
                 flex-direction: row;
                 text-wrap: nowrap;
@@ -84,17 +84,17 @@
                 svg {
                     position: relative;
                     z-index: 1;
-                    font-size: 24px;
+                    font-size: 20px;
                 }
             }
 
             &:last-child {
                 background-color: #0A001A;
                 color: #fff;
-                font-size: 20px;
+                font-size: 16px;
                 text-align: center;
                 width: 100%;
-                height: 58px;
+                height: 56px;
                 display: flex;
                 justify-content: center;
                 align-items: center;
@@ -107,10 +107,10 @@
         a {
             background-color: #0A001A;
             color: #fff;
-            font-size: 20px;
+            font-size: 16px;
             text-align: center;
             width: 100%;
-            height: 58px;
+            height: 56px;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -155,7 +155,7 @@
                     gap: 6px;
 
                     svg {
-                        font-size: 20px;
+                        font-size: 16px;
                     }
                     b {
                         font-size: 14px;

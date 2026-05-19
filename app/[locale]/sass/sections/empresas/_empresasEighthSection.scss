@@ -30,7 +30,7 @@
                 font-weight: 500;
 
                 &:nth-child(1) {
-                    font-size: 20px;
+                    font-size: 16px;
                     margin-bottom: 24px;
                     text-align: center;
                     width: 400px;
@@ -39,9 +39,10 @@
 
             a {
                 background-color: #5A189A;
-                padding: 16px 0;
+                height: 56px;
+                padding: 0 24px;
                 width: 400px;
-                font-size: 20px;
+                font-size: 16px;
                 display: flex;
                 justify-content: center;
                 align-items: center;
