@@ -27,13 +27,56 @@ nav #whatsapp svg {
 }
 nav div {
   display: flex;
-  gap: 64px;
+  gap: 40px;
   justify-content: center;
+  align-items: center;
 }
-nav div a {
+nav div .navLink {
   font-size: 16px;
+  cursor: pointer;
+  font-weight: 500;
 }
-nav div a:hover {
+nav div .navLink:hover {
+  color: #FFB9F4;
+}
+nav div .navLinkDiv {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  background-color: #5A189A;
+  justify-content: start;
+  align-items: center;
+}
+nav div .navLinkDiv p {
+  font-size: 16px;
+  cursor: pointer;
+  font-weight: 500;
+}
+nav div .navLinkDiv p:hover {
+  color: #FFB9F4;
+}
+nav div .navLinkDiv .navLinkDivDrop {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  background-color: #5A189A;
+  top: 62px;
+  padding-top: 8px;
+  justify-content: start;
+  border-radius: 0 0 24px 24px;
+  width: 152px;
+  height: 96px;
+  cursor: default;
+}
+nav div .navLinkDiv a {
+  font-size: 16px;
+  cursor: pointer;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+}
+nav div .navLinkDiv a:hover {
   color: #FFB9F4;
 }
 nav div:nth-child(3) {
@@ -84,6 +127,10 @@ nav #navDivMobile {
   align-items: center;
   justify-content: center;
   gap: 64px;
+}
+#navDrop article a {
+  display: flex;
+  align-items: center;
 }
 #navDrop article .button-g {
   width: 140px;
@@ -170,6 +217,7 @@ nav #navDivMobile {
   flex-direction: column;
   align-items: center;
   padding: 64px;
+  justify-content: center;
   gap: 32px;
 }
 #footer article h3 {
@@ -185,16 +233,30 @@ nav #navDivMobile {
   gap: 24px;
 }
 #footer article:nth-child(1) p:last-child a {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
   font-size: 20px;
   gap: 8px;
+  text-align: center;
 }
-#footer article:nth-child(1) p:last-child a path {
+#footer article:nth-child(1) p:last-child a svg {
+  grid-row: 1/3;
+  height: 100%;
+  width: auto;
+  grid-column: 2/3;
+}
+#footer article:nth-child(1) p:last-child a svg path {
   color: #C6EF4C;
+}
+#footer article:nth-child(1) p:last-child a span {
+  font-size: 12px;
 }
 #footer article:nth-child(1) p:last-child a:hover {
   color: #C6EF4C;
+}
+#footer article:nth-child(1) p:last-child a:hover span {
+  color: #fff;
 }
 #footer article:nth-child(2) {
   background-color: #C6EF4C;
@@ -364,16 +426,30 @@ nav #navDivMobile {
   gap: 24px;
 }
 #footerMini article:nth-child(1) p:last-child a {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
   font-size: 20px;
   gap: 8px;
+  text-align: center;
 }
-#footerMini article:nth-child(1) p:last-child a path {
+#footerMini article:nth-child(1) p:last-child a svg {
+  grid-row: 1/3;
+  height: 100%;
+  width: auto;
+  grid-column: 2/3;
+}
+#footerMini article:nth-child(1) p:last-child a svg path {
   color: #C6EF4C;
+}
+#footerMini article:nth-child(1) p:last-child a span {
+  font-size: 12px;
 }
 #footerMini article:nth-child(1) p:last-child a:hover {
   color: #C6EF4C;
+}
+#footerMini article:nth-child(1) p:last-child a:hover span {
+  color: #fff;
 }
 #footerMini article:nth-child(2) {
   background: linear-gradient(180deg, #0084FA 0%, #0155A0 100%);
@@ -3344,9 +3420,9 @@ nav #navDivMobile {
 }
 #homeFourthSection div article img {
   border-radius: 24px;
-  width: 100%;
   height: 328px;
   object-fit: cover;
+  width: 372px;
 }
 #homeFourthSection div article div {
   display: flex;
@@ -4201,9 +4277,12 @@ nav #navDivMobile {
   height: 56px;
   padding: 0 24px;
   width: 90%;
-  background-color: #000;
+  background-color: #5A189A;
   border-radius: 40px;
   color: #fff;
+}
+#empresasFourthSection article div a:hover {
+  background-color: #9B3FAA;
 }
 #empresasFourthSection article:nth-child(1) {
   background-color: #FFB9F4;
@@ -4317,6 +4396,9 @@ nav #navDivMobile {
   align-items: center;
   border-radius: 40px;
   gap: 10px;
+}
+#empresasFifthSection article div a svg {
+  height: 24px;
 }
 
 @media (max-width: 1252px) {
@@ -4949,6 +5031,9 @@ nav #navDivMobile {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+#cumpleaniosFifthSection section div a:hover {
+  background-color: #9B3FAA;
 }
 #cumpleaniosFifthSection section div:nth-child(1) {
   background-color: #C6EF4C;
@@ -5723,7 +5808,7 @@ nav #navDivMobile {
 }
 #recoletaFifthSectionCardsContainer article img {
   border-radius: 24px;
-  width: 100%;
+  width: 372px !important;
   height: 328px;
   object-fit: cover;
   transition: 0.5s;

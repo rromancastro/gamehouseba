@@ -129,6 +129,9 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
+                &:hover {
+                    background-color: #9B3FAA;
+                }
             }
 
             &:nth-child(1) {

@@ -20,7 +20,7 @@ export const EmpresasFourthSection = () => {
                             <li>No incluye uso de salón exclusivo</li>
                             <li>Para grupos chicos se puede gestionar online</li>
                         </ul>
-                        <Link href={'/'}>Consultar</Link>
+                        <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Consultar</Link>
                     </div>
                 </article>
 
@@ -36,7 +36,7 @@ export const EmpresasFourthSection = () => {
                             <li>15 a 50 personas</li>
                             <li>Espacio exclusivo</li>
                         </ul>
-                        <Link href={'/'}>Consultar</Link>
+                        <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Consultar</Link>
                     </div>
                 </article>
 
@@ -53,7 +53,7 @@ export const EmpresasFourthSection = () => {
                             <li>Combina productividad + team building</li>
                             <li>Se puede sumar catering o coffee break</li>
                         </ul>
-                        <Link href={'/'}>Consultar</Link>
+                        <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Consultar</Link>
                     </div>
                 </article>
 
@@ -70,7 +70,7 @@ export const EmpresasFourthSection = () => {
                             <li>Toma de decisiones</li>
                             <li>Ideal para selección y desarrollo de equipos</li>
                         </ul>
-                        <Link href={'/'}>Consultar</Link>
+                        <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Consultar</Link>
                     </div>
                 </article>
 
@@ -85,7 +85,7 @@ export const EmpresasFourthSection = () => {
                             <li>Ideal para oficinas, eventos o activaciones</li>
                             <li>No requiere traslado del equipo</li>
                         </ul>
-                        <Link href={'/'}>Consultar</Link>
+                        <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Consultar</Link>
                     </div>
                 </article>
 
@@ -101,7 +101,7 @@ export const EmpresasFourthSection = () => {
                             <li>Integraciones</li>
                             <li>Experiencias temáticas</li>
                         </ul>
-                        <Link href={'/'}>Consultar</Link>
+                        <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Consultar</Link>
                     </div>
                 </article>
             </div>

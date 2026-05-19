@@ -8,7 +8,7 @@ export const EmpresasEighthSection = () => {
                 
                 <div>
                     <p>Sumá Game House a tus propuestas y ofrecé algo que realmente se recuerde.</p>
-                    <Link href={'/'}>Coordinemos tu próximo evento</Link>
+                    <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Coordinemos tu próximo evento</Link>
                     <p>Nos encargamos de todo para que tu propuesta destaque.</p>
                 </div>
             </article>

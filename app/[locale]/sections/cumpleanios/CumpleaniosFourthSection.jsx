@@ -49,7 +49,7 @@ export const CumpleaniosFourthSection = () => {
 
                     <b>Eso sí: ¡no se puede usar el celular!</b>
                 </p>
-                <Link href={'/'}>Escribinos por WhatsApp</Link>
+                <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Escribinos por WhatsApp</Link>
             </div>
         </section>
     );

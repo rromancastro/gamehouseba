@@ -122,7 +122,7 @@ export const CumpleaniosFifthSection = () => {
                         </svg>
                         Para cumpleaños completos, sin preocuparte por nada
                     </p>
-                    <Link href={'/'}>Quiero este cumple</Link>
+                    <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Quiero este cumple</Link>
                 </div>
                 <div>
                     <h3>CUMPLE <br /> smart</h3>
@@ -163,7 +163,7 @@ export const CumpleaniosFifthSection = () => {
                         </svg>
                         Todo el cumple, pero con tu organización
                     </p>
-                    <Link href={'/'}>Quiero este cumple</Link>
+                    <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Quiero este cumple</Link>
                 </div>
                 <div>
                     <h3>CUMPLE <br /> play</h3>
@@ -204,7 +204,7 @@ export const CumpleaniosFifthSection = () => {
                         </svg>
                         Venís, jugás y listo
                     </p>
-                    <Link href={'/'}>Quiero este cumple</Link>
+                    <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Quiero este cumple</Link>
                 </div>
             </section>
         </section>

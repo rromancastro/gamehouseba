@@ -81,9 +81,12 @@
                 height: 56px;
                 padding: 0 24px;
                 width: 90%;
-                background-color: #000;
+                background-color: #5A189A;
                 border-radius: 40px;
                 color: #fff;
+                &:hover {
+                    background-color: #9B3FAA;
+                }
             }
         }
 

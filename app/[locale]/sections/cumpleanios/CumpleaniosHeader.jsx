@@ -23,7 +23,7 @@ export const CumpleaniosHeader = () => {
             <Textura select={"curvas-verde-aqua"} rotate="0deg" />
             <h1>cumpleaños en game house</h1>
             <p>Escape rooms inmersivos + salón exclusivo + gastronomìa</p>
-            <Link href={'/'} className="button-g">Reservá tu fecha</Link>
+            <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'} className="button-g">Reservá tu fecha</Link>
             <Star width={isMobile ? '5vh' : '10vh'} top={isMobile ? '11vh' : '22vh'} right={isMobile ? '83vw' : '80vw'} opacity={animStep == 1 ? 1 : 0} />
             <Star width={isMobile ? '8vh' : '20vh'} top={isMobile ? '30vh':'46vh'} right={isMobile ? '5vw':'15vw'} opacity={animStep == 2 ? 1 : 0} />
         </div>

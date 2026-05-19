@@ -29,14 +29,62 @@ nav {
 
     div {
         display: flex;
-        gap: 64px;
+        gap: 40px;
         justify-content: center;
+        align-items: center;
 
-        a {
+        .navLink {
             font-size: 16px;
+            cursor: pointer;
+            font-weight: 500;
 
             &:hover {
                 color: #FFB9F4;
+            }
+        }
+
+        .navLinkDiv {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            background-color: #5A189A;
+            justify-content: start;
+            align-items: center;
+
+            p {
+                font-size: 16px;
+                cursor: pointer;
+                font-weight: 500;
+
+            &:hover {
+                color: #FFB9F4;
+            }
+            }
+
+            .navLinkDivDrop {
+                position: absolute;
+                display: flex;
+                flex-direction: column;
+                gap: 24px;
+                background-color: #5A189A;
+                top: 62px;
+                padding-top: 8px;
+                justify-content: start;
+                border-radius: 0 0 24px 24px;
+                width: 152px;
+                height: 96px;
+                cursor: default;
+            }
+
+            a {
+                font-size: 16px;
+                cursor: pointer;
+                font-weight: 500;
+                display: flex;
+                align-items: center;
+                &:hover {
+                    color: #FFB9F4;
+                }
             }
         }
 
@@ -93,6 +141,11 @@ nav {
         align-items: center;
         justify-content: center;
         gap: 64px;
+
+        a {
+            display: flex;
+            align-items: center;
+        }
 
         .button-g {
             width: 140px;
