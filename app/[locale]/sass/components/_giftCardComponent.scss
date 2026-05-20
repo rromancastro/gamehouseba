@@ -61,6 +61,10 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
+
+                &:hover {
+                    background-color: #FFB9F4;
+                }
             }
         }
     }
@@ -209,6 +213,10 @@
         display: flex;
         align-items: center;
         justify-content: center;
+
+        &:hover {
+            background-color: #FFB9F4;
+        }
     }
 }
 
@@ -292,6 +300,10 @@
         display: flex;
         align-items: center;
         justify-content: center;
+
+        &:hover {
+            background-color: #FFB9F4;
+        }
     }
 }
 
@@ -398,6 +410,10 @@
             display: flex;
             align-items: center;
             justify-content: center;
+
+            &:hover {
+                background-color: #FFB9F4;
+            }
         }
     }
 
@@ -523,23 +539,28 @@
     #giftCardComponentStep2Datos {
         width: 326px;
         gap: 24px;
+
         h2 {
             display: none;
         }
+
         p {
             &:nth-child(2) {
                 margin: 0;
                 font-size: 16px;
             }
+
             &:nth-child(4) {
                 margin: 0;
                 font-size: 14px;
             }
+
             &:nth-child(5) {
                 margin: 0;
                 font-size: 16px;
             }
         }
+
         form {
 
             input {
@@ -552,6 +573,7 @@
                 font-size: 12px;
             }
         }
+
         button {
             height: 40px;
             font-size: 16px;
@@ -563,6 +585,7 @@
     #giftCardComponentStep2Resumen {
         width: 326px;
         gap: 8px;
+
         h2 {
             display: inline;
             width: 200px;
@@ -577,6 +600,7 @@
                     width: 139px;
                     flex-wrap: wrap;
                     justify-content: center;
+
                     span {
                         width: 139px;
                         text-align: center;

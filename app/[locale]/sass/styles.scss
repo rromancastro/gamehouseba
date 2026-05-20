@@ -222,3 +222,39 @@ p {
 button {
     cursor: pointer;
 }
+
+:is(a, button) {
+    transition: background-color .2s ease, color .2s ease;
+}
+
+.button-g:hover {
+    background-color: #FFB9F4 !important;
+    color: #000;
+}
+
+.button-a:hover,
+#whatsapp:hover,
+#homeEigthSection div > a:hover,
+#preguntasTurneraComponent div a:hover,
+#cumpleaniosFourthSection div a:hover,
+.turneraStep2Card > div:nth-child(1) > div:nth-child(9) > div button:hover,
+.turneraStep2Card > div:nth-child(2) > button:hover,
+#turneraStep3Card button:hover,
+.turneraStep2Card > div:nth-child(2) > div button:nth-child(2):hover {
+    background-color: #FF9869 !important;
+    color: #000;
+}
+
+#empresasEighthSection article div a:hover,
+#empresasHeader div a:hover,
+.cardReservarContainer button:hover {
+    background-color: #9B3FAA !important;
+}
+
+#newYorkSixthSection article a:hover,
+#newYorkSixthSection #sixthSectionIframeContainer a:hover,
+#recoletaSixthSection article a:hover,
+#recoletaSixthSection #sixthSectionIframeContainer a:hover {
+    background-color: #00E1A6 !important;
+    color: #000;
+}

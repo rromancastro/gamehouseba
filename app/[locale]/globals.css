@@ -1383,6 +1383,9 @@ nav #navDivMobile {
   align-items: center;
   justify-content: center;
 }
+#giftCardComponentError article button:nth-child(3):hover {
+  background-color: #FFB9F4;
+}
 
 #giftCardComponentStep1 {
   display: grid;
@@ -1509,6 +1512,9 @@ nav #navDivMobile {
   align-items: center;
   justify-content: center;
 }
+#giftCardComponentStep1Container #buttonNextStep:hover {
+  background-color: #FFB9F4;
+}
 
 #giftCardComponentStep2 {
   display: grid;
@@ -1581,6 +1587,9 @@ nav #navDivMobile {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+#giftCardComponentStep2Datos button:hover {
+  background-color: #FFB9F4;
 }
 
 #giftCardComponentStep2Resumen {
@@ -1670,6 +1679,9 @@ nav #navDivMobile {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+#giftCardComponentStep3 div a:hover {
+  background-color: #FFB9F4;
 }
 #giftCardComponentStep3 img {
   width: 100%;
@@ -1957,6 +1969,11 @@ nav #navDivMobile {
   justify-content: center;
   place-self: stretch;
   cursor: pointer;
+  border-radius: 50%;
+}
+
+.react-calendar__tile:hover {
+  background-color: rgba(255, 255, 255, 0.5019607843) !important;
 }
 
 .giftCardCalendar .react-calendar__tile abbr {
@@ -1973,6 +1990,9 @@ nav #navDivMobile {
   background: transparent;
   color: rgba(255, 255, 255, 0.35);
   cursor: default;
+}
+.giftCardCalendar .react-calendar__tile:disabled:hover {
+  background-color: transparent !important;
 }
 
 .giftCardCalendar .react-calendar__tile:enabled:hover,
@@ -2079,6 +2099,15 @@ nav #navDivMobile {
   height: 48px;
   cursor: pointer;
 }
+#turneraStep1SelectNav p span svg path {
+  fill: #fff;
+}
+#turneraStep1SelectNav p span:hover {
+  color: #C6EF4C;
+}
+#turneraStep1SelectNav p span:hover svg path {
+  fill: #C6EF4C;
+}
 #turneraStep1SelectNav > div {
   display: flex;
   justify-content: space-between;
@@ -2103,6 +2132,9 @@ nav #navDivMobile {
   opacity: 0.5;
   cursor: not-allowed;
 }
+#turneraStep1SelectNav > div > button:hover {
+  background-color: #C6EF4C;
+}
 #turneraStep1SelectNav > div h2 {
   display: flex;
   align-items: center;
@@ -2112,6 +2144,12 @@ nav #navDivMobile {
 }
 #turneraStep1SelectNav > div h2 svg {
   cursor: pointer;
+}
+#turneraStep1SelectNav > div h2 svg rect {
+  fill: #FFB9F4;
+}
+#turneraStep1SelectNav > div h2 svg:hover rect {
+  fill: #C6EF4C;
 }
 #turneraStep1SelectNav #calendarContainer {
   left: 50%;
@@ -2246,6 +2284,9 @@ nav #navDivMobile {
   padding: 0 16px;
   border-radius: 40px;
 }
+.cardReservarContainer a:hover {
+  background-color: rgba(255, 255, 255, 0.5019607843);
+}
 .cardReservarContainer button {
   background-color: #5A189A;
   cursor: pointer;
@@ -2254,6 +2295,9 @@ nav #navDivMobile {
   width: 160px;
   font-size: 14px;
   border: none;
+}
+.cardReservarContainer button:hover {
+  background-color: #9B3FAA;
 }
 
 #turneraStep2 {
@@ -2401,6 +2445,9 @@ nav #navDivMobile {
   width: 233px;
   justify-content: center;
 }
+.turneraStep2Card > div:nth-child(1) > div:nth-child(9) > button:hover {
+  background-color: #47B3FF;
+}
 .turneraStep2Card > div:nth-child(1) > div:nth-child(9) > div {
   position: absolute;
   top: 0;
@@ -2443,6 +2490,9 @@ nav #navDivMobile {
   border: 3px solid #000;
   width: 160px;
   justify-content: center;
+}
+.turneraStep2Card > div:nth-child(1) > button:nth-child(10):hover {
+  background-color: rgba(255, 255, 255, 0.5019607843);
 }
 .turneraStep2Card > div:nth-child(2) > p:nth-child(1) {
   font-size: 16px;
@@ -2527,6 +2577,9 @@ nav #navDivMobile {
   justify-self: flex-end;
   align-self: flex-end;
   border: none;
+}
+.turneraStep2Card > div:nth-child(2) > button:hover {
+  background-color: #FF9869;
 }
 
 #horariosContainer {
@@ -2614,7 +2667,7 @@ nav #navDivMobile {
   height: 100px;
 }
 #preguntasTurneraComponent div article:nth-child(4):hover {
-  height: 210px;
+  height: 220px;
 }
 #preguntasTurneraComponent div article:nth-child(5):hover {
   height: 66px;
@@ -2634,6 +2687,9 @@ nav #navDivMobile {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+#preguntasTurneraComponent div a:hover {
+  background-color: #FF9869;
 }
 #preguntasTurneraComponent div > p {
   font-size: 16px;
@@ -2715,6 +2771,12 @@ nav #navDivMobile {
     left: auto;
     width: 300px;
     height: auto;
+  }
+  .cardReservarContainer a {
+    height: 40px;
+  }
+  .cardReservarContainer button {
+    height: 40px;
   }
 }
 #turneraStep3 {
@@ -3499,7 +3561,6 @@ nav #navDivMobile {
   font-size: 20px;
 }
 #homeFourthSection div article div a {
-  background-color: #0A001A;
   color: #fff;
   font-size: 16px;
   text-align: center;
@@ -3509,6 +3570,10 @@ nav #navDivMobile {
   justify-content: center;
   align-items: center;
   border-radius: 40px;
+  background-color: #5A189A;
+}
+#homeFourthSection div article div a:hover {
+  background-color: #9B3FAA;
 }
 
 #homeFourthSection > div {
@@ -3656,6 +3721,10 @@ nav #navDivMobile {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+#homeFifthSection article div a:hover {
+  background-color: #C6EF4C;
+  color: #000;
 }
 #homeFifthSection article:nth-child(1) {
   background: linear-gradient(180deg, #0084FA 0%, #0264BC 100%);
@@ -4482,6 +4551,9 @@ nav #navDivMobile {
 #empresasFifthSection article div a svg {
   height: 24px;
 }
+#empresasFifthSection article div a:hover {
+  background-color: #00E1A6;
+}
 
 @media (max-width: 1252px) {
   #empresasFifthSection article {
@@ -5074,6 +5146,9 @@ nav #navDivMobile {
 }
 #cumpleaniosFifthSection article div a svg {
   height: 24px;
+}
+#cumpleaniosFifthSection article div a:hover {
+  background-color: #00E1A6;
 }
 #cumpleaniosFifthSection section {
   display: grid;
@@ -6140,6 +6215,9 @@ nav #navDivMobile {
   align-items: center;
   justify-content: center;
 }
+#recoletaInfo article a:hover {
+  background-color: #00E1A6;
+}
 #recoletaInfo #sixthSectionIframeContainer {
   display: flex;
   flex-direction: column;
@@ -6165,6 +6243,9 @@ nav #navDivMobile {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+#recoletaInfo #sixthSectionIframeContainer a:hover {
+  background-color: #00E1A6;
 }
 
 @media (max-width: 1252px) {
@@ -6836,6 +6917,9 @@ nav #navDivMobile {
   align-items: center;
   justify-content: center;
 }
+#newYorkInfo article a:hover {
+  background-color: #00E1A6;
+}
 #newYorkInfo #sixthSectionIframeContainer {
   display: flex;
   flex-direction: column;
@@ -6861,6 +6945,9 @@ nav #navDivMobile {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+#newYorkInfo #sixthSectionIframeContainer a:hover {
+  background-color: #00E1A6;
 }
 
 @media (max-width: 1252px) {
@@ -7085,6 +7172,42 @@ p b {
 
 button {
   cursor: pointer;
+}
+
+:is(a, button) {
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.button-g:hover {
+  background-color: #FFB9F4 !important;
+  color: #000;
+}
+
+.button-a:hover,
+#whatsapp:hover,
+#homeEigthSection div > a:hover,
+#preguntasTurneraComponent div a:hover,
+#cumpleaniosFourthSection div a:hover,
+.turneraStep2Card > div:nth-child(1) > div:nth-child(9) > div button:hover,
+.turneraStep2Card > div:nth-child(2) > button:hover,
+#turneraStep3Card button:hover,
+.turneraStep2Card > div:nth-child(2) > div button:nth-child(2):hover {
+  background-color: #FF9869 !important;
+  color: #000;
+}
+
+#empresasEighthSection article div a:hover,
+#empresasHeader div a:hover,
+.cardReservarContainer button:hover {
+  background-color: #9B3FAA !important;
+}
+
+#newYorkSixthSection article a:hover,
+#newYorkSixthSection #sixthSectionIframeContainer a:hover,
+#recoletaSixthSection article a:hover,
+#recoletaSixthSection #sixthSectionIframeContainer a:hover {
+  background-color: #00E1A6 !important;
+  color: #000;
 }
 
 /*# sourceMappingURL=globals.css.map */

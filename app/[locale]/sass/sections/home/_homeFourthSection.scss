@@ -90,7 +90,6 @@
                 }
 
                 a {
-                    background-color: #0A001A;
                     color: #fff;
                     font-size: 16px;
                     text-align: center;
@@ -100,6 +99,10 @@
                     justify-content: center;
                     align-items: center;
                     border-radius: 40px;
+                    background-color: #5A189A;
+                    &:hover {
+                        background-color: #9B3FAA;
+                    }
                 }
             }
 

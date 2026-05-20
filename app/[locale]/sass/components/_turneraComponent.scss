@@ -73,6 +73,19 @@
             border-radius: 40px;
             height: 48px;
             cursor: pointer;
+            svg {
+                path {
+                    fill: #fff;
+                }
+            }
+            &:hover {
+                color: #C6EF4C;
+                svg {
+                    path {
+                        fill: #C6EF4C;
+                    }
+                }
+            }
         }
     }
 
@@ -100,6 +113,10 @@
                 opacity: 0.5;
                 cursor: not-allowed;
             }
+
+            &:hover {
+                background-color: #C6EF4C;
+            }
         }
 
         h2 {
@@ -111,6 +128,14 @@
 
             svg {
                 cursor: pointer;
+                    rect {
+                        fill: #FFB9F4;
+                        }
+                &:hover {
+                    rect {
+                        fill:#C6EF4C;
+                    }
+                }
             }
         }
     }
@@ -264,6 +289,10 @@
         justify-content: center;
         padding: 0 16px;
         border-radius: 40px;
+
+        &:hover {
+            background-color: #FFFFFF80;
+        }
     }
 
     button {
@@ -274,6 +303,10 @@
         width: 160px;
         font-size: 14px;
         border: none;
+
+        &:hover {
+            background-color: #9B3FAA;
+        }
     }
 }
 
@@ -461,6 +494,11 @@
                         border: none;
                         width: 233px;
                         justify-content: center;
+
+                        &:hover {
+                            background-color: #47B3FF;
+                        }
+
                     }
 
                     >div {
@@ -512,6 +550,11 @@
                     border: 3px solid #000;
                     width: 160px;
                     justify-content: center;
+
+                    &:hover {
+                        background-color: #FFFFFF80;
+                    }
+
                 }
             }
         }
@@ -613,6 +656,10 @@
                 justify-self: flex-end;
                 align-self: flex-end;
                 border: none;
+
+                &:hover {
+                    background-color: #FF9869;
+                }
             }
         }
     }
@@ -720,7 +767,7 @@
 
             &:nth-child(4) {
                 &:hover {
-                    height: 210px;
+                    height: 220px;
                 }
             }
 
@@ -749,6 +796,10 @@
             display: flex;
             align-items: center;
             justify-content: center;
+
+            &:hover {
+                background-color: #FF9869;
+            }
         }
     }
 
@@ -863,6 +914,17 @@
             height: auto;
         }
     }
+
+    .cardReservarContainer {
+        a {
+            height: 40px;
+        }
+
+        button {
+            height: 40px;
+        }
+    }
+
 
 }
 
@@ -1139,10 +1201,12 @@
         }
 
         p {
+
             &:nth-child(4),
             &:nth-child(5) {
                 font-size: 16px;
             }
+
             &:nth-child(6),
             &:nth-child(7) {
                 font-size: 14px;

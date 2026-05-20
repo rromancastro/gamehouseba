@@ -135,6 +135,11 @@
     justify-content: center;
     place-self: stretch;
     cursor: pointer;
+    border-radius: 50%;
+}
+
+.react-calendar__tile:hover {
+    background-color: #FFFFFF80 !important;
 }
 
 .giftCardCalendar .react-calendar__tile abbr {
@@ -151,6 +156,9 @@
     background: transparent;
     color: rgba(255, 255, 255, 0.35);
     cursor: default;
+    &:hover {
+        background-color: transparent !important;
+    }
 }
 
 .giftCardCalendar .react-calendar__tile:enabled:hover,
