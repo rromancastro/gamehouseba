@@ -6,8 +6,10 @@ import Link from "next/link"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { LinkComponent } from "../../components/LinkComponent"
+import { useTranslations } from "next-intl"
 
 export const HomeHeader = () => {
+    const t = useTranslations('home.header')
     const sectionRef = useRef(null)
     const windowRef = useRef(null)
     const contentRef = useRef(null)
@@ -114,19 +116,19 @@ export const HomeHeader = () => {
                 </video>
 
                 <div className="homeHeader__content" ref={contentRef}>
-                    <Image id="homeHeaderImg" src="/home/headerText.png" alt="header" width={2000} height={2000} quality={100} priority />
+                    <Image id="homeHeaderImg" src="/home/headerText.png" alt={t('imageAlt')} width={2000} height={2000} quality={100} priority />
 
                 <h1>
-                    DIVERSIÓN
+                    {t('title').split('\n')[0]}
                     <br /> 
-                    GARANTIZADA. 
+                    {t('title').split('\n')[1]} 
                     <br />
-                    ESCAPAR NO.
+                    {t('title').split('\n')[2]}
                 </h1>
                     <div className="homeHeader__copy">
-                        <p>Viví los 60 minutos más intensos de Buenos Aires.</p>
-                        <LinkComponent className="button-g" href={"/reservar"}>Ver turnos disponibles</LinkComponent>
-                        <p>*Cupos limitados, reserva con tiempo.</p>
+                        <p>{t('subtitle')}</p>
+                        <LinkComponent className="button-g" href={"/reservar"}>{t('button')}</LinkComponent>
+                        <p>{t('p')}</p>
                     </div>
                 </div>
             </div>

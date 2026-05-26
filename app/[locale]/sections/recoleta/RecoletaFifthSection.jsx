@@ -1,20 +1,25 @@
 "use client"
 import { FaUsers } from "react-icons/fa"
 import { TbClock } from "react-icons/tb"
-import salas from "../../data/salas"
 import { LinkComponent } from "../../components/LinkComponent"
 import { Textura } from "../../components"
 import { useState } from "react"
 import { useInView } from "react-intersection-observer"
 import { useIsMobile } from "../../helpers/useIsMobile"
+import { useTranslations } from "next-intl"
+import { useTranslatedSalas } from "../../helpers/useTranslatedSalas"
 
 export const RecoletaFifthSection = () => {
+    const t = useTranslations('recoleta')
+    const buttons = useTranslations('common.buttons')
+    const cards = useTranslations('common.cards')
+    const salas = useTranslatedSalas()
 
     const [hovered, setHovered] = useState(false)
     const isMobile = useIsMobile(769)
 
     return <section id="recoletaFifthSection">
-        <h2>cada sala <br /> un desafío</h2>
+        <h2>{t('roomsTitle').split('\n')[0]} <br /> {t('roomsTitle').split('\n')[1]}</h2>
         <div id="recoletaFifthSectionCardsContainer">
 
             {
@@ -25,6 +30,8 @@ export const RecoletaFifthSection = () => {
                         key={index}
                         sala={sala}
                         setHovered={setHovered}
+                        difficultyLabel={cards('difficultyLabel')}
+                        roomInfo={buttons('roomInfo')}
                     />
                 ))
             }
@@ -32,7 +39,7 @@ export const RecoletaFifthSection = () => {
     </section>
 }
 
-const RecoletaSalaCard = ({ hovered, isMobile, sala, setHovered }) => {
+const RecoletaSalaCard = ({ difficultyLabel, hovered, isMobile, roomInfo, sala, setHovered }) => {
 
     const { ref, inView } = useInView({
         threshold: 1,
@@ -53,9 +60,9 @@ const RecoletaSalaCard = ({ hovered, isMobile, sala, setHovered }) => {
             <p>
                 <span>{sala.cantidad} <FaUsers /></span>
                 <span>{sala.tiempo} <TbClock /></span>
-                <span>Dificultad <b>{sala.dificultad}</b></span>
+                <span>{difficultyLabel} <b>{sala.dificultad}</b></span>
             </p>
-            <LinkComponent href={sala.link}>Info sala</LinkComponent>
+            <LinkComponent href={sala.link}>{roomInfo}</LinkComponent>
         </div>
     </article>
 }

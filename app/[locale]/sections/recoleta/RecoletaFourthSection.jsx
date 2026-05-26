@@ -1,20 +1,20 @@
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 export const RecoletaFourthSection = () => {
+    const t = useTranslations('common.bookingSteps');
+    const buttons = useTranslations('common.buttons');
+    const steps = t.raw('items');
+
     return (
         <section id="recoletaFourthSection">
             <Image src="/recoleta/casa.png" alt="Casa" width={653} height={566} />
             <div>
-                <h3>Como reservar</h3>
-                <p><span>1.</span>Elegí sede y sala</p>
-                <p><span>2.</span>Seleccioná fecha y horario</p>
-                <p><span>3.</span>Indicá jugadores</p>
-                <p><span>4.</span>Confirmá sin seña (pagás en el local)</p>
-                <p><span>5.</span>Recibís info por mail + WhatsApp previo</p>
-                <p><span>6.</span>Venís y jugás</p>
-                <Link href={'/'} className="button-a">Ver turnos disponibles</Link>
-                <p>Reservás en 1 minuto</p>
+                <h3>{t('title')}</h3>
+                {steps.map((step, index) => <p key={step}><span>{index + 1}.</span>{step}</p>)}
+                <Link href={'/'} className="button-a">{buttons('availableSlots')}</Link>
+                <p>{t('note')}</p>
             </div>
         </section>
     );

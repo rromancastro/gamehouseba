@@ -2,8 +2,11 @@
 import { useEffect, useState } from "react";
 import { useInView } from "react-intersection-observer";
 import { useIsMobile } from "../../helpers/useIsMobile";
+import { useTranslations } from "next-intl";
 
 export const NewYorkSecondSection = () => {
+    const t = useTranslations('newYork');
+    const features = t.raw('features');
 
     const isMobile = useIsMobile(1253);
 
@@ -28,28 +31,28 @@ export const NewYorkSecondSection = () => {
 
     return <section ref={ref} id="recoletaSecondSetion">
         {!isMobile ? <> <article style={{width: animStep < 1 ? '211px' : '435px'}}>
-            <h3 style={{opacity: animStep < 2 ? '0' : '1'}}>varias salas en una misma experiencia </h3>
-            <p style={{opacity: animStep < 2 ? '0' : '1'}}>Cuando creés que terminaste...  empieza algo nuevo.</p>
+            <h3 style={{opacity: animStep < 2 ? '0' : '1'}}>{features[0].title} </h3>
+            <p style={{opacity: animStep < 2 ? '0' : '1'}}>{features[0].description}</p>
         </article>
         <article style={{width: animStep < 3 ? '211px' : '323px', height: animStep < 3 ? '211px' : '225px'}}>
-            <h3 style={{opacity: animStep < 4 ? '0' : '1'}}>Salas para todos los niveles</h3>
-            <p style={{opacity: animStep < 4 ? '0' : '1'}}>Desde tu primera vez hasta los más expertos.</p>
+            <h3 style={{opacity: animStep < 4 ? '0' : '1'}}>{features[1].title}</h3>
+            <p style={{opacity: animStep < 4 ? '0' : '1'}}>{features[1].description}</p>
         </article>
         <article style={{width: animStep < 5 ? '211px' : '323px'}}>
-            <h3 style={{opacity: animStep < 6 ? '0' : '1'}}>Experiencia 100% Inmersiva</h3>
-            <p style={{opacity: animStep < 6 ? '0' : '1'}}>No venís a jugar. Venís a vivirlo.</p>
+            <h3 style={{opacity: animStep < 6 ? '0' : '1'}}>{features[2].title}</h3>
+            <p style={{opacity: animStep < 6 ? '0' : '1'}}>{features[2].description}</p>
         </article>
         </>:<><article style={{width: '358px'}}>
-            <h3 style={{opacity: 1}}>varias salas en una misma experiencia </h3>
-            <p style={{opacity: 1}}>Cuando creés que terminaste...  empieza algo nuevo.</p>
+            <h3 style={{opacity: 1}}>{features[0].title} </h3>
+            <p style={{opacity: 1}}>{features[0].description}</p>
         </article>
         <article style={{width: '266px', height:'169px'}}>
-            <h3 style={{opacity: 1}}>Salas para todos los niveles</h3>
-            <p style={{opacity: 1}}>Desde tu primera vez hasta los más expertos.</p>
+            <h3 style={{opacity: 1}}>{features[1].title}</h3>
+            <p style={{opacity: 1}}>{features[1].description}</p>
         </article>
         <article style={{width: '313px'}}>
-            <h3 style={{opacity: 1}}>Experiencia 100% Inmersiva</h3>
-            <p style={{opacity: 1}}>No venís a jugar. Venís a vivirlo.</p>
+            <h3 style={{opacity: 1}}>{features[2].title}</h3>
+            <p style={{opacity: 1}}>{features[2].description}</p>
         </article>
         </>}
     </section>

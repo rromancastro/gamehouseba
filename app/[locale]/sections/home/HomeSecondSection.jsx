@@ -3,8 +3,10 @@ import Image from "next/image"
 import { useEffect, useState } from "react"
 import { useInView } from "react-intersection-observer";
 import { useIsMobile } from "../../helpers/useIsMobile";
+import { useTranslations } from "next-intl";
 
 export const HomeSecondSection = () => {
+    const t = useTranslations('home.secondSection');
 
     const isMobile = useIsMobile(1252);
 
@@ -38,9 +40,9 @@ export const HomeSecondSection = () => {
     return <section ref={ref} id="homeSecondSection">
         <article id="homeSecondSectionCard1">
             {   !isMobile ? 
-                <Image src="/home/secondSection/card1.png" alt="secondSection card" width={235} height={288} />
+                <Image src="/home/secondSection/card1.png" alt={t('imageAlt')} width={235} height={288} />
                 :
-                <Image src="/home/secondSection/card1mobile.png" alt="secondSection card" width={235} height={288} />
+                <Image src="/home/secondSection/card1mobile.png" alt={t('imageAlt')} width={235} height={288} />
             }
             <svg style={{ left: animStep >= 3 ? -300 : 0 }} width="1181" height="646" viewBox="0 0 1181 646" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M817.447 645.839C813.046 635.166 807.725 624.973 800.443 615.859C784.08 595.353 762.956 581.922 737.31 574.687C696.942 563.335 669.577 538.152 656.134 499.419C651.453 485.988 647.132 472.557 638.89 460.685C622.407 436.942 599.962 421.392 571.677 413.398C528.628 401.206 500.942 373.945 488.14 332.133C476.017 292.481 449.732 265.899 409.204 253.188C395.801 248.99 382.598 244.553 370.836 236.839C349.551 222.848 334.228 204.301 325.427 180.797C321.786 171.084 319.105 160.971 314.624 151.617C301.742 124.835 280.657 106.048 252.572 94.896C244.53 91.6982 235.928 89.9394 227.847 86.8215C192.439 73.1509 168.915 48.5677 157.272 13.2719C155.832 8.91489 154.552 4.5179 153.191 0.120911H179.637C182.317 5.99689 184.438 12.2326 187.758 17.7488C204.402 45.5298 229.047 63.0778 260.853 71.7918C290.779 79.9862 313.624 97.4942 329.747 123.356C336.029 133.43 339.709 144.462 343.39 155.574C356.073 193.988 382.318 219.651 421.926 231.522C443.651 237.998 463.135 247.471 479.018 263.421C493.661 278.13 502.943 295.638 508.904 315.225C519.866 351.36 543.751 376.383 579.718 390.334C588.08 393.571 596.962 395.49 605.284 398.808C634.77 410.68 656.014 430.906 668.656 459.406C672.377 467.801 674.578 476.794 677.898 485.309C689.661 515.408 710.865 536.993 741.111 549.904C748.753 553.182 756.994 555.101 764.876 557.859C799.963 570.09 824.128 593.195 837.251 627.131C839.611 633.247 841.292 639.643 843.292 645.919C834.69 645.919 826.089 645.919 817.447 645.919V645.839Z" fill="#C6EF4C" />
@@ -95,44 +97,44 @@ export const HomeSecondSection = () => {
         {!isMobile ? <div style={{ width: inView ? '800px' : '430px' }}>
             <article style={{ width: inView ? '560px' : '200px' }} id="homeSecondSectionCard2">
                 <h3 style={{ opacity: animStep >= 1 ? '1' : 0 }}>+3000K</h3>
-                <p style={{ opacity: animStep >= 1 ? '1' : 0 }}>Reviews 5 estrellas</p>
+                <p style={{ opacity: animStep >= 1 ? '1' : 0 }}>{t('card1')}</p>
             </article>
 
             <article id="homeSecondSectionCard3">
                 <h3 style={{ opacity: animStep >= 2 ? '1' : 0 }}>2</h3>
-                <p style={{ opacity: animStep >= 2 ? '1' : 0 }}>Sedes</p>
+                <p style={{ opacity: animStep >= 2 ? '1' : 0 }}>{t('card2')}</p>
             </article>
                  
             <article id="homeSecondSectionCard4">
                 <h3 style={{ opacity: animStep >= 2 ? '1' : 0 }}>8</h3>
-                <p style={{ opacity: animStep >= 2 ? '1' : 0 }}>Salas</p>
+                <p style={{ opacity: animStep >= 2 ? '1' : 0 }}>{t('card3')}</p>
             </article>
 
             <article style={{ width: inView ? '560px' : '200px' }} id="homeSecondSectionCard5">
                 <h3 style={{ opacity: animStep >= 3 ? '1' : 0 }}>+200K</h3>
-                <p style={{ opacity: animStep >= 3 ? '1' : 0 }}>Jugadores</p>
+                <p style={{ opacity: animStep >= 3 ? '1' : 0 }}>{t('card4')}</p>
             </article>
         </div>
             :
         <div style={{ width: inView ? '800px' : '430px' }}>
             <article style={{ width: inView ? '222px' : '120px' }} id="homeSecondSectionCard2">
                 <h3 style={{ opacity: animStep >= 1 ? '1' : 0 }}>+3000K</h3>
-                <p style={{ opacity: animStep >= 1 ? '1' : 0 }}>Reviews 5 estrellas</p>
+                <p style={{ opacity: animStep >= 1 ? '1' : 0 }}>{t('card1')}</p>
             </article>
 
             <article id="homeSecondSectionCard3">
                 <h3 style={{ opacity: animStep >= 2 ? '1' : 0 }}>2</h3>
-                <p style={{ opacity: animStep >= 2 ? '1' : 0 }}>Sedes</p>
+                <p style={{ opacity: animStep >= 2 ? '1' : 0 }}>{t('card2')}</p>
             </article>
 
             <article id="homeSecondSectionCard4">
                 <h3 style={{ opacity: animStep >= 2 ? '1' : 0 }}>8</h3>
-                <p style={{ opacity: animStep >= 2 ? '1' : 0 }}>Salas</p>
+                <p style={{ opacity: animStep >= 2 ? '1' : 0 }}>{t('card3')}</p>
             </article>
 
             <article style={{ width: inView ? '222px' : '120px' }} id="homeSecondSectionCard5">
                 <h3 style={{ opacity: animStep >= 3 ? '1' : 0 }}>+200K</h3>
-                <p style={{ opacity: animStep >= 3 ? '1' : 0 }}>Jugadores</p>
+                <p style={{ opacity: animStep >= 3 ? '1' : 0 }}>{t('card4')}</p>
             </article>
         </div>}
 

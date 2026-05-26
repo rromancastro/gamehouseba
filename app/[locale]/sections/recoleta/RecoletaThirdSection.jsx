@@ -1,12 +1,13 @@
+import { useTranslations } from "next-intl";
+
 export const RecoletaThirdSection = () => {
+    const t = useTranslations('common.prices');
+    const prices = t.raw('items');
+
     return <section id="recoletaThirdSetion">
-        <h2>nuestros <br /> precios</h2>
+        <h2>{t('title').split('\n')[0]} <br /> {t('title').split('\n')[1]}</h2>
         <div>
-            <p>2 Jugadores <span>$ 34.000 c/u</span></p>
-            <p>3 Jugadores <span>$ 32.000 c/u</span></p>
-            <p>4 Jugadores <span>$ 29.000 c/u</span></p>
-            <p>5 Jugadores <span>$ 28.000 c/u</span></p>
-            <p>6 Jugadores <span>$ 27.000 c/u</span></p>
+            {prices.map((item) => <p key={item.players}>{item.players} <span>{item.price}</span></p>)}
         </div>
         
     </section>

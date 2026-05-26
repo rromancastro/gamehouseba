@@ -3,8 +3,10 @@ import { useEffect, useState } from "react";
 import { GiftCardComponent, Star, Textura } from "../../components";
 import Link from "next/link";
 import { useIsMobile } from "../../helpers/useIsMobile";
+import { useTranslations } from "next-intl";
 
 export const GiftCardHeader = () => {
+    const t = useTranslations('giftCard.header');
 
     const isMobile = useIsMobile(1252);
 
@@ -25,8 +27,8 @@ export const GiftCardHeader = () => {
                 <Textura select={'espiral-rosa-verde'} />
             </div>
             <article>
-                <h1>una gift card <br /> para cuando quieras</h1>
-                <p>Regalá una experiencia inolvidable, usala cuando quieras.</p>
+                <h1>{t('title').split('\n')[0]} <br /> {t('title').split('\n')[1]}</h1>
+                <p>{t('subtitle')}</p>
             </article>
         </section>
     );

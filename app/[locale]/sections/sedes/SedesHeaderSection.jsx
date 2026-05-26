@@ -3,8 +3,10 @@ import { Star, Textura, Video } from "../../components"
 import Link from "next/link"
 import { useEffect, useState } from "react";
 import { useIsMobile } from "../../helpers/useIsMobile";
+import { useTranslations } from "next-intl";
 
 export const SedesHeaderSection = () => {
+    const t = useTranslations('sedes.header');
 
     const isMobile = useIsMobile(1252);
 
@@ -20,9 +22,9 @@ export const SedesHeaderSection = () => {
     return <section id="sedesHeaderSetion">
         <div>
             <Textura select={"ondas-naranja-celeste"} rotate="0deg" />
-            <h1>la experiencia que todos quieren vivir en BUENOS AIRES</h1>
-            <p>Y después volver a jugar.</p>
-            <Link href={'/'} className="button-g">Ver turnos disponibles</Link>
+            <h1>{t('title')}</h1>
+            <p>{t('subtitle')}</p>
+            <Link href={'/'} className="button-g">{t('button')}</Link>
             <Star width={isMobile ? '5vh' : '10vh'} top={isMobile ? '11vh' : '22vh'} right={isMobile ? '83vw' : '80vw'} opacity={animStep == 1 ? 1 : 0} />
             <Star width={isMobile ? '8vh' : '20vh'} top={isMobile ? '40vh':'46vh'} right={isMobile ? '5vw':'15vw'} opacity={animStep == 2 ? 1 : 0} />
         </div>

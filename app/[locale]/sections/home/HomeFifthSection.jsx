@@ -3,8 +3,10 @@ import { Star } from "../../components"
 import Link from "next/link"
 import { useEffect, useState } from "react";
 import { useIsMobile } from "../../helpers/useIsMobile";
+import { useTranslations } from "next-intl";
 
 export const HomeFifthSection = () => {
+    const t = useTranslations('home.fifthSection');
 
     const isMobile = useIsMobile(768);
 
@@ -20,10 +22,10 @@ export const HomeFifthSection = () => {
     return <section id="homeFifthSection">
         <article>
             <div>
-                <h3>EL MEJOR <br />CUMPLE ES EL <br />QUE SE JUEGA</h3>
-                <p>Menos celular, más acción y un festejo que no se olvida.</p>
-                <Link href={'/'}>Ver packs de cumpleaños</Link>
-                <p>*Consultar fecha disponible</p>
+                <h3>{t('birthday.title1')} <br />{t('birthday.title2')} <br />{t('birthday.title3')}</h3>
+                <p>{t('birthday.subtitle')}</p>
+                <Link href={'/'}>{t('birthday.link')}</Link>
+                <p>{t('birthday.note')}</p>
             </div>
             <svg className="fifthSectionSvg" width="549" height="424" viewBox="0 0 549 424" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <mask id="mask0_1_36" maskUnits="userSpaceOnUse" x="150" y="12" width="246" height="313">
@@ -77,10 +79,10 @@ export const HomeFifthSection = () => {
         </article>
         <article>
             <div>
-                <h3>no es {!isMobile && <br />}un team <br />building más</h3>
-                <p>Es una experiencia donde tu equipo se pone a prueba de verdad.</p>
-                <Link href={'/'}>Cotizar evento corporativo</Link>
-                <p>*Fechas corporativas se reservan con anticipación</p>
+                <h3>{t('corporate.title1').toLowerCase()} {!isMobile && <br />}{t('corporate.title2').toLowerCase()} <br />{t('corporate.title3').toLowerCase()}</h3>
+                <p>{t('corporate.subtitle')}</p>
+                <Link href={'/'}>{t('corporate.link')}</Link>
+                <p>{t('corporate.note')}</p>
             </div>
             <svg className="fifthSectionSvg" width="502" height="438" viewBox="0 0 502 438" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M249.907 437.477C248.226 437.477 246.869 435.916 246.869 433.982V359.388C246.869 357.454 248.226 355.893 249.907 355.893C251.589 355.893 252.946 357.454 252.946 359.388V433.982C252.946 435.916 251.589 437.477 249.907 437.477Z" fill="white" />
@@ -188,10 +190,10 @@ export const HomeFifthSection = () => {
         </article>
         <article>
             <div>
-                <h3>REGALÁ UNA <br /> EXPERIENCIA</h3>
-                <p>Gift cards digitales listas para usar.</p>
-                <Link href={'/'}>Comprar gift card</Link>
-                <p>Ideal para regalos de último momento</p>
+                <h3>{t('giftCard.title1').toUpperCase()} <br /> {t('giftCard.title2').toUpperCase()}</h3>
+                <p>{t('giftCard.subtitle')}</p>
+                <Link href={'/'}>{t('giftCard.link')}</Link>
+                <p>{t('giftCard.note')}</p>
             </div>
             <svg className="fifthSectionSvg" width="484" height="276" viewBox="0 0 484 276" fill="none" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink">
                 <rect width="484" height="276" fill="url(#pattern0_1_223)" />

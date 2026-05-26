@@ -3,8 +3,11 @@ import { useEffect, useState } from "react";
 import { RiDownloadLine } from "react-icons/ri";
 import { Star } from "../../components";
 import { useIsMobile } from "../../helpers/useIsMobile";
+import { useTranslations } from "next-intl";
 
 export const EmpresasFifthSection = () => {
+    const t = useTranslations('empresas.howItWorks');
+    const steps = t.raw('steps');
 
     const isMobile = useIsMobile(769);
 
@@ -124,13 +127,13 @@ export const EmpresasFifthSection = () => {
                 <Star width={'3%'} opacity={animStep == 2 ? 1 : 0} top={isMobile ? '50px' : '38%'} right={isMobile ? '60%' : "83%"} />
                 <Star width={'3%'} opacity={animStep == 3 ? 1 : 0} top={isMobile ? '30px' : '20%'} right={isMobile ? '29%' : "55%"} />
                 <div>
-                    <h3>ASí de fácil</h3>
-                    <p><span>1.</span>Llegan y los organizamos en equipos</p>
-                    <p><span>2.</span>Cada grupo juega una sala distinta (60 min en simultáneo)</p>
-                    <p><span>3.</span>Después, espacio para comer y relajarse</p>
-                    <p><span>4.</span>Elegís cuánto tiempo quedarte: de 45 min a {isMobile && <br/>} 2,5 hs</p>
-                    <p><b>Descargá el PDF para ver más</b></p>
-                    <a href="">Descargar PDF <RiDownloadLine /></a>
+                    <h3>{t('title')}</h3>
+                    <p><span>1.</span>{steps[0]}</p>
+                    <p><span>2.</span>{steps[1]}</p>
+                    <p><span>3.</span>{steps[2]}</p>
+                    <p><span>4.</span>{steps[3].split('2,5 hs')[0]}{isMobile && <br/>} 2,5 hs</p>
+                    <p><b>{t('downloadBold')}</b></p>
+                    <a href="">{t('download')} <RiDownloadLine /></a>
                 </div>
             </article>
         </section>

@@ -1,15 +1,18 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 export const EmpresasEighthSection = () => {
+    const t = useTranslations('empresas.agency');
+
     return (
         <section id="empresasEighthSection">
             <article>
-                <h3>¿sos agencia? elevá tus eventos con experiencias  inmersivas que impactan.</h3>
+                <h3>{t('title')}</h3>
                 
                 <div>
-                    <p>Sumá Game House a tus propuestas y ofrecé algo que realmente se recuerde.</p>
-                    <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Coordinemos tu próximo evento</Link>
-                    <p>Nos encargamos de todo para que tu propuesta destaque.</p>
+                    <p>{t('text1')}</p>
+                    <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>{t('button')}</Link>
+                    <p>{t('text2')}</p>
                 </div>
             </article>
         </section>

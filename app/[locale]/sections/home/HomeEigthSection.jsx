@@ -5,8 +5,12 @@ import { useEffect, useState } from "react";
 import { useIsMobile } from "../../helpers/useIsMobile";
 import { IoIosArrowDown } from "react-icons/io";
 import { LinkComponent } from "../../components/LinkComponent";
+import { useTranslations } from "next-intl";
 
 export const HomeEigthSection = () => {
+    const t = useTranslations('home.eighthSection');
+    const intro = t.raw('intro');
+    const items = t.raw('items');
 
     const [dropdown, setDropdown] = useState(0);
 
@@ -35,53 +39,53 @@ export const HomeEigthSection = () => {
 
     return <section id="homeEigthSection">
         <div>
-            <h3>¿PREGUNTAS?</h3>
-            <p>Te dejamos algunas <b>preguntas frecuentes</b> y sus <b>respuestas.</b></p>
+            <h3>{t('title')}</h3>
+            <p>{intro.textStart} <b>{intro.boldOne}</b> {intro.textMiddle} <b>{intro.boldTwo}</b></p>
 
             <article>
-                <p>¿Hace falta experiencia? <IoIosArrowDown color="#C6EF4C" /></p>
+                <p>{items[0].question} <IoIosArrowDown color="#C6EF4C" /></p>
                 <p>
-                    No. No necesitás experiencia previa. <br /> Solo ganas de jugar, pensar y trabajar en equipo.
+                    {items[0].answerLine1} <br /> {items[0].answerLine2}
                 </p>
             </article>
             <article>
-                <p>¿Se puede salir antes? <IoIosArrowDown color="#C6EF4C" /></p>
+                <p>{items[1].question} <IoIosArrowDown color="#C6EF4C" /></p>
                 <p>
-                    Sí. Podés salir en cualquier momento si lo necesitás. <br />Igual, la mayoría quiere quedarse hasta el final.
+                    {items[1].answerLine1} <br />{items[1].answerLine2}
                 </p>
             </article>
             <article>
-                <p>¿Edad mínima? <IoIosArrowDown color="#C6EF4C" /></p>
+                <p>{items[2].question} <IoIosArrowDown color="#C6EF4C" /></p>
                 <p>
-                    Recomendamos a partir de los 9 años. <br />Los menores deben venir acompañados por un adulto.
+                    {items[2].answerLine1} <br />{items[2].answerLine2}
                 </p>
             </article>
             <article>
-                <p>¿Qué pasa si llegamos tarde? <IoIosArrowDown color="#C6EF4C" /></p>
+                <p>{items[3].question} <IoIosArrowDown color="#C6EF4C" /></p>
                 <p>
-                    Te recomendamos llegar 10 minutos antes. <br />Si llegás tarde, el tiempo de juego puede reducirse para no afectar a otros turnos.
+                    {items[3].answerLine1} <br />{items[3].answerLine2}
                 </p>
             </article>
             <article>
-                <p>¿Cual es el precio? <IoIosArrowDown color="#C6EF4C" /></p>
+                <p>{items[4].question} <IoIosArrowDown color="#C6EF4C" /></p>
                 <p>
-                    El precio varía según la cantidad de jugadores. <br /> Podés ver los valores actualizados al seleccionar tu turno.
+                    {items[4].answerLine1} <br /> {items[4].answerLine2}
                     <LinkComponent href={'/salas/recoleta#recoletaThirdSetion'}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M12 5C5.693 5 2.633 10.683 2.09 11.808C2.06098 11.8678 2.0459 11.9335 2.0459 12C2.0459 12.0665 2.06098 12.1322 2.09 12.192C2.632 13.317 5.692 19 12 19C18.308 19 21.367 13.317 21.91 12.192C21.939 12.1322 21.9541 12.0665 21.9541 12C21.9541 11.9335 21.939 11.8678 21.91 11.808C21.368 10.683 18.308 5 12 5Z" stroke="#C6EF4C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                         <path d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z" stroke="#C6EF4C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                    Ver precios
+                    {items[4].link}
                     </LinkComponent>
                 </p>
             </article>
             <article id="dudaWhatsapp">
-                <p>¿Tenés otra duda? </p>
+                <p>{items[5].question} </p>
                 <p>
-                    Escribinos por WhatsApp y te respondemos al instante.
+                    {items[5].answer}
                 </p>
             </article>
 
-            <Link target="_blank" href={'https://wa.me/5491164990581?text=Hola!'}>Contactanos</Link>
+            <Link target="_blank" href={'https://wa.me/5491164990581?text=Hola!'}>{t('button')}</Link>
         </div>
         <svg style={{ transform: `translate(${clockPos[0]}px, ${clockPos[1]}px)` }} id="homeEigthSectionClock" width="576" height="478" viewBox="0 0 576 478" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M355.923 329.35C353.446 324.264 351.129 318.482 349.116 311.38C347.037 304.045 346.931 296.415 348.633 289.209C350.663 280.612 354.723 274.552 360.967 270.105C367.465 265.478 374.331 262.49 382.059 260.847C389.999 259.158 400.336 257.617 412.606 256.521L412.649 256.517C426.637 255.02 437.746 253.537 445.059 251.068C452.707 248.486 457.68 243.686 459.355 236.592C460.71 230.855 459.491 225.78 455.497 221.144C451.452 216.451 444.132 213.55 434.944 211.38C423.046 208.57 412.827 209.515 404.1 214.893C396.186 219.769 389.958 227.187 385.666 237.072L307.3 202.202C311.303 190.139 318.862 179.502 330.101 170.294L331.264 169.357C343.755 159.453 359.888 152.646 380.158 149.123C400.706 145.708 423.765 147.17 449.86 153.332C490.164 162.851 517.899 175.828 533.5 192.352C548.941 208.707 553.793 229.468 547.75 255.056C544.51 268.777 538.87 279.384 530.475 287.342L530.45 287.366L530.426 287.39C522.255 295.573 513.153 301.181 503.386 304.695C493.442 307.92 481.036 311.369 465.879 314.573L465.851 314.578C450.944 317.901 439.95 321.018 432.534 324.245C424.721 327.644 419.717 333.215 417.896 340.928L417.212 343.824L355.923 329.35ZM368.736 425.205C350.236 420.836 337.787 414.702 330.849 407.448C324.505 400.511 322.217 390.834 325.22 378.116C328.026 366.236 334.314 358.73 343.955 355.024C353.791 351.243 367.47 351.28 385.205 355.468C403.331 359.748 415.671 365.86 422.773 373.637C429.728 381.254 431.911 390.752 429.102 402.648C426.085 415.425 420.077 423.06 410.639 426.246L410.616 426.255L410.594 426.263C401.144 429.657 387.256 429.578 368.736 425.205Z" stroke="#0092FA" strokeWidth="5" />

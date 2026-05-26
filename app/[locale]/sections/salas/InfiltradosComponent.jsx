@@ -8,10 +8,18 @@ import Link from "next/link";
 import { PiMapPinFill } from "react-icons/pi";
 import { MdOutlineRemoveRedEye } from "react-icons/md";
 import { useIsMobile } from "../../helpers/useIsMobile";
-import salas from "../../data/salas.js";
+import { useTranslatedSalas } from "../../helpers/useTranslatedSalas";
 import { LinkComponent } from "../../components/LinkComponent";
+import { useTranslations } from "next-intl";
 
 export const InfiltradosComponent = () => {
+    const salas = useTranslatedSalas();
+    const t = useTranslations('rooms.infiltrados');
+    const shared = useTranslations('rooms.shared');
+    const buttons = useTranslations('common.buttons');
+    const cards = useTranslations('common.cards');
+    const gallery = useTranslations('common.gallery');
+    const playersDefault = shared.raw('playersDefault');
 
     const currentSalaLink = '/salas/recoleta/infiltrados-en-la-casa-blanca';
 
@@ -48,13 +56,13 @@ export const InfiltradosComponent = () => {
                 <Textura select={textura} />
             </div>
             <div id="salaComponentHeaderContent">
-                <h1>infiltrados</h1>
+                <h1>{t('title')}</h1>
                 <p>
-                    <span>3 a 6 <FaUsers size={24} /></span>
-                    <span>60 min <TbClock size={24} /></span>
-                    <span>Dificultad <b>7/10</b></span>
+                    <span>{t('players').replace('De ', '')} <FaUsers size={24} /></span>
+                    <span>{shared('time')} <TbClock size={24} /></span>
+                    <span>{cards('difficultyLabel')} <b>{t('difficulty.score')}</b></span>
                 </p>
-                <p>Recoleta <PiMapPinFill /></p>
+                <p>{shared('location')} <PiMapPinFill /></p>
             </div>
             <div id="salaComponentHeaderVideoContainer">
                 <Video src="/salas/infiltrados.mp4" />
@@ -64,40 +72,38 @@ export const InfiltradosComponent = () => {
         <section id="salaComponentSecondSection">
             <div id="salaComponentSecondSectionText">
                 <div>
-                    <h3>¿Podés escapar antes de que la CIA <br /> descubra quién sos realmente?</h3>
-                    <p>Turistas por fuera. Sospechosos por dentro. La CIA los atrapó y los encerró en la Casa Blanca. Una misión. Un error.</p>
+                    <h3>{t('hook').split('\n')[0]} <br /> {t('hook').split('\n')[1]}</h3>
+                    <p>{t('description')}</p>
                 </div>
                 <div>
                     <Image src='/cumpleanios/reloj.png' alt='reloj' width={300} height={300} />
-                    <p><b>Entraron buscando respuestas. Despertaron algo que no debían. En el pueblo empezaron a pasar cosas extrañas. Ahora El Otro Lado ya no piensa soltarlos.</b></p>
+                    <p><b>{t('boldStory')}</b></p>
                 </div>
             </div>
             <div id="salaComponentSecondSectionCards">
                 <article style={{backgroundColor: '#C6EF4C'}}>
-                    <h3>JUGADORES</h3>
+                    <h3>{shared('playersTitle')}</h3>
                     <ul>
-                        <li>De 3 a 6 personas</li>
-                        <li>Desde 9 años (acompañados)</li>
-                        <li>Ideal para amigos, parejas, cumpleaños y empresas</li>
-                        <li>No se necesita experiencia previa</li>
+                        <li>{t('players')}</li>
+                        {playersDefault.map((item) => <li key={item}>{item}</li>)}
                     </ul>
                 </article>
                 <article style={{backgroundColor: '#FFB9F4'}}>
-                    <p>Dificultad: <b>Intermedia <span>7/10</span></b></p>
-                    <p><b>La puerta de entrada a lo desconocido. Nadie sale igual.</b></p>
+                    <p>{t('difficulty.label')} <b>{t('difficulty.bold')} <span>{t('difficulty.score')}</span></b></p>
+                    <p><b>{t('difficultyNote')}</b></p>
                 </article>
             </div>
         </section>
 
         <section id="salaComponentThirdSection">
-            <h2>LAS FOTOS NO ALCANZAN. <br /> Tenés que vivirlo.</h2>
+            <h2>{shared('galleryTitle').split('\n')[0]} <br /> {shared('galleryTitle').split('\n')[1]}</h2>
             <article>
-                <Image id="imagenPrincipal" src={`/salas/${imgRuta}/${fotoSelected}.png`} alt="foto 1" width={1000} height={1000} />
+                <Image id="imagenPrincipal" src={`/salas/${imgRuta}/${fotoSelected}.png`} alt={gallery('alt')} width={1000} height={1000} />
                 <div>
-                    <Image onClick={() => setFotoSelected(2)} style={{ opacity: fotoSelected == 2 ? '1' : '.5' }} src={`/salas/${imgRuta}/2.png`} alt="foto 1" width={300} height={300} />
-                    <Image onClick={() => setFotoSelected(3)} style={{ opacity: fotoSelected == 3 ? '1' : '.5' }} src={`/salas/${imgRuta}/3.png`} alt="foto 1" width={300} height={300} />
-                    <Image onClick={() => setFotoSelected(4)} style={{ opacity: fotoSelected == 4 ? '1' : '.5' }} src={`/salas/${imgRuta}/4.png`} alt="foto 1" width={300} height={300} />
-                    <Image onClick={() => setFotoSelected(5)} style={{ opacity: fotoSelected == 5 ? '1' : '.5' }} src={`/salas/${imgRuta}/5.png`} alt="foto 1" width={300} height={300} />
+                    <Image onClick={() => setFotoSelected(2)} style={{ opacity: fotoSelected == 2 ? '1' : '.5' }} src={`/salas/${imgRuta}/2.png`} alt={gallery('alt')} width={300} height={300} />
+                    <Image onClick={() => setFotoSelected(3)} style={{ opacity: fotoSelected == 3 ? '1' : '.5' }} src={`/salas/${imgRuta}/3.png`} alt={gallery('alt')} width={300} height={300} />
+                    <Image onClick={() => setFotoSelected(4)} style={{ opacity: fotoSelected == 4 ? '1' : '.5' }} src={`/salas/${imgRuta}/4.png`} alt={gallery('alt')} width={300} height={300} />
+                    <Image onClick={() => setFotoSelected(5)} style={{ opacity: fotoSelected == 5 ? '1' : '.5' }} src={`/salas/${imgRuta}/5.png`} alt={gallery('alt')} width={300} height={300} />
                 </div>
             </article>
         </section>
@@ -109,10 +115,10 @@ export const InfiltradosComponent = () => {
 
         <section id="salaComponentGalery">
             <article>
-                <Image src={`/salas/${imgRuta}/6.png`} alt="foto 1" width={300} height={300} />
+                <Image src={`/salas/${imgRuta}/6.png`} alt={gallery('alt')} width={300} height={300} />
                 <div>
-                    <Image src={`/salas/${imgRuta}/7.png`} alt="foto 1" width={300} height={300} />
-                    <p>La presión aumenta con cada minuto y las sospechas crecen. Si fallan, no hay segunda oportunidad.</p>
+                    <Image src={`/salas/${imgRuta}/7.png`} alt={gallery('alt')} width={300} height={300} />
+                    <p>{t('galleryText')}</p>
                 </div>
             </article>
             <article>
@@ -120,20 +126,20 @@ export const InfiltradosComponent = () => {
                     <div id="salaComponentGaleryTexturaContainer">
                         <Textura select={textura} />
                     </div>
-                    <Image src={`/salas/${imgRuta}/8.png`} alt="foto 1" width={300} height={300} />
+                    <Image src={`/salas/${imgRuta}/8.png`} alt={gallery('alt')} width={300} height={300} />
                 </div>
-                <Image src={`/salas/${imgRuta}/9.png`} alt="foto 1" width={300} height={300} />
+                <Image src={`/salas/${imgRuta}/9.png`} alt={gallery('alt')} width={300} height={300} />
             </article>
         </section>
 
         <section id="salaComponentLastSection">
-            <h3>ESTO ES SOLO UNA {!isMobile &&<br />} parte. reservá y viví {!isMobile &&<br />}la experiencia</h3>
-            <p>Si lo dejás para después, te quedás sin turno.</p>
-            <Link href={'/'} className="button-g">Ver turnos disponibles</Link>
+            <h3>{shared('ctaTitle').split('\n')[0]} {!isMobile &&<br />} {shared('ctaTitle').split('\n')[1]} {!isMobile &&<br />}{shared('ctaTitle').split('\n')[2]}</h3>
+            <p>{shared('ctaSubtitle')}</p>
+            <Link href={'/'} className="button-g">{shared('button')}</Link>
         </section>
 
         <section id="homeFourthSection">
-            <h2>OTRAS SALAS <br /> RECOMENDADAS</h2>
+            <h2>{shared('recommendedTitle').split('\n')[0]} <br /> {shared('recommendedTitle').split('\n')[1]}</h2>
 
             <div>
                 {
@@ -146,17 +152,21 @@ export const InfiltradosComponent = () => {
                                 <p>
                                     <span>{sala.cantidad} <FaUsers /></span>
                                     <span>{sala.tiempo} <TbClock /></span>
-                                    <span>Dificultad <b>{sala.dificultad}</b></span>
+                                    <span>{cards('difficultyLabel')} <b>{t('difficulty.score')}</b></span>
                                 </p>
-                                <LinkComponent href={sala.link}>Info sala</LinkComponent>
+                                <LinkComponent href={sala.link}>{buttons('roomInfo')}</LinkComponent>
                             </div>
                         </article>
                     ))
                 }
             </div>
 
-            <LinkComponent className="button-g" href={'/salas/recoleta'}>Ver todas<MdOutlineRemoveRedEye size={24} /></LinkComponent>
+            <LinkComponent className="button-g" href={'/salas/recoleta'}>{buttons('viewAll')}<MdOutlineRemoveRedEye size={24} /></LinkComponent>
         </section>
     </main>
     );
 };
+
+
+
+

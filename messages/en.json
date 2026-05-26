@@ -1,142 +1,142 @@
 {
   "common": {
     "buttons": {
-      "availableSlots": "Ver turnos disponibles",
-      "viewAll": "Ver todas",
-      "viewRooms": "Ver salas",
-      "roomInfo": "Info sala",
+      "availableSlots": "See avaliable bookings",
+      "viewAll": "View all",
+      "viewRooms": "View experiences",
+      "roomInfo": "View Experience",
       "contact": "Contactanos",
-      "consult": "Consultar",
+      "consult": "Consult",
       "downloadPdf": "Descargar PDF",
       "whatsapp": "Escribinos por WhatsApp",
       "privacyPolicy": "Política de Privacidad",
-      "howToGetThere": "Cómo llegar",
+      "howToGetThere": "Get directions",
       "backHome": "Volver al inicio"
     },
     "roomMeta": {
       "players": "Jugadores",
       "time": "60 min",
-      "difficulty": "Dificultad",
+      "difficulty": "Difficulty",
       "location": "Recoleta",
       "available": "Disponible",
       "comingSoon": "Próximamente"
     },
     "reviews": {
       "titleDesktop": {
-        "normal": "EL PUBLICO",
-        "highlight": "Habló"
+        "normal": "THE CROWD",
+        "highlight": "Has spoken"
       },
-      "titleMobile": "el publico\nhabló",
-      "someCommentsTitle": "algunos\ncomentarios",
-      "subtitle": "Miles de equipos ya lo jugaron y esta es su opinión.",
+      "titleMobile": "THE CROWD\nHas spoken",
+      "someCommentsTitle": "Some\ncomments",
+      "subtitle": "Thousands of teams have played.\nHere's what they think.",
       "items": [
         {
           "name": "María Luisa Bo",
-          "description": "3 opiniones",
-          "opinion": "Excelente los temas y toda la presentacion! Todo está excelentemente mantenido, el personal tiene mucha onda y muy buena disposición!!!! Sin duda 100% recomendable."
+          "description": "3 reviews",
+          "opinion": "Excellent themes and the presentation! Everything was super well organized, the staff had amazing energy and great attitude! 100% recommended."
         },
         {
           "name": "Nicolas Ceppi",
-          "description": "3 opiniones",
-          "opinion": "Muy buenos los juegos y la atención"
+          "description": "3 reviews",
+          "opinion": "Great games and amazing staff!"
         },
         {
           "name": "Paula Solinis Schonfeld",
-          "description": "7 opiniones - 5 fotos",
-          "opinion": "Festeje el cumple de mi hija de 11 años y la pasmos genial!! Recomiendo mucho para eventos y sino para ir a jugar a las salas tb! Stranger y parana airlines fueron las elegidas! Muy buenas! 10/10"
+          "description": "7 reviews - 5 photos",
+          "opinion": "We celebrated my 11-year-old daughter's birthday and it was awesome! Highly recommend it for events or just a fun plan with friends. The rooms were incredible! Highly recommend 10/10"
         },
         {
           "name": "Andrea Utard",
-          "description": "Local Guide - 37 opiniones - 57 fotos",
-          "opinion": "Festejamos el cumple de nuestra hija (11 años) y todos la pasaron súper bien! Optamos por la versión Smart (nosotros llevamos la comida fría y bebida) y tanto la coordinación previa con Vicky como el durante, impecable!"
+          "description": "Local Guide - 37 reviews - 57 photos",
+          "opinion": "We celebrated our daughter's birthday (11 years old) and had an amazing time! We chose the Smart version (we provided with cold food and drinks) and also previous coordination with Vicky was impeccable!"
         }
       ]
     },
     "faqIntro": {
-      "title": "¿PREGUNTAS?",
-      "textStart": "Te dejamos algunas",
-      "boldOne": "preguntas frecuentes",
-      "textMiddle": "y sus",
-      "boldTwo": "respuestas."
+      "title": "FAQ",
+      "textStart": "Here are some of the most",
+      "boldOne": "common questions",
+      "textMiddle": "and their",
+      "boldTwo": "answers."
     },
     "cards": {
       "paranaAirlines": "PARANA\nairlines",
-      "operacionMedellin": "operación\nmedellin",
+      "operacionMedellin": "operation\nmedellin",
       "elOtroLado": "EL\notro lado",
-      "difficultyLabel": "Dificultad"
+      "difficultyLabel": "Difficulty"
     },
     "bookingSteps": {
-      "title": "Como reservar",
+      "title": "how to book",
       "items": [
-        "Elegí sede y sala",
-        "Seleccioná fecha y horario",
-        "Indicá jugadores",
-        "Confirmá sin seña (pagás en el local)",
-        "Recibís info por mail + WhatsApp previo",
-        "Venís y jugás"
+        "Choose your room & venue",
+        "Select date & time",
+        "Add players",
+        "Confirm your booking (pay on site)",
+        "Receive confirmation by email + Whatsapp",
+        "Show up & play"
       ],
-      "note": "Reservás en 1 minuto"
+      "note": "Reservation in 1 minute"
     },
     "prices": {
-      "title": "nuestros\nprecios",
+      "title": "our\npricing",
       "items": [
         {
-          "players": "2 Jugadores",
-          "price": "$ 34.000 c/u"
+          "players": "2 players",
+          "price": "$ 34.000 each"
         },
         {
-          "players": "3 Jugadores",
-          "price": "$ 32.000 c/u"
+          "players": "3 players",
+          "price": "$ 32.000 each"
         },
         {
-          "players": "4 Jugadores",
-          "price": "$ 29.000 c/u"
+          "players": "4 players",
+          "price": "$ 29.000 each"
         },
         {
-          "players": "5 Jugadores",
-          "price": "$ 28.000 c/u"
+          "players": "5 players",
+          "price": "$ 28.000 each"
         },
         {
-          "players": "6 Jugadores",
-          "price": "$ 27.000 c/u"
+          "players": "6 players",
+          "price": "$ 27.000 each"
         }
       ]
     },
     "visitPlanning": {
-      "title": "en esta sede\nplanificá tu visita",
+      "title": "plan your visit\nat this venue",
       "labels": {
-        "address": "DIRECCIÓN:",
-        "contact": "contacto:",
-        "hours": "horarios:",
-        "rooms": "salas:",
-        "parking": "estacionamiento:",
-        "location": "la ubicación:"
+        "address": "address:",
+        "contact": "contact:",
+        "hours": "hours:",
+        "rooms": "experiences:",
+        "parking": "parking:",
+        "location": "getting here:"
       },
       "hours": [
-        "Lunes a jueves: 16:00 a 23:00",
-        "Viernes: 15:00 a 01:30",
-        "Sábados: 11:00 a 01:30",
-        "Domingos: 13:30 a 23:00"
+        "Mon-Thur: 4:00 PM - 11:00 PM",
+        "Friday: 3:00 PM - 1:30 AM",
+        "Saturday: 11:00 AM - 1:30 AM",
+        "Sunday: 1:30 PM - 11:00 PM"
       ]
     },
     "gallery": {
-      "title": "hechá\nun vistazo",
-      "photosTitle": "LAS FOTOS NO ALCANZAN.\nTenés que vivirlo.",
+      "title": "take a look",
+      "photosTitle": "The game cannot be easily described. \n You have to experience it",
       "alt": "foto 1"
     },
     "ctaRoom": {
-      "titleStart": "ESTO ES SOLO UNA",
-      "titleEnd": "parte. reservá y viví\nla experiencia",
+      "titleStart": "this is just",
+      "titleEnd": "the beginning. book your experience",
       "subtitle": "Si lo dejás para después, te quedás sin turno."
     },
     "recommendedRooms": "OTRAS SALAS\nRECOMENDADAS"
   },
   "navbar": {
-    "link1": "Salas",
-    "link2": "Empresas",
-    "link3": "Cumpleaños",
+    "link1": "Experiences",
+    "link2": "Corporate Events",
+    "link3": "Birthdays",
     "link4": "Gift Card",
-    "button": "Ver turnos",
+    "button": "Book Now",
     "desktopRooms": {
       "recoleta": "Recoleta",
       "palermo": "Palermo"
@@ -148,9 +148,9 @@
     "logoAlt": "Logo"
   },
   "footer": {
-    "where": "DONDE ESTAMOS",
-    "social": "REDES",
-    "contact": "CONTACTO",
+    "where": "Our locations",
+    "social": "Social",
+    "contact": "get in touch",
     "locations": {
       "recoleta": {
         "name": "Recoleta",
@@ -163,16 +163,16 @@
     },
     "email": "hola@gamehousba.com",
     "phone": "+54 9 11 6499-0581",
-    "consultButton": "Tengo una consulta",
+    "consultButton": "I have a question",
     "copyright": "2026 GAME HOUSE SA ©",
-    "privacy": "Política de Privacidad",
+    "privacy": "Privacy Policy",
     "logoAlt": "Logo"
   },
   "home": {
     "header": {
       "title": "DIVERSIÓN\nGARANTIZADA.\nESCAPAR NO.",
       "subtitle": "Viví los 60 minutos más intensos de Buenos Aires.",
-      "button": "Ver turnos disponibles",
+      "button": "See avaliable bookings",
       "p": "*Cupos limitados, reserva con tiempo.",
       "imageAlt": "header"
     },
@@ -184,30 +184,30 @@
       "imageAlt": "secondSection card"
     },
     "thirdSection": {
-      "text1": "una ciudad",
-      "text2": "nueva york en Buenos aires",
-      "text3": "próximamente",
+      "text1": "una nueva ciudad",
+      "text2": "NUEVA YORK EN BUENOS AIRES",
+      "text3": "PRÓXIMAMENTE",
       "text4": "que todavía no conoces"
     },
     "fourthSection": {
-      "title": "LOS TURNOS VUELAN",
-      "subtitle": "Reservá antes de que se agoten.",
+      "title": "Secure your booking now",
+      "subtitle": "Book before they're gone.",
       "rooms": [
         {
           "title": "PARANA\nairlines",
-          "players": "3 a 6",
+          "players": "3 to 6",
           "time": "60 min",
           "difficulty": "9/10"
         },
         {
-          "title": "operación\nmedellin",
-          "players": "2 a 6",
+          "title": "operation\nmedellin",
+          "players": "2 to 6",
           "time": "60 min",
           "difficulty": "7,5/10"
         },
         {
-          "title": "EL\notro lado",
-          "players": "2 a 8",
+          "title": "the\nupside down",
+          "players": "2 to 8",
           "time": "60 min",
           "difficulty": "6/10"
         }
@@ -216,85 +216,85 @@
     },
     "fifthSection": {
       "birthday": {
-        "title1": "EL MEJOR",
-        "title2": "CUMPLE ES EL",
-        "title3": "QUE SE JUEGA",
-        "subtitle": "Menos celular, más acción y un festejo que no se olvida.",
-        "link": "Ver packs de cumpleaños",
-        "note": "*Consultar fecha disponible"
+        "title1": "Experience an",
+        "title2": "adventure-packed",
+        "title3": "birthday",
+        "subtitle": "Less screen time, and memories you’ll never forget.",
+        "link": "Explore Birthday Packages",
+        "note": "*Subject to availability"
       },
       "corporate": {
-        "title1": "NO ES",
-        "title2": "UN TEAM",
-        "title3": "BUILDING MÁS",
-        "subtitle": "Es una experiencia donde tu equipo se pone a prueba de verdad.",
-        "link": "Cotizar evento corporativo",
-        "note": "*Fechas corporativas se reservan con anticipación"
+        "title1": "Not just ",
+        "title2": " another boring",
+        "title3": "team-building activity",
+        "subtitle": "An out-of-the-box experience where your team put to the test.",
+        "link": "Plan Your Corporate Event",
+        "note": "*Corporate bookings require advance notice"
       },
       "giftCard": {
-        "title1": "Regalá una",
-        "title2": "Experiencia",
-        "subtitle": "Gift cards digitales listas para usar.",
-        "link": "Comprar gift card",
-        "note": "Ideal para regalos de último momento"
+        "title1": "Gift an ",
+        "title2": " experience with us",
+        "subtitle": "Gift cards made for unforgettable experiences.",
+        "link": "Buy a Gift Card",
+        "note": "The perfect gift, anytime."
       }
     },
     "sixthSection": {
-      "title1": "el publico",
-      "title2": "habló",
-      "subtitle": "Miles de equipos ya lo jugaron y esta es su opinión."
+      "title1": "the crowd",
+      "title2": "has spoken",
+      "subtitle": "Thousands of teams have played.\nHere's what they think."
     },
     "seventhSection": {
       "title": "turnos limitados. ¡Reserva el tuyo!"
     },
     "eighthSection": {
-      "title": "¿PREGUNTAS?",
+      "title": "FAQ",
       "intro": {
-        "textStart": "Te dejamos algunas",
-        "boldOne": "preguntas frecuentes",
-        "textMiddle": "y sus",
-        "boldTwo": "respuestas."
+        "textStart": "Here are some of the most",
+        "boldOne": "common questions",
+        "textMiddle": "and their",
+        "boldTwo": "answers."
       },
       "items": [
         {
-          "question": "¿Hace falta experiencia?",
-          "answerLine1": "No. No necesitás experiencia previa.",
-          "answerLine2": "Solo ganas de jugar, pensar y trabajar en equipo."
+          "question": "Do I need prior experience?",
+          "answerLine1": "No. You don't need any prior experience.",
+          "answerLine2": "Just bring your curiosity and your team."
         },
         {
-          "question": "¿Se puede salir antes?",
-          "answerLine1": "Sí. Podés salir en cualquier momento si lo necesitás.",
-          "answerLine2": "Igual, la mayoría quiere quedarse hasta el final."
+          "question": "Can I leave in the middle?",
+          "answerLine1": "Yes. You can leave at any time if you need to.",
+          "answerLine2": "However, we guarantee you'll want to stay till the end."
         },
         {
-          "question": "¿Edad mínima?",
-          "answerLine1": "Recomendamos a partir de los 9 años.",
-          "answerLine2": "Los menores deben venir acompañados por un adulto."
+          "question": "What's the minimum age?",
+          "answerLine1": "We recommend ages 9 and up.",
+          "answerLine2": "Minors must be accompanied by an adult."
         },
         {
-          "question": "¿Qué pasa si llegamos tarde?",
-          "answerLine1": "Te recomendamos llegar 10 minutos antes.",
-          "answerLine2": "Si llegás tarde, el tiempo de juego puede reducirse para no afectar a otros turnos."
+          "question": "What if we arrive late?",
+          "answerLine1": "We recommend arriving 10 minutes early.",
+          "answerLine2": "If you're late, game time may be reduced to avoid affecting other bookings."
         },
         {
-          "question": "¿Cual es el precio?",
-          "answerLine1": "El precio varía según la cantidad de jugadores.",
-          "answerLine2": "Podés ver los valores actualizados al seleccionar tu turno.",
-          "link": "Ver precios"
+          "question": "How much does it cost?",
+          "answerLine1": "Pricing varies depending on the number of players.",
+          "answerLine2": "You'll see the latest pricing when you select your time.",
+          "link": "See pricing"
         },
         {
-          "question": "¿Tenés otra duda?",
-          "answer": "Escribinos por WhatsApp y te respondemos al instante."
+          "question": "Ready to secure your booking",
+          "answer": "Message us on WhatsApp and we'll reply right away."
         }
       ],
-      "button": "Contactanos"
+      "button": "BOOK NOW"
     }
   },
   "sedes": {
     "header": {
       "title": "la experiencia que todos quieren vivir en BUENOS AIRES",
       "subtitle": "Y después volver a jugar.",
-      "button": "Ver turnos disponibles"
+      "button": "See avaliable bookings"
     },
     "secondSection": {
       "title": {
@@ -319,217 +319,217 @@
     "header": {
       "rating": "4.8 (+3.200 google reviews)",
       "title": "RECOLETA",
-      "subtitle": "nuestra sede\noriginal.",
-      "description": "Las mejores salas de Buenos Aires",
-      "button": "Ver turnos disponibles"
+      "subtitle": "our original\nvenue.",
+      "description": "The best scape rooms in Buenos Aires",
+      "button": "See available bookings"
     },
     "features": [
       {
-        "title": "varias salas en una misma experiencia",
-        "description": "Cuando creés que terminaste...  empieza algo nuevo."
+        "title": "multiple rooms in one experience.",
+        "description": "Every time you come, a new challenge awaits"
       },
       {
-        "title": "Salas para todos los niveles",
-        "description": "Desde tu primera vez hasta los más expertos."
+        "title": "Rooms for every skill level.",
+        "description": "For first timers and also seasoned fans!"
       },
       {
-        "title": "Experiencia 100% Inmersiva",
-        "description": "No venís a jugar. Venís a vivirlo."
+        "title": "100 % Inmersive Experience.",
+        "description": "You don't watch the game. you experience it."
       }
     ],
-    "roomsTitle": "cada sala\nun desafío",
+    "roomsTitle": "Each Room,\na different adventure",
     "visit": {
       "siteTitle": "SEDE RECOLETA",
-      "address": "Paraná 1022\nEntre Santa Fe y Marcelo T.\nCABA (C1018)",
-      "contact": "Teléfono: 011 15-6499-0581",
-      "rooms": "7 experiencias temáticas",
-      "parking": "Marcelo T. de Alvear 1566\nA pocos metros de la sede",
-      "location": "En el corazón de Recoleta, con fácil acceso y múltiples medios de transporte."
+      "address": "Paraná 1022\nBetween Santa Fe & Marcelo T.\nCABA (C1018)",
+      "contact": "Phone: 011 15-6499-0581",
+      "rooms": "7 tematic experiences",
+      "parking": "Marcelo T. de Alvear 1566\nA few steps from the venue.",
+      "location": "Right in the heart of Recoleta, with easy access by multiple transportation options."
     }
   },
   "newYork": {
     "header": {
       "title": "Nueva YORK",
-      "subtitle": "llegó a\npalermo.",
-      "description": "No es un juego, es una ciudad",
-      "button": "Ver turnos disponibles",
+      "subtitle": "now in\npalermo.",
+      "description": "This is not just a game. A whole another city awaits",
+      "button": "See avaliable bookings",
       "imageAlt": "header"
     },
     "features": [
       {
-        "title": "varias salas en una misma experiencia",
-        "description": "Cuando creés que terminaste...  empieza algo nuevo."
+        "title": "multiple rooms in one experience.",
+        "description": "Every time you come, a new challenge awaits"
       },
       {
-        "title": "Salas para todos los niveles",
-        "description": "Desde tu primera vez hasta los más expertos."
+        "title": "Rooms for every skill level.",
+        "description": "For first timers and also seasoned fans!"
       },
       {
-        "title": "Experiencia 100% Inmersiva",
-        "description": "No venís a jugar. Venís a vivirlo."
+        "title": "100 % Inmersive Experience.",
+        "description": "You don't watch the game. you experience it."
       }
     ],
-    "roomsTitle": "cada sala\nun desafío",
+    "roomsTitle": "Each Room,\n a different adventure",
     "rooms": {
       "barberShop": {
         "title": "the\nbarber shop",
-        "players": "3 a 8",
+        "players": "3 to 8",
         "time": "60 min",
         "difficulty": "8/10",
-        "button": "Info sala"
+        "button": "View experience"
       },
       "laundry": {
         "title": "the laundry",
-        "players": "3 a 8",
+        "players": "3 to 8",
         "time": "60 min",
         "difficulty": "8/10",
-        "button": "Próximamente"
+        "button": "Coming soon"
       }
     },
     "visit": {
       "siteTitle": "SEDE palermo",
       "address": "Av. Santa Fe 4569.\nEsquina Godoy Cruz.\nCABA (C1018)",
-      "contact": "Teléfono: 011 2463-516",
-      "rooms": "1 experiencia temática",
+      "contact": "Phone: 011 2463-516",
+      "rooms": "1 tematic experience",
       "parking": "Godoy Cruz 2747, C1425\nGodoy Cruz 2750, C1425",
-      "location": "En Palermo, zona pacifico con acceso a todos los medios de transporte:",
+      "location": "In Palermo, a well-connected neightborhood with access to all major transportation:",
       "transport": [
-        "Subte D (Palermo)",
-        "Tren San Martín (Palermo)",
-        "Más de 20 líneas de colectivo",
-        "Dársena para ascenso y descenso en la puerta"
+        "Subway D (Palermo)",
+        "San Martín Train (Palermo)",
+        "20+ bus lines",
+        "Easy street parking and drop-off area"
       ]
     }
   },
   "cumpleanios": {
     "header": {
-      "title": "cumpleaños en game house",
-      "subtitle": "Escape rooms inmersivos + salón exclusivo + gastronomía",
-      "button": "Reservá tu fecha"
+      "title": "Birthdays at Game House",
+      "subtitle": "Inmersive escape rooms + exclusive lounge + gastronomy",
+      "button": "Book your date"
     },
     "eventDynamics": {
-      "title": "dinámica\ndel evento",
+      "title": "event\n SCHEDULE",
       "steps": [
         {
           "number": "1.",
-          "title": "bienvenida",
-          "textStart": "Los chicos llegan, reciben su equipamento y se forman los equipos de",
-          "bold": "6-8 jugadores."
+          "title": "Arrived",
+          "textStart": "The kids arrive, receive their equipment and are divided into teams of",
+          "bold": "6–8 players."
         },
         {
           "number": "2.",
-          "title": "¡a jugar!",
-          "bold": "60 minutos",
-          "text": "de sala de escape.",
-          "textLine2": "Deben resolver enigmas y escapar antes de que el tiempo se acabe."
+          "title": "let's play!",
+          "bold": "60 minutes",
+          "text": "in the escape room.",
+          "textLine2": "They must solve puzzles and escape before time runs out."
         },
         {
           "number": "3.",
-          "title": "festejo",
+          "title": "CELEBRATE",
           "bold": "60 minutos",
-          "text": "en el salón exclusivo con metegol, juegos de mesa y espacio al aire libre."
+          "text": "in the exclusive lounge with food, board games and free space."
         },
         {
           "number": "4.",
-          "title": "gran final",
-          "text": "El cumpleañero sopla las velas y recibe su regalo sorpresa. ¡Momento único!"
+          "title": "GRAND FINALE",
+          "text": "The birthday kid blows out the candles and receives a surprise gift. A unique moment!"
         }
       ]
     },
     "included": [
-      "Tarjeta de invitación digital",
-      "Salón + espacio al aire libre",
-      "Personal de servicio incluido",
-      "Regalo al cumpleañero"
+      "Digital invitation card",
+      "Exclusive lounge + free space",
+      "Dedicated staff included",
+      "Gift for the birthday kid"
     ],
     "experience": {
-      "title": "¿Qué es esta\nexperiencia?",
+      "title": "what is this\nexperience?",
       "description": {
-        "before": "Durante",
-        "bold": "60 minutos",
-        "after": "vas a formar parte de una misión inmersiva donde vos y tu equipo seran los protagonistas."
+        "before": "For",
+        "bold": "60 minutes",
+        "after": "you will form part of an inmersive mission where you and your team will be the protagonists."
       },
-      "mission": "¿La misión? resolver los enigmas a tiempo.",
-      "dynamicTitle": "Dinámica del Juego",
+      "mission": "The mission? solve puzzles in time.",
+      "dynamicTitle": "GAMEPLAY FORMAT",
       "bullets": [
         {
-          "before": "Contamos con",
-          "bold": "6 salas de escape diferentes."
+          "before": "We have",
+          "bold": "6 different escape rooms."
         },
         {
-          "before": "Los jugadores se dividen en",
-          "bold": "equipos de 5, 6 u 8 personas."
+          "before": "Teams are divided into",
+          "bold": "teams of 5, 6 or 8 players."
         },
         {
-          "before": "Cada grupo juega",
-          "bold": "una temática distinta a la misma vez."
+          "before": "Every group plays a",
+          "bold": "different storyline simultaneously."
         }
       ],
-      "warning": "Eso sí: ¡no se puede usar el celular!",
-      "button": "Escribinos por WhatsApp",
+      "warning": "One rule: no phones allowed inside the experience",
+      "button": "Message us on WhatsApp",
       "imageAlt": "reloj"
     },
     "packs": {
-      "title": "Elegí tu tipo\nde cumple",
+      "title": "Choose your type\nof birthday",
       "howToBook": {
-        "title": "como reservar",
-        "subtitle": "Reservar es muy fácil y rápido, escribinos por whatsApp",
+        "title": "how to book",
+        "subtitle": "Booking is easy and fast, just message us on WhatsApp",
         "steps": [
           {
             "number": "1.",
-            "before": "Definí la",
-            "bold": "cantidad",
-            "after": "de chicos"
+            "before": "Define the",
+            "bold": "number",
+            "after": "of players"
           },
           {
             "number": "2.",
-            "before": "Elegí",
-            "bold": "la fecha y hora",
-            "after": "del evento"
+            "before": "Pick the",
+            "bold": "date and time",
+            "after": "of the event"
           },
           {
             "number": "3.",
-            "before": "Seleccioná",
-            "boldOne": "Cumple Full",
-            "middle": "o",
-            "boldTwo": "Smart"
+            "before": "Select",
+            "boldOne": "Full, Smart  ",
+            "middle": "or",
+            "boldTwo": "Play package"
           },
           {
             "number": "4.",
-            "before": "Abonás el",
-            "bold": "50%",
-            "after": "para confimar"
+            "before": "Pay a",
+            "bold": "50% deposit",
+            "after": "to confirm"
           }
         ],
-        "downloadBold": "Descargá el pdf para ver más",
-        "download": "Descargar PDF"
+        "downloadBold": "Download the pdf to see more details",
+        "download": "Download PDF"
       },
       "items": [
         {
-          "title": "CUMPLE\nFull",
-          "highlight": "EL MÁS ELEGIDO",
+          "title": "Full\nBirthday",
+          "highlight": "THE MOST CHOSEN",
           "bullets": [
-            "Juego + salón exclusivo",
-            "Comida y bebida incluidas",
-            "Para cumpleaños completos, sin preocuparte por nada"
+            "Game + exclusive lounge",
+            "Food included",
+            "For complete birthdays, no need to worry"
           ]
         },
         {
-          "title": "CUMPLE\nsmart",
-          "highlight": "Mismo cumple, a tu manera",
+          "title": "smart\nbirthday",
+          "highlight": "The same birthday, in your way",
           "bullets": [
-            "Juego + salón exclusivo",
-            "Vos traes tu comida",
-            "Todo el cumple, pero con tu organización"
+            "Game + exclusive lounge",
+            "You bring your food",
+            "The whole birthday, but with your organization"
           ]
         },
         {
-          "title": "CUMPLE\nplay",
-          "highlight": "Rápido, directo y divertido",
+          "title": "play\nbirthday",
+          "highlight": "Quick, direct and fun",
           "bullets": [
-            "Solo juego en salas, sin salón",
-            "Ideal para grupos chicos",
-            "Venís, jugás y listo"
+            "Only game in rooms, no lounge",
+            "Ideal for small groups",
+            "Come, play and be done"
           ]
         }
       ]
@@ -540,21 +540,21 @@
   },
   "empresas": {
     "header": {
-      "title": "Organizá tu evento con nosotros",
-      "subtitle": "Nada mejor para fortalecer a tu equipo que encerrarlos en una sala de escape.",
-      "button": "Contactános por whatsapp"
+      "title": "ORGANIZE YOUR CORPORATE EVENT WITH US",
+      "subtitle": "Nothing better than strengthen your team solving challenges together in an escape room.",
+      "button": "Message us on WhatsApp"
     },
     "secondSection": {
-      "title": "ya organizamos eventos para más de 1000 empresas",
+      "title": "we create unforgettable events for 1000+ companies",
       "cards": [
-        "espacio\nexclusivo",
-        "atención\npersonalizada",
-        "producto\npremium",
-        "respondemos\nen el día"
+        "exclusive\nlounge",
+        "personalized\nattention",
+        "premium\nproduct",
+        "we respond\nto your request"
       ]
     },
     "trusted": {
-      "title": "Confiaron en nosotros",
+      "title": "trusted by top brands",
       "logosAlt": [
         "Logo de Naranja",
         "Logo de YPF",
@@ -566,154 +566,154 @@
       ]
     },
     "proposals": {
-      "title": "una propuesta para cada necesidad",
+      "title": "tailored solutions for every need",
       "items": [
         {
-          "title": "misión equipo",
-          "subtitle": "Competencia real que revela cómo funciona tu equipo",
-          "label": "JUEGO",
+          "title": "team mission",
+          "subtitle": "Real competence that reveals how your team works",
+          "label": "GAMEPLAY",
           "bullets": [
-            "60 min de juego en salas en simultáneo",
-            "Hasta 37 personas (6 experiencias en paralelo)",
-            "Equipos divididos en distintos turnos",
-            "Ranking final",
-            "Ideal para grupos que quieren ir directo a jugar",
-            "No incluye uso de salón exclusivo",
-            "Para grupos chicos se puede gestionar online"
+            "60 minutes of gameplay in rooms simultaneously",
+            "Up to 37 players (6 rooms in parallel)",
+            "Teams divided into different turns",
+            "Final ranking",
+            "Ideal for groups that want to go directly to play",
+            "No exclusive lounge included",
+            "For small groups, you can manage online"
           ]
         },
         {
-          "title": "experiencia total",
-          "subtitle": "Un evento distinto que tu equipo realmente disfruta",
-          "label": "JUEGO + SALON + PICOTEO",
+          "title": "total experience",
+          "subtitle": "A unique event that your team really enjoys",
+          "label": "GAMEPLAY + LOUNGE + FOOD",
           "bullets": [
-            "Básico: 60 + 45 min · Picoteo",
-            "Plus: 60 + 120 min · Pizza, picada o pernil",
-            "Premium: 60 + 150 min · Catering completo",
-            "15 a 50 personas",
-            "Espacio exclusivo"
+            "Basic: 60 + 45 minutes · Food",
+            "Plus: 60 + 120 minutes · Pizza, sliced or salad",
+            "Premium: 60 + 150 minutes · Full catering",
+            "15 to 50 players",
+            "Exclusive lounge"
           ]
         },
         {
-          "title": "JORNADA GH",
-          "subtitle": "Trabajá como siempre. Terminá como nunca",
-          "label": "JUEGO + SALON + PICOTEO",
+          "title": "GH day",
+          "subtitle": "Works as usual. Ends as never",
+          "label": "GAMEPLAY + LOUNGE + FOOD",
           "bullets": [
-            "Uso del salón como espacio de trabajo",
-            "Proyector + dinámica de reunión",
-            "Experiencia de juego incluida",
-            "Ideal para offsites, planning o equipos creativos",
-            "Combina productividad + team building",
-            "Se puede sumar catering o coffee break"
+            "Use the lounge as workspace",
+            "Projector + meeting dynamics",
+            "Gameplay included",
+            "Ideal for offsites, planning or creative teams",
+            "Combine productivity + team building",
+            "You can add catering or coffee break"
           ]
         },
         {
           "title": "assessment\ncenter",
-          "subtitle": "No te quedes con el CV. Mirá cómo actúan de verdad",
+          "subtitle": "Don't settle for the CV. Look how they really act",
           "bullets": [
-            "Juego en situaciones reales",
-            "Observación del equipo en acción",
-            "Devolución con insights clave",
-            "Liderazgo",
-            "Comunicación",
-            "Toma de decisiones",
-            "Ideal para selección y desarrollo de equipos"
+            "Game in real situations",
+            "Team observation in action",
+            "Key insights return",
+            "Leadership",
+            "Communication",
+            "Take decisions",
+            "Ideal for selection and development of teams"
           ]
         },
         {
-          "title": "game house\na domicilio",
-          "subtitle": "Llevamos la experiencia a tu empresa o evento",
+          "title": "game house\nat home",
+          "subtitle": "We bring the experience to your company or event",
           "bullets": [
-            "Instalamos el juego en tu espacio",
-            "Dinámica adaptada al equipo",
-            "Experiencia lista para jugar",
-            "Ideal para oficinas, eventos o activaciones",
-            "No requiere traslado del equipo"
+            "We install the game in your space",
+            "Adaptive dynamic to your team",
+            "List experience for playing",
+            "Ideal for offices, events or activities",
+            "No need for team transfer"
           ]
         },
         {
-          "title": "experiencia a\nmedida",
-          "subtitle": "Diseñamos algo único para tu equipo",
+          "title": "tailored experience",
+          "subtitle": "We design something unique for your team",
           "bullets": [
-            "Adaptamos la experiencia a tu objetivo",
-            "Posibilidad de reservar todo el espacio",
-            "Eventos corporativos",
-            "Lanzamientos de producto/marca",
-            "Integraciones",
-            "Experiencias temáticas"
+            "We adapt the experience to your objective",
+            "Possibility to reserve the whole space",
+            "Corporate events",
+            "Product/brand launches",
+            "Integrations",
+            "Themed experiences"
           ]
         }
       ]
     },
     "howItWorks": {
-      "title": "ASí de fácil",
+      "title": "That easy",
       "steps": [
-        "Llegan y los organizamos en equipos",
-        "Cada grupo juega una sala distinta (60 min en simultáneo)",
-        "Después, espacio para comer y relajarse",
-        "Elegís cuánto tiempo quedarte: de 45 min a 2,5 hs"
+        "You arrive and we organize you into teams",
+        "Each team plays a different room (60 minutes in parallel)",
+        "Then, space for food and rest",
+        "Choose how long you stay: 45 minutes to 2,5 hours"
       ],
-      "downloadBold": "Descargá el PDF para ver más",
-      "download": "Descargar PDF"
+      "downloadBold": "Download the PDF to see more details",
+      "download": "Download PDF"
     },
     "agency": {
-      "title": "¿sos agencia? elevá tus eventos con experiencias  inmersivas que impactan.",
-      "text1": "Sumá Game House a tus propuestas y ofrecé algo que realmente se recuerde.",
-      "button": "Coordinemos tu próximo evento",
-      "text2": "Nos encargamos de todo para que tu propuesta destaque."
+      "title": "Are you an agency? Raise your events with inmersive experiences that impact.",
+      "text1": "Add Game House to your proposals and offer something that really sticks in your mind.",
+      "button": "We'll coordinate your next event",
+      "text2": "We'll do everything to make your proposal stand out."
     }
   },
   "giftCard": {
     "header": {
-      "title": "una gift card\npara cuando quieras",
-      "subtitle": "Regalá una experiencia inolvidable, usala cuando quieras."
+      "title": "a gift card for \na mission you choose",
+      "subtitle": "Gift an unforgettable experience – redeem anytime."
     },
     "form": {
       "errors": {
-        "messageLine1": "Los datos solicitados son necesarios para poder generar un gift card.",
-        "messageLine2": "Por favor rellene todos los campos obligatorios.",
-        "accept": "Aceptar",
-        "required": "*Campo obligatorio"
+        "messageLine1": "The requested data are needed to generate a gift card.",
+        "messageLine2": "Please fill in all required fields.",
+        "accept": "Accept",
+        "required": "*Required field"
       },
       "step1": {
-        "title": "pedí tu gift card",
-        "subtitle": "El monto seleccionado corresponde a la cantidad de jugadores que indica debajo.",
-        "recipientTitle": "Datos del destinario",
+        "title": "GET YOUR GIFT CARD",
+        "subtitle": "The selected amount corresponds to the number of players indicated below.",
+        "recipientTitle": "Recipient details",
         "placeholders": {
-          "recipientName": "Nombre del destinatario",
-          "recipientEmail": "Email del destinatario",
-          "deliveryDate": "Fecha de entrega"
+          "recipientName": "Recipient name",
+          "recipientEmail": "Recipient email",
+          "deliveryDate": "Delivery date"
         },
-        "button": "Comprar gift card"
+        "button": "Buy gift card"
       },
       "step2": {
-        "title": "Página de pago",
-        "payment": "Pago",
-        "mercadoPago": "Mercado pago",
+        "title": "Checkout",
+        "payment": "Payment",
+        "mercadoPago": "Mercado Pago",
         "redirectNotice": {
-          "before": "Despúes de realizar el pedido, se te",
-          "bold": "redireccionará a MercadoPago",
-          "after": "para completar el pago."
+          "before": "After completing the order, you will be",
+          "bold": "redirected to MercadoPago",
+          "after": "to complete the payment."
         },
-        "clientData": "Datos del cliente",
+        "clientData": "Client data",
         "placeholders": {
-          "name": "Nombre",
-          "lastName": "Apellido",
+          "name": "Name",
+          "lastName": "Last name",
           "email": "Email",
-          "phone": "Teléfono (Solo numeros, sin -, +, ni espacios)",
-          "address": "Dirección"
+          "phone": "Phone number (only numbers, no -, +, or spaces)",
+          "address": "Address"
         },
-        "button": "Realizar pedido y pagar",
-        "summaryTitle": "Resumen del pedido",
+        "button": "Make order and pay",
+        "summaryTitle": "Order summary",
         "product": "gift card",
-        "recipient": "Destinatario:",
+        "recipient": "Recipient:",
         "recipientEmail": "Email del destinatario:",
         "subtotal": "Subtotal:",
         "total": "Total"
       },
       "step3": {
-        "title": "FELICITACIONES\ncompraste una\ngift card",
-        "button": "Volver al inicio"
+        "title": "Congrulations!\nyou bought a\ngift card",
+        "button": "Back to home"
       },
       "imageAlt": "foto 1"
     }
@@ -722,6 +722,7 @@
     "header": {
       "title": "LAS MEJORES\nsalas no esperan",
       "subtitle": "Reserva ahora",
+      "previousDay": "Día anterior",
       "nextDay": "Día siguiente"
     },
     "roomCard": {
@@ -810,7 +811,7 @@
           }
         },
         {
-          "question": "¿Qué pasa si me quedo trabado durante el juego?",
+          "question": "¿Qu? pasa si me quedo trabado durante el juego?",
           "answer": "¡No pasa nada! Ofrecemos pistas ilimitadas. Podés pedir todas las que necesites, sin penalización y sin presión. Estamos para ayudarte."
         },
         {
@@ -827,144 +828,167 @@
   },
   "rooms": {
     "shared": {
-      "playersTitle": "JUGADORES",
+      "playersTitle": "PLAYERS",
       "playersDefault": [
-        "Desde 9 años (acompañados)",
-        "Ideal para amigos, parejas, cumpleaños y empresas",
-        "No se necesita experiencia previa"
+        "Ages 9+ (with adult supervision)",
+        "Perfect for friends, couples, birthdays & corporate teams",
+        "No prior experience needed"
       ],
-      "galleryTitle": "LAS FOTOS NO ALCANZAN.\nTenés que vivirlo.",
-      "ctaTitle": "ESTO ES SOLO UNA\nparte. reservá y viví\nla experiencia",
-      "ctaSubtitle": "Si lo dejás para después, te quedás sin turno.",
-      "recommendedTitle": "OTRAS SALAS\nRECOMENDADAS",
-      "button": "Ver turnos disponibles",
-      "recommendedButton": "Ver todas",
-      "infoButton": "Info sala",
+      "galleryTitle": "The game cannot be easily described.\n You have to experience it",
+      "ctaTitle": "this is just \n the beginning. \nbook your experience",
+      "ctaSubtitle": "If you leave it for later, you will be left without a turn.",
+      "recommendedTitle": "more experiences\n you might love",
+      "button": "See avaliable bookings",
+      "recommendedButton": "See all",
+      "infoButton": "View experience",
       "location": "Recoleta",
       "time": "60 min"
     },
     "list": [
       {
-        "name": "Operación Medellín",
-        "players": "2 a 6",
+        "key": "operacionMedellin",
+        "name": "Operation Medellín",
+        "players": "2 to 6",
         "time": "60 min",
         "difficulty": "7,5/10"
       },
       {
-        "name": "El Otro Lado",
-        "players": "2 a 8",
+        "key": "elOtroLado",
+        "name": "the upside down",
+        "players": "2 to 8",
         "time": "60 min",
         "difficulty": "6/10"
       },
       {
-        "name": "La Gran Estafa",
-        "players": "3 a 5",
+        "key": "laGranEstafa",
+        "name": "the big heist",
+        "players": "3 to 5",
         "time": "60 min",
         "difficulty": "8/10"
       },
       {
-        "name": "Infiltrados en la Casa Blanca",
-        "players": "3 a 6",
+        "key": "infiltrados",
+        "name": "white house infiltration",
+        "players": "3 to 6",
         "time": "60 min",
         "difficulty": "7/10"
       },
       {
+        "key": "paranaAirlines",
         "name": "Paraná Airlines",
-        "players": "3 a 6",
+        "players": "3 to 6",
         "time": "60 min",
         "difficulty": "9/10"
       },
       {
-        "name": "El Guardian de la Noche",
-        "players": "3 a 6",
+        "key": "guardian",
+        "name": "The Dark Knight",
+        "players": "3 to 6",
         "time": "60 min",
         "difficulty": "8,5/10"
       }
     ],
     "paranaAirlines": {
       "title": "paraná\nairlines",
-      "hook": "¿Podés tomar el\ncontrol antes del impacto final?",
-      "description": "El despegue marcó el inicio del fin. No hay piloto. No hay tripulación. El avión está fuera de control.",
-      "boldStory": "Entraron buscando respuestas. Despertaron algo que no debían. En el pueblo empezaron a pasar cosas extrañas. Ahora El Otro Lado ya no piensa soltarlos.",
-      "players": "De 3 a 6 personas",
+      "hook": "Can you take control before the plane crashes?",
+      "description": "The takeoff marked the beginning of the end. There’s no pilot. No co-pilot. No crew. The plane is out of control.",
+      "boldStory": "You have 60 minutes to solve the puzzles, make high-pressure decisions, and escape before it's too late.",
+      "players": "3 to 6",
       "difficulty": {
-        "label": "Dificultad:",
-        "bold": "Avanzada",
+        "label": "Difficulty:",
+        "bold": "Advanced",
         "score": "9/10"
       },
-      "difficultyNote": "Una de las salas más desafiantes. No es para cualquiera.",
-      "galleryText": "La tensión crece en cada rincón y nada es lo que parece. El tiempo corre… y la noche no espera."
+      "difficultyNote": "One of the most challenging rooms. It's not for everyone.",
+      "galleryText": "Tension grows in every corner and nothing is what it seems. Time is ticking... and the night does not wait."
     },
     "operacionMedellin": {
-      "title": "OPERACIÓN\nMEDELLÍN",
-      "hook": "¿Tenés lo necesario para infiltrarte en el cartel más peligroso?",
-      "description": "La DEA tiene información clave. Un cartel sigue operativo. Infiltrense y desmantelen la red criminal más grande de la historia.",
-      "boldStory": "Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.",
-      "players": "De 2 a 6 personas",
+      "title": "OPERAtion\nMEDELLiN",
+      "hook": "DO YOU HAVE WHAT IT TAKES TO INFILTRATE THE MOST DANGEROUS CARTEL?",
+      "description": "The DEA has intel that could take them down. The cartel is still operational. Infiltrate and dismantle the world’s most powerful criminal network.",
+      "boldStory": "You have 60 minutes to solve the puzzles, make high-pressure decisions, and escape before it's too late.",
+      "players": "2 to 6",
       "difficulty": {
-        "label": "Dificultad:",
-        "bold": "Intermedia",
+        "label": "Difficulty:",
+        "bold": "Intermediate",
         "score": "7,5/10"
       },
-      "difficultyNote": "La que dudás en elegir... y termina siendo tu favorita.",
-      "galleryText": "Fuiste elegido para desmantelar el cartel del narco mas buscado, y deberías llevar a cabo un operativo de alto riesgo antes que sea demasiado tarde."
+      "difficultyNote": "The one you hesitate to choose... and ends up being your favorite.",
+      "warning": "Not recommended for players with heart conditions",
+      "galleryText": "You were chosen to dismantle the most wanted drug cartel, and you should carry out a high-risk operation before it is too late."
     },
     "elOtroLado": {
-      "title": "EL\nOTRO LADO",
-      "hook": "¿Te animás a cruzar al otro lado… y volver?",
-      "description": "Entraron buscando respuestas. Despertaron algo que no debían. En el pueblo empezaron a pasar cosas extrañas. Ahora El Otro Lado ya no piensa soltarlos.",
-      "boldStory": "Entraron buscando respuestas. Despertaron algo que no debían. En el pueblo empezaron a pasar cosas extrañas. Ahora El Otro Lado ya no piensa soltarlos.",
-      "players": "De 2 a 8 personas",
+      "title": "The\nUpside Down",
+      "hook": "Ready to cross to the Upside Down… and Return?",
+      "description": "They went looking for answers. They woke up something they shouldn't have. In this town, strange things started happening. Now the Upside down will not let you go.",
+      "boldStory": "You have 60 minutes to solve the puzzles, make high-pressure decisions, and escape before it's too late.",
+      "players": "2 to 8",
       "difficulty": {
-        "label": "Dificultad:",
-        "bold": "Intermedia",
+        "label": "Difficulty:",
+        "bold": "Intermediate",
         "score": "6/10"
       },
-      "difficultyNote": "La puerta de entrada a lo desconocido. Nadie sale igual.",
-      "galleryText": "El tiempo se distorsiona y la realidad deja de ser confiable. Cada decisión puede acercarlos… o dejarlos atrapados para siempre."
+      "difficultyNote": "The entrance door is unknown. Nobody knows who will return.",
+      "galleryText": "Time is distorted and reality is no longer reliable. Every decision can bring them closer... or leave them trapped forever."
     },
     "laGranEstafa": {
-      "title": "la gran\nestafa",
-      "hook": "¿Podés ejecutar el robo perfecto sin dejar rastro?",
-      "description": "Un equipo de estafadores maestros. Una fábrica abandonada. Una bóveda secreta. El objetivo: La Gema Original.",
-      "boldStory": "Entraron buscando respuestas. Despertaron algo que no debían. En el pueblo empezaron a pasar cosas extrañas. Ahora El Otro Lado ya no piensa soltarlos.",
-      "players": "De 3 a 5 personas",
-      "age": "Desde 14",
+      "title": "The big\nheist",
+      "hook": "CAN YOU PULL OFF THE PERFECT HEIST WITHOUT LEAVING A TRACE?",
+      "description": "An elite crew of master thieves. An abandoned factory. A hidden vault. Your objective: The most valuable Gem.",
+      "boldStory": "You have 60 minutes to solve the puzzles, make high-pressure decisions, and escape before it's too late.",
+      "players": "3 to 5",
+      "age": "Ages 14+",
       "difficulty": {
-        "label": "Dificultad:",
-        "bold": "Intermedia",
+        "label": "Difficulty:",
+        "bold": "Intermediate",
         "score": "8/10"
       },
-      "difficultyNote": "Una de las experiencias más inmersivas que vas a vivir.",
-      "galleryText": "Cada movimiento tiene que ser perfecto. Un error… y todo se derrumba."
+      "difficultyNote": "One of the most immersive experiences you will live.",
+      "warning": "Not recommended for claustrophobic players",
+      "galleryText": "Every movement has to be perfect. One mistake... and everything falls apart."
     },
     "infiltrados": {
-      "title": "infiltrados",
-      "hook": "¿Podés escapar antes de que la CIA\ndescubra quién sos realmente?",
-      "description": "Turistas por fuera. Sospechosos por dentro. La CIA los atrapó y los encerró en la Casa Blanca. Una misión. Un error.",
-      "boldStory": "Entraron buscando respuestas. Despertaron algo que no debían. En el pueblo empezaron a pasar cosas extrañas. Ahora El Otro Lado ya no piensa soltarlos.",
-      "players": "De 3 a 6 personas",
+      "title": "Infiltration",
+      "hook": "CAN YOU ESCAPE BEFORE THE CIA DISCOVERS WHO YOU REALLY ARE?",
+      "description": "Tourists on the outside. Suspects on the inside. The agency has trapped you in the White House. One mission. One mistake.",
+      "boldStory": "You have 60 minutes to solve the puzzles, make high-pressure decisions, and escape before it's too late.",
+      "players": "3 to 6",
       "difficulty": {
-        "label": "Dificultad:",
-        "bold": "Intermedia",
+        "label": "Difficulty:",
+        "bold": "Intermediate",
         "score": "7/10"
       },
-      "difficultyNote": "La puerta de entrada a lo desconocido. Nadie sale igual.",
-      "galleryText": "La presión aumenta con cada minuto y las sospechas crecen. Si fallan, no hay segunda oportunidad."
+      "difficultyNote": "The gateway to the unknown. Nobody comes out the same.",
+      "galleryText": "The pressure increases with every minute and suspicions grow. If they fail, there is no second chance."
     },
     "guardian": {
-      "title": "el guardián\nde la noche",
-      "hook": "¿Vas a salvar la\nmansión… o caer en la oscuridad?",
-      "description": "La fiesta de gala fue solo el comienzo. Un villano tomó la mansión y todo quedó a oscuras. El Guardián necesita tu ayuda.",
-      "boldStory": "Entraron buscando respuestas. Despertaron algo que no debían. En el pueblo empezaron a pasar cosas extrañas. Ahora El Otro Lado ya no piensa soltarlos.",
-      "players": "De 3 a 6 personas",
+      "title": "The dark\nknight",
+      "hook": "WILL YOU SAVE THE MANSION… OR GET LOST IN THE DARK?",
+      "description": "The gala party was just the beginning. A villain took over the mansion and plunged everything into darkness. The dark knight needs your help.",
+      "boldStory": "You have 60 minutes to solve the puzzles, make high-pressure decisions, and escape before it's too late.",
+      "players": "3 to 6",
       "difficulty": {
-        "label": "Dificultad:",
-        "bold": "Avanzada",
+        "label": "Difficulty:",
+        "bold": "Advanced",
         "score": "8,5/10"
       },
-      "difficultyNote": "La favorita de todos. Acción, tensión y adrenalina real.",
-      "galleryText": "La tensión crece en cada rincón y nada es lo que parece. El tiempo corre… y la noche no espera."
+      "difficultyNote": "A favorite for everyone. Action, tension, and real adrenaline.",
+      "warning": "Physical strength required",
+      "galleryText": "Tension grows in every corner and nothing is what it seems. Time is ticking... and the night does not wait."
+    },
+    "theBarberShop": {
+      "title": "the\nbarber shop",
+      "hook": "ARE YOU READY TO DISCOVER WHAT HIDES BEHIND THE BARBERSHOP?",
+      "description": "Nothing in this city is as it seems. Infiltrate a New York barbershop and uncover the secret the city hides behind its facades.",
+      "boldStory": "You have 60 minutes to solve the puzzles, make high-pressure decisions, and escape before it's too late.",
+      "players": "3 to 8",
+      "difficulty": {
+        "label": "Difficulty:",
+        "bold": "Advanced",
+        "score": "8/10"
+      },
+      "difficultyNote": "Our most ambitious experience so far. It's not a room. It's another level.",
+      "galleryText": "What begins as a common visit turns into something much darker. And when you understand the truth... it's too late to leave."
     }
   }
 }

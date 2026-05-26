@@ -5,8 +5,11 @@ import { useRef, useState } from "react";
 import { useIsMobile } from "../../helpers/useIsMobile";
 import { GoDot, GoDotFill } from "react-icons/go";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
+import { useTranslations } from "next-intl";
 
 export const HomeSixthSection = () => {
+    const t = useTranslations('common.reviews');
+    const reviews = t.raw('items');
 
     const [carouselPosition, setCarouselPosition] = useState(4);
 
@@ -76,8 +79,8 @@ export const HomeSixthSection = () => {
         {!isMobile ? <section ref={ref} id="homeSixthSection">
             <div id="homeSixthSectionContent">
                 <motion.div style={{ opacity: textOpacity }} id="homeSixthSectionContentText">
-                    <h2>EL PUBLICO <span>Habló</span></h2>
-                    <p>Miles de equipos ya lo jugaron y esta es su opinión.</p>
+                    <h2>{t('titleDesktop.normal')} <span>{t('titleDesktop.highlight')}</span></h2>
+                    <p>{t('subtitle')}</p>
                 </motion.div>
                 <SixthSectionCard
                     right={card5right}
@@ -90,10 +93,10 @@ export const HomeSixthSection = () => {
                     position="absolute"
                     bgColor={'#C6EF4C'}
                     bRadius='0'
-                    name={"María Luisa Bo"}
+                    name={reviews[0].name}
                     imageUrl={"/home/sixthSection/card5.png"}
-                    userDesc={"3 opiniones"}
-                    opinion={'Excelente los temas y toda la presentacion! Todo está excelentemente mantenido, el personal tiene mucha onda y muy buena disposición!!!! Sin duda 100% recomendable.'} />
+                    userDesc={reviews[0].description}
+                    opinion={reviews[0].opinion} />
                 <SixthSectionCard
                     left={card4Left}
                     top={card4Top}
@@ -105,10 +108,10 @@ export const HomeSixthSection = () => {
                     position="absolute"
                     bgColor={'#F8773D'}
                     bRadius='100px'
-                    name={"Nicolas Ceppi"}
+                    name={reviews[1].name}
                     imageUrl={"/home/sixthSection/card4.png"}
-                    userDesc={"3 opiniones"}
-                    opinion={'Muy buenos los juegos y la atención'} />
+                    userDesc={reviews[1].description}
+                    opinion={reviews[1].opinion} />
                 <SixthSectionCard
                     right={card3right}
                     top={card3Top}
@@ -120,10 +123,10 @@ export const HomeSixthSection = () => {
                     position="absolute"
                     bgColor={'#0092FA'}
                     bRadius='100px'
-                    name={"Nicolas Ceppi"}
+                    name={reviews[1].name}
                     imageUrl={"/home/sixthSection/card3.png"}
-                    userDesc={"3 opiniones"}
-                    opinion={'Muy buenos los juegos y la atención'} />
+                    userDesc={reviews[1].description}
+                    opinion={reviews[1].opinion} />
                 <SixthSectionCard
                     left={card2Left}
                     top={card2Top}
@@ -135,10 +138,10 @@ export const HomeSixthSection = () => {
                     position="absolute"
                     bgColor={'#00E1A6'}
                     bRadius='16px'
-                    name={"Paula Solinis Schonfeld"}
+                    name={reviews[2].name}
                     imageUrl={"/home/sixthSection/card2.png"}
-                    userDesc={"7 opiniones - 5 fotos"}
-                    opinion={'Festeje el cumple de mi hija de 11 años y la pasmos genial!! Recomiendo mucho para eventos y sino para ir a jugar a las salas tb! Stranger y parana airlines fueron las elegidas! Muy buenas! 10/10'} />
+                    userDesc={reviews[2].description}
+                    opinion={reviews[2].opinion} />
                 <SixthSectionCard
                     position="absolute"
                     bgColor={'#FFB9F4'}
@@ -150,16 +153,16 @@ export const HomeSixthSection = () => {
                     width={card1Width}
                     height={card1Height}
                     opacity={card1Opacity}
-                    name={"Andrea Utard"}
+                    name={reviews[3].name}
                     imageUrl={"/home/sixthSection/card1.png"}
-                    userDesc={"Local Guide - 37 opiniones - 57 fotos"}
-                    opinion={'Festejamos el cumple de nuestra hija (11 años) y todos la pasaron súper bien! Optamos por la versión Smart (nosotros llevamos la comida fría y bebida) y tanto la coordinación previa con Vicky como el durante, impecable!'} />
+                    userDesc={reviews[3].description}
+                    opinion={reviews[3].opinion} />
             </div>
         </section>
             :
             <section id="reviewsCarousel">
-                <h2>el publico <br /> habló</h2>
-                <p>Miles de equipos ya lo jugaron y esta es su opinión.</p>
+                <h2>{t('titleMobile').split('\n')[0]} <br /> {t('titleMobile').split('\n')[1]}</h2>
+                <p>{t('subtitle')}</p>
                 <div
                     style={{
                         transform:
@@ -185,10 +188,10 @@ export const HomeSixthSection = () => {
                         width={carouselPosition === 1 ? 360 : 160}
                         height={carouselPosition === 1 ? 182 : 160}
                         opacity={carouselPosition === 1 ? 1 : 0}
-                        name={"Andrea Utard"}
+                        name={reviews[3].name}
                         imageUrl={"/home/sixthSection/card1.png"}
-                        userDesc={"Local Guide - 37 opiniones - 57 fotos"}
-                        opinion={'Festejamos el cumple de nuestra hija (11 años) y todos la pasaron súper bien! Optamos por la versión Smart (nosotros llevamos la comida fría y bebida) y tanto la coordinación previa con Vicky como el durante, impecable!'} />
+                        userDesc={reviews[3].description}
+                        opinion={reviews[3].opinion} />
                     <SixthSectionCard
                         position="relative"
                         bgColor={'#9B3FAA'}
@@ -200,10 +203,10 @@ export const HomeSixthSection = () => {
                         width={carouselPosition === 2 ? 360 : 160}
                         height={carouselPosition === 2 ? 182 : 160}
                         opacity={carouselPosition === 2 ? 1 : 0}
-                        name={"Andrea Utard"}
+                        name={reviews[3].name}
                         imageUrl={"/home/sixthSection/card1.png"}
-                        userDesc={"Local Guide - 37 opiniones - 57 fotos"}
-                        opinion={'Festejamos el cumple de nuestra hija (11 años) y todos la pasaron súper bien! Optamos por la versión Smart (nosotros llevamos la comida fría y bebida) y tanto la coordinación previa con Vicky como el durante, impecable!'} />
+                        userDesc={reviews[3].description}
+                        opinion={reviews[3].opinion} />
                     <SixthSectionCard
                         position="relative"
                         bgColor={'#C6EF4C'}
@@ -215,10 +218,10 @@ export const HomeSixthSection = () => {
                         width={carouselPosition === 3 ? 360 : 160}
                         height={carouselPosition === 3 ? 182 : 160}
                         opacity={carouselPosition === 3 ? 1 : 0}
-                        name={"Andrea Utard"}
+                        name={reviews[3].name}
                         imageUrl={"/home/sixthSection/card1.png"}
-                        userDesc={"Local Guide - 37 opiniones - 57 fotos"}
-                        opinion={'Festejamos el cumple de nuestra hija (11 años) y todos la pasaron súper bien! Optamos por la versión Smart (nosotros llevamos la comida fría y bebida) y tanto la coordinación previa con Vicky como el durante, impecable!'} />
+                        userDesc={reviews[3].description}
+                        opinion={reviews[3].opinion} />
                     <SixthSectionCard
                         position="relative"
                         bgColor={'#FFB9F4'}
@@ -230,10 +233,10 @@ export const HomeSixthSection = () => {
                         width={carouselPosition === 4 ? 360 : 160}
                         height={carouselPosition === 4 ? 182 : 160}
                         opacity={carouselPosition === 4 ? 1 : 0}
-                        name={"Andrea Utard"}
+                        name={reviews[3].name}
                         imageUrl={"/home/sixthSection/card1.png"}
-                        userDesc={"Local Guide - 37 opiniones - 57 fotos"}
-                        opinion={'Festejamos el cumple de nuestra hija (11 años) y todos la pasaron súper bien! Optamos por la versión Smart (nosotros llevamos la comida fría y bebida) y tanto la coordinación previa con Vicky como el durante, impecable!'} />
+                        userDesc={reviews[3].description}
+                        opinion={reviews[3].opinion} />
                     <SixthSectionCard
                         position="relative"
                         bgColor={'#F8773D'}
@@ -245,10 +248,10 @@ export const HomeSixthSection = () => {
                         width={carouselPosition === 5 ? 360 : 160}
                         height={carouselPosition === 5 ? 182 : 160}
                         opacity={carouselPosition === 5 ? 1 : 0}
-                        name={"Andrea Utard"}
+                        name={reviews[3].name}
                         imageUrl={"/home/sixthSection/card1.png"}
-                        userDesc={"Local Guide - 37 opiniones - 57 fotos"}
-                        opinion={'Festejamos el cumple de nuestra hija (11 años) y todos la pasaron súper bien! Optamos por la versión Smart (nosotros llevamos la comida fría y bebida) y tanto la coordinación previa con Vicky como el durante, impecable!'} />
+                        userDesc={reviews[3].description}
+                        opinion={reviews[3].opinion} />
                     <SixthSectionCard
                         position="relative"
                         bgColor={'#00E1A6'}
@@ -260,10 +263,10 @@ export const HomeSixthSection = () => {
                         width={carouselPosition === 6 ? 360 : 160}
                         height={carouselPosition === 6 ? 182 : 160}
                         opacity={carouselPosition === 6 ? 1 : 0}
-                        name={"Andrea Utard"}
+                        name={reviews[3].name}
                         imageUrl={"/home/sixthSection/card1.png"}
-                        userDesc={"Local Guide - 37 opiniones - 57 fotos"}
-                        opinion={'Festejamos el cumple de nuestra hija (11 años) y todos la pasaron súper bien! Optamos por la versión Smart (nosotros llevamos la comida fría y bebida) y tanto la coordinación previa con Vicky como el durante, impecable!'} />
+                        userDesc={reviews[3].description}
+                        opinion={reviews[3].opinion} />
                     <SixthSectionCard
                         position="relative"
                         bgColor={'#0092FA'}
@@ -275,10 +278,10 @@ export const HomeSixthSection = () => {
                         width={carouselPosition === 7 ? 360 : 160}
                         height={carouselPosition === 7 ? 182 : 160}
                         opacity={carouselPosition === 7 ? 1 : 0}
-                        name={"Andrea Utard"}
+                        name={reviews[3].name}
                         imageUrl={"/home/sixthSection/card1.png"}
-                        userDesc={"Local Guide - 37 opiniones - 57 fotos"}
-                        opinion={'Festejamos el cumple de nuestra hija (11 años) y todos la pasaron súper bien! Optamos por la versión Smart (nosotros llevamos la comida fría y bebida) y tanto la coordinación previa con Vicky como el durante, impecable!'} />
+                        userDesc={reviews[3].description}
+                        opinion={reviews[3].opinion} />
                 </div>
                 <div id="carouselController">
                     <IoIosArrowBack onClick={prevPosition} className="carouselControllerIcon" />
@@ -294,3 +297,5 @@ export const HomeSixthSection = () => {
             </section>
         }</>
 };
+
+

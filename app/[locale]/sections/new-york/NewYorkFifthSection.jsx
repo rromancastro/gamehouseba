@@ -6,14 +6,17 @@ import { Textura } from "../../components"
 import { useState } from "react"
 import { useInView } from "react-intersection-observer"
 import { useIsMobile } from "../../helpers/useIsMobile"
+import { useTranslations } from "next-intl"
 
 export const NewYorkFifthSection = () => {
+    const t = useTranslations('newYork')
+    const rooms = t.raw('rooms')
 
     const isMobile = useIsMobile(769)
     const [hovered, setHovered] = useState(false)
 
     return <section id="newYorkFifthSection">
-        <h2>cada sala <br /> un desafío</h2>
+        <h2>{t('roomsTitle').split('\n')[0]} <br /> {t('roomsTitle').split('\n')[1]}</h2>
         <div id="newYorkFifthSectionCardsContainer">
 
             <NewYorkSalaCard
@@ -21,11 +24,14 @@ export const NewYorkFifthSection = () => {
                 id="the-barber-shop"
                 image="/salas/the-barber-shop/1.png"
                 isMobile={isMobile}
-                linkText="Info sala"
+                linkText={rooms.barberShop.button}
                 href={'/salas/new-york/the-barber-shop'}
+                players={rooms.barberShop.players}
+                time={rooms.barberShop.time}
+                difficulty={rooms.barberShop.difficulty}
                 setHovered={setHovered}
                 texture="ondas-naranja-verde"
-                title={<>the <br /> barber shop</>}
+                title={<>{rooms.barberShop.title.split('\n')[0]} <br /> {rooms.barberShop.title.split('\n')[1]}</>}
             />
 
             <NewYorkSalaCard
@@ -33,17 +39,21 @@ export const NewYorkFifthSection = () => {
                 id="the-laundry"
                 image="/salas/the-laundry/1.png"
                 isMobile={isMobile}
-                linkText="Próximamente"
+                linkText={rooms.laundry.button}
+                players={rooms.laundry.players}
+                time={rooms.laundry.time}
+                difficulty={rooms.laundry.difficulty}
                 setHovered={setHovered}
                 texture="espiral-rosa-celeste"
-                title="the laundry"
+                title={rooms.laundry.title}
                 avaliable={false}
             />
         </div>
     </section>
 }
 
-const NewYorkSalaCard = ({ hovered, id, image, isMobile, linkText, href, setHovered, texture, title, avaliable = true }) => {
+const NewYorkSalaCard = ({ difficulty, hovered, id, image, isMobile, linkText, href, players, setHovered, texture, time, title, avaliable = true }) => {
+    const cards = useTranslations('common.cards')
 
     const { ref, inView } = useInView({
         threshold: 1,
@@ -60,11 +70,11 @@ const NewYorkSalaCard = ({ hovered, id, image, isMobile, linkText, href, setHove
         <img style={{ filter: isActive ? 'brightness(1)' : 'brightness(.5)' }} src={image} alt={id} />
         <h3>{title}</h3>
         <p>
-            <span>3 a 8 <FaUsers /></span>
-            <span>60 min <TbClock /></span>
-            <span>Dificultad <b>8/10</b></span>
+            <span>{players} <FaUsers /></span>
+            <span>{time} <TbClock /></span>
+            <span>{cards('difficultyLabel')} <b>{difficulty}</b></span>
         </p>
         <Textura speed={isActive ? 1 : 0} select={texture} />
-        {avaliable ? <LinkComponent href={href}>{linkText}</LinkComponent> : <p>Próximamente</p>}
+        {avaliable ? <LinkComponent href={href}>{linkText}</LinkComponent> : <p>{linkText}</p>}
     </article>
 }

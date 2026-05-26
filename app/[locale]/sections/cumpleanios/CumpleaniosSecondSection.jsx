@@ -1,23 +1,28 @@
+import { useTranslations } from "next-intl";
+
 export const CumpleaniosSecondSection = () => {
+    const t = useTranslations('cumpleanios.eventDynamics');
+    const steps = t.raw('steps');
+
     return (
         <section id="cumpleaniosSecondSection">
-            <h2>dinámica <br /> del evento</h2>
+            <h2>{t('title').split('\n')[0]} <br /> {t('title').split('\n')[1]}</h2>
             <div>
                 <article>
-                    <h3>1. <span>bienvenida</span></h3>
-                    <p>Los chicos llegan, reciben su equipamento y se forman los equipos de <br /> <b>6-8 jugadores.</b></p>
+                    <h3>{steps[0].number} <span>{steps[0].title}</span></h3>
+                    <p>{steps[0].textStart} <br /> <b>{steps[0].bold}</b></p>
                 </article>
                 <article>
-                    <h3>2. <span>¡a jugar!</span></h3>
-                    <p><b>60 minutos</b> de sala de escape. <br /> Deben resolver enigmas y escapar antes de que el tiempo se acabe.</p>
+                    <h3>{steps[1].number} <span>{steps[1].title}</span></h3>
+                    <p><b>{steps[1].bold}</b> {steps[1].text} <br /> {steps[1].textLine2}</p>
                 </article>
                 <article>
-                    <h3>3. <span>festejo</span></h3>
-                    <p><b>60 minutos</b> en el salón exclusivo con metegol, juegos de mesa y espacio al aire libre.</p>
+                    <h3>{steps[2].number} <span>{steps[2].title}</span></h3>
+                    <p><b>{steps[2].bold}</b> {steps[2].text}</p>
                 </article>
                 <article>
-                    <h3>4. <span>gran final</span></h3>
-                    <p>El cumpleañero sopla las velas y recibe su regalo sorpresa. ¡Momento único!</p>
+                    <h3>{steps[3].number} <span>{steps[3].title}</span></h3>
+                    <p>{steps[3].text}</p>
                 </article>
             </div>
         </section>

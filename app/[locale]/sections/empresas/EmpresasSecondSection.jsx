@@ -1,23 +1,26 @@
 import { Textura } from "../../components";
+import { useTranslations } from "next-intl";
 
 export const EmpresasSecondSection = () => {
+    const t = useTranslations('empresas.secondSection');
+    const cards = t.raw('cards');
 
     return (
         <section id="empresasSecondSection">
-            <h2>ya organizamos eventos para más de 1000 empresas</h2>
+            <h2>{t('title')}</h2>
             <div>
                 <article>
-                    <h3>espacio <br /> exclusivo</h3>
+                    <h3>{cards[0].split('\n')[0]} <br /> {cards[0].split('\n')[1]}</h3>
                 </article>
                 <article>
-                    <h3>atención <br /> personalizada</h3>
+                    <h3>{cards[1].split('\n')[0]} <br /> {cards[1].split('\n')[1]}</h3>
                 </article>
                 <article>
                     <Textura autoplay={false} select={'curvas-verde-aqua'} />
-                    <h3>producto <br /> premium</h3>
+                    <h3>{cards[2].split('\n')[0]} <br /> {cards[2].split('\n')[1]}</h3>
                 </article>
                 <article>
-                    <h3>respondemos <br /> en el día</h3>
+                    <h3>{cards[3].split('\n')[0]} <br /> {cards[3].split('\n')[1]}</h3>
                 </article>
             </div>
         </section>

@@ -4,8 +4,12 @@ import Link from "next/link"
 import { useEffect, useState } from "react";
 import { useIsMobile } from "../helpers/useIsMobile";
 import { IoIosArrowDown } from "react-icons/io";
+import { useTranslations } from "next-intl";
 
 export const PreguntasTurneraComponent = () => {
+    const t = useTranslations('booking.faq');
+    const intro = t.raw('intro');
+    const items = t.raw('items');
 
     const [dropdown, setDropdown] = useState(0);
 
@@ -34,47 +38,47 @@ export const PreguntasTurneraComponent = () => {
 
     return <section id="preguntasTurneraComponent">
         <div>
-            <h3>¿PREGUNTAS?</h3>
-            <p>Te dejamos algunas <b>preguntas frecuentes</b> y sus <b>respuestas.</b></p>
+            <h3>{t('title')}</h3>
+            <p>{intro.textStart} <b>{intro.boldOne}</b> {intro.textMiddle} <b>{intro.boldTwo}</b></p>
 
             <article>
-                <p>¿Los juegos son aptos para toda la familia? <IoIosArrowDown color="#C6EF4C" /></p>
+                <p>{items[0].question} <IoIosArrowDown color="#C6EF4C" /></p>
                 <p>
-                    Sí. Nuestros juegos están pensados para todas las edades. Algunos desafíos pueden ser más difíciles para los más chicos, y ciertas temáticas como Operación Medellín o El Guardián de la Noche pueden sentirse intensas.
+                    {items[0].answer}
                 </p>
             </article>
             <article>
-                <p>¿Puedo cambiar o cancelar mi reserva? <IoIosArrowDown color="#C6EF4C" /></p>
+                <p>{items[1].question} <IoIosArrowDown color="#C6EF4C" /></p>
                 <p>
-                    Sí. Podés cancelar tu reserva hasta 24 horas antes del juego sin ningún problema.
+                    {items[1].answerLine1}
                     <br /> <br />
-                    No solicitamos seña para reservar, pero te pedimos consideración: al ser una experiencia en vivo, ese turno queda bloqueado exclusivamente para vos. Si no cancelás con anticipación, perdemos la posibilidad de ofrecerlo a otros jugadores.
+                    {items[1].answerLine2}
                     <br /> <br />
-                    También podés reprogramar tu turno con anticipación.
+                    {items[1].answerLine3}
                     <br /> <br />
-                    <b>Importante:</b> si no confirmás tu turno al menos 4 horas antes, la reserva será cancelada automáticamente.
+                    <b>{items[1].important.bold}</b> {items[1].important.text}
                 </p>
             </article>
             <article>
-                <p>¿Qué pasa si me quedo trabado durante el juego? <IoIosArrowDown color="#C6EF4C" /></p>
+                <p>{items[2].question} <IoIosArrowDown color="#C6EF4C" /></p>
                 <p>
-                    ¡No pasa nada! Ofrecemos pistas ilimitadas. Podés pedir todas las que necesites, sin penalización y sin presión. Estamos para ayudarte.
+                    {items[2].answer}
                 </p>
             </article>
             <article>
-                <p>¿Pueden jugar chicos? <IoIosArrowDown color="#C6EF4C" /></p>
+                <p>{items[3].question} <IoIosArrowDown color="#C6EF4C" /></p>
                 <p>
-                    Sí. Nuestros juegos están recomendados para mayores de 11 años para ingresar sin un adulto dentro de la sala.
+                    {items[3].answer}
                 </p>
             </article>
             <article id="dudaWhatsapp">
-                <p>¿Tenés otra duda? </p>
+                <p>{items[4].question} </p>
                 <p>
-                    Escribinos por WhatsApp y te respondemos al instante.
+                    {items[4].answer}
                 </p>
             </article>
 
-            <Link href={'/'}>Contactanos</Link>
+            <Link href={'/'}>{t('button')}</Link>
         </div>
 
         <svg style={{ transform: `translate(${clockPos[0]}px, ${clockPos[1]}px)` }} id="homeEigthSectionClock" width="576" height="478" viewBox="0 0 576 478" fill="none" xmlns="http://www.w3.org/2000/svg">

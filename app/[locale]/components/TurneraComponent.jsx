@@ -4,14 +4,23 @@ import { CalendarComponent, PreguntasTurneraComponent, Textura } from ".";
 import Image from "next/image";
 import Link from "next/link";
 import { EmpresasSeventhSection, HomeSeventhSection } from "../sections";
-import salas from "../data/salas";
 import { FaUsers } from "react-icons/fa";
 import { TbClock } from "react-icons/tb";
 import { MdOutlineRemoveRedEye } from "react-icons/md";
 import { useIsMobile } from "../helpers/useIsMobile";
 import { LinkComponent } from "./LinkComponent";
+import { useTranslations } from "next-intl";
+import { useTranslatedSalas } from "../helpers/useTranslatedSalas";
 
 export const TurneraComponent = () => {
+    const t = useTranslations('booking');
+    const header = t.raw('header');
+    const roomCard = t.raw('roomCard');
+    const detail = t.raw('detail');
+    const confirmation = t.raw('confirmation');
+    const commonButtons = useTranslations('common.buttons');
+    const commonCards = useTranslations('common.cards');
+    const salas = useTranslatedSalas();
 
     const isMobile = useIsMobile(901);
     const isMobileStep3 = useIsMobile(961);
@@ -74,7 +83,7 @@ export const TurneraComponent = () => {
 
     const salasRandom = useMemo(() => {
         return salas
-            .filter(sala => sala.nombre != 'Operación Medellín')
+            .filter(sala => sala.key !== 'operacionMedellin')
             .sort(() => Math.random() - 0.5)
             .slice(0, 3);
     }, []);
@@ -83,8 +92,8 @@ export const TurneraComponent = () => {
     return (
         <main id="turneraComponent">
             <section id="turneraHeader">
-                <h1>LAS MEJORES <br /> salas no esperan</h1>
-                <p>Reserva ahora</p>
+                <h1>{header.title.split('\n')[0]} <br /> {header.title.split('\n')[1]}</h1>
+                <p>{header.subtitle}</p>
                 <Textura select={'gotas-rosas-aqua'} />
             </section>
             {step === 1 && <div id="turneraStep1">
@@ -108,7 +117,7 @@ export const TurneraComponent = () => {
                             <button onClick={diaAnterior} disabled={estaEnFechaActual} aria-disabled={estaEnFechaActual}><svg width="8" height="15" viewBox="0 0 8 15" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M8 13.3559L6.8102 14.5445L0.329634 8.06622C0.225171 7.96242 0.142267 7.83898 0.0856951 7.70301C0.0291229 7.56704 -1.29757e-06 7.42122 -1.27182e-06 7.27395C-1.24607e-06 7.12668 0.029123 6.98087 0.0856953 6.8449C0.142268 6.70893 0.225171 6.58549 0.329634 6.48168L6.8102 1.19073e-06L7.99888 1.18868L1.91641 7.27227L8 13.3559Z" fill="#0A001A" />
                             </svg>
-                                Día anterior</button>
+                                {header.previousDay}</button>
                             <h2>{formatearFechaSeleccionada(fechaSeleccionada)}<svg onClick={() => setShowCalendar(!showCalendar)} width="58" height="58" viewBox="0 0 58 58" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <rect width="58" height="58" rx="29" fill="null" />
                                 <path d="M35.6667 31.6667C36.0203 31.6667 36.3594 31.5262 36.6095 31.2761C36.8595 31.0261 37 30.687 37 30.3333C37 29.9797 36.8595 29.6406 36.6095 29.3905C36.3594 29.1405 36.0203 29 35.6667 29C35.313 29 34.9739 29.1405 34.7239 29.3905C34.4738 29.6406 34.3333 29.9797 34.3333 30.3333C34.3333 30.687 34.4738 31.0261 34.7239 31.2761C34.9739 31.5262 35.313 31.6667 35.6667 31.6667ZM35.6667 37C36.0203 37 36.3594 36.8595 36.6095 36.6095C36.8595 36.3594 37 36.0203 37 35.6667C37 35.313 36.8595 34.9739 36.6095 34.7239C36.3594 34.4738 36.0203 34.3333 35.6667 34.3333C35.313 34.3333 34.9739 34.4738 34.7239 34.7239C34.4738 34.9739 34.3333 35.313 34.3333 35.6667C34.3333 36.0203 34.4738 36.3594 34.7239 36.6095C34.9739 36.8595 35.313 37 35.6667 37ZM30.3333 30.3333C30.3333 30.687 30.1929 31.0261 29.9428 31.2761C29.6928 31.5262 29.3536 31.6667 29 31.6667C28.6464 31.6667 28.3072 31.5262 28.0572 31.2761C27.8071 31.0261 27.6667 30.687 27.6667 30.3333C27.6667 29.9797 27.8071 29.6406 28.0572 29.3905C28.3072 29.1405 28.6464 29 29 29C29.3536 29 29.6928 29.1405 29.9428 29.3905C30.1929 29.6406 30.3333 29.9797 30.3333 30.3333ZM30.3333 35.6667C30.3333 36.0203 30.1929 36.3594 29.9428 36.6095C29.6928 36.8595 29.3536 37 29 37C28.6464 37 28.3072 36.8595 28.0572 36.6095C27.8071 36.3594 27.6667 36.0203 27.6667 35.6667C27.6667 35.313 27.8071 34.9739 28.0572 34.7239C28.3072 34.4738 28.6464 34.3333 29 34.3333C29.3536 34.3333 29.6928 34.4738 29.9428 34.7239C30.1929 34.9739 30.3333 35.313 30.3333 35.6667ZM22.3333 31.6667C22.687 31.6667 23.0261 31.5262 23.2761 31.2761C23.5262 31.0261 23.6667 30.687 23.6667 30.3333C23.6667 29.9797 23.5262 29.6406 23.2761 29.3905C23.0261 29.1405 22.687 29 22.3333 29C21.9797 29 21.6406 29.1405 21.3905 29.3905C21.1405 29.6406 21 29.9797 21 30.3333C21 30.687 21.1405 31.0261 21.3905 31.2761C21.6406 31.5262 21.9797 31.6667 22.3333 31.6667ZM22.3333 37C22.687 37 23.0261 36.8595 23.2761 36.6095C23.5262 36.3594 23.6667 36.0203 23.6667 35.6667C23.6667 35.313 23.5262 34.9739 23.2761 34.7239C23.0261 34.4738 22.687 34.3333 22.3333 34.3333C21.9797 34.3333 21.6406 34.4738 21.3905 34.7239C21.1405 34.9739 21 35.313 21 35.6667C21 36.0203 21.1405 36.3594 21.3905 36.6095C21.6406 36.8595 21.9797 37 22.3333 37Z" fill="#0A001A" />
@@ -116,7 +125,7 @@ export const TurneraComponent = () => {
                             </svg>
                             </h2>
                             {showCalendar && <CalendarComponent fechaDeEntrega={fechaSeleccionada} setFechaDeEntrega={setFechaSeleccionada} setShowCalendar={setShowCalendar} />}
-                            <button onClick={diaSiguiente}>Día siguiente <svg width="8" height="15" viewBox="0 0 8 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <button onClick={diaSiguiente}>{header.nextDay} <svg width="8" height="15" viewBox="0 0 8 15" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M7.39743e-07 1.18871L1.1898 2.34835e-05L7.67036 6.47834C7.77483 6.58214 7.85773 6.70558 7.9143 6.84155C7.97088 6.97752 8 7.12334 8 7.27061C8 7.41788 7.97088 7.56369 7.9143 7.69966C7.85773 7.83563 7.77483 7.95907 7.67036 8.06287L1.18981 14.5446L0.00112285 13.3559L6.08359 7.27229L7.39743e-07 1.18871Z" fill="#0A001A" />
                             </svg>
                             </button>
@@ -134,13 +143,13 @@ export const TurneraComponent = () => {
                                     <path d="M1.28445e-06 1.30763L1.33853 -6.69787e-07L8.62916 7.1266C8.74668 7.24079 8.83995 7.37658 8.90359 7.52616C8.96724 7.67574 9 7.83614 9 7.99815C9 8.16016 8.96724 8.32056 8.90359 8.47014C8.83995 8.61971 8.74668 8.75551 8.62916 8.8697L1.33853 16L0.00126087 14.6924L6.84403 8L1.28445e-06 1.30763Z" fill="white" />
                                 </svg>
                                 </button>
-                                <p>Sede Recoleta <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <p>{roomCard.site} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M18.2082 3.073C14.0429 -1.02433 7.28955 -1.02433 3.12422 3.073C2.13526 4.03918 1.34943 5.19331 0.812907 6.46755C0.276384 7.74178 0 9.11042 0 10.493C0 11.8756 0.276384 13.2442 0.812907 14.5185C1.34943 15.7927 2.13526 16.9468 3.12422 17.913L10.6656 25.333L18.2082 17.913C19.1972 16.9468 19.983 15.7927 20.5195 14.5185C21.0561 13.2442 21.3324 11.8756 21.3324 10.493C21.3324 9.11042 21.0561 7.74178 20.5195 6.46755C19.983 5.19331 19.1972 4.03918 18.2082 3.073ZM10.6656 13.9997C9.77489 13.9997 8.93889 13.653 8.30822 13.0237C7.68389 12.398 7.33325 11.5502 7.33325 10.6663C7.33325 9.78245 7.68389 8.93467 8.30822 8.309C8.93755 7.67967 9.77489 7.333 10.6656 7.333C11.5562 7.333 12.3936 7.67967 13.0229 8.309C13.6472 8.93467 13.9979 9.78245 13.9979 10.6663C13.9979 11.5502 13.6472 12.398 13.0229 13.0237C12.3936 13.653 11.5562 13.9997 10.6656 13.9997Z" fill="white" />
                                 </svg>
                                 </p>
                             </div>
                             <h3>infiltrados en <br /> la casa blanca</h3>
-                            <p>Seleccione un horario para continuar</p>
+                            <p>{roomCard.selectTime}</p>
                             <div className="cardReservarHorariosContainer">
                                 <button>
                                     <p>
@@ -149,7 +158,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -158,7 +167,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -167,7 +176,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -176,7 +185,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -185,7 +194,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -194,7 +203,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -203,7 +212,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -212,12 +221,12 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                             </div>
                             <div className="cardReservarContainer">
-                                <Link href={'/'}>Más info</Link>
-                                <button onClick={() => setStep(2)}>Reservar</button>
+                                <Link href={'/'}>{roomCard.moreInfo}</Link>
+                                <button onClick={() => setStep(2)}>{roomCard.book}</button>
                             </div>
                             <Textura select={'espiral-rosa-verde'} />
                         </article>
@@ -232,13 +241,13 @@ export const TurneraComponent = () => {
                                     <path d="M1.28445e-06 1.30763L1.33853 -6.69787e-07L8.62916 7.1266C8.74668 7.24079 8.83995 7.37658 8.90359 7.52616C8.96724 7.67574 9 7.83614 9 7.99815C9 8.16016 8.96724 8.32056 8.90359 8.47014C8.83995 8.61971 8.74668 8.75551 8.62916 8.8697L1.33853 16L0.00126087 14.6924L6.84403 8L1.28445e-06 1.30763Z" fill="white" />
                                 </svg>
                                 </button>
-                                <p>Sede Recoleta <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <p>{roomCard.site} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M18.2082 3.073C14.0429 -1.02433 7.28955 -1.02433 3.12422 3.073C2.13526 4.03918 1.34943 5.19331 0.812907 6.46755C0.276384 7.74178 0 9.11042 0 10.493C0 11.8756 0.276384 13.2442 0.812907 14.5185C1.34943 15.7927 2.13526 16.9468 3.12422 17.913L10.6656 25.333L18.2082 17.913C19.1972 16.9468 19.983 15.7927 20.5195 14.5185C21.0561 13.2442 21.3324 11.8756 21.3324 10.493C21.3324 9.11042 21.0561 7.74178 20.5195 6.46755C19.983 5.19331 19.1972 4.03918 18.2082 3.073ZM10.6656 13.9997C9.77489 13.9997 8.93889 13.653 8.30822 13.0237C7.68389 12.398 7.33325 11.5502 7.33325 10.6663C7.33325 9.78245 7.68389 8.93467 8.30822 8.309C8.93755 7.67967 9.77489 7.333 10.6656 7.333C11.5562 7.333 12.3936 7.67967 13.0229 8.309C13.6472 8.93467 13.9979 9.78245 13.9979 10.6663C13.9979 11.5502 13.6472 12.398 13.0229 13.0237C12.3936 13.653 11.5562 13.9997 10.6656 13.9997Z" fill="white" />
                                 </svg>
                                 </p>
                             </div>
                             <h3>infiltrados en <br /> la casa blanca</h3>
-                            <p>Seleccione un horario para continuar</p>
+                            <p>{roomCard.selectTime}</p>
                             <div className="cardReservarHorariosContainer">
                                 <button>
                                     <p>
@@ -247,7 +256,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -256,7 +265,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -265,7 +274,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -274,7 +283,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -283,7 +292,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -292,7 +301,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -301,7 +310,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -310,12 +319,12 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                             </div>
                             <div className="cardReservarContainer">
-                                <Link href={'/'}>Más info</Link>
-                                <button onClick={() => setStep(2)}>Reservar</button>
+                                <Link href={'/'}>{roomCard.moreInfo}</Link>
+                                <button onClick={() => setStep(2)}>{roomCard.book}</button>
                             </div>
                             <Textura select={'espiral-rosa-verde'} />
                         </article>
@@ -330,13 +339,13 @@ export const TurneraComponent = () => {
                                     <path d="M1.28445e-06 1.30763L1.33853 -6.69787e-07L8.62916 7.1266C8.74668 7.24079 8.83995 7.37658 8.90359 7.52616C8.96724 7.67574 9 7.83614 9 7.99815C9 8.16016 8.96724 8.32056 8.90359 8.47014C8.83995 8.61971 8.74668 8.75551 8.62916 8.8697L1.33853 16L0.00126087 14.6924L6.84403 8L1.28445e-06 1.30763Z" fill="white" />
                                 </svg>
                                 </button>
-                                <p>Sede Recoleta <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <p>{roomCard.site} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M18.2082 3.073C14.0429 -1.02433 7.28955 -1.02433 3.12422 3.073C2.13526 4.03918 1.34943 5.19331 0.812907 6.46755C0.276384 7.74178 0 9.11042 0 10.493C0 11.8756 0.276384 13.2442 0.812907 14.5185C1.34943 15.7927 2.13526 16.9468 3.12422 17.913L10.6656 25.333L18.2082 17.913C19.1972 16.9468 19.983 15.7927 20.5195 14.5185C21.0561 13.2442 21.3324 11.8756 21.3324 10.493C21.3324 9.11042 21.0561 7.74178 20.5195 6.46755C19.983 5.19331 19.1972 4.03918 18.2082 3.073ZM10.6656 13.9997C9.77489 13.9997 8.93889 13.653 8.30822 13.0237C7.68389 12.398 7.33325 11.5502 7.33325 10.6663C7.33325 9.78245 7.68389 8.93467 8.30822 8.309C8.93755 7.67967 9.77489 7.333 10.6656 7.333C11.5562 7.333 12.3936 7.67967 13.0229 8.309C13.6472 8.93467 13.9979 9.78245 13.9979 10.6663C13.9979 11.5502 13.6472 12.398 13.0229 13.0237C12.3936 13.653 11.5562 13.9997 10.6656 13.9997Z" fill="white" />
                                 </svg>
                                 </p>
                             </div>
                             <h3>infiltrados en <br /> la casa blanca</h3>
-                            <p>Seleccione un horario para continuar</p>
+                            <p>{roomCard.selectTime}</p>
                             <div className="cardReservarHorariosContainer">
                                 <button>
                                     <p>
@@ -345,7 +354,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -354,7 +363,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -363,7 +372,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -372,7 +381,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -381,7 +390,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -390,7 +399,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -399,7 +408,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -408,12 +417,12 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                             </div>
                             <div className="cardReservarContainer">
-                                <Link href={'/'}>Más info</Link>
-                                <button onClick={() => setStep(2)}>Reservar</button>
+                                <Link href={'/'}>{roomCard.moreInfo}</Link>
+                                <button onClick={() => setStep(2)}>{roomCard.book}</button>
                             </div>
                             <Textura select={'espiral-rosa-verde'} />
                         </article>
@@ -428,13 +437,13 @@ export const TurneraComponent = () => {
                                     <path d="M1.28445e-06 1.30763L1.33853 -6.69787e-07L8.62916 7.1266C8.74668 7.24079 8.83995 7.37658 8.90359 7.52616C8.96724 7.67574 9 7.83614 9 7.99815C9 8.16016 8.96724 8.32056 8.90359 8.47014C8.83995 8.61971 8.74668 8.75551 8.62916 8.8697L1.33853 16L0.00126087 14.6924L6.84403 8L1.28445e-06 1.30763Z" fill="white" />
                                 </svg>
                                 </button>
-                                <p>Sede Recoleta <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <p>{roomCard.site} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M18.2082 3.073C14.0429 -1.02433 7.28955 -1.02433 3.12422 3.073C2.13526 4.03918 1.34943 5.19331 0.812907 6.46755C0.276384 7.74178 0 9.11042 0 10.493C0 11.8756 0.276384 13.2442 0.812907 14.5185C1.34943 15.7927 2.13526 16.9468 3.12422 17.913L10.6656 25.333L18.2082 17.913C19.1972 16.9468 19.983 15.7927 20.5195 14.5185C21.0561 13.2442 21.3324 11.8756 21.3324 10.493C21.3324 9.11042 21.0561 7.74178 20.5195 6.46755C19.983 5.19331 19.1972 4.03918 18.2082 3.073ZM10.6656 13.9997C9.77489 13.9997 8.93889 13.653 8.30822 13.0237C7.68389 12.398 7.33325 11.5502 7.33325 10.6663C7.33325 9.78245 7.68389 8.93467 8.30822 8.309C8.93755 7.67967 9.77489 7.333 10.6656 7.333C11.5562 7.333 12.3936 7.67967 13.0229 8.309C13.6472 8.93467 13.9979 9.78245 13.9979 10.6663C13.9979 11.5502 13.6472 12.398 13.0229 13.0237C12.3936 13.653 11.5562 13.9997 10.6656 13.9997Z" fill="white" />
                                 </svg>
                                 </p>
                             </div>
                             <h3>infiltrados en <br /> la casa blanca</h3>
-                            <p>Seleccione un horario para continuar</p>
+                            <p>{roomCard.selectTime}</p>
                             <div className="cardReservarHorariosContainer">
                                 <button>
                                     <p>
@@ -443,7 +452,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -452,7 +461,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -461,7 +470,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -470,7 +479,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -479,7 +488,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -488,7 +497,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -497,7 +506,7 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                                 <button>
                                     <p>
@@ -506,12 +515,12 @@ export const TurneraComponent = () => {
                                         </svg>
                                         16:45
                                     </p>
-                                    <p>Disponible</p>
+                                    <p>{roomCard.available}</p>
                                 </button>
                             </div>
                             <div className="cardReservarContainer">
-                                <Link href={'/'}>Más info</Link>
-                                <button onClick={() => setStep(2)}>Reservar</button>
+                                <Link href={'/'}>{roomCard.moreInfo}</Link>
+                                <button onClick={() => setStep(2)}>{roomCard.book}</button>
                             </div>
                             <Textura select={'espiral-rosa-verde'} />
                         </article>
@@ -527,7 +536,7 @@ export const TurneraComponent = () => {
                     <article className="turneraStep2Card">
                         <div>
                             <h3>parana airlines</h3>
-                            <p>Sede Recoleta <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <p>{roomCard.site} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M18.2082 3.073C14.0429 -1.02433 7.28955 -1.02433 3.12422 3.073C2.13526 4.03918 1.34943 5.19331 0.812907 6.46755C0.276384 7.74178 0 9.11042 0 10.493C0 11.8756 0.276384 13.2442 0.812907 14.5185C1.34943 15.7927 2.13526 16.9468 3.12422 17.913L10.6656 25.333L18.2082 17.913C19.1972 16.9468 19.983 15.7927 20.5195 14.5185C21.0561 13.2442 21.3324 11.8756 21.3324 10.493C21.3324 9.11042 21.0561 7.74178 20.5195 6.46755C19.983 5.19331 19.1972 4.03918 18.2082 3.073ZM10.6656 13.9997C9.77489 13.9997 8.93889 13.653 8.30822 13.0237C7.68389 12.398 7.33325 11.5502 7.33325 10.6663C7.33325 9.78245 7.68389 8.93467 8.30822 8.309C8.93755 7.67967 9.77489 7.333 10.6656 7.333C11.5562 7.333 12.3936 7.67967 13.0229 8.309C13.6472 8.93467 13.9979 9.78245 13.9979 10.6663C13.9979 11.5502 13.6472 12.398 13.0229 13.0237C12.3936 13.653 11.5562 13.9997 10.6656 13.9997Z" fill="#0A001A" />
                             </svg>
                             </p>
@@ -548,7 +557,7 @@ export const TurneraComponent = () => {
                                             </svg>
                                             16:45
                                         </p>
-                                        <p>Disponible</p>
+                                        <p>{roomCard.available}</p>
                                     </button>
                                     <button>
                                         <p>
@@ -557,7 +566,7 @@ export const TurneraComponent = () => {
                                             </svg>
                                             16:45
                                         </p>
-                                        <p>Disponible</p>
+                                        <p>{roomCard.available}</p>
                                     </button>
                                     <button>
                                         <p>
@@ -566,7 +575,7 @@ export const TurneraComponent = () => {
                                             </svg>
                                             16:45
                                         </p>
-                                        <p>Disponible</p>
+                                        <p>{roomCard.available}</p>
                                     </button>
                                     <button>
                                         <p>
@@ -575,12 +584,12 @@ export const TurneraComponent = () => {
                                             </svg>
                                             16:45
                                         </p>
-                                        <p>Disponible</p>
+                                        <p>{roomCard.available}</p>
                                     </button>
                                 </div>}
                             </div>
                             <div>
-                                <p>Jugadores</p>
+                                <p>{detail.players}</p>
                                 <button onClick={reducirCantidadJugadores}><svg width="10" height="2" viewBox="0 0 10 2" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M0 1H10" stroke="#0A001A" strokewidthidth="2" />
                                 </svg>
@@ -603,19 +612,19 @@ export const TurneraComponent = () => {
                                     <p onClick={()=>{setCantidadJugadores(6); setShowCantidadJugadores(false);}}>6</p>
                                 </div>}
                             </div>
-                            <p>Precio <span>Precio unitario: <b>32.000 ARS</b></span></p>
+                            <p>{detail.price.label} <span>{detail.price.unitLabel} <b>{detail.price.unit}</b></span></p>
                             <p>Total 96.000 ARS</p>
-                            <p>¿Tienes un código promocional o cupón?</p>
-                            <p>Pueden utilizar el código de descuento: <b>SOLO_EFECTIVO</b> , para obtener un descuento pagando únicamente en efectivo!</p>
+                            <p>{detail.promoQuestion}</p>
+                            <p>{detail.promoNotice.before} <b>{detail.promoNotice.bold}</b>{detail.promoNotice.after}</p>
                             <div>
-                                <button onClick={()=>setShowIngresarCodigo(!showIngresarCodigo)}>Introducir código <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <button onClick={()=>setShowIngresarCodigo(!showIngresarCodigo)}>{detail.enterCode} <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M17.1585 6.84369C16.7686 6.4536 16.5403 5.93069 16.5192 5.37951C16.4982 4.82834 16.686 4.28955 17.0451 3.87088C17.0748 3.83606 17.0902 3.7913 17.0883 3.74557C17.0864 3.69985 17.0673 3.65653 17.0348 3.62431L14.9662 1.55338C14.932 1.5192 14.8856 1.5 14.8373 1.5C14.7889 1.5 14.7426 1.5192 14.7084 1.55338L11.4112 4.85056C11.2895 4.97217 11.1979 5.12047 11.1435 5.28369C11.0894 5.44727 10.9978 5.59599 10.8762 5.71804C10.7546 5.84009 10.6062 5.93211 10.4428 5.98681C10.2794 6.04123 10.131 6.13286 10.0092 6.25447L1.55338 14.7084C1.5192 14.7426 1.5 14.7889 1.5 14.8373C1.5 14.8856 1.5192 14.932 1.55338 14.9662L3.62197 17.0348C3.65419 17.0673 3.6975 17.0864 3.74323 17.0883C3.78895 17.0902 3.83371 17.0748 3.86853 17.0451C4.28711 16.6856 4.82603 16.4975 5.37739 16.5184C5.92875 16.5393 6.45187 16.7677 6.84203 17.1579C7.23218 17.548 7.46057 18.0711 7.48148 18.6225C7.50239 19.1739 7.31427 19.7128 6.95478 20.1313C6.92508 20.1662 6.90964 20.2109 6.91155 20.2567C6.91347 20.3024 6.93259 20.3457 6.9651 20.3779L9.03369 22.4465C9.06788 22.4807 9.11425 22.4999 9.1626 22.4999C9.21094 22.4999 9.25731 22.4807 9.2915 22.4465L17.7478 13.9907C17.8694 13.8689 17.961 13.7204 18.0154 13.5571C18.0696 13.3935 18.1611 13.2448 18.2827 13.1228C18.4044 13.0007 18.5528 12.9087 18.7162 12.854C18.8794 12.7997 19.0277 12.708 19.1493 12.5863L22.4465 9.28916C22.4807 9.25496 22.4999 9.2086 22.4999 9.16025C22.4999 9.11191 22.4807 9.06554 22.4465 9.03135L20.3779 6.96275C20.3457 6.93025 20.3024 6.91112 20.2567 6.90921C20.2109 6.9073 20.1662 6.92274 20.1313 6.95244C19.7133 7.31215 19.1748 7.50078 18.6236 7.48061C18.0725 7.46045 17.5492 7.23298 17.1585 6.84369Z" stroke="white" strokemiterlimiterlimit="10" />
                                     <path d="M11.7422 6.58348L10.9683 5.80957M13.8056 8.64691L13.2895 8.13129M15.869 10.7108L15.3534 10.1947M18.1908 13.0321L17.4169 12.2582" stroke="white" strokemiterlimiterlimit="10" strokelinecapnecap="round" />
                                 </svg>
                                 </button>
                                 {showIngresarCodigo && (
                                     <div>
-                                        <input placeholder="Introduce el código promocional/cupón" type="text" name="codigo" id="codigo" />
+                                        <input placeholder={detail.codePlaceholder} type="text" name="codigo" id="codigo" />
                                         <button>Verificar</button>
                                     </div>
                                 )}
@@ -655,11 +664,11 @@ export const TurneraComponent = () => {
                                 <input type="text" name="nombreApellido" id="nombreApellido" placeholder={isMobile ? "Nombre" : "Nombre y apellido"} onChange={(e) => setNombreApellido(e.target.value)} />
                                 {isMobile && <input type="text" name="apellido" id="apellido" placeholder="Apellido" onChange={(e) => setApellido(e.target.value)} />}
                                 <input type="email" name="email" id="email" placeholder="Email" onChange={(e) => setEmail(e.target.value)} />
-                                <input type="tel" name="telefono" id="telefono" placeholder="Teléfono" onChange={(e) => setTelefono(e.target.value)} />
+                                <input type="tel" name="telefono" id="telefono" placeholder={detail.placeholders.phone} onChange={(e) => setTelefono(e.target.value)} />
                             </form>
-                            <p>Términos y Condiciones</p>
-                            <p>Recordar que el valor de la reserva no incluye IVA, Al abonar con crédito.</p>
-                            <p>La reserva será dada de baja si el turno no es confirmado 4 horas antes del horario pactado via Whatsapp.</p>
+                            <p>{detail.termsTitle}</p>
+                            <p>{detail.terms[0]}</p>
+                            <p>{detail.terms[1]}</p>
                             <p>Los esperamos!</p>
                             <p>
                                 <button><svg width="16" height="12" viewBox="0 0 16 12" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -668,10 +677,10 @@ export const TurneraComponent = () => {
                                 </button>
                                 Acepto
                             </p>
-                            {!isMobile && <button onClick={() => setStep(3)}>Reservar</button>}
+                            {!isMobile && <button onClick={() => setStep(3)}>{roomCard.book}</button>}
                             {isMobile && <div>
                                 <button onClick={() => setStep(4)}>Cancelar</button>
-                                <button onClick={() => setStep(3)}>Reservar</button>
+                                <button onClick={() => setStep(3)}>{roomCard.book}</button>
                             </div>}
                         </div>
                     </article>
@@ -686,7 +695,7 @@ export const TurneraComponent = () => {
                         <h3>reserva confirmada</h3>
                         <div>
                             <h3>parana airlines</h3>
-                            <p>Sede Recoleta <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <p>{roomCard.site} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M18.2082 3.073C14.0429 -1.02433 7.28955 -1.02433 3.12422 3.073C2.13526 4.03918 1.34943 5.19331 0.812907 6.46755C0.276384 7.74178 0 9.11042 0 10.493C0 11.8756 0.276384 13.2442 0.812907 14.5185C1.34943 15.7927 2.13526 16.9468 3.12422 17.913L10.6656 25.333L18.2082 17.913C19.1972 16.9468 19.983 15.7927 20.5195 14.5185C21.0561 13.2442 21.3324 11.8756 21.3324 10.493C21.3324 9.11042 21.0561 7.74178 20.5195 6.46755C19.983 5.19331 19.1972 4.03918 18.2082 3.073ZM10.6656 13.9997C9.77489 13.9997 8.93889 13.653 8.30822 13.0237C7.68389 12.398 7.33325 11.5502 7.33325 10.6663C7.33325 9.78245 7.68389 8.93467 8.30822 8.309C8.93755 7.67967 9.77489 7.333 10.6656 7.333C11.5562 7.333 12.3936 7.67967 13.0229 8.309C13.6472 8.93467 13.9979 9.78245 13.9979 10.6663C13.9979 11.5502 13.6472 12.398 13.0229 13.0237C12.3936 13.653 11.5562 13.9997 10.6656 13.9997Z" fill="#0A001A" />
                             </svg>
                             </p>
@@ -708,9 +717,9 @@ export const TurneraComponent = () => {
                                 Lunes 21, Abril 2026
                             </p>
                         </div>}
-                        <p>Número de reserva: <b>15067890344</b></p>
-                        <p>Precio: <b>96.000 ARS</b></p>
-                        <p>Se ha enviado un correo electrónico a la dirección xxxxxxxxxxxxxxx@gmail.com con todos los datos de la reserva.</p>
+                        <p>{confirmation.reservationNumber.before} <b>{confirmation.reservationNumber.bold}</b></p>
+                        <p>{confirmation.price.before} <b>{confirmation.price.bold}</b></p>
+                        <p>{confirmation.emailSent}</p>
                         <p>Si en breve no lo encuentra en su bandeja de entrada, compruebe la carpeta de spam o de correo basura.</p>
                         <button>Imprimir</button>
                     </article>
@@ -730,7 +739,7 @@ export const TurneraComponent = () => {
                                             <p>
                                                 <span>{sala.cantidad} <FaUsers /></span>
                                                 <span>{sala.tiempo} <TbClock /></span>
-                                                <span>Dificultad <b>{sala.dificultad}</b></span>
+                                                <span>{commonCards('difficultyLabel')} <b>{sala.dificultad}</b></span>
                                             </p>
                                             <LinkComponent href={sala.link}>Info sala</LinkComponent>
                                         </div>
@@ -739,10 +748,12 @@ export const TurneraComponent = () => {
                             }
                         </div>
 
-                        <LinkComponent className="button-g" href={'/salas/recoleta'}>Ver todas<MdOutlineRemoveRedEye size={24} /></LinkComponent>
+                        <LinkComponent className="button-g" href={'/salas/recoleta'}>{commonButtons('viewAll')}<MdOutlineRemoveRedEye size={24} /></LinkComponent>
                     </section>
                 </div>
             }
         </main>
     );
 };
+
+

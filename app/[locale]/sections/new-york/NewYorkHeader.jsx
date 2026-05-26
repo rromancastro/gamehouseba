@@ -3,8 +3,10 @@ import { Star, Textura } from "../../components"
 import Image from "next/image";
 import Link from "next/link"
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 export const NewYorkHeader = () => {
+    const t = useTranslations('newYork.header');
 
     const [animStep, setAnimStep] = useState(1);
     useEffect(() => {
@@ -16,10 +18,10 @@ export const NewYorkHeader = () => {
     }, []);
 
     return <section id="newYorkHeader">
-        <h1>Nueva YORK</h1>
-        <h2>llegó a <br /> palermo.</h2>
-        <p>No es un juego, es una ciudad</p>
-        <Link href={'/'} className="button-g">Ver turnos disponibles</Link>
+        <h1>{t('title')}</h1>
+        <h2>{t('subtitle').split('\n')[0]} <br /> {t('subtitle').split('\n')[1]}</h2>
+        <p>{t('description')}</p>
+        <Link href={'/'} className="button-g">{t('button')}</Link>
 
         <Star width={'4%'} top={'30%'} right={'60%'} opacity={animStep === 1 ? '1' : 0} />
         <Star width={'5%'} top={'80%'} right={'40%'} opacity={animStep === 2 ? '1' : 0} />
@@ -27,6 +29,6 @@ export const NewYorkHeader = () => {
         <div>
             <Textura select={'ondas-naranja-verde'} />
         </div>
-        <Image src="/newyork/header.png" alt="header" width={1000} height={500} />
+        <Image src="/newyork/header.png" alt={t('imageAlt')} width={1000} height={500} />
     </section>
 }

@@ -222,6 +222,8 @@ nav #navDivMobile {
 }
 #footer article h3 {
   font-size: 48px;
+  text-align: center;
+  text-wrap: nowrap;
 }
 #footer article:nth-child(1) {
   background: linear-gradient(180deg, #F8773D 54.95%, #D1612F 110.66%);
@@ -429,6 +431,7 @@ nav #navDivMobile {
 #footerMini article h3 {
   font-size: 48px;
   text-wrap: nowrap;
+  text-align: center;
 }
 #footerMini article:nth-child(1) {
   background: linear-gradient(180deg, #F8773D 54.95%, #D1612F 110.66%);
@@ -825,7 +828,7 @@ nav #navDivMobile {
 }
 #salaComponentThirdSection article #imagenPrincipal {
   width: 100%;
-  height: 100%;
+  height: 550px;
   object-fit: cover;
   object-position: center;
 }
@@ -840,7 +843,6 @@ nav #navDivMobile {
 #salaComponentThirdSection article div img {
   height: 130px;
   width: 100%;
-  height: auto;
   object-fit: cover;
   object-position: center;
   cursor: pointer;
@@ -855,6 +857,12 @@ nav #navDivMobile {
   width: 100%;
   height: 100%;
   border-radius: 24px;
+}
+#salaComponentVideoContainer img {
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  object-fit: cover;
 }
 
 #salaComponentGalery {
@@ -1043,8 +1051,14 @@ nav #navDivMobile {
   #salaComponentThirdSection article {
     gap: 16px;
   }
+  #salaComponentThirdSection article #imagenPrincipal {
+    height: 310px;
+  }
   #salaComponentThirdSection article div {
     gap: 16px;
+  }
+  #salaComponentThirdSection article div img {
+    height: 110px;
   }
   #salaComponentGalery {
     gap: 32px;
@@ -1097,6 +1111,12 @@ nav #navDivMobile {
     right: auto;
     left: auto;
     margin: 0 16px;
+  }
+  #salaComponentThirdSection article #imagenPrincipal {
+    height: 208px;
+  }
+  #salaComponentThirdSection article div img {
+    height: 68px;
   }
   #salaComponentVideoContainer {
     height: 58.8235294118vw;
@@ -4781,7 +4801,7 @@ nav #navDivMobile {
   color: #0A001A;
   font-size: 64px;
   text-align: center;
-  width: 800px;
+  width: 700px;
 }
 #cumpleaniosHeader div p {
   color: #0A001A;
@@ -5870,6 +5890,9 @@ nav #navDivMobile {
   background-color: #9B3FAA;
   border-radius: 24px;
   height: 211px;
+}
+#recoletaSecondSetion article:nth-child(3) p {
+  max-width: 90%;
 }
 
 @media (max-width: 1252px) {

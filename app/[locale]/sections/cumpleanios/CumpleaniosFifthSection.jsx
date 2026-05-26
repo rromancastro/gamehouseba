@@ -5,8 +5,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { RiDownloadLine } from "react-icons/ri";
 import { useIsMobile } from "../../helpers/useIsMobile";
+import { useTranslations } from "next-intl";
 
 export const CumpleaniosFifthSection = () => {
+    const t = useTranslations('cumpleanios.packs');
+    const buttons = useTranslations('common.buttons');
+    const howToBook = t.raw('howToBook');
+    const packs = t.raw('items');
 
     const isMobile = useIsMobile(769);
 
@@ -20,17 +25,17 @@ export const CumpleaniosFifthSection = () => {
     }, []);
     return (
         <section id="cumpleaniosFifthSection">
-            <h2>Elegí tu tipo <br />de cumple</h2>
+            <h2>{t('title').split('\n')[0]} <br />{t('title').split('\n')[1]}</h2>
             <article>
                 <div>
-                    <h3>como reservar</h3>
-                    <p>Reservar es muy fácil y rápido, escribinos por whatsApp</p>
-                    <p><span>1.</span>Definí la <b>cantidad</b> de chicos</p>
-                    <p><span>2.</span>Elegí <b>la fecha y hora</b> del evento</p>
-                    <p><span>3.</span>Seleccioná <b>Cumple Full</b> o <b>Smart</b></p>
-                    <p><span>4.</span>Abonás el <b>50%</b> para confimar</p>
-                    <p><b>Descargá el pdf para ver más</b></p>
-                    <a href="">Descargar PDF <RiDownloadLine /></a>
+                    <h3>{howToBook.title}</h3>
+                    <p>{howToBook.subtitle}</p>
+                    <p><span>{howToBook.steps[0].number}</span>{howToBook.steps[0].before} <b>{howToBook.steps[0].bold}</b> {howToBook.steps[0].after}</p>
+                    <p><span>{howToBook.steps[1].number}</span>{howToBook.steps[1].before} <b>{howToBook.steps[1].bold}</b> {howToBook.steps[1].after}</p>
+                    <p><span>{howToBook.steps[2].number}</span>{howToBook.steps[2].before} <b>{howToBook.steps[2].boldOne}</b> {howToBook.steps[2].middle} <b>{howToBook.steps[2].boldTwo}</b></p>
+                    <p><span>{howToBook.steps[3].number}</span>{howToBook.steps[3].before} <b>{howToBook.steps[3].bold}</b> {howToBook.steps[3].after}</p>
+                    <p><b>{howToBook.downloadBold}</b></p>
+                    <a href="">{howToBook.download} <RiDownloadLine /></a>
                 </div>
                 <svg width="549" height="424" viewBox="0 0 549 424" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <mask id="mask0_1_36" maskUnits="userSpaceOnUse" x="150" y="12" width="246" height="313">
@@ -84,8 +89,8 @@ export const CumpleaniosFifthSection = () => {
             </article>
             <section>
                 <div>
-                    <h3>CUMPLE <br /> Full</h3>
-                    <p><b>EL MÁS ELEGIDO</b></p>
+                    <h3>{packs[0].title.split('\n')[0]} <br /> {packs[0].title.split('\n')[1]}</h3>
+                    <p><b>{packs[0].highlight}</b></p>
                     <p>
                         <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M5 10C7.76142 10 10 7.76144 10 5.00001C10 2.23858 7.76142 0 5 0C2.23858 0 0 2.23858 0 5.00001C0 7.76144 2.23858 10 5 10Z" fill="url(#paint0_radial_591_14476)" />
@@ -96,7 +101,7 @@ export const CumpleaniosFifthSection = () => {
                                 </radialGradient>
                             </defs>
                         </svg>
-                        Juego + salón exclusivo
+                        {packs[0].bullets[0]}
                     </p>
                     <p>
                         <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -108,7 +113,7 @@ export const CumpleaniosFifthSection = () => {
                                 </radialGradient>
                             </defs>
                         </svg>
-                        Comida incluida
+                        {packs[0].bullets[1]}
                     </p>
                     <p>
                         <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -120,17 +125,17 @@ export const CumpleaniosFifthSection = () => {
                                 </radialGradient>
                             </defs>
                         </svg>
-                        Para cumpleaños completos, sin preocuparte por nada
+                        {packs[0].bullets[2]}
                     </p>
-                    <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Consultar</Link>
-                    <Link target="_blank" href={'/'}>Descargar PDF<svg width="15" height="16" viewBox="0 0 15 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>{buttons('consult')}</Link>
+                    <Link target="_blank" href={'/'}>{buttons('downloadPdf')}<svg width="15" height="16" viewBox="0 0 15 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M0 14.3158H15V16H0V14.3158ZM8.33333 9.408L13.3925 4.29474L14.5708 5.48547L7.5 12.6316L0.429167 5.48632L1.6075 4.29474L6.66667 9.40884V0H8.33333V9.408Z" fill="white" />
                     </svg>
                     </Link>
                 </div>
                 <div>
-                    <h3>CUMPLE <br /> smart</h3>
-                    <p><b>Mismo cumple, a tu manera</b></p>
+                    <h3>{packs[1].title.split('\n')[0]} <br /> {packs[1].title.split('\n')[1]}</h3>
+                    <p><b>{packs[1].highlight}</b></p>
                     <p>
                         <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M5 10C7.76142 10 10 7.76144 10 5.00001C10 2.23858 7.76142 0 5 0C2.23858 0 0 2.23858 0 5.00001C0 7.76144 2.23858 10 5 10Z" fill="url(#paint0_radial_591_14476)" />
@@ -141,7 +146,7 @@ export const CumpleaniosFifthSection = () => {
                                 </radialGradient>
                             </defs>
                         </svg>
-                        Juego + salón exclusivo
+                        {packs[1].bullets[0]}
                     </p>
                     <p>
                         <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -153,7 +158,7 @@ export const CumpleaniosFifthSection = () => {
                                 </radialGradient>
                             </defs>
                         </svg>
-                        Vos traes tu comida
+                        {packs[1].bullets[1]}
                     </p>
                     <p>
                         <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -165,17 +170,17 @@ export const CumpleaniosFifthSection = () => {
                                 </radialGradient>
                             </defs>
                         </svg>
-                        Todo el cumple, pero con tu organización
+                        {packs[1].bullets[2]}
                     </p>
-                    <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Consultar</Link>
-                    <Link target="_blank" href={'/'}>Descargar PDF<svg width="15" height="16" viewBox="0 0 15 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>{buttons('consult')}</Link>
+                    <Link target="_blank" href={'/'}>{buttons('downloadPdf')}<svg width="15" height="16" viewBox="0 0 15 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M0 14.3158H15V16H0V14.3158ZM8.33333 9.408L13.3925 4.29474L14.5708 5.48547L7.5 12.6316L0.429167 5.48632L1.6075 4.29474L6.66667 9.40884V0H8.33333V9.408Z" fill="white" />
                     </svg>
                     </Link>
                 </div>
                 <div>
-                    <h3>CUMPLE <br /> play</h3>
-                    <p><b>Rápido, directo y divertido</b></p>
+                    <h3>{packs[2].title.split('\n')[0]} <br /> {packs[2].title.split('\n')[1]}</h3>
+                    <p><b>{packs[2].highlight}</b></p>
                     <p>
                         <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M5 10C7.76142 10 10 7.76144 10 5.00001C10 2.23858 7.76142 0 5 0C2.23858 0 0 2.23858 0 5.00001C0 7.76144 2.23858 10 5 10Z" fill="url(#paint0_radial_591_14476)" />
@@ -186,7 +191,7 @@ export const CumpleaniosFifthSection = () => {
                                 </radialGradient>
                             </defs>
                         </svg>
-                        Solo juego en salas, sin salón
+                        {packs[2].bullets[0]}
                     </p>
                     <p>
                         <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -198,7 +203,7 @@ export const CumpleaniosFifthSection = () => {
                                 </radialGradient>
                             </defs>
                         </svg>
-                        Ideal para grupos chicos
+                        {packs[2].bullets[1]}
                     </p>
                     <p>
                         <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -210,10 +215,10 @@ export const CumpleaniosFifthSection = () => {
                                 </radialGradient>
                             </defs>
                         </svg>
-                        Venís, jugás y listo
+                        {packs[2].bullets[2]}
                     </p>
-                    <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>Consultar</Link>
-                    <Link target="_blank" href={'/'}>Descargar PDF<svg width="15" height="16" viewBox="0 0 15 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'}>{buttons('consult')}</Link>
+                    <Link target="_blank" href={'/'}>{buttons('downloadPdf')}<svg width="15" height="16" viewBox="0 0 15 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M0 14.3158H15V16H0V14.3158ZM8.33333 9.408L13.3925 4.29474L14.5708 5.48547L7.5 12.6316L0.429167 5.48632L1.6075 4.29474L6.66667 9.40884V0H8.33333V9.408Z" fill="white" />
                     </svg>
                     </Link>

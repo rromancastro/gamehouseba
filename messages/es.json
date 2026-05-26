@@ -184,9 +184,9 @@
       "imageAlt": "secondSection card"
     },
     "thirdSection": {
-      "text1": "una ciudad",
-      "text2": "nueva york en Buenos aires",
-      "text3": "próximamente",
+      "text1": "una nueva ciudad",
+      "text2": "NUEVA YORK EN BUENOS AIRES",
+      "text3": "PRÓXIMAMENTE",
       "text4": "que todavía no conoces"
     },
     "fourthSection": {
@@ -272,7 +272,7 @@
           "answerLine2": "Los menores deben venir acompañados por un adulto."
         },
         {
-          "question": "¿Qué pasa si llegamos tarde?",
+          "question": "¿Qu? pasa si llegamos tarde?",
           "answerLine1": "Te recomendamos llegar 10 minutos antes.",
           "answerLine2": "Si llegás tarde, el tiempo de juego puede reducirse para no afectar a otros turnos."
         },
@@ -443,7 +443,7 @@
       "Regalo al cumpleañero"
     ],
     "experience": {
-      "title": "¿Qué es esta\nexperiencia?",
+      "title": "¿Que es esta\nexperiencia?",
       "description": {
         "before": "Durante",
         "bold": "60 minutos",
@@ -510,7 +510,7 @@
           "highlight": "EL MÁS ELEGIDO",
           "bullets": [
             "Juego + salón exclusivo",
-            "Comida y bebida incluidas",
+            "Comida incluida",
             "Para cumpleaños completos, sin preocuparte por nada"
           ]
         },
@@ -722,6 +722,7 @@
     "header": {
       "title": "LAS MEJORES\nsalas no esperan",
       "subtitle": "Reserva ahora",
+      "previousDay": "Día anterior",
       "nextDay": "Día siguiente"
     },
     "roomCard": {
@@ -810,7 +811,7 @@
           }
         },
         {
-          "question": "¿Qué pasa si me quedo trabado durante el juego?",
+          "question": "¿Qu? pasa si me quedo trabado durante el juego?",
           "answer": "¡No pasa nada! Ofrecemos pistas ilimitadas. Podés pedir todas las que necesites, sin penalización y sin presión. Estamos para ayudarte."
         },
         {
@@ -845,36 +846,42 @@
     },
     "list": [
       {
+        "key": "operacionMedellin",
         "name": "Operación Medellín",
         "players": "2 a 6",
         "time": "60 min",
         "difficulty": "7,5/10"
       },
       {
+        "key": "elOtroLado",
         "name": "El Otro Lado",
         "players": "2 a 8",
         "time": "60 min",
         "difficulty": "6/10"
       },
       {
+        "key": "laGranEstafa",
         "name": "La Gran Estafa",
         "players": "3 a 5",
         "time": "60 min",
         "difficulty": "8/10"
       },
       {
+        "key": "infiltrados",
         "name": "Infiltrados en la Casa Blanca",
         "players": "3 a 6",
         "time": "60 min",
         "difficulty": "7/10"
       },
       {
+        "key": "paranaAirlines",
         "name": "Paraná Airlines",
         "players": "3 a 6",
         "time": "60 min",
         "difficulty": "9/10"
       },
       {
+        "key": "guardian",
         "name": "El Guardian de la Noche",
         "players": "3 a 6",
         "time": "60 min",
@@ -885,8 +892,8 @@
       "title": "paraná\nairlines",
       "hook": "¿Podés tomar el\ncontrol antes del impacto final?",
       "description": "El despegue marcó el inicio del fin. No hay piloto. No hay tripulación. El avión está fuera de control.",
-      "boldStory": "Entraron buscando respuestas. Despertaron algo que no debían. En el pueblo empezaron a pasar cosas extrañas. Ahora El Otro Lado ya no piensa soltarlos.",
-      "players": "De 3 a 6 personas",
+      "boldStory": "Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.",
+      "players": "3 a 6",
       "difficulty": {
         "label": "Dificultad:",
         "bold": "Avanzada",
@@ -900,21 +907,22 @@
       "hook": "¿Tenés lo necesario para infiltrarte en el cartel más peligroso?",
       "description": "La DEA tiene información clave. Un cartel sigue operativo. Infiltrense y desmantelen la red criminal más grande de la historia.",
       "boldStory": "Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.",
-      "players": "De 2 a 6 personas",
+      "players": "2 a 6",
       "difficulty": {
         "label": "Dificultad:",
         "bold": "Intermedia",
         "score": "7,5/10"
       },
       "difficultyNote": "La que dudás en elegir... y termina siendo tu favorita.",
+      "warning": "No apto cardíacos",
       "galleryText": "Fuiste elegido para desmantelar el cartel del narco mas buscado, y deberías llevar a cabo un operativo de alto riesgo antes que sea demasiado tarde."
     },
     "elOtroLado": {
       "title": "EL\nOTRO LADO",
       "hook": "¿Te animás a cruzar al otro lado… y volver?",
       "description": "Entraron buscando respuestas. Despertaron algo que no debían. En el pueblo empezaron a pasar cosas extrañas. Ahora El Otro Lado ya no piensa soltarlos.",
-      "boldStory": "Entraron buscando respuestas. Despertaron algo que no debían. En el pueblo empezaron a pasar cosas extrañas. Ahora El Otro Lado ya no piensa soltarlos.",
-      "players": "De 2 a 8 personas",
+      "boldStory": "Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.",
+      "players": "2 a 8",
       "difficulty": {
         "label": "Dificultad:",
         "bold": "Intermedia",
@@ -927,8 +935,8 @@
       "title": "la gran\nestafa",
       "hook": "¿Podés ejecutar el robo perfecto sin dejar rastro?",
       "description": "Un equipo de estafadores maestros. Una fábrica abandonada. Una bóveda secreta. El objetivo: La Gema Original.",
-      "boldStory": "Entraron buscando respuestas. Despertaron algo que no debían. En el pueblo empezaron a pasar cosas extrañas. Ahora El Otro Lado ya no piensa soltarlos.",
-      "players": "De 3 a 5 personas",
+      "boldStory": "Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.",
+      "players": "3 a 5",
       "age": "Desde 14",
       "difficulty": {
         "label": "Dificultad:",
@@ -936,14 +944,15 @@
         "score": "8/10"
       },
       "difficultyNote": "Una de las experiencias más inmersivas que vas a vivir.",
+      "warning": "No apto claustrofóbicos",
       "galleryText": "Cada movimiento tiene que ser perfecto. Un error… y todo se derrumba."
     },
     "infiltrados": {
       "title": "infiltrados",
       "hook": "¿Podés escapar antes de que la CIA\ndescubra quién sos realmente?",
       "description": "Turistas por fuera. Sospechosos por dentro. La CIA los atrapó y los encerró en la Casa Blanca. Una misión. Un error.",
-      "boldStory": "Entraron buscando respuestas. Despertaron algo que no debían. En el pueblo empezaron a pasar cosas extrañas. Ahora El Otro Lado ya no piensa soltarlos.",
-      "players": "De 3 a 6 personas",
+      "boldStory": "Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.",
+      "players": "3 a 6",
       "difficulty": {
         "label": "Dificultad:",
         "bold": "Intermedia",
@@ -956,15 +965,30 @@
       "title": "el guardián\nde la noche",
       "hook": "¿Vas a salvar la\nmansión… o caer en la oscuridad?",
       "description": "La fiesta de gala fue solo el comienzo. Un villano tomó la mansión y todo quedó a oscuras. El Guardián necesita tu ayuda.",
-      "boldStory": "Entraron buscando respuestas. Despertaron algo que no debían. En el pueblo empezaron a pasar cosas extrañas. Ahora El Otro Lado ya no piensa soltarlos.",
-      "players": "De 3 a 6 personas",
+      "boldStory": "Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.",
+      "players": "3 a 6",
       "difficulty": {
         "label": "Dificultad:",
         "bold": "Avanzada",
         "score": "8,5/10"
       },
       "difficultyNote": "La favorita de todos. Acción, tensión y adrenalina real.",
+      "warning": "Requiere destreza física",
       "galleryText": "La tensión crece en cada rincón y nada es lo que parece. El tiempo corre… y la noche no espera."
+    },
+    "theBarberShop": {
+      "title": "the\nbarber shop",
+      "hook": "¿Te animás a descubrir lo que se esconde detrás de la barbería?",
+      "description": "Nada en esta ciudad es lo que parece. Infiltrate en una barbería de Nueva York y descubrí el secreto que la ciudad esconde detrás de sus fachadas.",
+      "boldStory": "Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.",
+      "players": "3 a 8",
+      "difficulty": {
+        "label": "Dificultad:",
+        "bold": "Avanzada",
+        "score": "8/10"
+      },
+      "difficultyNote": "Nuestra experiencia más ambiciosa hasta ahora. No es una sala. Es otro nivel.",
+      "galleryText": "Lo que empieza como una visita común se transforma en algo mucho más oscuro. Y cuando entendés la verdad… ya es demasiado tarde para salir."
     }
   }
 }
