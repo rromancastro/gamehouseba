@@ -3519,7 +3519,7 @@ nav #navDivMobile {
   border-radius: 24px;
   height: 328px;
   object-fit: cover;
-  width: 372px;
+  max-width: 372px;
 }
 #homeFourthSection div article div {
   display: flex;
