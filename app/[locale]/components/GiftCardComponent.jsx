@@ -1,13 +1,16 @@
 "use client";
 import Image from "next/image";
 import { useState } from "react";
-import Calendar from "react-calendar";
 import { FaUsers } from "react-icons/fa";
 import { IoIosArrowDown } from "react-icons/io";
 import { CalendarComponent } from ".";
 import { RxCross1 } from "react-icons/rx";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const NAME_REGEX = /^[a-zA-Z\u00C0-\u00FF\s]{3,}$/;
+const PHONE_REGEX = /^[0-9]{8,}$/;
 
 export const GiftCardComponent = () => {
     const t = useTranslations('giftCard.form');
@@ -53,63 +56,35 @@ export const GiftCardComponent = () => {
     };
 
     const nextStep = () => {
-        if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{3,}$/.test(nombreDestinatario.trim()) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailDestinatario) || !fechaDeEntrega) {
-            if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{3,}$/.test(nombreDestinatario.trim())) {
-                setDataError(prev => ({ ...prev, nombreDestinatario: true }));
-            } else {
-                setDataError(prev => ({ ...prev, nombreDestinatario: false }));
-            }
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailDestinatario)) {
-                setDataError(prev => ({ ...prev, emailDestinatario: true }));
-            } else {
-                setDataError(prev => ({ ...prev, emailDestinatario: false }));
-            }
-            if (!fechaDeEntrega) {
-                setDataError(prev => ({ ...prev, fechaDeEntrega: true }));
-            } else {
-                setDataError(prev => ({ ...prev, fechaDeEntrega: false }));
-            }
-        } else {
-            setStep(2);
+        if (!NAME_REGEX.test(nombreDestinatario.trim()) || !EMAIL_REGEX.test(emailDestinatario) || !fechaDeEntrega) {
+            setDataError(prev => ({
+                ...prev,
+                nombreDestinatario: !NAME_REGEX.test(nombreDestinatario.trim()),
+                emailDestinatario: !EMAIL_REGEX.test(emailDestinatario),
+                fechaDeEntrega: !fechaDeEntrega,
+            }));
+            return;
         }
+
+        setDataError(prev => ({
+            ...prev,
+            nombreDestinatario: false,
+            emailDestinatario: false,
+            fechaDeEntrega: false,
+        }));
+        setStep(2);
     }
 
     const checkoutPago = async () => {
-        if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{3,}$/.test(nombreCliente.trim()) || !/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{3,}$/.test(apellidoCliente.trim()) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailCliente) || !/^[0-9]{8,}$/.test(telefonoCliente) || direccionCliente.length < 5) {
-            if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{3,}$/.test(nombreCliente.trim())) {
-                setDataError(prev => ({ ...prev, nombreCliente: true }));
-                console.log('n');
-            } else {
-                setDataError(prev => ({ ...prev, nombreCliente: false }));
-            }
-            if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{3,}$/.test(apellidoCliente.trim())) {
-                setDataError(prev => ({ ...prev, apellidoCliente: true }));
-                console.log('a');
-
-            } else {
-                setDataError(prev => ({ ...prev, apellidoCliente: false }));
-            }
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailCliente)) {
-                setDataError(prev => ({ ...prev, emailCliente: true }));
-                console.log('e');
-
-            } else {
-                setDataError(prev => ({ ...prev, emailCliente: false }));
-            }
-            if (!/^[0-9]{8,}$/.test(telefonoCliente)) {
-                setDataError(prev => ({ ...prev, telefonoCliente: true }));
-                console.log('t');
-
-            } else {
-                setDataError(prev => ({ ...prev, telefonoCliente: false }));
-            }
-            if (direccionCliente.length < 5) {
-                setDataError(prev => ({ ...prev, direccionCliente: true }));
-                console.log('d');
-
-            } else {
-                setDataError(prev => ({ ...prev, direccionCliente: false }));
-            }
+        if (!NAME_REGEX.test(nombreCliente.trim()) || !NAME_REGEX.test(apellidoCliente.trim()) || !EMAIL_REGEX.test(emailCliente) || !PHONE_REGEX.test(telefonoCliente) || direccionCliente.trim().length < 5) {
+            setDataError(prev => ({
+                ...prev,
+                nombreCliente: !NAME_REGEX.test(nombreCliente.trim()),
+                apellidoCliente: !NAME_REGEX.test(apellidoCliente.trim()),
+                emailCliente: !EMAIL_REGEX.test(emailCliente),
+                telefonoCliente: !PHONE_REGEX.test(telefonoCliente),
+                direccionCliente: direccionCliente.trim().length < 5,
+            }));
             return;
         }
         try {
@@ -119,10 +94,7 @@ export const GiftCardComponent = () => {
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                    title: "Gift Card",
                     price: monto,
-
-                    // Guardamos el id de preferencia por si se necesita para depurar el pago.
                     nombreCliente,
                     apellidoCliente,
                     emailCliente,
@@ -136,13 +108,16 @@ export const GiftCardComponent = () => {
             });
 
             const data = await res.json();
-            console.log("RESPUESTA BACKEND:", data);
+            if (!res.ok || !data.init_point) {
+                setShowError(true);
+                return;
+            }
 
-            // Redireccion a Mercado Pago.
             window.location.href = data.init_point;
 
         } catch (error) {
             console.error("Error al crear pago:", error);
+            setShowError(true);
         }
     }
 
