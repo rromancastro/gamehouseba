@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { FooterMini, Navbar } from "../../components";
+import Image from "next/image";
 
 export default function GiftCardSuccess() {
     return (

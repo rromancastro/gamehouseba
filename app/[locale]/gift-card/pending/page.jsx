@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { FooterMini, Navbar } from "../../components";
 
 export default function GiftCardPending() {
