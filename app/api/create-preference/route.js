@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import { MercadoPagoConfig, Preference } from "mercadopago";
 
 const ALLOWED_GIFT_CARD_PRICES = new Set([96000, 116000, 140000, 162000]);
+const ALLOWED_TEST_GIFT_CARD_PRICES = new Set([100, 96000, 116000, 140000, 162000]);
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_REGEX = /^[a-zA-Z\u00C0-\u00FF\s]{3,}$/;
 
@@ -52,9 +53,12 @@ const isPublicSiteUrl = (siteUrl) => {
 
 const isValidGiftCardRequest = (body) => {
     const price = Number(body.price);
+    const allowedPrices = isMercadoPagoTestMode()
+        ? ALLOWED_TEST_GIFT_CARD_PRICES
+        : ALLOWED_GIFT_CARD_PRICES;
 
     return (
-        ALLOWED_GIFT_CARD_PRICES.has(price) &&
+        allowedPrices.has(price) &&
         NAME_REGEX.test(String(body.nombreCliente || "").trim()) &&
         NAME_REGEX.test(String(body.apellidoCliente || "").trim()) &&
         EMAIL_REGEX.test(String(body.emailCliente || "")) &&

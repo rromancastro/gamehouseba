@@ -36,7 +36,7 @@ export const GiftCardComponent = () => {
 
     const [nombreDestinatario, setNombreDestinatario] = useState("");
     const [emailDestinatario, setEmailDestinatario] = useState("");
-    const [monto, setMonto] = useState(96000);
+    const [monto, setMonto] = useState(100);
     const [fechaDeEntrega, setFechaDeEntrega] = useState(null);
 
     const [nombreCliente, setNombreCliente] = useState("");
