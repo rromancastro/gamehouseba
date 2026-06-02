@@ -2,6 +2,8 @@ import Link from "next/link";
 import { FooterMini, Navbar } from "../../components";
 import Image from "next/image";
 import { GiftCardHeader } from "../../sections";
+import { Suspense } from "react";
+import { ConfirmGiftCardPayment } from "./ConfirmGiftCardPayment";
 
 export default function GiftCardSuccess() {
     return (
@@ -12,6 +14,9 @@ export default function GiftCardSuccess() {
                 <div id="giftCardComponentStep3">
                     <div>
                         <h3>FELICITACIONES <br/> compraste una <br/> gift card</h3>
+                        <Suspense fallback={<p>Estamos confirmando tu gift card...</p>}>
+                            <ConfirmGiftCardPayment />
+                        </Suspense>
                         <Link href={'/'}>Volver al inicio</Link>
                     </div>
                     <Image src={'/gift-card/gift-card.png'} alt="imagen" width={1000} height={1000} />
