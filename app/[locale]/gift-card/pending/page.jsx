@@ -5,11 +5,15 @@ export default function GiftCardPending() {
     return (
         <>
             <Navbar />
-            <main style={{ minHeight: "70vh", padding: "160px 24px 80px", textAlign: "center" }}>
-                <h1>Pago pendiente</h1>
-                <p>Mercado Pago todavia esta procesando la operacion. Te avisaremos cuando se confirme.</p>
-                <Link href="/gift-card">Volver a Gift Card</Link>
-            </main>
+            <section id="giftCardComponent">
+                <div id="giftCardComponentStep3">
+                    <div>
+                        <h3>el pago se <br/> encuentra <br/> en proceso</h3>
+                        <Link href={'/'}>Volver al inicio</Link>
+                    </div>
+                    <Image src={'/gift-card/gift-card.png'} alt="imagen" width={1000} height={1000} />
+                </div>
+            </section>
             <FooterMini />
         </>
     );

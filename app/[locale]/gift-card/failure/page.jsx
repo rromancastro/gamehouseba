@@ -5,11 +5,15 @@ export default function GiftCardFailure() {
     return (
         <>
             <Navbar />
-            <main style={{ minHeight: "70vh", padding: "160px 24px 80px", textAlign: "center" }}>
-                <h1>No pudimos confirmar el pago</h1>
-                <p>La operacion fue rechazada o cancelada. Podes intentar nuevamente desde la gift card.</p>
-                <Link href="/gift-card">Intentar de nuevo</Link>
-            </main>
+            <section id="giftCardComponent">
+                <div id="giftCardComponentStep3">
+                    <div>
+                        <h3>el pago fue <br/> rechazado <br/> intenta de nuevo</h3>
+                        <Link href={'/'}>Volver al inicio</Link>
+                    </div>
+                    <Image src={'/gift-card/gift-card.png'} alt="imagen" width={1000} height={1000} />
+                </div>
+            </section>
             <FooterMini />
         </>
     );
