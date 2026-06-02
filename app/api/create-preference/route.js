@@ -88,9 +88,9 @@ export async function POST(req) {
         const isTestMode = isMercadoPagoTestMode();
         const preference = new Preference(getMercadoPagoClient(accessToken));
         const payerEmail = getPayerEmail(body, isTestMode);
-        const successUrl = `${siteUrl}/gift-card/success#giftCardComponentStep3`;
-        const failureUrl = `${siteUrl}/gift-card/failure#giftCardComponentStep3`;
-        const pendingUrl = `${siteUrl}/gift-card/pending#giftCardComponentStep3`;
+        const successUrl = `${siteUrl}/gift-card/success`;
+        const failureUrl = `${siteUrl}/gift-card/failure`;
+        const pendingUrl = `${siteUrl}/gift-card/pending`;
         const preferenceBody = {
             items: [
                 {

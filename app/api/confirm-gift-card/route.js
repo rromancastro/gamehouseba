@@ -120,7 +120,7 @@ export async function POST(req) {
         console.error("ERROR CONFIRM GIFT CARD:", error);
 
         return Response.json(
-            { error: "No se pudo confirmar la gift card." },
+            { error: error.message || "No se pudo confirmar la gift card." },
             { status: 500 }
         );
     }

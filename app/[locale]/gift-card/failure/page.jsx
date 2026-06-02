@@ -1,10 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { FooterMini, Navbar } from "../../components";
+import { GiftCardHeader } from "../../sections";
 
 export default function GiftCardFailure() {
     return (
-        <>
+        <>            <GiftCardHeader />
+        
             <Navbar />
             <section id="giftCardComponent">
                 <div id="giftCardComponentStep3">
