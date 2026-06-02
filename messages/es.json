@@ -730,6 +730,7 @@
       "room": "infiltrados en\nla casa blanca",
       "selectTime": "Seleccione un horario para continuar",
       "available": "Disponible",
+      "unavailable": "Agotada",
       "moreInfo": "Más info",
       "book": "Reservar",
       "poweredBy": {
@@ -811,7 +812,7 @@
           }
         },
         {
-          "question": "¿Qu? pasa si me quedo trabado durante el juego?",
+          "question": "¿Que pasa si me quedo trabado durante el juego?",
           "answer": "¡No pasa nada! Ofrecemos pistas ilimitadas. Podés pedir todas las que necesites, sin penalización y sin presión. Estamos para ayudarte."
         },
         {

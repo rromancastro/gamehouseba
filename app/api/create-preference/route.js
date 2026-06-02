@@ -5,13 +5,29 @@ const ALLOWED_GIFT_CARD_PRICES = new Set([96000, 116000, 140000, 162000]);
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_REGEX = /^[a-zA-Z\u00C0-\u00FF\s]{3,}$/;
 
-const getMercadoPagoClient = () => {
+const getMercadoPagoAccessToken = () => {
     const accessToken = process.env.MP_ACCESS_TOKEN;
 
     if (!accessToken) {
         throw new Error("Falta MP_ACCESS_TOKEN en el entorno.");
     }
 
+    return accessToken;
+};
+
+const isMercadoPagoTestMode = () => {
+    return process.env.MP_CHECKOUT_MODE === "test";
+};
+
+const getPayerEmail = (body, isTestMode) => {
+    if (isTestMode && process.env.MP_TEST_BUYER_EMAIL) {
+        return process.env.MP_TEST_BUYER_EMAIL;
+    }
+
+    return body.emailCliente;
+};
+
+const getMercadoPagoClient = (accessToken) => {
     return new MercadoPagoConfig({ accessToken });
 };
 
@@ -64,7 +80,10 @@ export async function POST(req) {
         const siteUrl = getSiteUrl(req);
         const price = Number(body.price);
         const externalReference = `gift-card-${randomUUID()}`;
-        const preference = new Preference(getMercadoPagoClient());
+        const accessToken = getMercadoPagoAccessToken();
+        const isTestMode = isMercadoPagoTestMode();
+        const preference = new Preference(getMercadoPagoClient(accessToken));
+        const payerEmail = getPayerEmail(body, isTestMode);
         const successUrl = `${siteUrl}/gift-card/success`;
         const failureUrl = `${siteUrl}/gift-card/failure`;
         const pendingUrl = `${siteUrl}/gift-card/pending`;
@@ -81,7 +100,7 @@ export async function POST(req) {
             payer: {
                 name: body.nombreCliente,
                 surname: body.apellidoCliente,
-                email: body.emailCliente,
+                email: payerEmail,
                 phone: {
                     number: body.telefonoCliente,
                 },
@@ -99,7 +118,7 @@ export async function POST(req) {
                 gift_card_amount: price,
                 customer_name: body.nombreCliente,
                 customer_last_name: body.apellidoCliente,
-                customer_email: body.emailCliente,
+                customer_email: payerEmail,
                 customer_phone: body.telefonoCliente,
                 customer_address: body.direccionCliente,
                 recipient_name: body.nombreDestinatario,
@@ -116,17 +135,23 @@ export async function POST(req) {
             body: preferenceBody,
         });
 
-        if (!response.init_point) {
+        const checkoutUrl = isTestMode
+            ? response.sandbox_init_point || response.init_point
+            : response.init_point;
+
+        if (!checkoutUrl) {
             return Response.json(
-                { error: "Mercado Pago no devolvio init_point." },
+                { error: "Mercado Pago no devolvio una URL de checkout." },
                 { status: 502 }
             );
         }
 
         return Response.json({
-            init_point: response.init_point,
+            init_point: checkoutUrl,
+            checkout_url: checkoutUrl,
             preference_id: response.id,
             external_reference: externalReference,
+            mode: isTestMode ? "test" : "production",
         });
     } catch (error) {
         console.error("ERROR MP:", error);

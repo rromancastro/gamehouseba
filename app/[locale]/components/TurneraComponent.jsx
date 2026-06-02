@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarComponent, PreguntasTurneraComponent, Textura } from ".";
 import Image from "next/image";
 import Link from "next/link";
@@ -9,15 +9,190 @@ import { TbClock } from "react-icons/tb";
 import { MdOutlineRemoveRedEye } from "react-icons/md";
 import { useIsMobile } from "../helpers/useIsMobile";
 import { LinkComponent } from "./LinkComponent";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useTranslatedSalas } from "../helpers/useTranslatedSalas";
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const NAME_REGEX = /^[a-zA-Z\u00C0-\u00FF\s]{3,}$/;
+const PHONE_REGEX = /^[0-9]{8,}$/;
+
+const normalizeText = (value = "") =>
+    value
+        .toString()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "");
+
+const getArrayPayload = (payload) => {
+    if (Array.isArray(payload)) return payload;
+    if (Array.isArray(payload?.data)) return payload.data;
+    if (Array.isArray(payload?.data?.items)) return payload.data.items;
+    if (Array.isArray(payload?.items)) return payload.items;
+    return [];
+};
+
+const getPeopleCategoriesPayload = (payload) => {
+    if (Array.isArray(payload?.categories)) return payload.categories;
+    return getArrayPayload(payload);
+};
+
+const getDayRange = (date) => {
+    const start = new Date(date);
+    start.setHours(0, 0, 0, 0);
+
+    const end = new Date(date);
+    end.setHours(23, 59, 59, 999);
+
+    return {
+        startTime: start.toISOString(),
+        endTime: end.toISOString(),
+    };
+};
+
+const formatSlotTime = (time) => {
+    if (!time) return "";
+
+    return new Intl.DateTimeFormat("es-AR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+    }).format(new Date(time));
+};
+
+const getDateLocale = (locale) => locale === "en" ? "en-US" : "es-AR";
+
+const formatSlotDate = (time, locale) => {
+    if (!time) return "";
+
+    return new Intl.DateTimeFormat(getDateLocale(locale), {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    }).format(new Date(time));
+};
+
+const parsePriceAmount = (value = "") => {
+    const digits = value.toString().replace(/[^\d]/g, "");
+    return Number(digits) || 0;
+};
+
+const formatPrice = (amount) => {
+    return `${new Intl.NumberFormat("es-AR").format(amount)} ARS`;
+};
+
+const getProductId = (product) => product?.productId || product?.id || product?.productCode;
+
+const getSlotKey = (slot) => slot?.eventId || slot?.slotId || `${slot?.productId}-${slot?.startTime}`;
+
+const getPeopleCategoryId = (product, categories = []) => {
+    const productCategory =
+        product?.bookingLimits?.find((limit) => limit?.peopleCategoryId)?.peopleCategoryId ||
+        product?.defaultRates?.find((rate) => rate?.peopleCategoryId)?.peopleCategoryId;
+
+    if (productCategory) return productCategory;
+
+    const settingsCategory = categories.find((category) => category?.peopleCategoryId || category?.id);
+    return settingsCategory?.peopleCategoryId || settingsCategory?.id || null;
+};
+
+const getBookeoErrorMessage = (payload) => {
+    const details = payload?.details;
+
+    if (typeof details === "string") return details;
+    if (details?.message) return details.message;
+    if (details?.error) return details.error;
+    if (Array.isArray(details?.validationErrors)) {
+        return details.validationErrors.map((error) => error.message || error.code).filter(Boolean).join(" ");
+    }
+
+    return payload?.message || payload?.error || "No se pudo crear la reserva en Bookeo.";
+};
+
+const getSalaCarouselImages = (image = "") => {
+    if (!image) return ["/salas/operacion-medellin/1.png"];
+
+    const basePath = image.replace(/\/\d+\.png$/, "");
+    return [2, 3, 4].map((imageNumber) => `${basePath}/${imageNumber}.png`);
+};
+
+const salaAliases = {
+    operacionMedellin: [
+        "operacion medellin",
+        "operation medellin",
+        "operacion medellín",
+    ],
+    elOtroLado: [
+        "el otro lado",
+        "the upside down",
+        "upside down",
+        "stranger",
+    ],
+    laGranEstafa: [
+        "la gran estafa",
+        "the big heist",
+        "big heist",
+    ],
+    infiltrados: [
+        "infiltrados",
+        "infiltrados en la casa blanca",
+        "white house infiltration",
+        "infiltration",
+    ],
+    paranaAirlines: [
+        "parana airlines",
+        "paraná airlines",
+    ],
+    guardian: [
+        "guardian",
+        "el guardian de la noche",
+        "el guardián de la noche",
+        "the dark knight",
+        "dark knight",
+    ],
+    theBarberShop: [
+        "the barber shop",
+        "barber shop",
+    ],
+};
+
+const getCapacityRange = (value = "") => {
+    const [min, max] = value.toString().match(/\d+/g)?.map(Number) || [];
+
+    return {
+        min: min || 1,
+        max: max || 12,
+    };
+};
+
+const getPriceAmount = (slot, fallbackAmount) => {
+    const priceCandidates = [
+        slot?.price?.amount,
+        slot?.price?.total,
+        slot?.price,
+        slot?.unitPrice?.amount,
+        slot?.totalPrice?.amount,
+        slot?.pricing?.price?.amount,
+    ];
+
+    const price = priceCandidates.find((candidate) => {
+        if (candidate === undefined || candidate === null) return false;
+        return typeof candidate === "number" ? candidate > 0 : parsePriceAmount(candidate) > 0;
+    });
+
+    if (typeof price === "number") return price;
+    return price ? parsePriceAmount(price) : fallbackAmount;
+};
+
 export const TurneraComponent = () => {
+    const locale = useLocale();
     const t = useTranslations('booking');
     const header = t.raw('header');
     const roomCard = t.raw('roomCard');
     const detail = t.raw('detail');
     const confirmation = t.raw('confirmation');
+    const errors = useTranslations('giftCard.form.errors');
     const commonButtons = useTranslations('common.buttons');
     const commonCards = useTranslations('common.cards');
     const salas = useTranslatedSalas();
@@ -29,15 +204,31 @@ export const TurneraComponent = () => {
     const [showHorarios, setShowHorarios] = useState(false);
     const [showCantidadJugadores, setShowCantidadJugadores] = useState(false);
     const [showIngresarCodigo, setShowIngresarCodigo] = useState(false);
+    const [carouselIndexes, setCarouselIndexes] = useState({});
 
     const [sedeSeleccionada, setSedeSeleccionada] = useState('recoleta');
 
     const [fechaSeleccionada, setFechaSeleccionada] = useState(new Date());
+    const [bookeoProducts, setBookeoProducts] = useState([]);
+    const [bookeoSlots, setBookeoSlots] = useState([]);
+    const [peopleCategories, setPeopleCategories] = useState([]);
+    const [selectedSlot, setSelectedSlot] = useState(null);
+    const [isLoadingProducts, setIsLoadingProducts] = useState(true);
+    const [isLoadingSlots, setIsLoadingSlots] = useState(false);
+    const [isCreatingBooking, setIsCreatingBooking] = useState(false);
+    const [bookeoError, setBookeoError] = useState("");
+    const [createdBooking, setCreatedBooking] = useState(null);
     const [nombreApellido, setNombreApellido] = useState('');
     const [apellido, setApellido] = useState('');
     const [email, setEmail] = useState('');
     const [telefono, setTelefono] = useState('');
     const [cantidadJugadores, setCantidadJugadores] = useState(1);
+    const [dataError, setDataError] = useState({
+        nombreApellido: false,
+        apellido: false,
+        email: false,
+        telefono: false,
+    });
 
     const [step, setStep] = useState(1);
 
@@ -46,11 +237,11 @@ export const TurneraComponent = () => {
     const estaEnFechaActual = normalizarFecha(fechaSeleccionada).getTime() <= normalizarFecha(new Date()).getTime();
 
     const formatearFechaSeleccionada = (fecha) => {
-        const diaSemana = new Intl.DateTimeFormat("es-AR", { weekday: "long" }).format(fecha);
-        const dia = new Intl.DateTimeFormat("es-AR", { day: "numeric" }).format(fecha);
-        const mes = new Intl.DateTimeFormat("es-AR", { month: "long" }).format(fecha);
-
-        return `${diaSemana} ${dia}, ${mes}`;
+        return new Intl.DateTimeFormat(getDateLocale(locale), {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+        }).format(fecha);
     };
 
     const diaSiguiente = () => {
@@ -72,11 +263,11 @@ export const TurneraComponent = () => {
     }
 
     const aumentarCantidadJugadores = () => {
-        setCantidadJugadores(prevCantidad => prevCantidad + 1);
+        setCantidadJugadores(prevCantidad => Math.min(prevCantidad + 1, selectedCapacity.max));
     }
 
     const reducirCantidadJugadores = () => {
-        if (cantidadJugadores <= 1) return;
+        if (cantidadJugadores <= selectedCapacity.min) return;
         setCantidadJugadores(prevCantidad => prevCantidad - 1);
     }
 
@@ -86,7 +277,327 @@ export const TurneraComponent = () => {
             .filter(sala => sala.key !== 'operacionMedellin')
             .sort(() => Math.random() - 0.5)
             .slice(0, 3);
+    }, [salas]);
+
+    const salasByName = useMemo(() => {
+        return salas.reduce((acc, sala) => {
+            acc[normalizeText(sala.nombre)] = sala;
+            acc[normalizeText(sala.key)] = sala;
+            salaAliases[sala.key]?.forEach((alias) => {
+                acc[normalizeText(alias)] = sala;
+            });
+            return acc;
+        }, {});
+    }, [salas]);
+
+    const getSalaForProduct = useCallback((product) => {
+        const productName = normalizeText(product?.name);
+        const productCode = normalizeText(product?.productCode);
+
+        return salasByName[productName] || salasByName[productCode] || null;
+    }, [salasByName]);
+
+    const productsToRender = useMemo(() => {
+        return bookeoProducts
+            .filter((product) => product?.shownToCustomers !== false)
+            .filter((product) => product?.apiBookingsAllowed !== false)
+            .map((product) => ({
+                ...product,
+                localSala: getSalaForProduct(product),
+            }))
+            .filter((product) => !product.localSala || product.localSala.sede === sedeSeleccionada)
+            .sort((a, b) => (a.localSala?.nombre || a.name || "").localeCompare(b.localSala?.nombre || b.name || ""));
+    }, [bookeoProducts, getSalaForProduct, sedeSeleccionada]);
+
+    const slotsByProductId = useMemo(() => {
+        return bookeoSlots.reduce((acc, slot) => {
+            if (!slot?.productId || !slot?.startTime) return acc;
+
+            acc[slot.productId] = [...(acc[slot.productId] || []), slot];
+            return acc;
+        }, {});
+    }, [bookeoSlots]);
+
+    const productIdsToFetchKey = useMemo(() => {
+        return productsToRender.map(getProductId).filter(Boolean).join("|");
+    }, [productsToRender]);
+
+    const selectedProduct = useMemo(() => {
+        if (!selectedSlot?.productId) return null;
+
+        return productsToRender.find((product) => getProductId(product) === selectedSlot.productId) || null;
+    }, [productsToRender, selectedSlot]);
+
+    const selectedProductSlots = useMemo(() => {
+        if (!selectedSlot?.productId) return [];
+
+        return (slotsByProductId[selectedSlot.productId] || [])
+            .sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
+    }, [selectedSlot, slotsByProductId]);
+
+    const selectedSala = selectedProduct?.localSala || selectedSlot?.localSala || null;
+    const selectedCapacity = getCapacityRange(selectedSala?.cantidad);
+    const selectedRoomName = selectedSala?.nombre || selectedSlot?.productName || selectedProduct?.name || detail.room;
+    const selectedTimeLabel = formatSlotTime(selectedSlot?.startTime);
+    const selectedDateLabel = formatSlotDate(selectedSlot?.startTime || fechaSeleccionada, locale);
+    const unitPriceAmount = getPriceAmount(selectedSlot, parsePriceAmount(detail.price.unit));
+    const totalPriceAmount = unitPriceAmount * cantidadJugadores;
+    const unitPriceLabel = formatPrice(unitPriceAmount);
+    const totalPriceLabel = `Total ${formatPrice(totalPriceAmount)}`;
+    const reservationNumber = createdBooking?.bookingNumber || selectedSlot?.bookingNumber || selectedSlot?.eventId || selectedSlot?.slotId || confirmation.reservationNumber.bold;
+    const confirmationEmailMessage = confirmation.emailSent.replace(/x+@gmail\.com/i, email || detail.placeholders.email);
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        const getProductsAndPeopleCategories = async () => {
+            try {
+                setIsLoadingProducts(true);
+                setBookeoError("");
+
+                const [productsResponse, peopleCategoriesResponse] = await Promise.all([
+                    fetch("/api/bookeo?action=products&itemsPerPage=100", {
+                        signal: controller.signal,
+                        cache: "no-store",
+                    }),
+                    fetch("/api/bookeo?action=peopleCategories", {
+                        signal: controller.signal,
+                        cache: "no-store",
+                    }),
+                ]);
+
+                const productsData = await productsResponse.json();
+                const peopleCategoriesData = await peopleCategoriesResponse.json();
+
+                if (!productsResponse.ok) {
+                    throw new Error(productsData?.error || "No se pudieron cargar las salas de Bookeo.");
+                }
+
+                if (!peopleCategoriesResponse.ok) {
+                    throw new Error(peopleCategoriesData?.error || "No se pudieron cargar las categorias de Bookeo.");
+                }
+                console.log("Products data:", productsData);
+                setBookeoProducts(getArrayPayload(productsData));
+                setPeopleCategories(getPeopleCategoriesPayload(peopleCategoriesData));
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    setBookeoError(error.message);
+                }
+            } finally {
+                setIsLoadingProducts(false);
+            }
+        };
+
+        getProductsAndPeopleCategories();
+
+        return () => controller.abort();
     }, []);
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        const getSlots = async () => {
+            const productIds = productIdsToFetchKey ? productIdsToFetchKey.split("|") : [];
+
+            if (productIds.length === 0) {
+                setBookeoSlots([]);
+                setIsLoadingSlots(false);
+                return;
+            }
+
+            const { startTime, endTime } = getDayRange(fechaSeleccionada);
+
+            try {
+                setIsLoadingSlots(true);
+                setBookeoError("");
+
+                const params = new URLSearchParams({
+                    action: "slots",
+                    startTime,
+                    endTime,
+                    itemsPerPage: "100",
+                });
+                const response = await fetch(`/api/bookeo?${params.toString()}`, {
+                    signal: controller.signal,
+                    cache: "no-store",
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data?.error || "No se pudieron cargar los horarios de Bookeo.");
+                }
+
+                setBookeoSlots(
+                    getArrayPayload(data).filter((slot) => productIds.includes(slot?.productId))
+                );
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    setBookeoError(error.message);
+                }
+            } finally {
+                setIsLoadingSlots(false);
+            }
+        };
+
+        getSlots();
+
+        return () => controller.abort();
+    }, [fechaSeleccionada, productIdsToFetchKey]);
+
+    useEffect(() => {
+        if (step !== 1) return;
+        setSelectedSlot(null);
+    }, [fechaSeleccionada, sedeSeleccionada, step]);
+
+    const selectSlot = useCallback((product, slot) => {
+        const localSala = product.localSala || getSalaForProduct(product);
+        const { min } = getCapacityRange(localSala?.cantidad);
+
+        setSelectedSlot({
+            ...slot,
+            productId: slot.productId || getProductId(product),
+            productName: localSala?.nombre || product.name,
+            productImage: localSala?.imagen,
+            productLink: product.localSala?.link,
+            localSala,
+        });
+        setCantidadJugadores((prevCantidad) => Math.min(Math.max(prevCantidad, min), getCapacityRange(localSala?.cantidad).max));
+    }, [getSalaForProduct]);
+
+    useEffect(() => {
+        if (step !== 2 || isLoadingSlots || !selectedSlot?.productId || !selectedProduct) return;
+
+        const hasSelectedSlotForCurrentDate = selectedProductSlots.some(
+            (slot) => getSlotKey(slot) === getSlotKey(selectedSlot)
+        );
+
+        const firstAvailableSlot = selectedProductSlots.find(
+            (slot) => slot.numSeatsAvailable === undefined || slot.numSeatsAvailable > 0
+        );
+
+        if (!hasSelectedSlotForCurrentDate && firstAvailableSlot) {
+            selectSlot(selectedProduct, firstAvailableSlot);
+        }
+    }, [isLoadingSlots, selectSlot, selectedProduct, selectedProductSlots, selectedSlot, step]);
+
+    const goToBookingDetail = () => {
+        if (!selectedSlot) return;
+        setStep(2);
+    };
+
+    const confirmBooking = async () => {
+        const nombreInvalido = !NAME_REGEX.test(nombreApellido.trim());
+        const apellidoInvalido = isMobile && !NAME_REGEX.test(apellido.trim());
+        const emailInvalido = !EMAIL_REGEX.test(email.trim());
+        const telefonoInvalido = !PHONE_REGEX.test(telefono.trim());
+
+        if (nombreInvalido || apellidoInvalido || emailInvalido || telefonoInvalido) {
+            setDataError({
+                nombreApellido: nombreInvalido,
+                apellido: apellidoInvalido,
+                email: emailInvalido,
+                telefono: telefonoInvalido,
+            });
+            return;
+        }
+
+        setDataError({
+            nombreApellido: false,
+            apellido: false,
+            email: false,
+            telefono: false,
+        });
+
+        if (!selectedSlot || !selectedProduct) {
+            setBookeoError("Selecciona una sala y un horario disponible antes de reservar.");
+            return;
+        }
+
+        if (selectedSlot.numSeatsAvailable !== undefined && selectedSlot.numSeatsAvailable < cantidadJugadores) {
+            setBookeoError("Ese horario ya no tiene cupos suficientes. Elegi otro horario disponible.");
+            return;
+        }
+
+        const nameParts = nombreApellido.trim().split(/\s+/);
+        const firstName = isMobile ? nombreApellido.trim() : nameParts[0];
+        const lastName = isMobile ? apellido.trim() : nameParts.slice(1).join(" ") || nameParts[0];
+        const peopleCategoryId = getPeopleCategoryId(selectedProduct, peopleCategories);
+
+        if (!peopleCategoryId) {
+            setBookeoError("No se encontro la categoria de participantes de Bookeo para esta sala.");
+            return;
+        }
+
+        const bookingPayload = {
+            action: "booking",
+            eventId: selectedSlot.eventId,
+            startTime: selectedSlot.startTime,
+            customer: {
+                firstName,
+                lastName,
+                emailAddress: email.trim(),
+                phoneNumbers: [
+                    {
+                        number: telefono.trim(),
+                        type: "mobile",
+                    },
+                ],
+            },
+            participants: {
+                numbers: [
+                    {
+                        peopleCategoryId,
+                        number: cantidadJugadores,
+                    },
+                ],
+            },
+            productId: selectedSlot.productId,
+        };
+
+        if (bookingPayload.eventId) {
+            delete bookingPayload.startTime;
+        } else {
+            delete bookingPayload.eventId;
+        }
+
+        try {
+            setIsCreatingBooking(true);
+            setBookeoError("");
+            setCreatedBooking(null);
+
+            const response = await fetch("/api/bookeo?notifyUsers=true&notifyCustomer=true", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(bookingPayload),
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(getBookeoErrorMessage(data));
+            }
+
+            setCreatedBooking(data);
+            setStep(3);
+        } catch (error) {
+            setBookeoError(error.message || "No se pudo crear la reserva en Bookeo.");
+        } finally {
+            setIsCreatingBooking(false);
+        }
+    };
+
+    const changeCarouselImage = (productId, direction, totalImages) => {
+        setCarouselIndexes((prevIndexes) => {
+            const currentIndex = prevIndexes[productId] || 0;
+            const nextIndex = (currentIndex + direction + totalImages) % totalImages;
+
+            return {
+                ...prevIndexes,
+                [productId]: nextIndex,
+            };
+        });
+    };
 
 
     return (
@@ -131,399 +642,86 @@ export const TurneraComponent = () => {
                             </button>
                         </div>
                     </div>
+                    {bookeoError && <p className="turneraBookeoStatus">{bookeoError}</p>}
+                    {(isLoadingProducts || isLoadingSlots) && <p className="turneraBookeoStatus">Cargando disponibilidad...</p>}
+                    {!isLoadingProducts && !bookeoError && productsToRender.length === 0 && (
+                        <p className="turneraBookeoStatus">No hay salas disponibles para esta sede.</p>
+                    )}
                     <div id="cardsContainer">
-                        <article className="cardReservar">
-                            <div className="cardReservarFotosContainer">
-                                <Image src={'/salas/operacion-medellin/1.png'} alt="foto sala" width={400} height={400} />
-                                <button><svg width="9" height="16" viewBox="0 0 9 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M9 14.6924L7.66147 16L0.37084 8.8734C0.253319 8.75921 0.160052 8.62342 0.0964085 8.47384C0.0327647 8.32426 0 8.16386 0 8.00185C0 7.83984 0.0327647 7.67944 0.0964085 7.52986C0.160052 7.38029 0.253319 7.24449 0.37084 7.1303L7.66147 0L8.99874 1.30763L2.15597 8L9 14.6924Z" fill="white" />
-                                </svg>
-                                </button>
-                                <button><svg width="9" height="16" viewBox="0 0 9 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M1.28445e-06 1.30763L1.33853 -6.69787e-07L8.62916 7.1266C8.74668 7.24079 8.83995 7.37658 8.90359 7.52616C8.96724 7.67574 9 7.83614 9 7.99815C9 8.16016 8.96724 8.32056 8.90359 8.47014C8.83995 8.61971 8.74668 8.75551 8.62916 8.8697L1.33853 16L0.00126087 14.6924L6.84403 8L1.28445e-06 1.30763Z" fill="white" />
-                                </svg>
-                                </button>
-                                <p>{roomCard.site} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M18.2082 3.073C14.0429 -1.02433 7.28955 -1.02433 3.12422 3.073C2.13526 4.03918 1.34943 5.19331 0.812907 6.46755C0.276384 7.74178 0 9.11042 0 10.493C0 11.8756 0.276384 13.2442 0.812907 14.5185C1.34943 15.7927 2.13526 16.9468 3.12422 17.913L10.6656 25.333L18.2082 17.913C19.1972 16.9468 19.983 15.7927 20.5195 14.5185C21.0561 13.2442 21.3324 11.8756 21.3324 10.493C21.3324 9.11042 21.0561 7.74178 20.5195 6.46755C19.983 5.19331 19.1972 4.03918 18.2082 3.073ZM10.6656 13.9997C9.77489 13.9997 8.93889 13.653 8.30822 13.0237C7.68389 12.398 7.33325 11.5502 7.33325 10.6663C7.33325 9.78245 7.68389 8.93467 8.30822 8.309C8.93755 7.67967 9.77489 7.333 10.6656 7.333C11.5562 7.333 12.3936 7.67967 13.0229 8.309C13.6472 8.93467 13.9979 9.78245 13.9979 10.6663C13.9979 11.5502 13.6472 12.398 13.0229 13.0237C12.3936 13.653 11.5562 13.9997 10.6656 13.9997Z" fill="white" />
-                                </svg>
-                                </p>
-                            </div>
-                            <h3>infiltrados en <br /> la casa blanca</h3>
-                            <p>{roomCard.selectTime}</p>
-                            <div className="cardReservarHorariosContainer">
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
+                        {productsToRender.map((product) => {
+                            const productId = getProductId(product);
+                            const slots = (slotsByProductId[productId] || [])
+                                .sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
+                            const productImages = getSalaCarouselImages(product.localSala?.imagen);
+                            const productImage = productImages[carouselIndexes[productId] || 0];
+                            const productLink = product.localSala?.link || "/";
+                            const productDisplayName = product.localSala?.nombre || product.name;
+
+                            return (
+                                <article className="cardReservar" key={productId}>
+                                    <div className="cardReservarFotosContainer">
+                                        <Image src={productImage} alt={productDisplayName || "foto sala"} width={400} height={400} />
+                                        <button
+                                            type="button"
+                                            aria-label="Imagen anterior"
+                                            onClick={() => changeCarouselImage(productId, -1, productImages.length)}
+                                        >
+                                            <svg width="9" height="16" viewBox="0 0 9 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M9 14.6924L7.66147 16L0.37084 8.8734C0.253319 8.75921 0.160052 8.62342 0.0964085 8.47384C0.0327647 8.32426 0 8.16386 0 8.00185C0 7.83984 0.0327647 7.67944 0.0964085 7.52986C0.160052 7.38029 0.253319 7.24449 0.37084 7.1303L7.66147 0L8.99874 1.30763L2.15597 8L9 14.6924Z" fill="white" />
+                                            </svg>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            aria-label="Imagen siguiente"
+                                            onClick={() => changeCarouselImage(productId, 1, productImages.length)}
+                                        >
+                                            <svg width="9" height="16" viewBox="0 0 9 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M1.28445e-06 1.30763L1.33853 -6.69787e-07L8.62916 7.1266C8.74668 7.24079 8.83995 7.37658 8.90359 7.52616C8.96724 7.67574 9 7.83614 9 7.99815C9 8.16016 8.96724 8.32056 8.90359 8.47014C8.83995 8.61971 8.74668 8.75551 8.62916 8.8697L1.33853 16L0.00126087 14.6924L6.84403 8L1.28445e-06 1.30763Z" fill="white" />
+                                            </svg>
+                                        </button>
+                                        <p>{roomCard.site} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M18.2082 3.073C14.0429 -1.02433 7.28955 -1.02433 3.12422 3.073C2.13526 4.03918 1.34943 5.19331 0.812907 6.46755C0.276384 7.74178 0 9.11042 0 10.493C0 11.8756 0.276384 13.2442 0.812907 14.5185C1.34943 15.7927 2.13526 16.9468 3.12422 17.913L10.6656 25.333L18.2082 17.913C19.1972 16.9468 19.983 15.7927 20.5195 14.5185C21.0561 13.2442 21.3324 11.8756 21.3324 10.493C21.3324 9.11042 21.0561 7.74178 20.5195 6.46755C19.983 5.19331 19.1972 4.03918 18.2082 3.073ZM10.6656 13.9997C9.77489 13.9997 8.93889 13.653 8.30822 13.0237C7.68389 12.398 7.33325 11.5502 7.33325 10.6663C7.33325 9.78245 7.68389 8.93467 8.30822 8.309C8.93755 7.67967 9.77489 7.333 10.6656 7.333C11.5562 7.333 12.3936 7.67967 13.0229 8.309C13.6472 8.93467 13.9979 9.78245 13.9979 10.6663C13.9979 11.5502 13.6472 12.398 13.0229 13.0237C12.3936 13.653 11.5562 13.9997 10.6656 13.9997Z" fill="white" />
                                         </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                            </div>
-                            <div className="cardReservarContainer">
-                                <Link href={'/'}>{roomCard.moreInfo}</Link>
-                                <button onClick={() => setStep(2)}>{roomCard.book}</button>
-                            </div>
-                            <Textura select={'espiral-rosa-verde'} />
-                        </article>
-                        <article className="cardReservar">
-                            <div className="cardReservarFotosContainer">
-                                <Image src={'/salas/operacion-medellin/1.png'} alt="foto sala" width={400} height={400} />
-                                <button><svg width="9" height="16" viewBox="0 0 9 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M9 14.6924L7.66147 16L0.37084 8.8734C0.253319 8.75921 0.160052 8.62342 0.0964085 8.47384C0.0327647 8.32426 0 8.16386 0 8.00185C0 7.83984 0.0327647 7.67944 0.0964085 7.52986C0.160052 7.38029 0.253319 7.24449 0.37084 7.1303L7.66147 0L8.99874 1.30763L2.15597 8L9 14.6924Z" fill="white" />
-                                </svg>
-                                </button>
-                                <button><svg width="9" height="16" viewBox="0 0 9 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M1.28445e-06 1.30763L1.33853 -6.69787e-07L8.62916 7.1266C8.74668 7.24079 8.83995 7.37658 8.90359 7.52616C8.96724 7.67574 9 7.83614 9 7.99815C9 8.16016 8.96724 8.32056 8.90359 8.47014C8.83995 8.61971 8.74668 8.75551 8.62916 8.8697L1.33853 16L0.00126087 14.6924L6.84403 8L1.28445e-06 1.30763Z" fill="white" />
-                                </svg>
-                                </button>
-                                <p>{roomCard.site} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M18.2082 3.073C14.0429 -1.02433 7.28955 -1.02433 3.12422 3.073C2.13526 4.03918 1.34943 5.19331 0.812907 6.46755C0.276384 7.74178 0 9.11042 0 10.493C0 11.8756 0.276384 13.2442 0.812907 14.5185C1.34943 15.7927 2.13526 16.9468 3.12422 17.913L10.6656 25.333L18.2082 17.913C19.1972 16.9468 19.983 15.7927 20.5195 14.5185C21.0561 13.2442 21.3324 11.8756 21.3324 10.493C21.3324 9.11042 21.0561 7.74178 20.5195 6.46755C19.983 5.19331 19.1972 4.03918 18.2082 3.073ZM10.6656 13.9997C9.77489 13.9997 8.93889 13.653 8.30822 13.0237C7.68389 12.398 7.33325 11.5502 7.33325 10.6663C7.33325 9.78245 7.68389 8.93467 8.30822 8.309C8.93755 7.67967 9.77489 7.333 10.6656 7.333C11.5562 7.333 12.3936 7.67967 13.0229 8.309C13.6472 8.93467 13.9979 9.78245 13.9979 10.6663C13.9979 11.5502 13.6472 12.398 13.0229 13.0237C12.3936 13.653 11.5562 13.9997 10.6656 13.9997Z" fill="white" />
-                                </svg>
-                                </p>
-                            </div>
-                            <h3>infiltrados en <br /> la casa blanca</h3>
-                            <p>{roomCard.selectTime}</p>
-                            <div className="cardReservarHorariosContainer">
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                            </div>
-                            <div className="cardReservarContainer">
-                                <Link href={'/'}>{roomCard.moreInfo}</Link>
-                                <button onClick={() => setStep(2)}>{roomCard.book}</button>
-                            </div>
-                            <Textura select={'espiral-rosa-verde'} />
-                        </article>
-                        <article className="cardReservar">
-                            <div className="cardReservarFotosContainer">
-                                <Image src={'/salas/operacion-medellin/1.png'} alt="foto sala" width={400} height={400} />
-                                <button><svg width="9" height="16" viewBox="0 0 9 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M9 14.6924L7.66147 16L0.37084 8.8734C0.253319 8.75921 0.160052 8.62342 0.0964085 8.47384C0.0327647 8.32426 0 8.16386 0 8.00185C0 7.83984 0.0327647 7.67944 0.0964085 7.52986C0.160052 7.38029 0.253319 7.24449 0.37084 7.1303L7.66147 0L8.99874 1.30763L2.15597 8L9 14.6924Z" fill="white" />
-                                </svg>
-                                </button>
-                                <button><svg width="9" height="16" viewBox="0 0 9 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M1.28445e-06 1.30763L1.33853 -6.69787e-07L8.62916 7.1266C8.74668 7.24079 8.83995 7.37658 8.90359 7.52616C8.96724 7.67574 9 7.83614 9 7.99815C9 8.16016 8.96724 8.32056 8.90359 8.47014C8.83995 8.61971 8.74668 8.75551 8.62916 8.8697L1.33853 16L0.00126087 14.6924L6.84403 8L1.28445e-06 1.30763Z" fill="white" />
-                                </svg>
-                                </button>
-                                <p>{roomCard.site} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M18.2082 3.073C14.0429 -1.02433 7.28955 -1.02433 3.12422 3.073C2.13526 4.03918 1.34943 5.19331 0.812907 6.46755C0.276384 7.74178 0 9.11042 0 10.493C0 11.8756 0.276384 13.2442 0.812907 14.5185C1.34943 15.7927 2.13526 16.9468 3.12422 17.913L10.6656 25.333L18.2082 17.913C19.1972 16.9468 19.983 15.7927 20.5195 14.5185C21.0561 13.2442 21.3324 11.8756 21.3324 10.493C21.3324 9.11042 21.0561 7.74178 20.5195 6.46755C19.983 5.19331 19.1972 4.03918 18.2082 3.073ZM10.6656 13.9997C9.77489 13.9997 8.93889 13.653 8.30822 13.0237C7.68389 12.398 7.33325 11.5502 7.33325 10.6663C7.33325 9.78245 7.68389 8.93467 8.30822 8.309C8.93755 7.67967 9.77489 7.333 10.6656 7.333C11.5562 7.333 12.3936 7.67967 13.0229 8.309C13.6472 8.93467 13.9979 9.78245 13.9979 10.6663C13.9979 11.5502 13.6472 12.398 13.0229 13.0237C12.3936 13.653 11.5562 13.9997 10.6656 13.9997Z" fill="white" />
-                                </svg>
-                                </p>
-                            </div>
-                            <h3>infiltrados en <br /> la casa blanca</h3>
-                            <p>{roomCard.selectTime}</p>
-                            <div className="cardReservarHorariosContainer">
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                            </div>
-                            <div className="cardReservarContainer">
-                                <Link href={'/'}>{roomCard.moreInfo}</Link>
-                                <button onClick={() => setStep(2)}>{roomCard.book}</button>
-                            </div>
-                            <Textura select={'espiral-rosa-verde'} />
-                        </article>
-                        <article className="cardReservar">
-                            <div className="cardReservarFotosContainer">
-                                <Image src={'/salas/operacion-medellin/1.png'} alt="foto sala" width={400} height={400} />
-                                <button><svg width="9" height="16" viewBox="0 0 9 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M9 14.6924L7.66147 16L0.37084 8.8734C0.253319 8.75921 0.160052 8.62342 0.0964085 8.47384C0.0327647 8.32426 0 8.16386 0 8.00185C0 7.83984 0.0327647 7.67944 0.0964085 7.52986C0.160052 7.38029 0.253319 7.24449 0.37084 7.1303L7.66147 0L8.99874 1.30763L2.15597 8L9 14.6924Z" fill="white" />
-                                </svg>
-                                </button>
-                                <button><svg width="9" height="16" viewBox="0 0 9 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M1.28445e-06 1.30763L1.33853 -6.69787e-07L8.62916 7.1266C8.74668 7.24079 8.83995 7.37658 8.90359 7.52616C8.96724 7.67574 9 7.83614 9 7.99815C9 8.16016 8.96724 8.32056 8.90359 8.47014C8.83995 8.61971 8.74668 8.75551 8.62916 8.8697L1.33853 16L0.00126087 14.6924L6.84403 8L1.28445e-06 1.30763Z" fill="white" />
-                                </svg>
-                                </button>
-                                <p>{roomCard.site} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M18.2082 3.073C14.0429 -1.02433 7.28955 -1.02433 3.12422 3.073C2.13526 4.03918 1.34943 5.19331 0.812907 6.46755C0.276384 7.74178 0 9.11042 0 10.493C0 11.8756 0.276384 13.2442 0.812907 14.5185C1.34943 15.7927 2.13526 16.9468 3.12422 17.913L10.6656 25.333L18.2082 17.913C19.1972 16.9468 19.983 15.7927 20.5195 14.5185C21.0561 13.2442 21.3324 11.8756 21.3324 10.493C21.3324 9.11042 21.0561 7.74178 20.5195 6.46755C19.983 5.19331 19.1972 4.03918 18.2082 3.073ZM10.6656 13.9997C9.77489 13.9997 8.93889 13.653 8.30822 13.0237C7.68389 12.398 7.33325 11.5502 7.33325 10.6663C7.33325 9.78245 7.68389 8.93467 8.30822 8.309C8.93755 7.67967 9.77489 7.333 10.6656 7.333C11.5562 7.333 12.3936 7.67967 13.0229 8.309C13.6472 8.93467 13.9979 9.78245 13.9979 10.6663C13.9979 11.5502 13.6472 12.398 13.0229 13.0237C12.3936 13.653 11.5562 13.9997 10.6656 13.9997Z" fill="white" />
-                                </svg>
-                                </p>
-                            </div>
-                            <h3>infiltrados en <br /> la casa blanca</h3>
-                            <p>{roomCard.selectTime}</p>
-                            <div className="cardReservarHorariosContainer">
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                                <button>
-                                    <p>
-                                        <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                        </svg>
-                                        16:45
-                                    </p>
-                                    <p>{roomCard.available}</p>
-                                </button>
-                            </div>
-                            <div className="cardReservarContainer">
-                                <Link href={'/'}>{roomCard.moreInfo}</Link>
-                                <button onClick={() => setStep(2)}>{roomCard.book}</button>
-                            </div>
-                            <Textura select={'espiral-rosa-verde'} />
-                        </article>
+                                        </p>
+                                    </div>
+                                    <h3>{productDisplayName}</h3>
+                                    <p>{roomCard.selectTime}</p>
+                                    <div className="cardReservarHorariosContainer">
+                                        {slots.length > 0 ? slots.map((slot) => {
+                                            const isAvailable = slot.numSeatsAvailable === undefined || slot.numSeatsAvailable > 0;
+                                            const isSelected = selectedSlot?.productId === productId && getSlotKey(selectedSlot) === getSlotKey(slot);
+
+                                            return (
+                                                <button
+                                                    className={`${isSelected ? "selected" : ""} ${!isAvailable ? "unavailable" : ""}`.trim()}
+                                                    key={`${productId}-${getSlotKey(slot)}`}
+                                                    type="button"
+                                                    onClick={() => selectSlot(product, slot)}
+                                                    disabled={!isAvailable}
+                                                    aria-pressed={isSelected}
+                                                >
+                                                    <p><TbClock />{formatSlotTime(slot.startTime)}</p>
+                                                    <p>{isAvailable ? roomCard.available : roomCard.unavailable}</p>
+                                                </button>
+                                            );
+                                        }) : (
+                                            <p className="cardReservarSinHorarios">Sin horarios disponibles</p>
+                                        )}
+                                    </div>
+                                    <div className="cardReservarContainer">
+                                        <Link href={productLink}>{roomCard.moreInfo}</Link>
+                                        <button
+                                            onClick={goToBookingDetail}
+                                            disabled={!selectedSlot || selectedSlot.productId !== productId}
+                                            type="button"
+                                        >
+                                            {roomCard.book}
+                                        </button>
+                                    </div>
+                                    <Textura select={product.localSala?.textura || 'espiral-rosa-verde'} />
+                                </article>
+                            );
+                        })}
                     </div>
                     <p id="bookeo">Powered by <b>Bookeo</b></p>
                 </section>
@@ -535,7 +733,7 @@ export const TurneraComponent = () => {
                 step === 2 && <div id="turneraStep2">
                     <article className="turneraStep2Card">
                         <div>
-                            <h3>parana airlines</h3>
+                            <h3>{selectedRoomName}</h3>
                             <p>{roomCard.site} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M18.2082 3.073C14.0429 -1.02433 7.28955 -1.02433 3.12422 3.073C2.13526 4.03918 1.34943 5.19331 0.812907 6.46755C0.276384 7.74178 0 9.11042 0 10.493C0 11.8756 0.276384 13.2442 0.812907 14.5185C1.34943 15.7927 2.13526 16.9468 3.12422 17.913L10.6656 25.333L18.2082 17.913C19.1972 16.9468 19.983 15.7927 20.5195 14.5185C21.0561 13.2442 21.3324 11.8756 21.3324 10.493C21.3324 9.11042 21.0561 7.74178 20.5195 6.46755C19.983 5.19331 19.1972 4.03918 18.2082 3.073ZM10.6656 13.9997C9.77489 13.9997 8.93889 13.653 8.30822 13.0237C7.68389 12.398 7.33325 11.5502 7.33325 10.6663C7.33325 9.78245 7.68389 8.93467 8.30822 8.309C8.93755 7.67967 9.77489 7.333 10.6656 7.333C11.5562 7.333 12.3936 7.67967 13.0229 8.309C13.6472 8.93467 13.9979 9.78245 13.9979 10.6663C13.9979 11.5502 13.6472 12.398 13.0229 13.0237C12.3936 13.653 11.5562 13.9997 10.6656 13.9997Z" fill="#0A001A" />
                             </svg>
@@ -544,48 +742,39 @@ export const TurneraComponent = () => {
                                 <button onClick={()=>setShowHorarios(!showHorarios)}><svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M11.0015 0C17.0776 0 22.003 4.92537 22.003 11.0015C22.003 17.0776 17.0776 22.003 11.0015 22.003C4.92537 22.003 0 17.0776 0 11.0015C0 4.92537 4.92537 0 11.0015 0ZM11.0015 2.2003C8.66728 2.2003 6.42866 3.12757 4.77811 4.77811C3.12757 6.42866 2.2003 8.66728 2.2003 11.0015C2.2003 13.3357 3.12757 15.5743 4.77811 17.2249C6.42866 18.8754 8.66728 19.8027 11.0015 19.8027C13.3357 19.8027 15.5743 18.8754 17.2249 17.2249C18.8754 15.5743 19.8027 13.3357 19.8027 11.0015C19.8027 8.66728 18.8754 6.42866 17.2249 4.77811C15.5743 3.12757 13.3357 2.2003 11.0015 2.2003ZM11.0015 4.4006C11.271 4.40064 11.531 4.49956 11.7324 4.67862C11.9338 4.85768 12.0624 5.10442 12.0939 5.37203L12.1016 5.50075V10.546L15.0798 13.5241C15.2771 13.7221 15.3916 13.9878 15.4001 14.2672C15.4087 14.5465 15.3105 14.8187 15.1257 15.0284C14.9408 15.238 14.6831 15.3694 14.4048 15.3959C14.1266 15.4224 13.8487 15.342 13.6276 15.1711L13.5241 15.0798L10.2237 11.7793C10.0527 11.6082 9.94289 11.3855 9.91125 11.1456L9.90135 11.0015V5.50075C9.90135 5.20897 10.0173 4.92914 10.2236 4.72283C10.4299 4.51651 10.7097 4.4006 11.0015 4.4006Z" fill="black" />
                                 </svg>
-                                    4:45 pm</button>
+                                    {selectedTimeLabel}</button>
                                 <button onClick={() => setShowCalendar(!showCalendar)}>
-                                    Lunes 21, Abril 2026
+                                    {selectedDateLabel}
                                 </button>
                                 {showCalendar && <CalendarComponent fechaDeEntrega={fechaSeleccionada} setFechaDeEntrega={setFechaSeleccionada} setShowCalendar={setShowCalendar} />}
                                 {showHorarios && <div id="horariosContainer">
-                                    <button>
-                                        <p>
-                                            <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                            </svg>
-                                            16:45
-                                        </p>
-                                        <p>{roomCard.available}</p>
-                                    </button>
-                                    <button>
-                                        <p>
-                                            <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                            </svg>
-                                            16:45
-                                        </p>
-                                        <p>{roomCard.available}</p>
-                                    </button>
-                                    <button>
-                                        <p>
-                                            <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                            </svg>
-                                            16:45
-                                        </p>
-                                        <p>{roomCard.available}</p>
-                                    </button>
-                                    <button>
-                                        <p>
-                                            <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                            </svg>
-                                            16:45
-                                        </p>
-                                        <p>{roomCard.available}</p>
-                                    </button>
+                                    {selectedProductSlots.map((slot) => {
+                                        const isAvailable = slot.numSeatsAvailable === undefined || slot.numSeatsAvailable > 0;
+                                        const isSelected = getSlotKey(selectedSlot) === getSlotKey(slot);
+
+                                        return (
+                                            <button
+                                                key={`${slot.productId}-${getSlotKey(slot)}`}
+                                                type="button"
+                                                className={`${isSelected ? "selected" : ""} ${!isAvailable ? "unavailable" : ""}`.trim()}
+                                                onClick={() => {
+                                                    if (!selectedProduct || !isAvailable) return;
+                                                    selectSlot(selectedProduct, slot);
+                                                    setShowHorarios(false);
+                                                }}
+                                                disabled={!isAvailable}
+                                                aria-pressed={isSelected}
+                                            >
+                                                <p>
+                                                    <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
+                                                    </svg>
+                                                    {formatSlotTime(slot.startTime)}
+                                                </p>
+                                                <p>{isAvailable ? roomCard.available : roomCard.unavailable}</p>
+                                            </button>
+                                        );
+                                    })}
                                 </div>}
                             </div>
                             <div>
@@ -604,16 +793,18 @@ export const TurneraComponent = () => {
                                 </svg>
                                 </button>
                                 {showCantidadJugadores && <div>
-                                    <p onClick={()=>{setCantidadJugadores(1); setShowCantidadJugadores(false);}}>1</p>
-                                    <p onClick={()=>{setCantidadJugadores(2); setShowCantidadJugadores(false);}}>2</p>
-                                    <p onClick={()=>{setCantidadJugadores(3); setShowCantidadJugadores(false);}}>3</p>
-                                    <p onClick={()=>{setCantidadJugadores(4); setShowCantidadJugadores(false);}}>4</p>
-                                    <p onClick={()=>{setCantidadJugadores(5); setShowCantidadJugadores(false);}}>5</p>
-                                    <p onClick={()=>{setCantidadJugadores(6); setShowCantidadJugadores(false);}}>6</p>
+                                    {Array.from(
+                                        { length: selectedCapacity.max - selectedCapacity.min + 1 },
+                                        (_, index) => selectedCapacity.min + index
+                                    ).map((cantidad) => (
+                                        <p key={cantidad} onClick={()=>{setCantidadJugadores(cantidad); setShowCantidadJugadores(false);}}>
+                                            {cantidad}
+                                        </p>
+                                    ))}
                                 </div>}
                             </div>
-                            <p>{detail.price.label} <span>{detail.price.unitLabel} <b>{detail.price.unit}</b></span></p>
-                            <p>Total 96.000 ARS</p>
+                            <p>{detail.price.label} <span>{detail.price.unitLabel} <b>{unitPriceLabel}</b></span></p>
+                            <p>{totalPriceLabel}</p>
                             <p>{detail.promoQuestion}</p>
                             <p>{detail.promoNotice.before} <b>{detail.promoNotice.bold}</b>{detail.promoNotice.after}</p>
                             <div>
@@ -625,14 +816,14 @@ export const TurneraComponent = () => {
                                 {showIngresarCodigo && (
                                     <div>
                                         <input placeholder={detail.codePlaceholder} type="text" name="codigo" id="codigo" />
-                                        <button>Verificar</button>
+                                        <button>{detail.verify}</button>
                                     </div>
                                 )}
                             </div>
-                            <button>Cancelar</button>
+                            <button onClick={() => setStep(1)}>{detail.cancel}</button>
                         </div>
                         <div>
-                            <p>Sus datos</p>
+                            <p>{detail.yourData}</p>
                             <p>
                                 <button>
                                 {isMobile && 'Continuar con'}
@@ -661,15 +852,20 @@ export const TurneraComponent = () => {
                                 </button>
                             </p>
                             <form>
-                                <input type="text" name="nombreApellido" id="nombreApellido" placeholder={isMobile ? "Nombre" : "Nombre y apellido"} onChange={(e) => setNombreApellido(e.target.value)} />
-                                {isMobile && <input type="text" name="apellido" id="apellido" placeholder="Apellido" onChange={(e) => setApellido(e.target.value)} />}
-                                <input type="email" name="email" id="email" placeholder="Email" onChange={(e) => setEmail(e.target.value)} />
-                                <input type="tel" name="telefono" id="telefono" placeholder={detail.placeholders.phone} onChange={(e) => setTelefono(e.target.value)} />
+                                <input style={{ border: dataError.nombreApellido ? '3px solid #F8773D' : null }} type="text" name="nombreApellido" id="nombreApellido" placeholder={isMobile ? detail.placeholders.name : detail.placeholders.fullName} value={nombreApellido} onChange={(e) => setNombreApellido(e.target.value)} />
+                                {dataError.nombreApellido && <label htmlFor="nombreApellido">{errors('required')}</label>}
+                                {isMobile && <input style={{ border: dataError.apellido ? '3px solid #F8773D' : null }} type="text" name="apellido" id="apellido" placeholder={detail.placeholders.lastName} value={apellido} onChange={(e) => setApellido(e.target.value)} />}
+                                {isMobile && dataError.apellido && <label htmlFor="apellido">{errors('required')}</label>}
+                                <input style={{ border: dataError.email ? '3px solid #F8773D' : null }} type="email" name="email" id="email" placeholder={detail.placeholders.email} value={email} onChange={(e) => setEmail(e.target.value)} />
+                                {dataError.email && <label htmlFor="email">{errors('required')}</label>}
+                                <input style={{ border: dataError.telefono ? '3px solid #F8773D' : null }} type="tel" name="telefono" id="telefono" placeholder={detail.placeholders.phone} value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+                                {dataError.telefono && <label htmlFor="telefono">{errors('required')}</label>}
+                                {bookeoError && <span className="turneraBookeoStatus turneraBookeoStatus--form">{bookeoError}</span>}
                             </form>
                             <p>{detail.termsTitle}</p>
                             <p>{detail.terms[0]}</p>
                             <p>{detail.terms[1]}</p>
-                            <p>Los esperamos!</p>
+                            <p>{detail.terms[2]}</p>
                             <p>
                                 <button><svg width="16" height="12" viewBox="0 0 16 12" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M5.28846 8.775L13.7635 0.3C13.9635 0.1 14.1968 0 14.4635 0C14.7301 0 14.9635 0.1 15.1635 0.3C15.3635 0.5 15.4635 0.737667 15.4635 1.013C15.4635 1.28833 15.3635 1.52567 15.1635 1.725L5.98846 10.925C5.78846 11.125 5.55513 11.225 5.28846 11.225C5.02179 11.225 4.78846 11.125 4.58846 10.925L0.288462 6.625C0.0884617 6.425 -0.00753846 6.18767 0.000461538 5.913C0.00846154 5.63833 0.112795 5.40067 0.313461 5.2C0.514128 4.99933 0.751795 4.89933 1.02646 4.9C1.30113 4.90067 1.53846 5.00067 1.73846 5.2L5.28846 8.775Z" fill="black" />
@@ -677,10 +873,10 @@ export const TurneraComponent = () => {
                                 </button>
                                 Acepto
                             </p>
-                            {!isMobile && <button onClick={() => setStep(3)}>{roomCard.book}</button>}
+                            {!isMobile && <button onClick={confirmBooking} disabled={isCreatingBooking}>{roomCard.book}</button>}
                             {isMobile && <div>
-                                <button onClick={() => setStep(4)}>Cancelar</button>
-                                <button onClick={() => setStep(3)}>{roomCard.book}</button>
+                                <button onClick={() => setStep(1)}>{detail.cancel}</button>
+                                <button onClick={confirmBooking} disabled={isCreatingBooking}>{roomCard.book}</button>
                             </div>}
                         </div>
                     </article>
@@ -692,9 +888,9 @@ export const TurneraComponent = () => {
             {
                 step === 3 && <div id="turneraStep3">
                     <article id="turneraStep3Card">
-                        <h3>reserva confirmada</h3>
+                        <h3>{confirmation.title}</h3>
                         <div>
-                            <h3>parana airlines</h3>
+                            <h3>{selectedRoomName}</h3>
                             <p>{roomCard.site} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M18.2082 3.073C14.0429 -1.02433 7.28955 -1.02433 3.12422 3.073C2.13526 4.03918 1.34943 5.19331 0.812907 6.46755C0.276384 7.74178 0 9.11042 0 10.493C0 11.8756 0.276384 13.2442 0.812907 14.5185C1.34943 15.7927 2.13526 16.9468 3.12422 17.913L10.6656 25.333L18.2082 17.913C19.1972 16.9468 19.983 15.7927 20.5195 14.5185C21.0561 13.2442 21.3324 11.8756 21.3324 10.493C21.3324 9.11042 21.0561 7.74178 20.5195 6.46755C19.983 5.19331 19.1972 4.03918 18.2082 3.073ZM10.6656 13.9997C9.77489 13.9997 8.93889 13.653 8.30822 13.0237C7.68389 12.398 7.33325 11.5502 7.33325 10.6663C7.33325 9.78245 7.68389 8.93467 8.30822 8.309C8.93755 7.67967 9.77489 7.333 10.6656 7.333C11.5562 7.333 12.3936 7.67967 13.0229 8.309C13.6472 8.93467 13.9979 9.78245 13.9979 10.6663C13.9979 11.5502 13.6472 12.398 13.0229 13.0237C12.3936 13.653 11.5562 13.9997 10.6656 13.9997Z" fill="#0A001A" />
                             </svg>
@@ -703,7 +899,7 @@ export const TurneraComponent = () => {
                                 <svg width="22" height="24" viewBox="0 0 22 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M11.0015 0C17.0776 0 22.003 4.92537 22.003 11.0015C22.003 17.0776 17.0776 22.003 11.0015 22.003C4.92537 22.003 0 17.0776 0 11.0015C0 4.92537 4.92537 0 11.0015 0ZM11.0015 2.2003C8.66728 2.2003 6.42866 3.12757 4.77811 4.77811C3.12757 6.42866 2.2003 8.66728 2.2003 11.0015C2.2003 13.3357 3.12757 15.5743 4.77811 17.2249C6.42866 18.8754 8.66728 19.8027 11.0015 19.8027C13.3357 19.8027 15.5743 18.8754 17.2249 17.2249C18.8754 15.5743 19.8027 13.3357 19.8027 11.0015C19.8027 8.66728 18.8754 6.42866 17.2249 4.77811C15.5743 3.12757 13.3357 2.2003 11.0015 2.2003ZM11.0015 4.4006C11.271 4.40064 11.531 4.49956 11.7324 4.67862C11.9338 4.85768 12.0624 5.10442 12.0939 5.37203L12.1016 5.50075V10.546L15.0798 13.5241C15.2771 13.7221 15.3916 13.9878 15.4001 14.2672C15.4087 14.5465 15.3105 14.8187 15.1257 15.0284C14.9408 15.238 14.6831 15.3694 14.4048 15.3959C14.1266 15.4224 13.8487 15.342 13.6276 15.1711L13.5241 15.0798L10.2237 11.7793C10.0527 11.6082 9.94289 11.3855 9.91125 11.1456L9.90135 11.0015V5.50075C9.90135 5.20897 10.0173 4.92914 10.2236 4.72283C10.4299 4.51651 10.7097 4.4006 11.0015 4.4006Z" fill="black" />
                                 </svg>
-                                4:45 pm <span>Lunes 21, Abril 2026</span>
+                                {selectedTimeLabel} <span>{selectedDateLabel}</span>
                             </p>}
                         </div>
                         {isMobileStep3 && <div>
@@ -711,17 +907,17 @@ export const TurneraComponent = () => {
                                 <svg width="22" height="24" viewBox="0 0 22 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M11.0015 0C17.0776 0 22.003 4.92537 22.003 11.0015C22.003 17.0776 17.0776 22.003 11.0015 22.003C4.92537 22.003 0 17.0776 0 11.0015C0 4.92537 4.92537 0 11.0015 0ZM11.0015 2.2003C8.66728 2.2003 6.42866 3.12757 4.77811 4.77811C3.12757 6.42866 2.2003 8.66728 2.2003 11.0015C2.2003 13.3357 3.12757 15.5743 4.77811 17.2249C6.42866 18.8754 8.66728 19.8027 11.0015 19.8027C13.3357 19.8027 15.5743 18.8754 17.2249 17.2249C18.8754 15.5743 19.8027 13.3357 19.8027 11.0015C19.8027 8.66728 18.8754 6.42866 17.2249 4.77811C15.5743 3.12757 13.3357 2.2003 11.0015 2.2003ZM11.0015 4.4006C11.271 4.40064 11.531 4.49956 11.7324 4.67862C11.9338 4.85768 12.0624 5.10442 12.0939 5.37203L12.1016 5.50075V10.546L15.0798 13.5241C15.2771 13.7221 15.3916 13.9878 15.4001 14.2672C15.4087 14.5465 15.3105 14.8187 15.1257 15.0284C14.9408 15.238 14.6831 15.3694 14.4048 15.3959C14.1266 15.4224 13.8487 15.342 13.6276 15.1711L13.5241 15.0798L10.2237 11.7793C10.0527 11.6082 9.94289 11.3855 9.91125 11.1456L9.90135 11.0015V5.50075C9.90135 5.20897 10.0173 4.92914 10.2236 4.72283C10.4299 4.51651 10.7097 4.4006 11.0015 4.4006Z" fill="black" />
                                 </svg>
-                                4:45 pm
+                                {selectedTimeLabel}
                             </p>
                             <p>
-                                Lunes 21, Abril 2026
+                                {selectedDateLabel}
                             </p>
                         </div>}
-                        <p>{confirmation.reservationNumber.before} <b>{confirmation.reservationNumber.bold}</b></p>
-                        <p>{confirmation.price.before} <b>{confirmation.price.bold}</b></p>
-                        <p>{confirmation.emailSent}</p>
-                        <p>Si en breve no lo encuentra en su bandeja de entrada, compruebe la carpeta de spam o de correo basura.</p>
-                        <button>Imprimir</button>
+                        <p>{confirmation.reservationNumber.before} <b>{reservationNumber}</b></p>
+                        <p>{confirmation.price.before} <b>{formatPrice(totalPriceAmount)}</b></p>
+                        <p>{confirmationEmailMessage}</p>
+                        <p>{confirmation.spamNotice}</p>
+                        <button>{confirmation.print}</button>
                     </article>
                     <p id="bookeo">Powered by <b>Bookeo</b></p>
 
@@ -755,5 +951,3 @@ export const TurneraComponent = () => {
         </main>
     );
 };
-
-

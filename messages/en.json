@@ -720,18 +720,19 @@
   },
   "booking": {
     "header": {
-      "title": "LAS MEJORES\nsalas no esperan",
-      "subtitle": "Reserva ahora",
-      "previousDay": "Día anterior",
-      "nextDay": "Día siguiente"
+      "title": "THE BEST rooms\ndo not wait",
+      "subtitle": "Book now",
+      "previousDay": "Previous day",
+      "nextDay": "Next day"
     },
     "roomCard": {
-      "site": "Sede Recoleta",
+      "site": "Recoleta Venue",
       "room": "infiltrados en\nla casa blanca",
-      "selectTime": "Seleccione un horario para continuar",
-      "available": "Disponible",
-      "moreInfo": "Más info",
-      "book": "Reservar",
+      "selectTime": "Select a time to continue",
+      "available": "Available",
+      "unavailable": "Sold out",
+      "moreInfo": "More info",
+      "book": "Book",
       "poweredBy": {
         "before": "Powered by",
         "bold": "Bookeo"
@@ -739,48 +740,48 @@
     },
     "detail": {
       "room": "parana airlines",
-      "players": "Jugadores",
+      "players": "Players",
       "price": {
-        "label": "Precio",
-        "unitLabel": "Precio unitario:",
+        "label": "Price",
+        "unitLabel": "Unit price:",
         "unit": "32.000 ARS"
       },
       "total": "Total 96.000 ARS",
-      "promoQuestion": "¿Tienes un código promocional o cupón?",
+      "promoQuestion": "Do you have a promotional code or coupon?",
       "promoNotice": {
-        "before": "Pueden utilizar el código de descuento:",
+        "before": "You can use the discount code:",
         "bold": "SOLO_EFECTIVO",
-        "after": ", para obtener un descuento pagando únicamente en efectivo!"
+        "after": ", to get a discount paying only in cash!"
       },
-      "enterCode": "Introducir código",
-      "codePlaceholder": "Introduce el código promocional/cupón",
-      "verify": "Verificar",
-      "cancel": "Cancelar",
-      "yourData": "Sus datos",
+      "enterCode": "Enter code",
+      "codePlaceholder": "Enter promotional code/coupon",
+      "verify": "Verify",
+      "cancel": "Cancel",
+      "yourData": "Your data",
       "placeholders": {
-        "fullName": "Nombre y apellido",
-        "name": "Nombre",
-        "lastName": "Apellido",
+        "fullName": "Full name",
+        "name": "Name",
+        "lastName": "Last name",
         "email": "Email",
-        "phone": "Teléfono"
+        "phone": "Phone number"
       },
-      "termsTitle": "Términos y Condiciones",
+      "termsTitle": "Terms and Conditions",
       "terms": [
-        "Recordar que el valor de la reserva no incluye IVA, Al abonar con crédito.",
-        "La reserva será dada de baja si el turno no es confirmado 4 horas antes del horario pactado via Whatsapp.",
-        "Los esperamos!"
+        "Remember that the reservation value does not include VAT, when paying with credit.",
+        "The reservation will be canceled if the slot is not confirmed 4 hours before the agreed time via WhatsApp.",
+        "We look forward to seeing you!"
       ]
     },
     "confirmation": {
-      "title": "reserva confirmada",
+      "title": "Reservation confirmed",
       "room": "parana airlines",
       "site": "Sede Recoleta",
       "reservationNumber": {
-        "before": "Número de reserva:",
+        "before": "Reservation number:",
         "bold": "15067890344"
       },
       "price": {
-        "before": "Precio:",
+        "before": "Price:",
         "bold": "96.000 ARS"
       },
       "emailSent": "Se ha enviado un correo electrónico a la dirección xxxxxxxxxxxxxxx@gmail.com con todos los datos de la reserva.",
@@ -788,42 +789,42 @@
       "print": "Imprimir"
     },
     "faq": {
-      "title": "¿PREGUNTAS?",
+      "title": "FAQ",
       "intro": {
-        "textStart": "Te dejamos algunas",
-        "boldOne": "preguntas frecuentes",
-        "textMiddle": "y sus",
-        "boldTwo": "respuestas."
+        "textStart": "Here are some",
+        "boldOne": "frequently asked questions",
+        "textMiddle": "and their",
+        "boldTwo": "answers."
       },
       "items": [
         {
-          "question": "¿Los juegos son aptos para toda la familia?",
-          "answer": "Sí. Nuestros juegos están pensados para todas las edades. Algunos desafíos pueden ser más difíciles para los más chicos, y ciertas temáticas como Operación Medellín o El Guardián de la Noche pueden sentirse intensas."
+          "question": "Are the games suitable for the whole family?",
+          "answer": "Yes. Our games are designed for all ages. Some challenges may be more difficult for younger players, and certain themes like Operation Medellín or The Guardian of the Night can feel intense."
         },
         {
-          "question": "¿Puedo cambiar o cancelar mi reserva?",
-          "answerLine1": "Sí. Podés cancelar tu reserva hasta 24 horas antes del juego sin ningún problema.",
-          "answerLine2": "No solicitamos seña para reservar, pero te pedimos consideración: al ser una experiencia en vivo, ese turno queda bloqueado exclusivamente para vos. Si no cancelás con anticipación, perdemos la posibilidad de ofrecerlo a otros jugadores.",
-          "answerLine3": "También podés reprogramar tu turno con anticipación.",
+          "question": "Can I change or cancel my reservation?",
+          "answerLine1": "Yes. You can cancel your reservation up to 24 hours before the game without any issues.",
+          "answerLine2": "We don't require a deposit to book, but we ask for consideration: since this is a live experience, that slot will be reserved exclusively for you. If you don't cancel in advance, we will lose the opportunity to offer it to other players.",
+          "answerLine3": "You can also reschedule your slot in advance.",
           "important": {
-            "bold": "Importante:",
-            "text": "si no confirmás tu turno al menos 4 horas antes, la reserva será cancelada automáticamente."
+            "bold": "Important:",
+            "text": "if you don't confirm your slot at least 4 hours in advance, the reservation will be canceled automatically."
           }
         },
         {
-          "question": "¿Qu? pasa si me quedo trabado durante el juego?",
-          "answer": "¡No pasa nada! Ofrecemos pistas ilimitadas. Podés pedir todas las que necesites, sin penalización y sin presión. Estamos para ayudarte."
+          "question": "What if we get stuck during the game?",
+          "answer": "Nothing happens! We offer unlimited tips. You can ask for all you need, without penalty and without pressure. We are here to help you."
         },
         {
-          "question": "¿Pueden jugar chicos?",
-          "answer": "Sí. Nuestros juegos están recomendados para mayores de 11 años para ingresar sin un adulto dentro de la sala."
+          "question": "Can children play?",
+          "answer": "Yes. Our games are recommended for ages 11 and up to play without an adult in the room."
         },
         {
-          "question": "¿Tenés otra duda?",
-          "answer": "Escribinos por WhatsApp y te respondemos al instante."
+          "question": "Do you have any other questions?",
+          "answer": "Write us on WhatsApp and we'll respond instantly."
         }
       ],
-      "button": "Contactanos"
+      "button": "Contact us"
     }
   },
   "rooms": {

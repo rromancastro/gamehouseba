@@ -11,3 +11,4 @@ export * from "./CalendarComponent";
 export * from "./Video"
 export * from "./TurneraComponent";
 export * from "./PreguntasTurneraComponent";
+export * from "./AdminComponent";

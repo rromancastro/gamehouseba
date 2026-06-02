@@ -25,7 +25,6 @@ export const Navbar = () => {
     const handleLanguageChange = () => {
         router.push(localizedPath);
     };
-    console.log(pathname);
 
     useEffect(() => {
         setDrop(false)

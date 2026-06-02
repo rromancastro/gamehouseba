@@ -179,7 +179,6 @@ export async function GET(req) {
         if (!config) {
             return jsonResponse({ error: "Accion GET de Bookeo no permitida." }, 400);
         }
-
         return handleBookeoResult(await bookeoFetch(config.path, { query: collectAllowedParams(requestUrl.searchParams, config.params) }));
     } catch (error) {
         return jsonResponse({ error: error.message }, 500);

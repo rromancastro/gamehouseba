@@ -7,12 +7,15 @@ import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { LinkComponent } from "../../components/LinkComponent"
 import { useTranslations } from "next-intl"
+import { usePathname } from "next/navigation"
 
 export const HomeHeader = () => {
     const t = useTranslations('home.header')
     const sectionRef = useRef(null)
     const windowRef = useRef(null)
     const contentRef = useRef(null)
+
+    const pathname = usePathname();
 
     useEffect(() => {
         gsap.registerPlugin(ScrollTrigger)
@@ -116,8 +119,12 @@ export const HomeHeader = () => {
                 </video>
 
                 <div className="homeHeader__content" ref={contentRef}>
-                    <Image id="homeHeaderImg" src="/home/headerText.png" alt={t('imageAlt')} width={2000} height={2000} quality={100} priority />
-
+                    {
+                        pathname === "/en" ?
+                        <Image id="homeHeaderImg" src="/home/headerTextEn.png" alt={t('imageAlt')} width={2000} height={2000} quality={100} priority />
+                        :
+                        <Image id="homeHeaderImg" src="/home/headerText.png" alt={t('imageAlt')} width={2000} height={2000} quality={100} priority />
+                    }
                 <h1>
                     {t('title').split('\n')[0]}
                     <br /> 
