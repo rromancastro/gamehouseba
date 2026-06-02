@@ -1,6 +1,7 @@
 import { MercadoPagoConfig, Payment } from "mercadopago";
-import { doc, getDoc, setDoc, Timestamp } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, limit, query, setDoc, Timestamp, updateDoc, where } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
+import { sendBuyerGiftCardEmail } from "@/app/lib/giftCardEmails";
 
 const CODE_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
@@ -23,6 +24,29 @@ const generateGiftCardCode = () => {
         const index = Math.floor(Math.random() * CODE_CHARACTERS.length);
         return CODE_CHARACTERS[index];
     }).join("");
+};
+
+const codeExists = async (code) => {
+    const giftCardsQuery = query(
+        collection(db, "gift-cards"),
+        where("codigo-gift-card", "==", code),
+        limit(1)
+    );
+    const snapshot = await getDocs(giftCardsQuery);
+
+    return !snapshot.empty;
+};
+
+const generateUniqueGiftCardCode = async () => {
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+        const code = generateGiftCardCode();
+
+        if (!(await codeExists(code))) {
+            return code;
+        }
+    }
+
+    throw new Error("No se pudo generar un codigo unico de gift card.");
 };
 
 const getTimestampFromDate = (value) => {
@@ -98,10 +122,12 @@ export async function POST(req) {
 
         const giftCard = {
             "apellido-cliente": metadata.apellidoCliente,
-            "codigo-gift-card": generateGiftCardCode(),
+            "codigo-gift-card": await generateUniqueGiftCardCode(),
             "direccion-cliente": metadata.direccionCliente,
             "email-cliente": metadata.emailCliente,
             "email-destinatario": metadata.emailDestinatario,
+            "email-comprador-enviado": false,
+            "email-destinatario-enviado": false,
             "fecha-compra": getTimestampFromDate(payment.date_approved || payment.date_created),
             "fecha-entrega": getTimestampFromDate(metadata.fechaEntrega),
             "nombre-cliente": metadata.nombreCliente,
@@ -110,6 +136,19 @@ export async function POST(req) {
         };
 
         await setDoc(giftCardRef, giftCard);
+
+        try {
+            await sendBuyerGiftCardEmail(giftCard);
+            await updateDoc(giftCardRef, {
+                "email-comprador-enviado": true,
+                "email-comprador-error": null,
+            });
+            giftCard["email-comprador-enviado"] = true;
+        } catch (emailError) {
+            await updateDoc(giftCardRef, {
+                "email-comprador-error": emailError.message,
+            });
+        }
 
         return Response.json({
             id: giftCardRef.id,
