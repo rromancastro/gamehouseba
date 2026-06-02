@@ -9,7 +9,7 @@ export default function GiftCardFailure() {
             <section id="giftCardComponent">
                 <div id="giftCardComponentStep3">
                     <div>
-                        <h3>el pago fue <br/> rechazado <br/> intenta de nuevo</h3>
+                        <h3>el pago fue <br/> rechazado :( <br/> intenta de nuevo</h3>
                         <Link href={'/'}>Volver al inicio</Link>
                     </div>
                     <Image src={'/gift-card/gift-card.png'} alt="imagen" width={1000} height={1000} />
