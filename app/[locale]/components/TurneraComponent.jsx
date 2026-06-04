@@ -11,10 +11,12 @@ import { useIsMobile } from "../helpers/useIsMobile";
 import { LinkComponent } from "./LinkComponent";
 import { useLocale, useTranslations } from "next-intl";
 import { useTranslatedSalas } from "../helpers/useTranslatedSalas";
+import { getDocumentById, getDocuments } from "@/app/lib/firestore";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_REGEX = /^[a-zA-Z\u00C0-\u00FF\s]{3,}$/;
 const PHONE_REGEX = /^[0-9]{8,}$/;
+const CASH_DISCOUNT_CODE = "SOLO_EFECTIVO";
 
 const normalizeText = (value = "") =>
     value
@@ -76,6 +78,14 @@ const formatSlotDate = (time, locale) => {
 const parsePriceAmount = (value = "") => {
     const digits = value.toString().replace(/[^\d]/g, "");
     return Number(digits) || 0;
+};
+
+const parseNumericValue = (value) => {
+    if (typeof value === "number") return value;
+    if (value === undefined || value === null) return 0;
+
+    const normalizedValue = value.toString().replace(",", ".").replace(/[^\d.-]/g, "");
+    return Number(normalizedValue) || 0;
 };
 
 const formatPrice = (amount) => {
@@ -185,6 +195,128 @@ const getPriceAmount = (slot, fallbackAmount) => {
     return price ? parsePriceAmount(price) : fallbackAmount;
 };
 
+const getPriceForPlayers = (precios = [], cantidadJugadores, fallbackAmount) => {
+    if (!precios.length) return fallbackAmount;
+
+    const normalizedPrices = precios
+        .map((precio) => ({
+            cantidad: parsePriceAmount(precio.cantidad),
+            precio: parsePriceAmount(precio.precio),
+        }))
+        .filter((precio) => precio.cantidad > 0 && precio.precio > 0)
+        .sort((a, b) => a.cantidad - b.cantidad);
+
+    const exactPrice = normalizedPrices.find((precio) => precio.cantidad === cantidadJugadores);
+    if (exactPrice) return exactPrice.precio;
+
+    const lowerPrice = normalizedPrices.filter((precio) => precio.cantidad <= cantidadJugadores).at(-1);
+    if (lowerPrice) return lowerPrice.precio;
+
+    return normalizedPrices[0]?.precio || fallbackAmount;
+};
+
+const getDiscountConfig = (discountDoc) => {
+    if (!discountDoc) return null;
+
+    const percentageKeys = ["porcentaje", "porcentajeDescuento", "discountPercentage"];
+    const perPlayerKeys = ["descuento_por_jugador", "descuentoPorJugador", "discountPerPlayer"];
+    const amountKeys = ["monto", "montoDescuento", "importe", "valorFijo", "discountAmount"];
+    const genericKeys = ["descuento", "valor", "discount"];
+    const type = normalizeText(discountDoc.tipo || discountDoc.type || "");
+
+    const percentageKey = percentageKeys.find((key) => discountDoc[key] !== undefined);
+    if (percentageKey) {
+        return {
+            ...discountDoc,
+            discountType: "percentage",
+            discountValue: parseNumericValue(discountDoc[percentageKey]),
+        };
+    }
+
+    const perPlayerKey = perPlayerKeys.find((key) => discountDoc[key] !== undefined);
+    if (perPlayerKey) {
+        return {
+            ...discountDoc,
+            discountType: "perPlayer",
+            discountValue: parsePriceAmount(discountDoc[perPlayerKey]),
+        };
+    }
+
+    const amountKey = amountKeys.find((key) => discountDoc[key] !== undefined);
+    if (amountKey) {
+        return {
+            ...discountDoc,
+            discountType: "amount",
+            discountValue: parsePriceAmount(discountDoc[amountKey]),
+        };
+    }
+
+    const genericKey = genericKeys.find((key) => discountDoc[key] !== undefined);
+    const genericValue = parseNumericValue(discountDoc[genericKey]);
+    if (!genericKey || genericValue <= 0) return null;
+
+    const isPercentage = type.includes("porcentaje") || type.includes("percent") || genericValue <= 100;
+
+    return {
+        ...discountDoc,
+        discountType: isPercentage ? "percentage" : "amount",
+        discountValue: isPercentage ? genericValue : parsePriceAmount(discountDoc[genericKey]),
+    };
+};
+
+const getDiscountAmount = (totalAmount, discountConfig, cantidadJugadores) => {
+    if (!discountConfig?.discountValue) return 0;
+
+    if (discountConfig.discountType === "percentage") {
+        return Math.round(totalAmount * (discountConfig.discountValue / 100));
+    }
+
+    if (discountConfig.discountType === "perPlayer") {
+        return Math.min(totalAmount, discountConfig.discountValue * cantidadJugadores);
+    }
+
+    return Math.min(totalAmount, discountConfig.discountValue);
+};
+
+const getDiscountMessages = (locale) => {
+    if (locale === "en") {
+        return {
+            empty: "Enter a promo code.",
+            invalid: "The code entered is not valid.",
+            applied: "Code applied successfully.",
+            error: "The code could not be validated.",
+        };
+    }
+
+    return {
+        empty: "Ingresa un codigo promocional.",
+        invalid: "El codigo ingresado no es valido.",
+        applied: "Codigo aplicado correctamente.",
+        error: "No se pudo validar el codigo.",
+    };
+};
+
+const getDiscountDocument = async (code) => {
+    const codeKey = normalizeText(code);
+    const discountDoc = await getDocumentById("codigos_descuentos", code);
+
+    if (discountDoc) return discountDoc;
+
+    const discountDocs = await getDocuments("codigos_descuentos");
+
+    return discountDocs.find((doc) => {
+        const candidateCodes = [
+            doc.id,
+            doc.codigo,
+            doc.code,
+            doc.nombre,
+            doc.name,
+        ];
+
+        return candidateCodes.some((candidateCode) => normalizeText(candidateCode) === codeKey);
+    }) || null;
+};
+
 export const TurneraComponent = () => {
     const locale = useLocale();
     const t = useTranslations('booking');
@@ -196,6 +328,7 @@ export const TurneraComponent = () => {
     const commonButtons = useTranslations('common.buttons');
     const commonCards = useTranslations('common.cards');
     const salas = useTranslatedSalas();
+    const discountMessages = getDiscountMessages(locale);
 
     const isMobile = useIsMobile(901);
     const isMobileStep3 = useIsMobile(961);
@@ -212,22 +345,30 @@ export const TurneraComponent = () => {
     const [bookeoProducts, setBookeoProducts] = useState([]);
     const [bookeoSlots, setBookeoSlots] = useState([]);
     const [peopleCategories, setPeopleCategories] = useState([]);
+    const [precios, setPrecios] = useState([]);
     const [selectedSlot, setSelectedSlot] = useState(null);
     const [isLoadingProducts, setIsLoadingProducts] = useState(true);
     const [isLoadingSlots, setIsLoadingSlots] = useState(false);
+    const [isLoadingPrices, setIsLoadingPrices] = useState(true);
     const [isCreatingBooking, setIsCreatingBooking] = useState(false);
+    const [isApplyingDiscount, setIsApplyingDiscount] = useState(false);
     const [bookeoError, setBookeoError] = useState("");
+    const [discountMessage, setDiscountMessage] = useState("");
     const [createdBooking, setCreatedBooking] = useState(null);
     const [nombreApellido, setNombreApellido] = useState('');
     const [apellido, setApellido] = useState('');
     const [email, setEmail] = useState('');
     const [telefono, setTelefono] = useState('');
     const [cantidadJugadores, setCantidadJugadores] = useState(1);
+    const [codigoDescuento, setCodigoDescuento] = useState("");
+    const [descuentoAplicado, setDescuentoAplicado] = useState(null);
+    const [aceptaTerminos, setAceptaTerminos] = useState(false);
     const [dataError, setDataError] = useState({
         nombreApellido: false,
         apellido: false,
         email: false,
         telefono: false,
+        aceptaTerminos: false,
     });
 
     const [step, setStep] = useState(1);
@@ -340,8 +481,11 @@ export const TurneraComponent = () => {
     const selectedRoomName = selectedSala?.nombre || selectedSlot?.productName || selectedProduct?.name || detail.room;
     const selectedTimeLabel = formatSlotTime(selectedSlot?.startTime);
     const selectedDateLabel = formatSlotDate(selectedSlot?.startTime || fechaSeleccionada, locale);
-    const unitPriceAmount = getPriceAmount(selectedSlot, parsePriceAmount(detail.price.unit));
-    const totalPriceAmount = unitPriceAmount * cantidadJugadores;
+    const fallbackUnitPriceAmount = getPriceAmount(selectedSlot, parsePriceAmount(detail.price.unit));
+    const unitPriceAmount = getPriceForPlayers(precios, cantidadJugadores, fallbackUnitPriceAmount);
+    const baseTotalPriceAmount = unitPriceAmount * cantidadJugadores;
+    const discountAmount = getDiscountAmount(baseTotalPriceAmount, descuentoAplicado, cantidadJugadores);
+    const totalPriceAmount = Math.max(baseTotalPriceAmount - discountAmount, 0);
     const unitPriceLabel = formatPrice(unitPriceAmount);
     const totalPriceLabel = `Total ${formatPrice(totalPriceAmount)}`;
     const reservationNumber = createdBooking?.bookingNumber || selectedSlot?.bookingNumber || selectedSlot?.eventId || selectedSlot?.slotId || confirmation.reservationNumber.bold;
@@ -391,6 +535,37 @@ export const TurneraComponent = () => {
         getProductsAndPeopleCategories();
 
         return () => controller.abort();
+    }, []);
+
+    useEffect(() => {
+        let isMounted = true;
+
+        const getPrecios = async () => {
+            try {
+                setIsLoadingPrices(true);
+                setBookeoError("");
+
+                const docs = await getDocuments("precios");
+
+                if (isMounted) {
+                    setPrecios(docs);
+                }
+            } catch (error) {
+                if (isMounted) {
+                    setBookeoError(error.message || "No se pudieron cargar los precios.");
+                }
+            } finally {
+                if (isMounted) {
+                    setIsLoadingPrices(false);
+                }
+            }
+        };
+
+        getPrecios();
+
+        return () => {
+            isMounted = false;
+        };
     }, []);
 
     useEffect(() => {
@@ -485,18 +660,59 @@ export const TurneraComponent = () => {
         setStep(2);
     };
 
+    const applyDiscountCode = async () => {
+        const normalizedCode = codigoDescuento.trim().toUpperCase();
+
+        if (!normalizedCode) {
+            setDescuentoAplicado(null);
+            setDiscountMessage(discountMessages.empty);
+            return;
+        }
+
+        if (normalizeText(normalizedCode) !== normalizeText(CASH_DISCOUNT_CODE)) {
+            setDescuentoAplicado(null);
+            setDiscountMessage(discountMessages.invalid);
+            return;
+        }
+
+        try {
+            setIsApplyingDiscount(true);
+            setDiscountMessage("");
+
+            const discountDoc = await getDiscountDocument(CASH_DISCOUNT_CODE);
+            const discountConfig = getDiscountConfig(discountDoc);
+
+            if (!discountConfig) {
+                setDescuentoAplicado(null);
+                setDiscountMessage(discountMessages.invalid);
+                return;
+            }
+
+            setCodigoDescuento(CASH_DISCOUNT_CODE);
+            setDescuentoAplicado(discountConfig);
+            setDiscountMessage(discountMessages.applied);
+        } catch (error) {
+            setDescuentoAplicado(null);
+            setDiscountMessage(error.message || discountMessages.error);
+        } finally {
+            setIsApplyingDiscount(false);
+        }
+    };
+
     const confirmBooking = async () => {
         const nombreInvalido = !NAME_REGEX.test(nombreApellido.trim());
         const apellidoInvalido = isMobile && !NAME_REGEX.test(apellido.trim());
         const emailInvalido = !EMAIL_REGEX.test(email.trim());
         const telefonoInvalido = !PHONE_REGEX.test(telefono.trim());
+        const terminosInvalido = !aceptaTerminos;
 
-        if (nombreInvalido || apellidoInvalido || emailInvalido || telefonoInvalido) {
+        if (nombreInvalido || apellidoInvalido || emailInvalido || telefonoInvalido || terminosInvalido) {
             setDataError({
                 nombreApellido: nombreInvalido,
                 apellido: apellidoInvalido,
                 email: emailInvalido,
                 telefono: telefonoInvalido,
+                aceptaTerminos: terminosInvalido,
             });
             return;
         }
@@ -506,6 +722,7 @@ export const TurneraComponent = () => {
             apellido: false,
             email: false,
             telefono: false,
+            aceptaTerminos: false,
         });
 
         if (!selectedSlot || !selectedProduct) {
@@ -803,8 +1020,16 @@ export const TurneraComponent = () => {
                                     ))}
                                 </div>}
                             </div>
-                            <p>{detail.price.label} <span>{detail.price.unitLabel} <b>{unitPriceLabel}</b></span></p>
-                            <p>{totalPriceLabel}</p>
+                            <p>{detail.price.label} <span>{detail.price.unitLabel} <b>{isLoadingPrices ? "Cargando..." : unitPriceLabel}</b></span></p>
+                            <p>
+                                {discountAmount > 0 && (
+                                    <span className="turneraDiscountSummary">
+                                        Subtotal {formatPrice(baseTotalPriceAmount)}
+                                        <b>-{formatPrice(discountAmount)}</b>
+                                    </span>
+                                )}
+                                {totalPriceLabel}
+                            </p>
                             <p>{detail.promoQuestion}</p>
                             <p>{detail.promoNotice.before} <b>{detail.promoNotice.bold}</b>{detail.promoNotice.after}</p>
                             <div>
@@ -815,42 +1040,29 @@ export const TurneraComponent = () => {
                                 </button>
                                 {showIngresarCodigo && (
                                     <div>
-                                        <input placeholder={detail.codePlaceholder} type="text" name="codigo" id="codigo" />
-                                        <button>{detail.verify}</button>
+                                        <input
+                                            placeholder={detail.codePlaceholder}
+                                            type="text"
+                                            name="codigo"
+                                            id="codigo"
+                                            value={codigoDescuento}
+                                            onChange={(e) => {
+                                                setCodigoDescuento(e.target.value);
+                                                setDescuentoAplicado(null);
+                                                setDiscountMessage("");
+                                            }}
+                                        />
+                                        <button onClick={applyDiscountCode} disabled={isApplyingDiscount}>
+                                            {isApplyingDiscount ? "..." : detail.verify}
+                                        </button>
                                     </div>
                                 )}
+                                {discountMessage && <span className="turneraDiscountMessage">{discountMessage}</span>}
                             </div>
                             <button onClick={() => setStep(1)}>{detail.cancel}</button>
                         </div>
                         <div>
                             <p>{detail.yourData}</p>
-                            <p>
-                                <button>
-                                {isMobile && 'Continuar con'}
-                                <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path opacity="0.987" fillruleule="evenodd" clipruleule="evenodd" d="M11.9185 0.1215C13.3685 -0.0405 14.2265 -0.0405 15.7845 0.1215C18.5424 0.52969 21.0989 1.80447 23.0845 3.7615C21.7427 5.02977 20.4186 6.31656 19.1125 7.6215C16.6112 5.5015 13.8192 5.01217 10.7365 6.1535C8.47515 7.1935 6.90048 8.87883 6.01248 11.2095C4.56137 10.1292 3.12915 9.02366 1.71648 7.8935C1.61831 7.84182 1.50618 7.8229 1.39648 7.8395C3.64048 3.51283 7.14715 0.9395 11.9165 0.1195" fill="#F44336" />
-                                    <path opacity="0.997" fillruleule="evenodd" clipruleule="evenodd" d="M1.3925 7.83939C1.50584 7.82205 1.61317 7.84005 1.7145 7.89339C3.12717 9.02354 4.55938 10.129 6.0105 11.2094C5.78216 12.1175 5.63821 13.0448 5.5805 13.9794C5.62984 14.8834 5.77317 15.7707 6.0105 16.6414L1.5005 20.2314C-0.463496 16.1274 -0.499496 11.9967 1.3925 7.83939Z" fill="#FFC107" />
-                                    <path opacity="0.999" fillruleule="evenodd" clipruleule="evenodd" d="M22.8704 24.5795C21.4661 23.341 19.996 22.1794 18.4664 21.0995C19.9997 20.0168 20.9304 18.5315 21.2584 16.6435H13.7444V11.4255C18.0777 11.3895 22.4091 11.4262 26.7384 11.5355C27.5597 15.9955 26.6111 20.0168 23.8924 23.5995C23.5691 23.9431 23.2267 24.2702 22.8704 24.5795Z" fill="#448AFF" />
-                                    <path opacity="0.993" fillruleule="evenodd" clipruleule="evenodd" d="M6.01049 16.6436C7.65049 20.7196 10.6572 22.6222 15.0305 22.3516C16.2582 22.2094 17.4352 21.7806 18.4665 21.0996C19.9972 22.1822 21.4652 23.3422 22.8705 24.5796C20.6438 26.5805 17.8047 27.7677 14.8165 27.9476C14.1376 28.0018 13.4554 28.0018 12.7765 27.9476C7.68582 27.3476 3.92716 24.7756 1.50049 20.2316L6.01049 16.6436Z" fill="#43A047" />
-                                </svg>
-                                    {!isMobile && 'Continuar con Google'}
-                                </button>
-                                <button>
-                                    {isMobile && 'Continuar con'}
-                                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <g clipPath="url(#clip0_746_77479)">
-                                            <path d="M32 16C32 7.1635 24.8365 0 16 0C7.1635 0 0 7.1635 0 16C0 23.986 5.851 30.6054 13.5 31.8056V20.625H9.4375V16H13.5V12.475C13.5 8.465 15.8888 6.25 19.5435 6.25C21.294 6.25 23.125 6.5625 23.125 6.5625V10.5H21.1075C19.1199 10.5 18.5 11.7334 18.5 12.9987V16H22.9375L22.2281 20.625H18.5V31.8056C26.149 30.6054 32 23.9861 32 16Z" fill="#1877F2" />
-                                            <path d="M22.2281 20.625L22.9375 16H18.5V12.9987C18.5 11.7332 19.1199 10.5 21.1075 10.5H23.125V6.5625C23.125 6.5625 21.294 6.25 19.5434 6.25C15.8888 6.25 13.5 8.465 13.5 12.475V16H9.4375V20.625H13.5V31.8056C14.327 31.9352 15.1629 32.0002 16 32C16.8371 32.0002 17.673 31.9352 18.5 31.8056V20.625H22.2281Z" fill="white" />
-                                        </g>
-                                        <defs>
-                                            <clipPath id="clip0_746_77479">
-                                                <rect width="32" height="32" fill="white" />
-                                            </clipPath>
-                                        </defs>
-                                    </svg>
-                                    {!isMobile && 'Continuar con Facebook'}
-                                </button>
-                            </p>
                             <form>
                                 <input style={{ border: dataError.nombreApellido ? '3px solid #F8773D' : null }} type="text" name="nombreApellido" id="nombreApellido" placeholder={isMobile ? detail.placeholders.name : detail.placeholders.fullName} value={nombreApellido} onChange={(e) => setNombreApellido(e.target.value)} />
                                 {dataError.nombreApellido && <label htmlFor="nombreApellido">{errors('required')}</label>}
@@ -867,12 +1079,16 @@ export const TurneraComponent = () => {
                             <p>{detail.terms[1]}</p>
                             <p>{detail.terms[2]}</p>
                             <p>
-                                <button><svg width="16" height="12" viewBox="0 0 16 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <button onClick={() => {
+                                    setAceptaTerminos(!aceptaTerminos);
+                                    setDataError((prevError) => ({ ...prevError, aceptaTerminos: false }));
+                                }}>{aceptaTerminos && <svg width="16" height="12" viewBox="0 0 16 12" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M5.28846 8.775L13.7635 0.3C13.9635 0.1 14.1968 0 14.4635 0C14.7301 0 14.9635 0.1 15.1635 0.3C15.3635 0.5 15.4635 0.737667 15.4635 1.013C15.4635 1.28833 15.3635 1.52567 15.1635 1.725L5.98846 10.925C5.78846 11.125 5.55513 11.225 5.28846 11.225C5.02179 11.225 4.78846 11.125 4.58846 10.925L0.288462 6.625C0.0884617 6.425 -0.00753846 6.18767 0.000461538 5.913C0.00846154 5.63833 0.112795 5.40067 0.313461 5.2C0.514128 4.99933 0.751795 4.89933 1.02646 4.9C1.30113 4.90067 1.53846 5.00067 1.73846 5.2L5.28846 8.775Z" fill="black" />
-                                </svg>
+                                </svg>}
                                 </button>
                                 Acepto
                             </p>
+                            {dataError.aceptaTerminos && <label className="turneraTermsError">{errors('required')}</label>}
                             {!isMobile && <button onClick={confirmBooking} disabled={isCreatingBooking}>{roomCard.book}</button>}
                             {isMobile && <div>
                                 <button onClick={() => setStep(1)}>{detail.cancel}</button>

@@ -33,22 +33,153 @@
         {
           "name": "María Luisa Bo",
           "description": "3 reviews",
+          "time": "1 month ago",
+          "status": "NEW",
           "opinion": "Excellent themes and the presentation! Everything was super well organized, the staff had amazing energy and great attitude! 100% recommended."
         },
         {
           "name": "Nicolas Ceppi",
           "description": "3 reviews",
+          "time": "3 months ago",
+          "status": "NEW",
           "opinion": "Great games and amazing staff!"
         },
         {
           "name": "Paula Solinis Schonfeld",
           "description": "7 reviews - 5 photos",
+          "time": "5 months ago",
+          "status": "NEW",
           "opinion": "We celebrated my 11-year-old daughter's birthday and it was awesome! Highly recommend it for events or just a fun plan with friends. The rooms were incredible! Highly recommend 10/10"
         },
         {
           "name": "Andrea Utard",
           "description": "Local Guide - 37 reviews - 57 photos",
+          "time": "7 months ago",
+          "status": "NEW",
           "opinion": "We celebrated our daughter's birthday (11 years old) and had an amazing time! We chose the Smart version (we provided with cold food and drinks) and also previous coordination with Vicky was impeccable!"
+        },
+        {
+          "name": "Lucas de la Vega Mazzini",
+          "description": "",
+          "time": "9 months ago",
+          "status": "NEW",
+          "opinion": "Year-end office outing, we had a really, really great time!"
+        },
+        {
+          "name": "Veronica Keegan",
+          "description": "Local Guide - 15 reviews",
+          "time": "11 months ago",
+          "status": "NEW",
+          "opinion": "Excellent experience!!! They brought the activity to our office and it was a HIT!! The materials were very high quality, and the theme and puzzles were great. There were 11 of us and we had an amazing time! We'll come back to their venue. Thanks to the whole team, 100% recommended."
+        },
+        {
+          "name": "Lucas de la Vega Mazzini",
+          "description": "Local Guide - 185 reviews - 238 photos",
+          "time": "14 months ago",
+          "status": "NEW",
+          "opinion": "Year-end office outing, we had a really, really great time!"
+        }
+      ],
+      "corporateItems": [
+        {
+          "name": "Carolina Euler",
+          "description": "7 reviews - 1 photo",
+          "time": "2 months ago",
+          "status": "NEW",
+          "opinion": "We held our office year-end event and it turned out to be super fun. The place was spotless, with great service and attention. I highly recommend it! We'll be back!"
+        },
+        {
+          "name": "Martha Toledo",
+          "description": "2 reviews - 2 photos",
+          "time": "4 months ago",
+          "status": "NEW",
+          "opinion": "Excellent service. We held a company team building event, booking the escape rooms, hall escape space, and a lounge with catering for the guests. Everything was a 10. We truly enjoyed it and the whole team was very happy."
+        },
+        {
+          "name": "Antonella Orsetti",
+          "description": "Local Guide - 11 reviews - 3 photos",
+          "time": "6 months ago",
+          "status": "NEW",
+          "opinion": "We went with our work team for a team bonding activity! We had a great time. Very fun and excellent rooms."
+        },
+        {
+          "name": "Camila Bello",
+          "description": "1 review",
+          "time": "8 months ago",
+          "status": "NEW",
+          "opinion": "A very dynamic sensory experience. Highly recommended for large groups. In my case, we went for a work activity with company leaders and were able to use all 5 rooms."
+        },
+        {
+          "name": "Hernan B",
+          "description": "1 contribution",
+          "time": "10 months ago",
+          "status": "NEW",
+          "opinion": "The way the staff treats you makes the experience spectacular. Incredible rooms and amazing theming throughout. A 10 for team building."
+        },
+        {
+          "name": "Veronica Keegan",
+          "description": "Local Guide - 15 reviews",
+          "time": "11 months ago",
+          "status": "NEW",
+          "opinion": "Excellent experience!!! They brought the activity to our office and it was a HIT!! The materials were very high quality, and the theme and puzzles were great. There were 11 of us and we had an amazing time! We'll come back to their venue. Thanks to the whole team, 100% recommended."
+        },
+        {
+          "name": "Lucas de la Vega Mazzini",
+          "description": "Local Guide - 185 reviews - 238 photos",
+          "time": "14 months ago",
+          "status": "NEW",
+          "opinion": "Year-end office outing, we had a really, really great time!"
+        }
+      ],
+      "birthdayItems": [
+        {
+          "name": "Maria Florencia",
+          "description": "4 reviews",
+          "time": "1 month ago",
+          "status": "NEW",
+          "opinion": "Excellent option if you're looking to have fun in a different way. The place is great. The theming is really good. While you wait for your turn, there is a lounge with different board games. Everything is designed so you can enjoy your stay. Impeccable."
+        },
+        {
+          "name": "Maria Luisa Bo",
+          "description": "5 reviews",
+          "time": "3 months ago",
+          "status": "NEW",
+          "opinion": "Excellent themes and presentation! Everything is excellently maintained, and the staff has great energy and attitude!!!!! Without a doubt, 100% recommended."
+        },
+        {
+          "name": "Sol Guilio",
+          "description": "Local Guide - 5 reviews - 31 photos",
+          "time": "5 months ago",
+          "status": "NEW",
+          "opinion": "I took my daughters and they had a great time. The service is impeccable. Thanks to everyone, especially Ivan, for the amazing energy! Also, the building is beautiful and the waiting area is very clean and nice. Thank you! We'll be back!!!"
+        },
+        {
+          "name": "Andrea Utard",
+          "description": "Local Guide - 37 reviews - 57 photos",
+          "time": "7 months ago",
+          "status": "NEW",
+          "opinion": "We celebrated our daughter's birthday (11 years old) and everyone had a great time! We chose the Smart version (we brought cold food and drinks), and both the previous coordination with Vicky and the day itself were impeccable!"
+        },
+        {
+          "name": "Sergio Miranda",
+          "description": "Local Guide - 18 reviews - 42 photos",
+          "time": "9 months ago",
+          "status": "NEW",
+          "opinion": "Excellent. Today we went as a family to \"The Upside Down\" room, and from the moment we stepped in, we felt like we were inside the series. Congratulations, team, everything was very well done."
+        },
+        {
+          "name": "Marisa Colaneri",
+          "description": "2 reviews",
+          "time": "11 months ago",
+          "status": "NEW",
+          "opinion": "With my family, we played 5 of the 6 rooms. Excellent theming and challenges. We especially appreciated the kindness and friendliness of the staff."
+        },
+        {
+          "name": "María Belén Grossi",
+          "description": "Local Guide - 7 reviews - 11 photos",
+          "time": "13 months ago",
+          "status": "NEW",
+          "opinion": "Amazing!!! Super fun, great energy from the staff, and the theming was excellent too. We had a great time, laughed a lot, and stayed entertained. Super recommended!!!!!"
         }
       ]
     },
@@ -226,7 +357,7 @@
       "corporate": {
         "title1": "Not just ",
         "title2": " another boring",
-        "title3": "team-building activity",
+        "title3": "team-building",
         "subtitle": "An out-of-the-box experience where your team put to the test.",
         "link": "Plan Your Corporate Event",
         "note": "*Corporate bookings require advance notice"
@@ -784,9 +915,9 @@
         "before": "Price:",
         "bold": "96.000 ARS"
       },
-      "emailSent": "Se ha enviado un correo electrónico a la dirección xxxxxxxxxxxxxxx@gmail.com con todos los datos de la reserva.",
-      "spamNotice": "Si en breve no lo encuentra en su bandeja de entrada, compruebe la carpeta de spam o de correo basura.",
-      "print": "Imprimir"
+      "emailSent": "Was sent a confirmation email to xxxxxxxxxxxxxxx@gmail.com with all the details of the reservation.",
+      "spamNotice": "If you don't find it in your inbox within a short time, please check your spam or junk mail folder.",
+      "print": "Print"
     },
     "faq": {
       "title": "FAQ",

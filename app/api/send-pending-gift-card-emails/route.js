@@ -1,4 +1,4 @@
-import { collection, getDocs, query, Timestamp, updateDoc, where } from "firebase/firestore";
+import { collection, getDocs, query, updateDoc, where } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
 import { sendRecipientGiftCardEmail } from "@/app/lib/giftCardEmails";
 
@@ -20,8 +20,7 @@ export async function GET(req) {
 
     const giftCardsQuery = query(
         collection(db, "gift-cards"),
-        where("email-destinatario-enviado", "==", false),
-        where("fecha-entrega", "<=", Timestamp.now())
+        where("email-destinatario-enviado", "==", false)
     );
     const snapshot = await getDocs(giftCardsQuery);
     const results = [];

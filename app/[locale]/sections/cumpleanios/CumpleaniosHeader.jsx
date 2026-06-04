@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Star, Textura } from "../../components";
+import { Star, Textura, Video } from "../../components";
 import Link from "next/link";
 import { useIsMobile } from "../../helpers/useIsMobile";
 import { useTranslations } from "next-intl";
@@ -21,15 +21,17 @@ export const CumpleaniosHeader = () => {
 
     return (
         <section id="cumpleaniosHeader">
-        <div>
-            <Textura select={"curvas-verde-aqua"} rotate="0deg" />
-            <h1>{t('title')}</h1>
-            <p>{t('subtitle')}</p>
-            <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'} className="button-g">{t('button')}</Link>
-            <Star width={isMobile ? '5vh' : '10vh'} top={isMobile ? '11vh' : '22vh'} right={isMobile ? '83vw' : '80vw'} opacity={animStep == 1 ? 1 : 0} />
-            <Star width={isMobile ? '8vh' : '20vh'} top={isMobile ? '30vh':'46vh'} right={isMobile ? '5vw':'15vw'} opacity={animStep == 2 ? 1 : 0} />
-        </div>
-        <article></article>
-    </section>
+            <div>
+                <Textura select={"curvas-verde-aqua"} rotate="0deg" />
+                <h1>{t('title')}</h1>
+                <p>{t('subtitle')}</p>
+                <Link target="_blank" href={'https://wa.me/5491153258977?text=Hola!'} className="button-g">{t('button')}</Link>
+                <Star width={isMobile ? '5vh' : '10vh'} top={isMobile ? '11vh' : '22vh'} right={isMobile ? '83vw' : '80vw'} opacity={animStep == 1 ? 1 : 0} />
+                <Star width={isMobile ? '8vh' : '20vh'} top={isMobile ? '30vh' : '46vh'} right={isMobile ? '5vw' : '15vw'} opacity={animStep == 2 ? 1 : 0} />
+            </div>
+            <article>
+                <Video src="/cumpleanios/cumpleanios.mp4" />
+            </article>
+        </section>
     );
 };

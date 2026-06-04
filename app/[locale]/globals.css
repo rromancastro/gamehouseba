@@ -1191,7 +1191,8 @@ nav #navDivMobile {
 .sixthSectionCard {
   width: 360px;
   height: 200px;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto auto;
   gap: 16px;
   padding: 16px;
   overflow: hidden;
@@ -1200,8 +1201,21 @@ nav #navDivMobile {
 .sixthSectionCard p {
   color: #000;
 }
-.sixthSectionCard img {
+
+.sixthSectionCardImage {
   transition: 0.5s;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+}
+.sixthSectionCardImage p {
+  color: #fff;
+  font-size: 40px;
+  font-family: "Montserrat";
 }
 
 .sixthSectionCardContent {
@@ -2229,6 +2243,9 @@ nav #navDivMobile {
   font-size: 32px;
   color: #000;
   text-align: center;
+  height: 64px;
+  display: flex;
+  align-items: center;
 }
 .cardReservar > p {
   color: #000;
@@ -2433,6 +2450,19 @@ nav #navDivMobile {
   align-self: flex-end;
   font-weight: 500;
 }
+.turneraStep2Card > div:nth-child(1) > p:nth-child(6) .turneraDiscountSummary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+.turneraStep2Card > div:nth-child(1) > p:nth-child(6) .turneraDiscountSummary b {
+  color: #0084FA;
+  font-size: 16px;
+}
 .turneraStep2Card > div:nth-child(1) > p:nth-child(7) {
   margin-top: 64px;
 }
@@ -2562,6 +2592,12 @@ nav #navDivMobile {
   width: 120px;
   font-size: 14px;
 }
+.turneraStep2Card > div:nth-child(1) > div:nth-child(9) .turneraDiscountMessage {
+  position: absolute;
+  font-family: "Inter", sans-serif;
+  top: 60px;
+  font-size: 12px;
+}
 .turneraStep2Card > div:nth-child(1) > button {
   height: 56px;
   display: flex;
@@ -2586,49 +2622,31 @@ nav #navDivMobile {
   font-weight: 500;
   margin-bottom: 32px;
 }
-.turneraStep2Card > div:nth-child(2) > p:nth-child(2) {
-  display: flex;
-  margin-bottom: 32px;
-  gap: 16px;
-}
-.turneraStep2Card > div:nth-child(2) > p:nth-child(2) > button {
-  background-color: #fff;
-  border: none;
-  cursor: pointer;
-  width: 242px;
-  font-size: 14px;
-  padding-left: 8px;
-  border-radius: 40px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.turneraStep2Card > div:nth-child(2) > p:nth-child(4) {
+.turneraStep2Card > div:nth-child(2) > p:nth-child(3) {
   font-size: 16px;
   font-weight: 500;
   margin-bottom: 32px;
 }
-.turneraStep2Card > div:nth-child(2) > p:nth-child(5) {
+.turneraStep2Card > div:nth-child(2) > p:nth-child(4) {
   font-size: 12px;
   margin-bottom: 8px;
 }
-.turneraStep2Card > div:nth-child(2) > p:nth-child(6) {
+.turneraStep2Card > div:nth-child(2) > p:nth-child(5) {
   font-size: 12px;
   font-weight: 500;
   margin-bottom: 8px;
 }
-.turneraStep2Card > div:nth-child(2) > p:nth-child(7) {
+.turneraStep2Card > div:nth-child(2) > p:nth-child(6) {
   font-size: 12px;
   margin-bottom: 32px;
 }
-.turneraStep2Card > div:nth-child(2) > p:nth-child(8) {
+.turneraStep2Card > div:nth-child(2) > p:nth-child(7) {
   margin-bottom: 32px;
   display: flex;
   align-items: center;
   gap: 16px;
 }
-.turneraStep2Card > div:nth-child(2) > p:nth-child(8) > button {
+.turneraStep2Card > div:nth-child(2) > p:nth-child(7) > button {
   width: 40px;
   height: 40px;
   border-radius: 8px;
@@ -2657,6 +2675,12 @@ nav #navDivMobile {
 .turneraStep2Card > div:nth-child(2) form label {
   font-size: 14px;
   color: #F8773D;
+}
+.turneraStep2Card > div:nth-child(2) .turneraTermsError {
+  color: #F8773D;
+  font-size: 14px;
+  margin-top: -24px;
+  margin-bottom: 24px;
 }
 .turneraStep2Card > div:nth-child(2) > button {
   height: 56px;
@@ -3049,6 +3073,9 @@ nav #navDivMobile {
   }
   .cardReservar {
     padding: 16px;
+  }
+  .cardReservar > h3 {
+    height: 42px;
   }
   .cardReservar > p {
     font-size: 16px;
@@ -5048,9 +5075,10 @@ nav #navDivMobile {
   font-size: 96px;
 }
 #empresasSixthSection article {
-  width: 100%;
-  height: 712px;
+  width: 1080px;
+  height: 100%;
   display: flex;
+  flex-direction: column;
   gap: 64px;
 }
 #empresasSixthSection article img {
@@ -5060,21 +5088,22 @@ nav #navDivMobile {
   flex: 1;
   min-width: 0;
   width: 100%;
-  height: 100%;
+  max-height: 721px !important;
+  min-height: 721px !important;
   object-fit: cover;
   object-position: center;
 }
 #empresasSixthSection article div {
-  width: 208px;
-  height: auto;
-  justify-self: flex-end;
-  display: flex;
-  flex-direction: column;
-  gap: 64px;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: 1fr;
+  gap: 16px;
 }
 #empresasSixthSection article div img {
-  height: 130px;
-  width: 208px;
+  height: 60px;
+  width: 100%;
   object-fit: cover;
   object-position: center;
   cursor: pointer;
@@ -5085,17 +5114,19 @@ nav #navDivMobile {
     flex-direction: column;
     height: 100%;
     gap: 16px;
+    width: 100%;
+  }
+  #empresasSixthSection article #imagenPrincipal {
+    min-height: 238px !important;
+    max-height: 238px !important;
   }
   #empresasSixthSection article div {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr;
-    width: 100%;
-    justify-content: space-between;
-    gap: 16px;
+    grid-template-columns: repeat(5, 1fr);
   }
   #empresasSixthSection article div img {
     width: 100%;
-    height: auto;
+    height: 36px;
   }
 }
 #empresasEighthSection {

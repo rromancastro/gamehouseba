@@ -1,10 +1,15 @@
 import { randomUUID } from "crypto";
 import { MercadoPagoConfig, Preference } from "mercadopago";
+import { getDocuments } from "@/app/lib/firestore";
 
-const ALLOWED_GIFT_CARD_PRICES = new Set([96000, 116000, 140000, 162000]);
-const ALLOWED_TEST_GIFT_CARD_PRICES = new Set([100, 96000, 116000, 140000, 162000]);
+const GIFT_CARD_PLAYER_OPTIONS = new Set([3, 4, 5, 6]);
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_REGEX = /^[a-zA-Z\u00C0-\u00FF\s]{3,}$/;
+
+const getPriceAmount = (value = "") => {
+    const digits = value.toString().replace(/[^\d]/g, "");
+    return Number(digits) || 0;
+};
 
 const getMercadoPagoAccessToken = () => {
     const accessToken = process.env.MP_ACCESS_TOKEN;
@@ -51,11 +56,29 @@ const isPublicSiteUrl = (siteUrl) => {
     }
 };
 
-const isValidGiftCardRequest = (body) => {
+const getAllowedGiftCardPrices = async () => {
+    const docs = await getDocuments("precios");
+    const allowedPrices = docs.reduce((prices, precio) => {
+        const cantidad = getPriceAmount(precio.cantidad);
+        const precioUnitario = getPriceAmount(precio.precio);
+
+        if (GIFT_CARD_PLAYER_OPTIONS.has(cantidad) && precioUnitario) {
+            prices.add(cantidad * precioUnitario);
+        }
+
+        return prices;
+    }, new Set());
+
+    if (isMercadoPagoTestMode()) {
+        allowedPrices.add(100);
+    }
+
+    return allowedPrices;
+};
+
+const isValidGiftCardRequest = async (body) => {
     const price = Number(body.price);
-    const allowedPrices = isMercadoPagoTestMode()
-        ? ALLOWED_TEST_GIFT_CARD_PRICES
-        : ALLOWED_GIFT_CARD_PRICES;
+    const allowedPrices = await getAllowedGiftCardPrices();
 
     return (
         allowedPrices.has(price) &&
@@ -74,7 +97,7 @@ export async function POST(req) {
     try {
         const body = await req.json();
 
-        if (!isValidGiftCardRequest(body)) {
+        if (!(await isValidGiftCardRequest(body))) {
             return Response.json(
                 { error: "Datos de gift card invalidos." },
                 { status: 400 }
@@ -91,6 +114,7 @@ export async function POST(req) {
         const successUrl = `${siteUrl}/gift-card/success`;
         const failureUrl = `${siteUrl}/gift-card/failure`;
         const pendingUrl = `${siteUrl}/gift-card/pending`;
+        const notificationUrl = `${siteUrl}/api/mercado-pago-webhook`;
         const preferenceBody = {
             items: [
                 {
@@ -134,6 +158,7 @@ export async function POST(req) {
 
         if (isPublicSiteUrl(siteUrl)) {
             preferenceBody.auto_return = "approved";
+            preferenceBody.notification_url = notificationUrl;
         }
 
         const response = await preference.create({

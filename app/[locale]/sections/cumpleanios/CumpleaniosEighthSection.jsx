@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 
 export const CumpleaniosEighthSection = () => {
     const t = useTranslations('common.reviews');
-    const review = t.raw('items')[3];
+    const reviews = t.raw('birthdayItems');
 
     const [carouselPosition, setCarouselPosition] = useState(4);
 
@@ -50,13 +50,16 @@ export const CumpleaniosEighthSection = () => {
                 width={carouselPosition === 1 ? 360 : 160}
                 height={carouselPosition === 1 ? 182 : 160}
                 opacity={carouselPosition === 1 ? 1 : 0}
-                name={review.name}
-                imageUrl={"/home/sixthSection/card1.png"}
-                userDesc={review.description}
-                opinion={review.opinion} />
+                name={reviews[0].name}
+                imageUrl={"M"}
+                imageBgColor={'#9B3FAA'}
+                userDesc={reviews[0].description}
+                reviewTime={reviews[0].time}
+                reviewStatus={reviews[0].status}
+                opinion={reviews[0].opinion} />
             <SixthSectionCard
                 position="relative"
-                bgColor={'#9B3FAA'}
+                bgColor={'#0092FA'}
                 bRadius='8px'
                 right={0}
                 top={0}
@@ -65,10 +68,13 @@ export const CumpleaniosEighthSection = () => {
                 width={carouselPosition === 2 ? 360 : 160}
                 height={carouselPosition === 2 ? 182 : 160}
                 opacity={carouselPosition === 2 ? 1 : 0}
-                name={review.name}
-                imageUrl={"/home/sixthSection/card1.png"}
-                userDesc={review.description}
-                opinion={review.opinion} />
+                name={reviews[1].name}
+                imageUrl={"M"}
+                imageBgColor={'#C6EF4C'}
+                userDesc={reviews[1].description}
+                reviewTime={reviews[1].time}
+                reviewStatus={reviews[1].status}
+                opinion={reviews[1].opinion} />
             <SixthSectionCard
                 position="relative"
                 bgColor={'#C6EF4C'}
@@ -80,10 +86,13 @@ export const CumpleaniosEighthSection = () => {
                 width={carouselPosition === 3 ? 360 : 160}
                 height={carouselPosition === 3 ? 182 : 160}
                 opacity={carouselPosition === 3 ? 1 : 0}
-                name={review.name}
-                imageUrl={"/home/sixthSection/card1.png"}
-                userDesc={review.description}
-                opinion={review.opinion} />
+                name={reviews[2].name}
+                imageUrl={"S"}
+                imageBgColor={'#00E1A6'}
+                userDesc={reviews[2].description}
+                reviewTime={reviews[2].time}
+                reviewStatus={reviews[2].status}
+                opinion={reviews[2].opinion} />
             <SixthSectionCard
                 position="relative"
                 bgColor={'#FFB9F4'}
@@ -95,10 +104,13 @@ export const CumpleaniosEighthSection = () => {
                 width={carouselPosition === 4 ? 360 : 160}
                 height={carouselPosition === 4 ? 182 : 160}
                 opacity={carouselPosition === 4 ? 1 : 0}
-                name={review.name}
-                imageUrl={"/home/sixthSection/card1.png"}
-                userDesc={review.description}
-                opinion={review.opinion} />
+                name={reviews[3].name}
+                imageUrl={"A"}
+                imageBgColor={'#0092FA'}
+                userDesc={reviews[3].description}
+                reviewTime={reviews[3].time}
+                reviewStatus={reviews[3].status}
+                opinion={reviews[3].opinion} />
             <SixthSectionCard
                 position="relative"
                 bgColor={'#F8773D'}
@@ -108,12 +120,15 @@ export const CumpleaniosEighthSection = () => {
                 x={0}
                 y={0}
                 width={carouselPosition === 5 ? 360 : 160}
-                height={carouselPosition === 5 ? 182 : 160}
+                height={carouselPosition === 5 ? 162 : 160}
                 opacity={carouselPosition === 5 ? 1 : 0}
-                name={review.name}
-                imageUrl={"/home/sixthSection/card1.png"}
-                userDesc={review.description}
-                opinion={review.opinion} />
+                name={reviews[4].name}
+                imageUrl={"S"}
+                imageBgColor={'#0092FA'}
+                userDesc={reviews[4].description}
+                reviewTime={reviews[4].time}
+                reviewStatus={reviews[4].status}
+                opinion={reviews[4].opinion} />
             <SixthSectionCard
                 position="relative"
                 bgColor={'#00E1A6'}
@@ -123,12 +138,15 @@ export const CumpleaniosEighthSection = () => {
                 x={0}
                 y={0}
                 width={carouselPosition === 6 ? 360 : 160}
-                height={carouselPosition === 6 ? 182 : 160}
+                height={carouselPosition === 6 ? 142 : 160}
                 opacity={carouselPosition === 6 ? 1 : 0}
-                name={review.name}
-                imageUrl={"/home/sixthSection/card1.png"}
-                userDesc={review.description}
-                opinion={review.opinion} />
+                name={reviews[5].name}
+                imageUrl={"M"}
+                imageBgColor={'#9B3FAA'}
+                userDesc={reviews[5].description}
+                reviewTime={reviews[5].time}
+                reviewStatus={reviews[5].status}
+                opinion={reviews[5].opinion} />
             <SixthSectionCard
                 position="relative"
                 bgColor={'#0092FA'}
@@ -138,12 +156,15 @@ export const CumpleaniosEighthSection = () => {
                 x={0}
                 y={0}
                 width={carouselPosition === 7 ? 360 : 160}
-                height={carouselPosition === 7 ? 182 : 160}
+                height={carouselPosition === 7 ? 162 : 160}
                 opacity={carouselPosition === 7 ? 1 : 0}
-                name={review.name}
-                imageUrl={"/home/sixthSection/card1.png"}
-                userDesc={review.description}
-                opinion={review.opinion} />
+                name={reviews[6].name}
+                imageUrl={"M"}
+                imageBgColor={'#F8773D'}
+                userDesc={reviews[6].description}
+                reviewTime={reviews[6].time}
+                reviewStatus={reviews[6].status}
+                opinion={reviews[6].opinion} />
         </div>
         <div id="carouselController">
             <IoIosArrowBack onClick={prevPosition} className="carouselControllerIcon" />

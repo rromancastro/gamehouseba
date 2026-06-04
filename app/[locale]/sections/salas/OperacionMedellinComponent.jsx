@@ -140,7 +140,7 @@ export const OperacionMedellinComponent = () => {
         <section id="salaComponentLastSection">
             <h3>{shared('ctaTitle').split('\n')[0]} {!isMobile &&<br />} {shared('ctaTitle').split('\n')[1]} {!isMobile &&<br />}{shared('ctaTitle').split('\n')[2]}</h3>
             <p>{shared('ctaSubtitle')}</p>
-            <Link href={'/'} className="button-g">{shared('button')}</Link>
+            <Link href={'/reservar'} className="button-g">{shared('button')}</Link>
         </section>
 
         <section id="homeFourthSection">

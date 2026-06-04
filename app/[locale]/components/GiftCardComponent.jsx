@@ -1,16 +1,30 @@
 "use client";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FaUsers } from "react-icons/fa";
 import { IoIosArrowDown } from "react-icons/io";
 import { CalendarComponent } from ".";
 import { RxCross1 } from "react-icons/rx";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { getDocuments } from "@/app/lib/firestore";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_REGEX = /^[a-zA-Z\u00C0-\u00FF\s]{3,}$/;
 const PHONE_REGEX = /^[0-9]{8,}$/;
+const GIFT_CARD_PLAYER_OPTIONS = [
+    { players: 3, fallbackAmount: 96000 },
+    { players: 4, fallbackAmount: 116000 },
+    { players: 5, fallbackAmount: 140000 },
+    { players: 6, fallbackAmount: 162000 },
+];
+
+const getPriceAmount = (value = "") => {
+    const digits = value.toString().replace(/[^\d]/g, "");
+    return Number(digits) || 0;
+};
+
+const formatPrice = (amount) => `$${amount.toLocaleString("es-AR")}`;
 
 export const GiftCardComponent = () => {
     const t = useTranslations('giftCard.form');
@@ -36,7 +50,8 @@ export const GiftCardComponent = () => {
 
     const [nombreDestinatario, setNombreDestinatario] = useState("");
     const [emailDestinatario, setEmailDestinatario] = useState("");
-    const [monto, setMonto] = useState(96000);
+    const [selectedPlayers, setSelectedPlayers] = useState(3);
+    const [precios, setPrecios] = useState([]);
     const [fechaDeEntrega, setFechaDeEntrega] = useState(null);
 
     const [nombreCliente, setNombreCliente] = useState("");
@@ -44,6 +59,57 @@ export const GiftCardComponent = () => {
     const [emailCliente, setEmailCliente] = useState("");
     const [telefonoCliente, setTelefonoCliente] = useState("");
     const [direccionCliente, setDireccionCliente] = useState("");
+
+    useEffect(() => {
+        let isMounted = true;
+
+        const getPrecios = async () => {
+            try {
+                const docs = await getDocuments("precios");
+
+                if (isMounted) {
+                    setPrecios(docs);
+                }
+            } catch {
+                if (isMounted) {
+                    setPrecios([]);
+                }
+            }
+        };
+
+        getPrecios();
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
+
+    const preciosByPlayers = useMemo(() => {
+        return precios.reduce((acc, precio) => {
+            const cantidad = getPriceAmount(precio.cantidad);
+            const precioUnitario = getPriceAmount(precio.precio);
+
+            if (cantidad && precioUnitario) {
+                acc[cantidad] = precioUnitario;
+            }
+
+            return acc;
+        }, {});
+    }, [precios]);
+
+    const giftCardOptions = useMemo(() => {
+        return GIFT_CARD_PLAYER_OPTIONS.map((option) => {
+            const unitPrice = preciosByPlayers[option.players];
+
+            return {
+                ...option,
+                amount: unitPrice ? unitPrice * option.players : option.fallbackAmount,
+            };
+        });
+    }, [preciosByPlayers]);
+
+    const selectedGiftCard = giftCardOptions.find((option) => option.players === selectedPlayers) || giftCardOptions[0];
+    const monto = selectedGiftCard.amount;
 
     const formatearFecha = (fecha) => {
         if (!fecha) return t('step1.placeholders.deliveryDate');
@@ -140,22 +206,17 @@ export const GiftCardComponent = () => {
                     <h2>{t('step1.title')}</h2>
                     <p>{t('step1.subtitle')}</p>
                     <div id="seleccionarCantidadContainer">
-                        <article>
-                            <p style={{ backgroundColor: monto == 96000 ? "#FFB9F4" : "#fff" }} onClick={() => setMonto(96000)}>$96.000</p>
-                            <p>3 <FaUsers /></p>
-                        </article>
-                        <article>
-                            <p style={{ backgroundColor: monto == 116000 ? "#FFB9F4" : "#fff" }} onClick={() => setMonto(116000)}>$116.000</p>
-                            <p>4 <FaUsers /></p>
-                        </article>
-                        <article>
-                            <p style={{ backgroundColor: monto == 140000 ? "#FFB9F4" : "#fff" }} onClick={() => setMonto(140000)}>$140.000</p>
-                            <p>5 <FaUsers /></p>
-                        </article>
-                        <article>
-                            <p style={{ backgroundColor: monto == 162000 ? "#FFB9F4" : "#fff" }} onClick={() => setMonto(162000)}>$162.000</p>
-                            <p>6 <FaUsers /></p>
-                        </article>
+                        {giftCardOptions.map((option) => (
+                            <article key={option.players}>
+                                <p
+                                    style={{ backgroundColor: selectedPlayers == option.players ? "#FFB9F4" : "#fff" }}
+                                    onClick={() => setSelectedPlayers(option.players)}
+                                >
+                                    {formatPrice(option.amount)}
+                                </p>
+                                <p>{option.players} <FaUsers /></p>
+                            </article>
+                        ))}
                     </div>
                     <p><b>{t('step1.recipientTitle')}</b></p>
                     <form>
@@ -213,13 +274,13 @@ export const GiftCardComponent = () => {
                             <Image src={'/gift-card/gift-card.png'} alt={t('imageAlt')} width={300} height={300} />
                             <div>
                                 <h3>{t('step2.product')}</h3>
-                                <p><span>${monto.toLocaleString('es-AR')}</span>{monto == 96000 ? 1 : monto == 116000 ? 2 : monto == 140000 ? 3 : 4} <FaUsers /></p>
+                                <p><span>{formatPrice(monto)}</span>{selectedPlayers} <FaUsers /></p>
                             </div>
                         </div>
                         <p>{t('step2.recipient')} {nombreDestinatario}</p>
                         <p>{t('step2.recipientEmail')} {emailDestinatario}</p>
-                        <p>{t('step2.subtotal')} <span>$ {monto.toLocaleString('es-AR')}</span></p>
-                        <p>{t('step2.total')} <span>$ {monto.toLocaleString('es-AR')}</span></p>
+                        <p>{t('step2.subtotal')} <span>{formatPrice(monto)}</span></p>
+                        <p>{t('step2.total')} <span>{formatPrice(monto)}</span></p>
                     </div>
                 </div>
             }

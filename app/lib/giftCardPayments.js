@@ -1,0 +1,176 @@
+import { MercadoPagoConfig, Payment } from "mercadopago";
+import { collection, doc, getDoc, getDocs, limit, query, setDoc, Timestamp, updateDoc, where } from "firebase/firestore";
+import { db } from "@/app/lib/firebase";
+import { sendBuyerGiftCardEmail, sendRecipientGiftCardEmail } from "@/app/lib/giftCardEmails";
+
+const CODE_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+const getMercadoPagoAccessToken = () => {
+    const accessToken = process.env.MP_ACCESS_TOKEN;
+
+    if (!accessToken) {
+        throw new Error("Falta MP_ACCESS_TOKEN en el entorno.");
+    }
+
+    return accessToken;
+};
+
+const getMercadoPagoClient = () => {
+    return new MercadoPagoConfig({ accessToken: getMercadoPagoAccessToken() });
+};
+
+const generateGiftCardCode = () => {
+    return Array.from({ length: 5 }, () => {
+        const index = Math.floor(Math.random() * CODE_CHARACTERS.length);
+        return CODE_CHARACTERS[index];
+    }).join("");
+};
+
+const codeExists = async (code) => {
+    const giftCardsQuery = query(
+        collection(db, "gift-cards"),
+        where("codigo-gift-card", "==", code),
+        limit(1)
+    );
+    const snapshot = await getDocs(giftCardsQuery);
+
+    return !snapshot.empty;
+};
+
+const generateUniqueGiftCardCode = async () => {
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+        const code = generateGiftCardCode();
+
+        if (!(await codeExists(code))) {
+            return code;
+        }
+    }
+
+    throw new Error("No se pudo generar un codigo unico de gift card.");
+};
+
+const getTimestampFromDate = (value) => {
+    if (!value) return Timestamp.now();
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return Timestamp.now();
+
+    return Timestamp.fromDate(date);
+};
+
+const getRequiredMetadata = (payment) => {
+    const metadata = payment.metadata || {};
+
+    return {
+        apellidoCliente: metadata.customer_last_name,
+        direccionCliente: metadata.customer_address,
+        emailCliente: metadata.customer_email,
+        emailDestinatario: metadata.recipient_email,
+        fechaEntrega: metadata.delivery_date,
+        monto: metadata.gift_card_amount,
+        nombreCliente: metadata.customer_name,
+        nombreDestinatario: metadata.recipient_name,
+        telefonoCliente: metadata.customer_phone,
+    };
+};
+
+const hasRequiredMetadata = (metadata) => {
+    return Object.values({
+        apellidoCliente: metadata.apellidoCliente,
+        direccionCliente: metadata.direccionCliente,
+        emailCliente: metadata.emailCliente,
+        emailDestinatario: metadata.emailDestinatario,
+        fechaEntrega: metadata.fechaEntrega,
+        nombreCliente: metadata.nombreCliente,
+        nombreDestinatario: metadata.nombreDestinatario,
+        telefonoCliente: metadata.telefonoCliente,
+    }).every(Boolean);
+};
+
+const sendConfirmationEmails = async (giftCardRef, giftCard) => {
+    const [buyerEmail, recipientEmail] = await Promise.allSettled([
+        sendBuyerGiftCardEmail(giftCard),
+        sendRecipientGiftCardEmail(giftCard),
+    ]);
+    const emailUpdates = {};
+
+    if (buyerEmail.status === "fulfilled") {
+        emailUpdates["email-comprador-enviado"] = true;
+        emailUpdates["email-comprador-error"] = null;
+        giftCard["email-comprador-enviado"] = true;
+        giftCard["email-comprador-error"] = null;
+    } else {
+        emailUpdates["email-comprador-error"] = buyerEmail.reason?.message || "No se pudo enviar el email al comprador.";
+        giftCard["email-comprador-error"] = emailUpdates["email-comprador-error"];
+    }
+
+    if (recipientEmail.status === "fulfilled") {
+        emailUpdates["email-destinatario-enviado"] = true;
+        emailUpdates["email-destinatario-error"] = null;
+        giftCard["email-destinatario-enviado"] = true;
+        giftCard["email-destinatario-error"] = null;
+    } else {
+        emailUpdates["email-destinatario-error"] = recipientEmail.reason?.message || "No se pudo enviar el email al destinatario.";
+        giftCard["email-destinatario-error"] = emailUpdates["email-destinatario-error"];
+    }
+
+    await updateDoc(giftCardRef, emailUpdates);
+};
+
+export const confirmGiftCardPayment = async (paymentId) => {
+    const paymentClient = new Payment(getMercadoPagoClient());
+    const payment = await paymentClient.get({ id: paymentId });
+
+    if (payment.status !== "approved") {
+        const error = new Error("El pago todavia no esta aprobado.");
+        error.status = 409;
+        error.paymentStatus = payment.status;
+        throw error;
+    }
+
+    const documentId = payment.external_reference || `payment-${payment.id}`;
+    const giftCardRef = doc(db, "gift-cards", documentId);
+    const existingGiftCard = await getDoc(giftCardRef);
+
+    if (existingGiftCard.exists()) {
+        return {
+            id: existingGiftCard.id,
+            giftCard: existingGiftCard.data(),
+            created: false,
+        };
+    }
+
+    const metadata = getRequiredMetadata(payment);
+
+    if (!hasRequiredMetadata(metadata)) {
+        const error = new Error("El pago no tiene todos los datos de la gift card.");
+        error.status = 422;
+        throw error;
+    }
+
+    const giftCard = {
+        "apellido-cliente": metadata.apellidoCliente,
+        "codigo-gift-card": await generateUniqueGiftCardCode(),
+        "direccion-cliente": metadata.direccionCliente,
+        "email-cliente": metadata.emailCliente,
+        "email-destinatario": metadata.emailDestinatario,
+        "email-comprador-enviado": false,
+        "email-destinatario-enviado": false,
+        "fecha-compra": getTimestampFromDate(payment.date_approved || payment.date_created),
+        "fecha-entrega": getTimestampFromDate(metadata.fechaEntrega),
+        "monto": Number(metadata.monto) || Number(payment.transaction_amount) || 0,
+        "nombre-cliente": metadata.nombreCliente,
+        "nombre-destinatario": metadata.nombreDestinatario,
+        "telefono-cliente": metadata.telefonoCliente,
+    };
+
+    await setDoc(giftCardRef, giftCard);
+    await sendConfirmationEmails(giftCardRef, giftCard);
+
+    return {
+        id: giftCardRef.id,
+        giftCard,
+        created: true,
+    };
+};

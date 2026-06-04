@@ -200,6 +200,9 @@
         font-size: 32px;
         color: #000;
         text-align: center;
+        height: 64px;
+        display: flex;
+        align-items: center;
     }
 
     &>p {
@@ -454,6 +457,21 @@
                     font-size: 20px;
                     align-self: flex-end;
                     font-weight: 500;
+
+                    .turneraDiscountSummary {
+                        display: flex;
+                        flex-direction: column;
+                        align-items: flex-end;
+                        gap: 4px;
+                        font-size: 14px;
+                        font-weight: 400;
+                        margin-bottom: 8px;
+
+                        b {
+                            color: #0084FA;
+                            font-size: 16px;
+                        }
+                    }
                 }
 
                 &:nth-child(7) {
@@ -603,6 +621,13 @@
                             font-size: 14px;
                         }
                     }
+
+                    .turneraDiscountMessage {
+                        position: absolute;
+                        font-family: 'Inter', sans-serif;
+                        top: 60px;
+                        font-size: 12px;
+                    }
                 }
             }
 
@@ -640,49 +665,29 @@
                     margin-bottom: 32px;
                 }
 
-                &:nth-child(2) {
-                    display: flex;
-                    margin-bottom: 32px;
-                    gap: 16px;
-
-                    >button {
-                        background-color: #fff;
-                        border: none;
-                        cursor: pointer;
-                        width: 242px;
-                        font-size: 14px;
-                        padding-left: 8px;
-                        border-radius: 40px;
-                        height: 48px;
-                        display: flex;
-                        align-items: center;
-                        gap: 10px;
-                    }
-                }
-
-                &:nth-child(4) {
+                &:nth-child(3) {
                     font-size: 16px;
                     font-weight: 500;
                     margin-bottom: 32px;
                 }
 
-                &:nth-child(5) {
+                &:nth-child(4) {
                     font-size: 12px;
                     margin-bottom: 8px;
                 }
 
-                &:nth-child(6) {
+                &:nth-child(5) {
                     font-size: 12px;
                     font-weight: 500;
                     margin-bottom: 8px;
                 }
 
-                &:nth-child(7) {
+                &:nth-child(6) {
                     font-size: 12px;
                     margin-bottom: 32px;
                 }
 
-                &:nth-child(8) {
+                &:nth-child(7) {
                     margin-bottom: 32px;
                     display: flex;
                     align-items: center;
@@ -722,6 +727,13 @@
                     font-size: 14px;
                     color: #F8773D;
                 }
+            }
+
+            .turneraTermsError {
+                color: #F8773D;
+                font-size: 14px;
+                margin-top: -24px;
+                margin-bottom: 24px;
             }
 
             >button {
@@ -1256,6 +1268,10 @@
     .cardReservar {
         padding: 16px;
 
+        >h3 {
+            
+            height: 42px;
+        }
         >p {
             font-size: 16px;
         }

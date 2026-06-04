@@ -33,22 +33,153 @@
         {
           "name": "María Luisa Bo",
           "description": "3 opiniones",
+          "time": "Hace 1 mes",
+          "status": "NUEVA",
           "opinion": "Excelente los temas y toda la presentacion! Todo está excelentemente mantenido, el personal tiene mucha onda y muy buena disposición!!!! Sin duda 100% recomendable."
         },
         {
           "name": "Nicolas Ceppi",
           "description": "3 opiniones",
+          "time": "Hace 3 meses",
+          "status": "NUEVA",
           "opinion": "Muy buenos los juegos y la atención"
         },
         {
           "name": "Paula Solinis Schonfeld",
           "description": "7 opiniones - 5 fotos",
+          "time": "Hace 5 meses",
+          "status": "NUEVA",
           "opinion": "Festeje el cumple de mi hija de 11 años y la pasmos genial!! Recomiendo mucho para eventos y sino para ir a jugar a las salas tb! Stranger y parana airlines fueron las elegidas! Muy buenas! 10/10"
         },
         {
           "name": "Andrea Utard",
           "description": "Local Guide - 37 opiniones - 57 fotos",
+          "time": "Hace 7 meses",
+          "status": "NUEVA",
           "opinion": "Festejamos el cumple de nuestra hija (11 años) y todos la pasaron súper bien! Optamos por la versión Smart (nosotros llevamos la comida fría y bebida) y tanto la coordinación previa con Vicky como el durante, impecable!"
+        },
+        {
+          "name": "Lucas de la Vega Mazzini",
+          "description": "",
+          "time": "Hace 9 meses",
+          "status": "NUEVA",
+          "opinion": "Despedida del año con la oficina, lo pasamos muy pero muy bien!"
+        },
+        {
+          "name": "Veronica Keegan",
+          "description": "Local Guide - 15 opiniones",
+          "time": "Hace 11 meses",
+          "status": "NUEVA",
+          "opinion": "Excelente experiencia!!! Vinieron con la actividad a la oficina y fue un ÉXITO!! Los materiales de muy buena calidad, la temática y los acertijos muy buenos. Éramos 11 y lo pasamos súper! Repetiremos en su local, gracias a todo el equipo, recomendamos 100%"
+        },
+        {
+          "name": "Lucas de la Vega Mazzini",
+          "description": "Local Guide - 185 opiniones - 238 fotos",
+          "time": "Hace 14 meses",
+          "status": "NUEVA",
+          "opinion": "Despedida del año con la oficina, lo pasamos muy pero muy bien!"
+        }
+      ],
+      "corporateItems": [
+        {
+          "name": "Carolina Euler",
+          "description": "7 opiniones - 1 foto",
+          "time": "Hace 2 meses",
+          "status": "NUEVA",
+          "opinion": "Realizamos el evento de fin de año de la oficina y resulto ser super divertido, el lugar impecable, muy buen servicio y atencion. Lo super recomiendo! volveremos!"
+        },
+        {
+          "name": "Martha Toledo",
+          "description": "2 opiniones - 2 fotos",
+          "time": "Hace 4 meses",
+          "status": "NUEVA",
+          "opinion": "Excelente servicio, realizamos un Team Building como empresa contratando el espacio de salas de escape, de hall scape y un salón con Catering para los invitados, todo de 10, la verdad que se disfrutó mucho y todo el equipo quedó muy contento."
+        },
+        {
+          "name": "Antonella Orsetti",
+          "description": "Local Guide - 11 opiniones - 3 fotos",
+          "time": "Hace 6 meses",
+          "status": "NUEVA",
+          "opinion": "Fuimos con el equipo de trabajo para hacer actividad de team bonding! La pasamos súper. Muy divertido y excelentes las salas"
+        },
+        {
+          "name": "Camila Bello",
+          "description": "1 opinión",
+          "time": "Hace 8 meses",
+          "status": "NUEVA",
+          "opinion": "Una experiencia sensorial muy dinámica. Super recomendable para ir en grupos numerosos. En mi caso, fuimos a realizar una actividad laboral con Líderes de la empresa, y tuvimos la posibilidad de utilizar las 5 salas."
+        },
+        {
+          "name": "Hernan B",
+          "description": "1 contribución",
+          "time": "Hace 10 meses",
+          "status": "NUEVA",
+          "opinion": "El trato de la gente del lugar hacen que la experiencia sea espectacular. Increíble las salas y cómo está ambientado todo. Un 10 para team building"
+        },
+        {
+          "name": "Veronica Keegan",
+          "description": "Local Guide - 15 opiniones",
+          "time": "Hace 11 meses",
+          "status": "NUEVA",
+          "opinion": "Excelente experiencia!!! Vinieron con la actividad a la oficina y fue un ÉXITO!! Los materiales de muy buena calidad, la temática y los acertijos muy buenos. Éramos 11 y lo pasamos súper! Repetiremos en su local, gracias a todo el equipo, recomendamos 100%"
+        },
+        {
+          "name": "Lucas de la Vega Mazzini",
+          "description": "Local Guide - 185 opiniones - 238 fotos",
+          "time": "Hace 14 meses",
+          "status": "NUEVA",
+          "opinion": "Despedida del año con la oficina, lo pasamos muy pero muy bien!"
+        }
+      ],
+      "birthdayItems": [
+        {
+          "name": "Maria Florencia",
+          "description": "4 opiniones",
+          "time": "Hace 1 mes",
+          "status": "NUEVA",
+          "opinion": "Excelente opción si uno busca divertirse de una manera distinta. El lugar esta genial. Muy buena la ambientación. Mientras esperas tu turno, tenes una sala de estar con distintos juegos de mesa. Todo muy pensado para que la estadía se disfrute. Impecable todo."
+        },
+        {
+          "name": "Maria Luisa Bo",
+          "description": "5 opiniones",
+          "time": "Hace 3 meses",
+          "status": "NUEVA",
+          "opinion": "Excelente los temas y toda la presentación! Todo está excelentemente mantenido, el personal tiene mucha onda y muy buena disposición!!!!! Sin duda 100% recomendable."
+        },
+        {
+          "name": "Sol Guilio",
+          "description": "Local Guide - 5 opiniones - 31 fotos",
+          "time": "Hace 5 meses",
+          "status": "NUEVA",
+          "opinion": "Llevé a mis hijas y la pasaron genial. La atención es impecable. Gracias a todos en especial a Ivan por la excelente onda! Por otro lado, el edificio es hermoso y el lugar de espera muy limpio y lindo. Gracias! Vamos a volver!!!"
+        },
+        {
+          "name": "Andrea Utard",
+          "description": "Local Guide - 37 opiniones - 57 fotos",
+          "time": "Hace 7 meses",
+          "status": "NUEVA",
+          "opinion": "Festejamos el cumple de nuestra hija (11 años) y todos la pasaron súper bien! Optamos por la versión Smart (nosotros llevamos la comida fría y bebida) y tanto la coordinación previa con Vicky como el durante, impecable!"
+        },
+        {
+          "name": "Sergio Miranda",
+          "description": "Local Guide - 18 opiniones - 42 fotos",
+          "time": "Hace 9 meses",
+          "status": "NUEVA",
+          "opinion": "Excelente. Hoy fuimos en familia a la sala \"Del otro lado\" y desde que pusimos un pie ahí nos sentimos en la serie. Felicitaciones chicos muy bien logrado todo"
+        },
+        {
+          "name": "Marisa Colaneri",
+          "description": "2 opiniones",
+          "time": "Hace 11 meses",
+          "status": "NUEVA",
+          "opinion": "Con mi familia hicimos 5 de las 6 salas. Excelente la ambientación y los desafíos. Destacamos la amabilidad y simpatía del personal."
+        },
+        {
+          "name": "María Belén Grossi",
+          "description": "Local Guide - 7 opiniones - 11 fotos",
+          "time": "Hace 13 meses",
+          "status": "NUEVA",
+          "opinion": "Buenísimo!!! Super divertido, muy buena onda los empleados y la ambientación igual todo. La pasamos super bien, nos reímos y entretuvimos mucho. Super recomendado!!!!!"
         }
       ]
     },

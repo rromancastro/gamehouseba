@@ -122,7 +122,7 @@ export const SalaComponent = () => {
         <section id="salaComponentLastSection">
             <h3>ESTO ES SOLO UNA {!isMobile &&<br />} parte. reservá y viví {!isMobile &&<br />}la experiencia</h3>
             <p>Si lo dejás para después, te quedás sin turno.</p>
-            <Link href={'/'} className="button-g">Ver turnos disponibles</Link>
+            <Link href={'/reservar'} className="button-g">Ver turnos disponibles</Link>
         </section>
 
         <section id="homeFourthSection">
