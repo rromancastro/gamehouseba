@@ -15,6 +15,10 @@ const giftCardFields = [
     ["email-destinatario", "Email destinatario"],
     ["fecha-compra", "Fecha compra"],
     ["fecha-entrega", "Fecha entrega"],
+    ["email-comprador-enviado", "Email comprador enviado"],
+    ["email-comprador-error", "Error email comprador"],
+    ["email-destinatario-enviado", "Email destinatario enviado"],
+    ["email-destinatario-error", "Error email destinatario"],
 ];
 
 const precioFields = [

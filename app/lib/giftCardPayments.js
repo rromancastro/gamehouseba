@@ -88,34 +88,48 @@ const hasRequiredMetadata = (metadata) => {
     }).every(Boolean);
 };
 
-const sendConfirmationEmails = async (giftCardRef, giftCard) => {
-    const [buyerEmail, recipientEmail] = await Promise.allSettled([
-        sendBuyerGiftCardEmail(giftCard),
-        sendRecipientGiftCardEmail(giftCard),
-    ]);
+const sendConfirmationEmails = async (giftCardRef, giftCard, options = {}) => {
+    const { onlyPending = false } = options;
+    const emailTasks = [];
     const emailUpdates = {};
 
-    if (buyerEmail.status === "fulfilled") {
-        emailUpdates["email-comprador-enviado"] = true;
-        emailUpdates["email-comprador-error"] = null;
-        giftCard["email-comprador-enviado"] = true;
-        giftCard["email-comprador-error"] = null;
-    } else {
-        emailUpdates["email-comprador-error"] = buyerEmail.reason?.message || "No se pudo enviar el email al comprador.";
-        giftCard["email-comprador-error"] = emailUpdates["email-comprador-error"];
+    if (!onlyPending || !giftCard["email-comprador-enviado"]) {
+        emailTasks.push({
+            errorField: "email-comprador-error",
+            send: () => sendBuyerGiftCardEmail(giftCard),
+            sentField: "email-comprador-enviado",
+        });
     }
 
-    if (recipientEmail.status === "fulfilled") {
-        emailUpdates["email-destinatario-enviado"] = true;
-        emailUpdates["email-destinatario-error"] = null;
-        giftCard["email-destinatario-enviado"] = true;
-        giftCard["email-destinatario-error"] = null;
-    } else {
-        emailUpdates["email-destinatario-error"] = recipientEmail.reason?.message || "No se pudo enviar el email al destinatario.";
-        giftCard["email-destinatario-error"] = emailUpdates["email-destinatario-error"];
+    if (!onlyPending || !giftCard["email-destinatario-enviado"]) {
+        emailTasks.push({
+            errorField: "email-destinatario-error",
+            send: () => sendRecipientGiftCardEmail(giftCard),
+            sentField: "email-destinatario-enviado",
+        });
     }
 
-    await updateDoc(giftCardRef, emailUpdates);
+    if (!emailTasks.length) return;
+
+    const emailResults = await Promise.allSettled(emailTasks.map((task) => task.send()));
+
+    emailResults.forEach((emailResult, index) => {
+        const task = emailTasks[index];
+
+        if (emailResult.status === "fulfilled") {
+            emailUpdates[task.sentField] = true;
+            emailUpdates[task.errorField] = null;
+            giftCard[task.sentField] = true;
+            giftCard[task.errorField] = null;
+        } else {
+            emailUpdates[task.errorField] = emailResult.reason?.message || "No se pudo enviar el email.";
+            giftCard[task.errorField] = emailUpdates[task.errorField];
+        }
+    });
+
+    if (Object.keys(emailUpdates).length) {
+        await updateDoc(giftCardRef, emailUpdates);
+    }
 };
 
 export const confirmGiftCardPayment = async (paymentId) => {
@@ -134,9 +148,13 @@ export const confirmGiftCardPayment = async (paymentId) => {
     const existingGiftCard = await getDoc(giftCardRef);
 
     if (existingGiftCard.exists()) {
+        const giftCard = existingGiftCard.data();
+
+        await sendConfirmationEmails(giftCardRef, giftCard, { onlyPending: true });
+
         return {
             id: existingGiftCard.id,
-            giftCard: existingGiftCard.data(),
+            giftCard,
             created: false,
         };
     }

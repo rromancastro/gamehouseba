@@ -112,7 +112,7 @@ export const sendBuyerGiftCardEmail = (giftCard) => {
             `Destinatario: ${recipientName}`,
             amount ? `Monto: ${amount}` : "",
             `Fecha de entrega: ${deliveryDate}`,
-            "El codigo se enviara al destinatario en la fecha elegida.",
+            "El codigo ya fue enviado al destinatario.",
         ].filter(Boolean).join("\n"),
         html: renderEmailLayout({
             title: "Tu compra fue confirmada",
@@ -135,7 +135,7 @@ export const sendBuyerGiftCardEmail = (giftCard) => {
                         <td style="padding:12px;border:2px solid #0A001A;">${escapeHtml(deliveryDate)}</td>
                     </tr>
                 </table>
-                <p style="margin:0;font-size:16px;line-height:1.5;">El codigo se enviara al destinatario en la fecha elegida.</p>
+                <p style="margin:0;font-size:16px;line-height:1.5;">El codigo ya fue enviado al destinatario.</p>
             `,
         }),
     });
