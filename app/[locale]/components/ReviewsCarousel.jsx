@@ -10,6 +10,17 @@ export const ReviewsCarousel = () => {
     const reviews = t.raw('birthdayItems');
 
     const [carouselPosition, setCarouselPosition] = useState(4);
+    const nextPosition = () => {
+        if (carouselPosition != 7) {
+            setCarouselPosition(carouselPosition + 1);
+        }
+    }
+
+    const prevPosition = () => {
+        if (carouselPosition != 1) {
+            setCarouselPosition(carouselPosition - 1);
+        }
+    }
 
     return <section id="reviewsCarousel">
         <h2>{t('titleMobile').split('\n')[0]} <br /> {t('titleMobile').split('\n')[1]}</h2>
@@ -153,7 +164,7 @@ export const ReviewsCarousel = () => {
                 opinion={reviews[6].opinion} />
         </div>
         <div id="carouselController">
-            <IoIosArrowBack className="carouselControllerIcon"/>
+            <IoIosArrowBack className="carouselControllerIcon" onClick={prevPosition}/>
             {carouselPosition === 1 ? <GoDotFill /> : <GoDot onClick={() => setCarouselPosition(1)}/>}
             {carouselPosition === 2 ? <GoDotFill /> : <GoDot onClick={() => setCarouselPosition(2)}/>}
             {carouselPosition === 3 ? <GoDotFill /> : <GoDot onClick={() => setCarouselPosition(3)}/>}
@@ -161,7 +172,7 @@ export const ReviewsCarousel = () => {
             {carouselPosition === 5 ? <GoDotFill /> : <GoDot onClick={() => setCarouselPosition(5)}/>}
             {carouselPosition === 6 ? <GoDotFill /> : <GoDot onClick={() => setCarouselPosition(6)}/>}
             {carouselPosition === 7 ? <GoDotFill /> : <GoDot onClick={() => setCarouselPosition(7)}/>}
-            <IoIosArrowForward className="carouselControllerIcon"/>
+            <IoIosArrowForward className="carouselControllerIcon" onClick={nextPosition}/>
         </div>
     </section>
 }
