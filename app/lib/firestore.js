@@ -1,6 +1,7 @@
 import {
     addDoc,
     collection,
+    deleteDoc,
     doc,
     getDoc,
     getDocs,
@@ -53,6 +54,14 @@ export const updateDocument = async (collectionName, documentId, data) => {
         ...data,
         updatedAt: serverTimestamp(),
     });
+
+    return documentId;
+};
+
+export const deleteDocument = async (collectionName, documentId) => {
+    const documentRef = doc(db, collectionName, documentId);
+
+    await deleteDoc(documentRef);
 
     return documentId;
 };

@@ -1,7 +1,7 @@
 "use client";
 
 import { listenAuthState, loginWithEmail, logout } from "@/app/lib/auth";
-import { getDocuments, updateDocument } from "@/app/lib/firestore";
+import { deleteDocument, getDocuments, updateDocument } from "@/app/lib/firestore";
 import { useEffect, useState } from "react";
 
 const giftCardFields = [
@@ -50,6 +50,7 @@ export const AdminComponent = () => {
     const [giftCards, setGiftCards] = useState([]);
     const [isLoadingGiftCards, setIsLoadingGiftCards] = useState(false);
     const [giftCardsError, setGiftCardsError] = useState("");
+    const [deletingGiftCardId, setDeletingGiftCardId] = useState("");
 
     const [precios, setPrecios] = useState([]);
     const [isLoadingPrecios, setIsLoadingPrecios] = useState(false);
@@ -64,7 +65,10 @@ export const AdminComponent = () => {
             try {
                 setIsLoadingGiftCards(true);
                 setGiftCardsError("");
-                const docs = await getDocuments("gift-cards");
+                const docs = await getDocuments("gift-cards", {
+                    orderBy: "fecha-compra",
+                    direction: "desc",
+                });
 
                 if (isMounted) {
                     setGiftCards(docs);
@@ -143,6 +147,28 @@ export const AdminComponent = () => {
                 [fieldName]: value,
             };
         }));
+    };
+
+    const deleteGiftCard = async (giftCard) => {
+        const code = formatFieldValue(giftCard["codigo-gift-card"]);
+        const shouldDelete = window.confirm(`Seguro que queres eliminar la gift card ${code}?`);
+
+        if (!shouldDelete) return;
+
+        try {
+            setDeletingGiftCardId(giftCard.id);
+            setGiftCardsError("");
+
+            await deleteDocument("gift-cards", giftCard.id);
+
+            setGiftCards((currentGiftCards) => (
+                currentGiftCards.filter((currentGiftCard) => currentGiftCard.id !== giftCard.id)
+            ));
+        } catch (firebaseError) {
+            setGiftCardsError(firebaseError.message);
+        } finally {
+            setDeletingGiftCardId("");
+        }
     };
 
     const savePrecio = async (precio) => {
@@ -228,6 +254,14 @@ export const AdminComponent = () => {
                                                 </p>
                                             ))}
                                         </div>
+                                        <button
+                                            type="button"
+                                            className="deleteGiftCardButton"
+                                            disabled={deletingGiftCardId === giftCard.id}
+                                            onClick={() => deleteGiftCard(giftCard)}
+                                        >
+                                            {deletingGiftCardId === giftCard.id ? "Eliminando..." : "Eliminar gift card"}
+                                        </button>
                                     </article>
                                 ))}
                             </div>

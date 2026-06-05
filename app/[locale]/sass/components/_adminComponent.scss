@@ -269,6 +269,30 @@
     }
 }
 
+#adminGiftCardsList article {
+    .deleteGiftCardButton {
+        width: 100%;
+        min-height: 44px;
+        margin-top: 18px;
+        border: 1px solid #ffd4cc;
+        border-radius: 8px;
+        background-color: #fff4f1;
+        color: #b92d18;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+
+        &:hover {
+            background-color: #ffe6df;
+        }
+
+        &:disabled {
+            cursor: not-allowed;
+            opacity: 0.65;
+        }
+    }
+}
+
 @media (max-width: 900px) {
     #adminComponentMain {
         display: flex;
