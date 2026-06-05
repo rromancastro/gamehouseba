@@ -382,6 +382,30 @@ const getPdfCopy = (locale) => {
     };
 };
 
+const getBookingNumberFromLocation = (location = "") => {
+    if (!location) return "";
+
+    const parts = String(location).split("/").filter(Boolean);
+    return parts[parts.length - 1] || "";
+};
+
+const getReservationNumber = (createdBooking, selectedSlot, fallbackNumber) => {
+    const candidates = [
+        createdBooking?.bookingNumber,
+        createdBooking?.booking?.bookingNumber,
+        createdBooking?.id,
+        createdBooking?.booking?.id,
+        getBookingNumberFromLocation(createdBooking?.location),
+        selectedSlot?.bookingNumber,
+        selectedSlot?.eventId,
+        selectedSlot?.slotId,
+        fallbackNumber,
+        "RESERVA-CONFIRMADA",
+    ];
+
+    return candidates.find((candidate) => candidate !== undefined && candidate !== null && String(candidate).trim()) || "RESERVA-CONFIRMADA";
+};
+
 const getPrintableReservationHtml = ({
     basePrice,
     discountCode,
@@ -615,13 +639,348 @@ const getPrintableReservationHtml = ({
         <p class="booking-pdf__final">${escapeHtml(copy.finalPrice)} <strong>${escapeHtml(finalPrice)}</strong></p>
         <img class="booking-pdf__logo" src="${escapeHtml(logoUrl)}" alt="Game House" />
     </main>
-    <script>
-        window.addEventListener("load", () => {
-            setTimeout(() => window.print(), 250);
-        });
-    </script>
 </body>
 </html>`;
+};
+
+const createReservationPdfElement = ({
+    basePrice,
+    discountCode,
+    finalPrice,
+    locale,
+    logoUrl,
+    reservationNumber,
+    roomName,
+    siteLabel,
+    slotDate,
+    slotTime,
+}) => {
+    const copy = getPdfCopy(locale);
+    const hasDiscountCode = Boolean(discountCode);
+    const wrapper = document.createElement("div");
+
+    wrapper.style.position = "fixed";
+    wrapper.style.left = "-10000px";
+    wrapper.style.top = "0";
+    wrapper.style.width = "493px";
+    wrapper.style.height = "625px";
+    wrapper.style.background = "#9D9D9D";
+    wrapper.style.pointerEvents = "none";
+
+    wrapper.innerHTML = `
+        <style>
+            @font-face {
+                font-family: "VastagoPdf";
+                src: url("/fonts/VastagoGrotesk-Bold.otf") format("opentype");
+                font-weight: 800;
+            }
+
+            @font-face {
+                font-family: "VastagoPdf";
+                src: url("/fonts/VastagoGrotesk-Heavy.otf") format("opentype");
+                font-weight: 900;
+            }
+
+            .booking-download-pdf,
+            .booking-download-pdf * {
+                box-sizing: border-box;
+                color: #080018 !important;
+            }
+
+            .booking-download-pdf {
+                width: 485px;
+                height: 617px;
+                margin: 4px;
+                padding: 50px 52px 45px;
+                border-radius: 21px;
+                background: #FF9669;
+                color: #080018;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                font-family: Arial, Helvetica, sans-serif;
+            }
+
+            .booking-download-pdf__title {
+                margin: 0;
+                color: #080018;
+                text-align: center;
+                white-space: pre-line;
+                font-family: "VastagoPdf", "Arial Black", Impact, Arial, sans-serif;
+                font-size: ${locale === "en" ? "34px" : "36px"};
+                line-height: 0.95;
+                font-weight: 900;
+                letter-spacing: 0;
+            }
+
+            .booking-download-pdf__room-row {
+                width: 100%;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 18px;
+                margin-top: 31px;
+                font-size: 15px;
+                line-height: 1;
+                font-weight: 800;
+            }
+
+            .booking-download-pdf__room {
+                max-width: 210px;
+                font-family: "VastagoPdf", Arial, sans-serif;
+                font-weight: 800;
+                text-transform: uppercase;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .booking-download-pdf__site {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                white-space: nowrap;
+                font-size: 13px;
+                font-weight: 800;
+            }
+
+            .booking-download-pdf__pin {
+                position: relative;
+                width: 17px;
+                height: 17px;
+                border-radius: 50% 50% 50% 0;
+                background: #080018;
+                transform: rotate(-45deg);
+                flex: 0 0 auto;
+            }
+
+            .booking-download-pdf__pin::after {
+                content: "";
+                position: absolute;
+                width: 5px;
+                height: 5px;
+                left: 6px;
+                top: 6px;
+                border-radius: 50%;
+                background: #FF9669;
+            }
+
+            .booking-download-pdf__slot {
+                width: 381px;
+                height: 45px;
+                margin-top: 31px;
+                padding: 0 29px;
+                border-radius: 24px;
+                background: #FFFFFF;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 20px;
+                font-size: 16px;
+                font-weight: 800;
+            }
+
+            .booking-download-pdf__slot-time {
+                display: flex;
+                align-items: center;
+                gap: 31px;
+                white-space: nowrap;
+            }
+
+            .booking-download-pdf__clock {
+                position: relative;
+                width: 18px;
+                height: 18px;
+                border: 2px solid #080018;
+                border-radius: 50%;
+                flex: 0 0 auto;
+            }
+
+            .booking-download-pdf__clock::before {
+                content: "";
+                position: absolute;
+                width: 2px;
+                height: 6px;
+                left: 7px;
+                top: 3px;
+                background: #080018;
+            }
+
+            .booking-download-pdf__clock::after {
+                content: "";
+                position: absolute;
+                width: 6px;
+                height: 2px;
+                left: 8px;
+                top: 8px;
+                background: #080018;
+                transform: rotate(35deg);
+                transform-origin: left center;
+            }
+
+            .booking-download-pdf__date {
+                white-space: nowrap;
+            }
+
+            .booking-download-pdf__number-label {
+                margin: 24px 0 0;
+                font-size: 16px;
+                line-height: 1;
+                font-weight: 500;
+            }
+
+            .booking-download-pdf__number {
+                min-width: 226px;
+                min-height: 43px;
+                margin: 13px 0 0;
+                padding: 7px 24px 5px;
+                border-radius: 24px;
+                background: #C6F23F;
+                color: #080018;
+                text-align: center;
+                font-family: "VastagoPdf", "Arial Black", Impact, Arial, sans-serif;
+                font-size: 24px;
+                line-height: 1.1;
+                font-weight: 900;
+            }
+
+            .booking-download-pdf__price,
+            .booking-download-pdf__final {
+                margin: 24px 0 0;
+                font-size: 16px;
+                line-height: 1;
+                font-weight: 500;
+            }
+
+            .booking-download-pdf__price strong,
+            .booking-download-pdf__final strong {
+                font-weight: 900;
+            }
+
+            .booking-download-pdf__discount {
+                margin-top: 20px;
+                padding: 8px 13px;
+                border: 2px solid #080018;
+                border-radius: 20px;
+                display: ${hasDiscountCode ? "flex" : "none"};
+                align-items: center;
+                gap: 10px;
+                font-size: 10px;
+                line-height: 1;
+                font-weight: 600;
+            }
+
+            .booking-download-pdf__ticket {
+                width: 18px;
+                height: 11px;
+                border: 1px solid #080018;
+                border-radius: 3px;
+                transform: rotate(-40deg);
+                flex: 0 0 auto;
+            }
+
+            .booking-download-pdf__final {
+                margin-top: ${hasDiscountCode ? "20px" : "31px"};
+            }
+
+            .booking-download-pdf__logo {
+                width: 164px;
+                max-height: 64px;
+                height: auto;
+                margin-top: ${hasDiscountCode ? "20px" : "35px"};
+                display: block;
+                object-fit: contain;
+            }
+        </style>
+        <main class="booking-download-pdf">
+            <h1 class="booking-download-pdf__title">${escapeHtml(copy.title)}</h1>
+            <section class="booking-download-pdf__room-row">
+                <span class="booking-download-pdf__room">${escapeHtml(roomName)}</span>
+                <span class="booking-download-pdf__site">${escapeHtml(siteLabel)}<span class="booking-download-pdf__pin"></span></span>
+            </section>
+            <section class="booking-download-pdf__slot">
+                <span class="booking-download-pdf__slot-time"><span class="booking-download-pdf__clock"></span>${escapeHtml(slotTime)}</span>
+                <span class="booking-download-pdf__date">${escapeHtml(slotDate)}</span>
+            </section>
+            <p class="booking-download-pdf__number-label">${escapeHtml(copy.bookingNumber)}</p>
+            <p class="booking-download-pdf__number">${escapeHtml(reservationNumber)}</p>
+            <p class="booking-download-pdf__price">${escapeHtml(copy.price)} <strong>${escapeHtml(basePrice)}</strong></p>
+            <p class="booking-download-pdf__discount">${escapeHtml(String(discountCode).toUpperCase())}<span class="booking-download-pdf__ticket"></span></p>
+            <p class="booking-download-pdf__final">${escapeHtml(copy.finalPrice)} <strong>${escapeHtml(finalPrice)}</strong></p>
+            <img class="booking-download-pdf__logo" src="${escapeHtml(logoUrl)}" alt="Game House" />
+        </main>
+    `;
+
+    return wrapper;
+};
+
+const downloadReservationPdf = async ({
+    basePrice,
+    discountCode,
+    finalPrice,
+    locale,
+    logoUrl,
+    reservationNumber,
+    roomName,
+    siteLabel,
+    slotDate,
+    slotTime,
+}) => {
+    const [{ jsPDF }, html2canvasModule] = await Promise.all([
+        import("jspdf"),
+        import("html2canvas"),
+    ]);
+    const html2canvas = html2canvasModule.default;
+    const doc = new jsPDF({
+        orientation: "portrait",
+        unit: "px",
+        format: [493, 625],
+        compress: true,
+    });
+
+    const pdfElement = createReservationPdfElement({
+        basePrice,
+        discountCode,
+        finalPrice,
+        locale,
+        logoUrl,
+        reservationNumber,
+        roomName,
+        siteLabel,
+        slotDate,
+        slotTime,
+    });
+
+    document.body.appendChild(pdfElement);
+
+    try {
+        await document.fonts?.ready;
+
+        const logoImage = pdfElement.querySelector("img");
+        if (logoImage && !logoImage.complete) {
+            await new Promise((resolve) => {
+                logoImage.onload = resolve;
+                logoImage.onerror = resolve;
+            });
+        }
+
+        const canvas = await html2canvas(pdfElement, {
+            backgroundColor: "#9D9D9D",
+            scale: 2,
+            useCORS: true,
+            width: 493,
+            height: 625,
+            windowWidth: 493,
+            windowHeight: 625,
+        });
+
+        doc.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, 493, 625);
+    } finally {
+        pdfElement.remove();
+    }
+
+    const safeReservationNumber = String(reservationNumber).replace(/[^a-z0-9-]/gi, "");
+    doc.save(`reserva-game-house-${safeReservationNumber || "confirmada"}.pdf`);
 };
 
 export const TurneraComponent = () => {
@@ -795,24 +1154,17 @@ export const TurneraComponent = () => {
     const totalPriceAmount = Math.max(baseTotalPriceAmount - discountAmount, 0);
     const unitPriceLabel = formatPrice(unitPriceAmount);
     const totalPriceLabel = `Total ${formatPrice(totalPriceAmount)}`;
-    const reservationNumber = createdBooking?.bookingNumber || selectedSlot?.bookingNumber || selectedSlot?.eventId || selectedSlot?.slotId || confirmation.reservationNumber.bold;
+    const reservationNumber = getReservationNumber(createdBooking, selectedSlot, confirmation.reservationNumber.bold);
     const confirmationEmailMessage = confirmation.emailSent.replace(/x+@gmail\.com/i, email || detail.placeholders.email);
-    const printReservation = () => {
+    const printReservation = async () => {
         if (typeof window === "undefined") return;
 
         const logoUrl = `${window.location.origin}/logo-email.png`;
         const discountCode = discountAmount > 0
             ? (descuentoAplicado?.codigo || descuentoAplicado?.code || descuentoAplicado?.id || codigoDescuento || CASH_DISCOUNT_CODE)
             : "";
-        const printWindow = window.open("", "_blank", "width=560,height=720");
 
-        if (!printWindow) {
-            window.print();
-            return;
-        }
-
-        printWindow.document.open();
-        printWindow.document.write(getPrintableReservationHtml({
+        await downloadReservationPdf({
             basePrice: formatPrice(baseTotalPriceAmount),
             discountCode,
             finalPrice: formatPrice(totalPriceAmount),
@@ -823,8 +1175,7 @@ export const TurneraComponent = () => {
             siteLabel: roomCard.site,
             slotDate: formatPdfDate(selectedSlot?.startTime || fechaSeleccionada, locale),
             slotTime: formatPdfTime(selectedSlot?.startTime || fechaSeleccionada, locale),
-        }));
-        printWindow.document.close();
+        });
     };
 
     useEffect(() => {

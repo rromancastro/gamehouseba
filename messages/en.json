@@ -292,7 +292,7 @@
         "address": "Av. Santa Fe 4569, CABA"
       }
     },
-    "email": "hola@gamehousba.com",
+    "email": "hola@gamehouseba.com",
     "phone": "+54 9 11 6499-0581",
     "consultButton": "I have a question",
     "copyright": "2026 GAME HOUSE SA ©",
@@ -308,10 +308,10 @@
       "imageAlt": "header"
     },
     "secondSection": {
-      "card1": "Reviews 5 estrellas",
-      "card2": "Sedes",
-      "card3": "Salas",
-      "card4": "Jugadores",
+      "card1": "5-Star Reviews",
+      "card2": "Venues",
+      "card3": "Rooms",
+      "card4": "Players",
       "imageAlt": "secondSection card"
     },
     "thirdSection": {

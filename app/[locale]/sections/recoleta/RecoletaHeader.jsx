@@ -26,7 +26,7 @@ export const RecoletaHeader = () => {
         <h1>{t('title')}</h1>
         <h2>{t('subtitle').split('\n')[0]} <br /> {t('subtitle').split('\n')[1]}</h2>
         <p>{t('description')}</p>
-        <Link href={'/'} className="button-g">{t('button')}</Link>
+        <Link href={'/reservar'} className="button-g">{t('button')}</Link>
 
         {!isMobile && <Star width={'4%'} top={'30%'} right={'60%'} opacity={animStep === 1 ? '1' : 0} />}
         {!isMobile && <Star width={'5%'} top={'80%'} right={'40%'} opacity={animStep === 2 ? '1' : 0} />}

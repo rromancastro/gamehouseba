@@ -10,7 +10,7 @@ export const CumpleaniosSixthSection = () => {
     const galleryVersion = "20260327";
 
     return (
-        <section id="empresasSixthSection">
+        <section id="cumpleaniosSixthSection">
             <h2>{t('title').split('\n')[0]} <br /> {t('title').split('\n')[1]}</h2>
             <article>
                 <Image id="imagenPrincipal" src={`/cumpleanios/${fotoSelected}.png`} alt={t('alt')} width={1000} height={1000} />
