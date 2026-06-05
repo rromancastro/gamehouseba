@@ -96,7 +96,7 @@ export const HomeSecondSection = () => {
 
         {!isMobile ? <div style={{ width: inView ? '800px' : '430px' }}>
             <article style={{ width: inView ? '560px' : '200px' }} id="homeSecondSectionCard2">
-                <h3 style={{ opacity: animStep >= 1 ? '1' : 0 }}>+3000K</h3>
+                <h3 style={{ opacity: animStep >= 1 ? '1' : 0 }}>+3000</h3>
                 <p style={{ opacity: animStep >= 1 ? '1' : 0 }}>{t('card1')}</p>
             </article>
 
