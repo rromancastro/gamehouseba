@@ -1,3 +1,9 @@
+import { readFileSync } from "fs";
+import { join } from "path";
+
+const LOGO_CONTENT_ID = "game-house-logo";
+let logoAttachmentContent = null;
+
 const getEmailConfig = () => {
     const apiKey = process.env.RESEND_API_KEY;
     const from = process.env.RESEND_FROM_EMAIL;
@@ -39,16 +45,24 @@ const escapeHtml = (value = "") => {
         .replaceAll("'", "&#039;");
 };
 
-const getPublicAssetUrl = (path) => {
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+const getLogoAttachmentContent = () => {
+    if (logoAttachmentContent !== null) return logoAttachmentContent;
 
-    if (!siteUrl) return "";
+    try {
+        logoAttachmentContent = readFileSync(join(process.cwd(), "public", "logo-email.png")).toString("base64");
+    } catch {
+        logoAttachmentContent = "";
+    }
 
-    return `${siteUrl.replace(/\/$/, "")}${path}`;
+    return logoAttachmentContent;
+};
+
+const getLogoImageSource = () => {
+    return getLogoAttachmentContent() ? `cid:${LOGO_CONTENT_ID}` : "";
 };
 
 const renderRecipientGiftCardEmail = ({ activationDate, buyerName, code, recipientName }) => {
-    const logoUrl = getPublicAssetUrl("/logo-email.png");
+    const logoUrl = getLogoImageSource();
     const safeActivationDate = escapeHtml(activationDate);
     const safeBuyerName = escapeHtml(buyerName);
     const safeCode = escapeHtml(code);
@@ -126,7 +140,7 @@ const renderRecipientGiftCardEmail = ({ activationDate, buyerName, code, recipie
 };
 
 const renderBuyerGiftCardEmail = ({ activationDate, amount, buyerName, recipientName }) => {
-    const logoUrl = getPublicAssetUrl("/logo-email.png");
+    const logoUrl = getLogoImageSource();
     const safeActivationDate = escapeHtml(activationDate);
     const safeAmount = escapeHtml(amount);
     const safeBuyerName = escapeHtml(buyerName);
@@ -200,6 +214,7 @@ const renderBuyerGiftCardEmail = ({ activationDate, amount, buyerName, recipient
 
 const sendEmail = async ({ to, subject, html, text, bcc }) => {
     const { adminEmail, apiKey, from, replyTo } = getEmailConfig();
+    const logoContent = html.includes(`cid:${LOGO_CONTENT_ID}`) ? getLogoAttachmentContent() : "";
     const payload = {
         from,
         to,
@@ -210,6 +225,16 @@ const sendEmail = async ({ to, subject, html, text, bcc }) => {
 
     if (replyTo) payload.reply_to = replyTo;
     if (bcc || adminEmail) payload.bcc = bcc || adminEmail;
+    if (logoContent) {
+        payload.attachments = [
+            {
+                content: logoContent,
+                content_id: LOGO_CONTENT_ID,
+                content_type: "image/png",
+                filename: "logo-email.png",
+            },
+        ];
+    }
 
     const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
