@@ -813,7 +813,7 @@
         "placeholders": {
           "recipientName": "Nombre del destinatario",
           "recipientEmail": "Email del destinatario",
-          "deliveryDate": "Fecha de entrega"
+          "deliveryDate": "Fecha de activación"
         },
         "button": "Comprar gift card"
       },

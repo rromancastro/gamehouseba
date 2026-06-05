@@ -11,7 +11,7 @@ const getEmailConfig = () => {
     return { adminEmail, apiKey, from, replyTo };
 };
 
-const formatDate = (value) => {
+const formatShortDate = (value) => {
     const date = typeof value?.toDate === "function" ? value.toDate() : new Date(value);
 
     if (Number.isNaN(date.getTime())) return "";
@@ -19,7 +19,6 @@ const formatDate = (value) => {
     return new Intl.DateTimeFormat("es-AR", {
         day: "2-digit",
         month: "2-digit",
-        year: "numeric",
     }).format(date);
 };
 
@@ -40,30 +39,162 @@ const escapeHtml = (value = "") => {
         .replaceAll("'", "&#039;");
 };
 
-const renderEmailLayout = ({ title, preview, children }) => {
+const getPublicAssetUrl = (path) => {
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+
+    if (!siteUrl) return "";
+
+    return `${siteUrl.replace(/\/$/, "")}${path}`;
+};
+
+const renderRecipientGiftCardEmail = ({ activationDate, buyerName, code, recipientName }) => {
+    const logoUrl = getPublicAssetUrl("/logo-email.png");
+    const safeActivationDate = escapeHtml(activationDate);
+    const safeBuyerName = escapeHtml(buyerName);
+    const safeCode = escapeHtml(code);
+    const safeRecipientName = escapeHtml(recipientName);
+
     return `
-        <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(preview)}</div>
-        <main style="margin:0;padding:0;background:#f7f3ff;font-family:Arial,Helvetica,sans-serif;color:#0A001A;">
-            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f7f3ff;padding:32px 12px;">
-                <tr>
-                    <td align="center">
-                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border:3px solid #0A001A;border-radius:16px;overflow:hidden;">
-                            <tr>
-                                <td style="background:#C6EF4C;padding:24px 28px;border-bottom:3px solid #0A001A;">
-                                    <p style="margin:0 0 8px;font-size:14px;font-weight:700;letter-spacing:0;text-transform:uppercase;">Game House</p>
-                                    <h1 style="margin:0;font-size:30px;line-height:1.08;">${escapeHtml(title)}</h1>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="padding:28px;">
-                                    ${children}
-                                </td>
-                            </tr>
-                        </table>
-                    </td>
-                </tr>
-            </table>
-        </main>
+        <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${safeBuyerName} te regal&oacute; una Gift Card de Game House.</div>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0;padding:0;background:#9D9D9D;font-family:Arial Black,Arial,Helvetica,sans-serif;color:#080018;">
+            <tr>
+                <td align="center" style="padding:3px 10px;">
+                    <table role="presentation" width="718" cellspacing="0" cellpadding="0" style="width:718px;max-width:100%;background:#C6F23F;border-radius:28px;">
+                        <tr>
+                            <td style="padding:34px 29px 29px;">
+                                <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                                    <tr>
+                                        <td style="vertical-align:top;padding:26px 0 0 0;">
+                                            <h1 style="margin:0;color:#080018;font-family:Arial Black,Arial,Helvetica,sans-serif;font-size:40px;line-height:0.92;font-weight:900;letter-spacing:-1px;text-transform:uppercase;">
+                                                &iexcl;FELICITACIONES,<br>
+                                                RECIBISTE UNA<br>
+                                                GIFT CARD!
+                                            </h1>
+                                        </td>
+                                        <td align="right" style="vertical-align:top;width:180px;">
+                                            ${logoUrl ? `<img src="${escapeHtml(logoUrl)}" width="132" alt="Game House" style="display:block;width:132px;max-width:132px;height:auto;border:0;">` : `<p style="margin:0;font-size:24px;line-height:0.9;font-weight:900;text-align:right;">GAME<br>HOUSE</p>`}
+                                        </td>
+                                    </tr>
+                                </table>
+
+                                <p style="margin:13px 0 0;color:#080018;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.08;font-weight:700;">
+                                    Hola ${safeRecipientName}, ${safeBuyerName} te regal&oacute; una Gift Card para utilizar en cualquier sala de escape de<br>
+                                    Game House.
+                                </p>
+                                <p style="margin:14px 0 0;color:#080018;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.08;font-weight:700;">
+                                    Este es tu c&oacute;digo de activaci&oacute;n, ten&eacute;s 90 d&iacute;as para utilizarlo a partir de la fecha que<br>
+                                    figura debajo.
+                                </p>
+
+                                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:17px 0 0;">
+                                    <tr>
+                                        <td align="center">
+                                            <table role="presentation" cellspacing="0" cellpadding="0">
+                                                <tr>
+                                                    <td align="center" width="266" style="width:266px;background:#F7A6EC;border-radius:40px;padding:13px 0;">
+                                                        <span style="display:block;color:#080018;font-family:Arial Black,Arial,Helvetica,sans-serif;font-size:48px;line-height:1;font-weight:900;letter-spacing:-2px;">${safeCode}</span>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+
+                                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:20px 0 0;">
+                                    <tr>
+                                        <td style="vertical-align:bottom;">
+                                            <p style="margin:0;color:#080018;font-family:Arial Black,Arial,Helvetica,sans-serif;font-size:16px;line-height:1;font-weight:900;text-transform:uppercase;">GIFT CARD 2026</p>
+                                        </td>
+                                        <td align="right" style="vertical-align:bottom;">
+                                            <table role="presentation" cellspacing="0" cellpadding="0">
+                                                <tr>
+                                                    <td style="background:#FFFFFF;border-radius:22px;padding:12px 20px;color:#080018;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1;font-weight:700;white-space:nowrap;">
+                                                        Fecha de activaci&oacute;n:&nbsp;&nbsp; <strong>${safeActivationDate}</strong>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    `;
+};
+
+const renderBuyerGiftCardEmail = ({ activationDate, amount, buyerName, recipientName }) => {
+    const logoUrl = getPublicAssetUrl("/logo-email.png");
+    const safeActivationDate = escapeHtml(activationDate);
+    const safeAmount = escapeHtml(amount);
+    const safeBuyerName = escapeHtml(buyerName);
+    const safeRecipientName = escapeHtml(recipientName);
+
+    return `
+        <div style="display:none;max-height:0;overflow:hidden;opacity:0;">La compra de tu Gift Card fue realizada exitosamente.</div>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0;padding:0;background:#9D9D9D;font-family:Arial,Helvetica,sans-serif;color:#080018;">
+            <tr>
+                <td align="center" style="padding:0 13px;">
+                    <table role="presentation" width="818" cellspacing="0" cellpadding="0" style="width:818px;max-width:100%;background:#F7A6EC;border-radius:28px;">
+                        <tr>
+                            <td style="padding:38px 33px 30px;">
+                                <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                                    <tr>
+                                        <td style="vertical-align:top;padding:34px 0 0;">
+                                            <h1 style="margin:0;color:#080018;font-family:Arial Black,Arial,Helvetica,sans-serif;font-size:40px;line-height:1.08;font-weight:900;letter-spacing:-1px;text-transform:uppercase;">
+                                                &iexcl;COMPRASTE UNA<br>
+                                                GIFT CARD!
+                                            </h1>
+                                        </td>
+                                        <td align="right" style="vertical-align:top;width:190px;">
+                                            ${logoUrl ? `<img src="${escapeHtml(logoUrl)}" width="147" alt="Game House" style="display:block;width:147px;max-width:147px;height:auto;border:0;">` : `<p style="margin:0;font-family:Arial Black,Arial,Helvetica,sans-serif;font-size:27px;line-height:0.9;font-weight:900;text-align:right;">GAME<br>HOUSE</p>`}
+                                        </td>
+                                    </tr>
+                                </table>
+
+                                <p style="margin:12px 0 17px;color:#080018;font-family:Arial,Helvetica,sans-serif;font-size:20px;line-height:1.15;font-weight:700;">
+                                    Hola ${safeBuyerName}, la compra de tu Gift Card fue realizada exitosamente.
+                                </p>
+
+                                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 22px;">
+                                    <tr>
+                                        <td style="background:#FFFFFF;border-radius:22px;padding:13px 22px;color:#080018;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:1;font-weight:700;">
+                                            <strong>Destinatario:</strong>&nbsp;&nbsp;&nbsp; ${safeRecipientName}
+                                        </td>
+                                    </tr>
+                                </table>
+
+                                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 22px;">
+                                    <tr>
+                                        <td style="background:#FFFFFF;border-radius:22px;padding:13px 22px;color:#080018;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:1;font-weight:700;">
+                                            <strong>Total:</strong>&nbsp;&nbsp; ${safeAmount}
+                                        </td>
+                                    </tr>
+                                </table>
+
+                                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 17px;">
+                                    <tr>
+                                        <td style="background:#FFFFFF;border-radius:22px;padding:13px 22px;color:#080018;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:1;font-weight:700;">
+                                            <strong>Fecha de activaci&oacute;n:</strong>&nbsp;&nbsp; ${safeActivationDate}
+                                        </td>
+                                    </tr>
+                                </table>
+
+                                <p style="margin:0;color:#080018;font-family:Arial,Helvetica,sans-serif;font-size:19px;line-height:1.2;font-weight:700;">
+                                    El c&oacute;digo fue enviado al destinatario.
+                                </p>
+
+                                <p style="margin:45px 0 0;color:#080018;font-family:Arial Black,Arial,Helvetica,sans-serif;font-size:19px;line-height:1;font-weight:900;text-transform:uppercase;">
+                                    GIFT CARD 2026
+                                </p>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
     `;
 };
 
@@ -101,7 +232,7 @@ const sendEmail = async ({ to, subject, html, text, bcc }) => {
 export const sendBuyerGiftCardEmail = (giftCard) => {
     const buyerName = giftCard["nombre-cliente"];
     const recipientName = giftCard["nombre-destinatario"];
-    const deliveryDate = formatDate(giftCard["fecha-entrega"]);
+    const activationDate = formatShortDate(giftCard["fecha-activacion"] || giftCard["fecha-entrega"]);
     const amount = formatMoney(giftCard.monto);
 
     return sendEmail({
@@ -111,32 +242,14 @@ export const sendBuyerGiftCardEmail = (giftCard) => {
             `Hola ${buyerName}, recibimos tu compra de una Gift Card.`,
             `Destinatario: ${recipientName}`,
             amount ? `Monto: ${amount}` : "",
-            `Fecha de entrega: ${deliveryDate}`,
+            `Fecha de activacion: ${activationDate}`,
             "El codigo ya fue enviado al destinatario.",
         ].filter(Boolean).join("\n"),
-        html: renderEmailLayout({
-            title: "Tu compra fue confirmada",
-            preview: "Recibimos tu compra de una Gift Card de Game House.",
-            children: `
-                <p style="margin:0 0 16px;font-size:16px;line-height:1.5;">Hola ${escapeHtml(buyerName)}, recibimos tu compra de una Gift Card.</p>
-                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:20px 0;border-collapse:collapse;">
-                    <tr>
-                        <td style="padding:12px;border:2px solid #0A001A;font-weight:700;">Destinatario</td>
-                        <td style="padding:12px;border:2px solid #0A001A;">${escapeHtml(recipientName)}</td>
-                    </tr>
-                    ${amount ? `
-                    <tr>
-                        <td style="padding:12px;border:2px solid #0A001A;font-weight:700;">Monto</td>
-                        <td style="padding:12px;border:2px solid #0A001A;">${escapeHtml(amount)}</td>
-                    </tr>
-                    ` : ""}
-                    <tr>
-                        <td style="padding:12px;border:2px solid #0A001A;font-weight:700;">Fecha de entrega</td>
-                        <td style="padding:12px;border:2px solid #0A001A;">${escapeHtml(deliveryDate)}</td>
-                    </tr>
-                </table>
-                <p style="margin:0;font-size:16px;line-height:1.5;">El codigo ya fue enviado al destinatario.</p>
-            `,
+        html: renderBuyerGiftCardEmail({
+            activationDate,
+            amount,
+            buyerName,
+            recipientName,
         }),
     });
 };
@@ -145,27 +258,22 @@ export const sendRecipientGiftCardEmail = (giftCard) => {
     const buyerName = giftCard["nombre-cliente"];
     const recipientName = giftCard["nombre-destinatario"];
     const code = giftCard["codigo-gift-card"];
-    const amount = formatMoney(giftCard.monto);
+    const activationDate = formatShortDate(giftCard["fecha-activacion"] || giftCard["fecha-entrega"]);
 
     return sendEmail({
         to: giftCard["email-destinatario"],
         subject: "Recibiste una Gift Card de Game House",
         text: [
-            `Hola ${recipientName}, ${buyerName} te envio una Gift Card de Game House.`,
-            amount ? `Monto: ${amount}` : "",
-            `Tu codigo es: ${code}`,
-            "Presenta este codigo para usar tu gift card.",
+            `Hola ${recipientName}, ${buyerName} te regalo una Gift Card para utilizar en cualquier sala de escape de Game House.`,
+            "Este es tu codigo de activacion, tenes 90 dias para utilizarlo a partir de la fecha que figura debajo.",
+            `Codigo: ${code}`,
+            `Fecha de activacion: ${activationDate}`,
         ].filter(Boolean).join("\n"),
-        html: renderEmailLayout({
-            title: "Recibiste una Gift Card",
-            preview: `${buyerName} te envio una Gift Card de Game House.`,
-            children: `
-                <p style="margin:0 0 16px;font-size:16px;line-height:1.5;">Hola ${escapeHtml(recipientName)}, ${escapeHtml(buyerName)} te envio una Gift Card de Game House.</p>
-                ${amount ? `<p style="margin:0 0 16px;font-size:16px;line-height:1.5;">Monto: <strong>${escapeHtml(amount)}</strong></p>` : ""}
-                <p style="margin:0 0 10px;font-size:16px;line-height:1.5;">Tu codigo es:</p>
-                <p style="margin:0 0 20px;padding:18px 22px;background:#FFB9F4;border:3px solid #0A001A;border-radius:12px;text-align:center;font-size:34px;font-weight:800;letter-spacing:4px;">${escapeHtml(code)}</p>
-                <p style="margin:0;font-size:16px;line-height:1.5;">Presenta este codigo para usar tu gift card.</p>
-            `,
+        html: renderRecipientGiftCardEmail({
+            activationDate,
+            buyerName,
+            code,
+            recipientName,
         }),
     });
 };

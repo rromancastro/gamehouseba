@@ -152,7 +152,7 @@ export async function POST(req) {
                 customer_address: body.direccionCliente,
                 recipient_name: body.nombreDestinatario,
                 recipient_email: body.emailDestinatario,
-                delivery_date: body.fechaDeEntrega,
+                activation_date: body.fechaDeEntrega,
             },
         };
 

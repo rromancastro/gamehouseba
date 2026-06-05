@@ -14,7 +14,7 @@ const giftCardFields = [
     ["nombre-destinatario", "Nombre destinatario"],
     ["email-destinatario", "Email destinatario"],
     ["fecha-compra", "Fecha compra"],
-    ["fecha-entrega", "Fecha entrega"],
+    ["fecha-activacion", "Fecha activacion", "fecha-entrega"],
     ["email-comprador-enviado", "Email comprador enviado"],
     ["email-comprador-error", "Error email comprador"],
     ["email-destinatario-enviado", "Email destinatario enviado"],
@@ -221,10 +221,10 @@ export const AdminComponent = () => {
                                     <article key={giftCard.id}>
                                         <h2>{formatFieldValue(giftCard["codigo-gift-card"])}</h2>
                                         <div>
-                                            {giftCardFields.map(([fieldName, label]) => (
+                                            {giftCardFields.map(([fieldName, label, fallbackFieldName]) => (
                                                 <p key={fieldName}>
                                                     <span>{label}</span>
-                                                    <b>{formatFieldValue(giftCard[fieldName])}</b>
+                                                    <b>{formatFieldValue(giftCard[fieldName] ?? giftCard[fallbackFieldName])}</b>
                                                 </p>
                                             ))}
                                         </div>
