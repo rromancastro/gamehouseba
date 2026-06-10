@@ -5,7 +5,7 @@ import { sendBuyerGiftCardEmail, sendRecipientGiftCardEmail } from "@/app/lib/gi
 const isAuthorized = (req) => {
     const cronSecret = process.env.CRON_SECRET;
 
-    if (!cronSecret) return true;
+    if (!cronSecret) return false;
 
     return req.headers.get("authorization") === `Bearer ${cronSecret}`;
 };

@@ -44,12 +44,44 @@ const getDayRange = (date) => {
     start.setHours(0, 0, 0, 0);
 
     const end = new Date(date);
-    end.setHours(23, 59, 59, 999);
+    end.setDate(end.getDate() + 1);
+    end.setHours(2, 0, 0, 0);
 
     return {
         startTime: start.toISOString(),
         endTime: end.toISOString(),
     };
+};
+
+const getDateKey = (date) => {
+    const parsedDate = new Date(date);
+
+    return `${parsedDate.getFullYear()}-${String(parsedDate.getMonth() + 1).padStart(2, "0")}-${String(parsedDate.getDate()).padStart(2, "0")}`;
+};
+
+const isTrasnocheSlot = (time) => {
+    if (!time) return false;
+
+    const date = new Date(time);
+    const isWeekendMorning = date.getDay() === 0 || date.getDay() === 6;
+
+    return isWeekendMorning && date.getHours() === 1 && [0, 15].includes(date.getMinutes());
+};
+
+const getSlotDisplayDate = (time) => {
+    const date = new Date(time);
+
+    if (isTrasnocheSlot(time)) {
+        date.setDate(date.getDate() - 1);
+    }
+
+    return date;
+};
+
+const isSlotInSelectedDate = (slot, selectedDate) => {
+    if (!slot?.startTime) return false;
+
+    return getDateKey(getSlotDisplayDate(slot.startTime)) === getDateKey(selectedDate);
 };
 
 const formatSlotTime = (time) => {
@@ -60,6 +92,14 @@ const formatSlotTime = (time) => {
         minute: "2-digit",
         hour12: false,
     }).format(new Date(time));
+};
+
+const formatSlotTimeLabel = (time) => {
+    const formattedTime = formatSlotTime(time);
+
+    if (!formattedTime) return "";
+
+    return isTrasnocheSlot(time) ? `${formattedTime}` : formattedTime;
 };
 
 const getDateLocale = (locale) => locale === "en" ? "en-US" : "es-AR";
@@ -440,7 +480,7 @@ const getPrintableReservationHtml = ({
         body {
             margin: 0;
             min-height: 100%;
-            background: #9D9D9D;
+            background: #FFFFFF;
         }
 
         body {
@@ -1119,11 +1159,12 @@ export const TurneraComponent = () => {
     const slotsByProductId = useMemo(() => {
         return bookeoSlots.reduce((acc, slot) => {
             if (!slot?.productId || !slot?.startTime) return acc;
+            if (!isSlotInSelectedDate(slot, fechaSeleccionada)) return acc;
 
             acc[slot.productId] = [...(acc[slot.productId] || []), slot];
             return acc;
         }, {});
-    }, [bookeoSlots]);
+    }, [bookeoSlots, fechaSeleccionada]);
 
     const productIdsToFetchKey = useMemo(() => {
         return productsToRender.map(getProductId).filter(Boolean).join("|");
@@ -1145,8 +1186,9 @@ export const TurneraComponent = () => {
     const selectedSala = selectedProduct?.localSala || selectedSlot?.localSala || null;
     const selectedCapacity = getCapacityRange(selectedSala?.cantidad);
     const selectedRoomName = selectedSala?.nombre || selectedSlot?.productName || selectedProduct?.name || detail.room;
-    const selectedTimeLabel = formatSlotTime(selectedSlot?.startTime);
-    const selectedDateLabel = formatSlotDate(selectedSlot?.startTime || fechaSeleccionada, locale);
+    const selectedSlotDisplayDate = selectedSlot?.startTime ? getSlotDisplayDate(selectedSlot.startTime) : fechaSeleccionada;
+    const selectedTimeLabel = formatSlotTimeLabel(selectedSlot?.startTime);
+    const selectedDateLabel = formatSlotDate(selectedSlotDisplayDate, locale);
     const fallbackUnitPriceAmount = getPriceAmount(selectedSlot, parsePriceAmount(detail.price.unit));
     const unitPriceAmount = getPriceForPlayers(precios, cantidadJugadores, fallbackUnitPriceAmount);
     const baseTotalPriceAmount = unitPriceAmount * cantidadJugadores;
@@ -1173,8 +1215,10 @@ export const TurneraComponent = () => {
             reservationNumber,
             roomName: selectedRoomName,
             siteLabel: roomCard.site,
-            slotDate: formatPdfDate(selectedSlot?.startTime || fechaSeleccionada, locale),
-            slotTime: formatPdfTime(selectedSlot?.startTime || fechaSeleccionada, locale),
+            slotDate: formatPdfDate(selectedSlotDisplayDate, locale),
+            slotTime: isTrasnocheSlot(selectedSlot?.startTime)
+                ? `TRASNOCHE ${formatPdfTime(selectedSlot?.startTime, locale)}`
+                : formatPdfTime(selectedSlot?.startTime || fechaSeleccionada, locale),
         });
     };
 
@@ -1518,13 +1562,13 @@ export const TurneraComponent = () => {
                             <span onClick={() => setSedeSeleccionada('recoleta')} style={{ color: sedeSeleccionada === 'recoleta' ? "#000" : null, backgroundColor: sedeSeleccionada === "recoleta" ? "#FFB9F4" : 'transparent' }}>
                                 Recoleta
                                 <svg width="27" height="32" viewBox="0 0 27 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M22.7603 3.84125C17.5536 -1.28042 9.11194 -1.28042 3.90528 3.84125C2.66908 5.04897 1.68679 6.49163 1.01613 8.08443C0.34548 9.67723 0 11.388 0 13.1163C0 14.8445 0.34548 16.5553 1.01613 18.1481C1.68679 19.7409 2.66908 21.1835 3.90528 22.3912L13.3319 31.6663L22.7603 22.3912C23.9965 21.1835 24.9788 19.7409 25.6494 18.1481C26.3201 16.5553 26.6655 14.8445 26.6655 13.1163C26.6655 11.388 26.3201 9.67723 25.6494 8.08443C24.9788 6.49163 23.9965 5.04897 22.7603 3.84125ZM13.3319 17.4996C12.2186 17.4996 11.1736 17.0662 10.3853 16.2796C9.60486 15.4975 9.16657 14.4378 9.16657 13.3329C9.16657 12.2281 9.60486 11.1683 10.3853 10.3862C11.1719 9.59958 12.2186 9.16625 13.3319 9.16625C14.4453 9.16625 15.4919 9.59958 16.2786 10.3862C17.059 11.1683 17.4973 12.2281 17.4973 13.3329C17.4973 14.4378 17.059 15.4975 16.2786 16.2796C15.4919 17.0662 14.4453 17.4996 13.3319 17.4996Z" style={{fill: sedeSeleccionada === 'recoleta' ? '#000' : null}} />
+                                    <path d="M22.7603 3.84125C17.5536 -1.28042 9.11194 -1.28042 3.90528 3.84125C2.66908 5.04897 1.68679 6.49163 1.01613 8.08443C0.34548 9.67723 0 11.388 0 13.1163C0 14.8445 0.34548 16.5553 1.01613 18.1481C1.68679 19.7409 2.66908 21.1835 3.90528 22.3912L13.3319 31.6663L22.7603 22.3912C23.9965 21.1835 24.9788 19.7409 25.6494 18.1481C26.3201 16.5553 26.6655 14.8445 26.6655 13.1163C26.6655 11.388 26.3201 9.67723 25.6494 8.08443C24.9788 6.49163 23.9965 5.04897 22.7603 3.84125ZM13.3319 17.4996C12.2186 17.4996 11.1736 17.0662 10.3853 16.2796C9.60486 15.4975 9.16657 14.4378 9.16657 13.3329C9.16657 12.2281 9.60486 11.1683 10.3853 10.3862C11.1719 9.59958 12.2186 9.16625 13.3319 9.16625C14.4453 9.16625 15.4919 9.59958 16.2786 10.3862C17.059 11.1683 17.4973 12.2281 17.4973 13.3329C17.4973 14.4378 17.059 15.4975 16.2786 16.2796C15.4919 17.0662 14.4453 17.4996 13.3319 17.4996Z" style={{ fill: sedeSeleccionada === 'recoleta' ? '#000' : null }} />
                                 </svg>
                             </span>
                             <span onClick={() => setSedeSeleccionada('palermo')} style={{ color: sedeSeleccionada === 'palermo' ? "#000" : null, backgroundColor: sedeSeleccionada === "palermo" ? "#FFB9F4" : 'transparent' }}>
                                 Palermo
                                 <svg width="27" height="32" viewBox="0 0 27 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M22.7603 3.84125C17.5536 -1.28042 9.11194 -1.28042 3.90528 3.84125C2.66908 5.04897 1.68679 6.49163 1.01613 8.08443C0.34548 9.67723 0 11.388 0 13.1163C0 14.8445 0.34548 16.5553 1.01613 18.1481C1.68679 19.7409 2.66908 21.1835 3.90528 22.3912L13.3319 31.6663L22.7603 22.3912C23.9965 21.1835 24.9788 19.7409 25.6494 18.1481C26.3201 16.5553 26.6655 14.8445 26.6655 13.1163C26.6655 11.388 26.3201 9.67723 25.6494 8.08443C24.9788 6.49163 23.9965 5.04897 22.7603 3.84125ZM13.3319 17.4996C12.2186 17.4996 11.1736 17.0662 10.3853 16.2796C9.60486 15.4975 9.16657 14.4378 9.16657 13.3329C9.16657 12.2281 9.60486 11.1683 10.3853 10.3862C11.1719 9.59958 12.2186 9.16625 13.3319 9.16625C14.4453 9.16625 15.4919 9.59958 16.2786 10.3862C17.059 11.1683 17.4973 12.2281 17.4973 13.3329C17.4973 14.4378 17.059 15.4975 16.2786 16.2796C15.4919 17.0662 14.4453 17.4996 13.3319 17.4996Z" style={{fill: sedeSeleccionada === 'palermo' ? '#000' : null}}/>
+                                    <path d="M22.7603 3.84125C17.5536 -1.28042 9.11194 -1.28042 3.90528 3.84125C2.66908 5.04897 1.68679 6.49163 1.01613 8.08443C0.34548 9.67723 0 11.388 0 13.1163C0 14.8445 0.34548 16.5553 1.01613 18.1481C1.68679 19.7409 2.66908 21.1835 3.90528 22.3912L13.3319 31.6663L22.7603 22.3912C23.9965 21.1835 24.9788 19.7409 25.6494 18.1481C26.3201 16.5553 26.6655 14.8445 26.6655 13.1163C26.6655 11.388 26.3201 9.67723 25.6494 8.08443C24.9788 6.49163 23.9965 5.04897 22.7603 3.84125ZM13.3319 17.4996C12.2186 17.4996 11.1736 17.0662 10.3853 16.2796C9.60486 15.4975 9.16657 14.4378 9.16657 13.3329C9.16657 12.2281 9.60486 11.1683 10.3853 10.3862C11.1719 9.59958 12.2186 9.16625 13.3319 9.16625C14.4453 9.16625 15.4919 9.59958 16.2786 10.3862C17.059 11.1683 17.4973 12.2281 17.4973 13.3329C17.4973 14.4378 17.059 15.4975 16.2786 16.2796C15.4919 17.0662 14.4453 17.4996 13.3319 17.4996Z" style={{ fill: sedeSeleccionada === 'palermo' ? '#000' : null }} />
                                 </svg>
                             </span>
                         </p>
@@ -1594,18 +1638,35 @@ export const TurneraComponent = () => {
                                         {slots.length > 0 ? slots.map((slot) => {
                                             const isAvailable = slot.numSeatsAvailable === undefined || slot.numSeatsAvailable > 0;
                                             const isSelected = selectedSlot?.productId === productId && getSlotKey(selectedSlot) === getSlotKey(slot);
+                                            const isTrasnoche = isTrasnocheSlot(slot.startTime);
 
                                             return (
                                                 <button
-                                                    className={`${isSelected ? "selected" : ""} ${!isAvailable ? "unavailable" : ""}`.trim()}
+                                                    className={`${isSelected ? "selected" : ""} ${!isAvailable ? "unavailable" : ""} ${isTrasnoche ? "trasnoche" : ""}`.trim()}
                                                     key={`${productId}-${getSlotKey(slot)}`}
                                                     type="button"
                                                     onClick={() => selectSlot(product, slot)}
                                                     disabled={!isAvailable}
                                                     aria-pressed={isSelected}
                                                 >
-                                                    <p><TbClock />{formatSlotTime(slot.startTime)}</p>
-                                                    <p>{isAvailable ? roomCard.available : roomCard.unavailable}</p>
+                                                    {
+                                                        isTrasnoche ? <>
+                                                            <p>
+                                                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                    <path d="M17.465 12.7709C17.635 12.3659 17.1492 12.0209 16.7417 12.2009C15.927 12.5581 15.047 12.7419 14.1575 12.7409C10.67 12.7409 7.84333 9.97088 7.84333 6.55338C7.84298 5.39963 8.17072 4.26957 8.78833 3.29505C9.025 2.92172 8.74083 2.40505 8.3075 2.51505C4.96667 3.36755 2.5 6.34422 2.5 9.88505C2.5 14.0909 5.97917 17.5 10.2717 17.5C13.5217 17.5 16.305 15.5459 17.465 12.7709Z" fill="#9B3FAA" />
+                                                                    <path d="M13.0092 2.58591C12.5675 2.29091 12.0408 2.81757 12.335 3.25924L12.86 4.04674C13.0732 4.36596 13.187 4.74121 13.187 5.12507C13.187 5.50893 13.0732 5.88418 12.86 6.20341L12.335 6.99091C12.0408 7.43257 12.5683 7.95924 13.01 7.66424L13.7967 7.13924C14.1159 6.92606 14.4911 6.81228 14.875 6.81228C15.2589 6.81228 15.6341 6.92606 15.9533 7.13924L16.7408 7.66424C17.1825 7.95924 17.7092 7.43257 17.4142 6.99091L16.8892 6.20341C16.676 5.88418 16.5622 5.50893 16.5622 5.12507C16.5622 4.74121 16.676 4.36596 16.8892 4.04674L17.4142 3.25924C17.7092 2.81757 17.1825 2.29091 16.74 2.58591L15.9533 3.11091C15.6341 3.32409 15.2589 3.43787 14.875 3.43787C14.4911 3.43787 14.1159 3.32409 13.7967 3.11091L13.0092 2.58591Z" fill="#9B3FAA" />
+                                                                </svg>
+                                                            </p>
+                                                            <p>
+                                                                {formatSlotTimeLabel(slot.startTime)}
+                                                                <span>{isAvailable ? roomCard.available : roomCard.unavailable}</span>
+                                                            </p>
+                                                        </>
+                                                            : <>
+                                                                <p><TbClock />{formatSlotTimeLabel(slot.startTime)}</p>
+                                                                <p>{isAvailable ? roomCard.available : roomCard.unavailable}</p>
+                                                            </>
+                                                    }
                                                 </button>
                                             );
                                         }) : (
@@ -1643,7 +1704,7 @@ export const TurneraComponent = () => {
                             </svg>
                             </p>
                             <div>
-                                <button onClick={()=>setShowHorarios(!showHorarios)}><svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <button onClick={() => setShowHorarios(!showHorarios)}><svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M11.0015 0C17.0776 0 22.003 4.92537 22.003 11.0015C22.003 17.0776 17.0776 22.003 11.0015 22.003C4.92537 22.003 0 17.0776 0 11.0015C0 4.92537 4.92537 0 11.0015 0ZM11.0015 2.2003C8.66728 2.2003 6.42866 3.12757 4.77811 4.77811C3.12757 6.42866 2.2003 8.66728 2.2003 11.0015C2.2003 13.3357 3.12757 15.5743 4.77811 17.2249C6.42866 18.8754 8.66728 19.8027 11.0015 19.8027C13.3357 19.8027 15.5743 18.8754 17.2249 17.2249C18.8754 15.5743 19.8027 13.3357 19.8027 11.0015C19.8027 8.66728 18.8754 6.42866 17.2249 4.77811C15.5743 3.12757 13.3357 2.2003 11.0015 2.2003ZM11.0015 4.4006C11.271 4.40064 11.531 4.49956 11.7324 4.67862C11.9338 4.85768 12.0624 5.10442 12.0939 5.37203L12.1016 5.50075V10.546L15.0798 13.5241C15.2771 13.7221 15.3916 13.9878 15.4001 14.2672C15.4087 14.5465 15.3105 14.8187 15.1257 15.0284C14.9408 15.238 14.6831 15.3694 14.4048 15.3959C14.1266 15.4224 13.8487 15.342 13.6276 15.1711L13.5241 15.0798L10.2237 11.7793C10.0527 11.6082 9.94289 11.3855 9.91125 11.1456L9.90135 11.0015V5.50075C9.90135 5.20897 10.0173 4.92914 10.2236 4.72283C10.4299 4.51651 10.7097 4.4006 11.0015 4.4006Z" fill="black" />
                                 </svg>
                                     {selectedTimeLabel}</button>
@@ -1655,12 +1716,13 @@ export const TurneraComponent = () => {
                                     {selectedProductSlots.map((slot) => {
                                         const isAvailable = slot.numSeatsAvailable === undefined || slot.numSeatsAvailable > 0;
                                         const isSelected = getSlotKey(selectedSlot) === getSlotKey(slot);
+                                        const isTrasnoche = isTrasnocheSlot(slot.startTime);
 
                                         return (
                                             <button
                                                 key={`${slot.productId}-${getSlotKey(slot)}`}
                                                 type="button"
-                                                className={`${isSelected ? "selected" : ""} ${!isAvailable ? "unavailable" : ""}`.trim()}
+                                                className={`${isSelected ? "selected" : ""} ${!isAvailable ? "unavailable" : ""} ${isTrasnoche ? "trasnoche" : ""}`.trim()}
                                                 onClick={() => {
                                                     if (!selectedProduct || !isAvailable) return;
                                                     selectSlot(selectedProduct, slot);
@@ -1669,13 +1731,25 @@ export const TurneraComponent = () => {
                                                 disabled={!isAvailable}
                                                 aria-pressed={isSelected}
                                             >
-                                                <p>
-                                                    <svg width="17" height="19" viewBox="0 0 17 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <path d="M8.33333 0C12.9358 0 16.6667 3.73083 16.6667 8.33333C16.6667 12.9358 12.9358 16.6667 8.33333 16.6667C3.73083 16.6667 0 12.9358 0 8.33333C0 3.73083 3.73083 0 8.33333 0ZM8.33333 1.66667C6.56522 1.66667 4.86953 2.36905 3.61929 3.61929C2.36905 4.86953 1.66667 6.56522 1.66667 8.33333C1.66667 10.1014 2.36905 11.7971 3.61929 13.0474C4.86953 14.2976 6.56522 15 8.33333 15C10.1014 15 11.7971 14.2976 13.0474 13.0474C14.2976 11.7971 15 10.1014 15 8.33333C15 6.56522 14.2976 4.86953 13.0474 3.61929C11.7971 2.36905 10.1014 1.66667 8.33333 1.66667ZM8.33333 3.33333C8.53744 3.33336 8.73445 3.4083 8.88698 3.54393C9.03951 3.67956 9.13695 3.86646 9.16083 4.06917L9.16667 4.16667V7.98833L11.4225 10.2442C11.572 10.3941 11.6587 10.5954 11.6652 10.807C11.6717 11.0186 11.5973 11.2248 11.4573 11.3836C11.3173 11.5424 11.122 11.6419 10.9113 11.662C10.7005 11.6821 10.49 11.6212 10.3225 11.4917L10.2442 11.4225L7.74417 8.9225C7.61465 8.79287 7.53147 8.62417 7.5075 8.4425L7.5 8.33333V4.16667C7.5 3.94565 7.5878 3.73369 7.74408 3.57741C7.90036 3.42113 8.11232 3.33333 8.33333 3.33333Z" fill="white" />
-                                                    </svg>
-                                                    {formatSlotTime(slot.startTime)}
-                                                </p>
-                                                <p>{isAvailable ? roomCard.available : roomCard.unavailable}</p>
+                                                {
+                                                        isTrasnoche ? <>
+                                                            <p>
+                                                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                    <path d="M17.465 12.7709C17.635 12.3659 17.1492 12.0209 16.7417 12.2009C15.927 12.5581 15.047 12.7419 14.1575 12.7409C10.67 12.7409 7.84333 9.97088 7.84333 6.55338C7.84298 5.39963 8.17072 4.26957 8.78833 3.29505C9.025 2.92172 8.74083 2.40505 8.3075 2.51505C4.96667 3.36755 2.5 6.34422 2.5 9.88505C2.5 14.0909 5.97917 17.5 10.2717 17.5C13.5217 17.5 16.305 15.5459 17.465 12.7709Z" fill="#9B3FAA" />
+                                                                    <path d="M13.0092 2.58591C12.5675 2.29091 12.0408 2.81757 12.335 3.25924L12.86 4.04674C13.0732 4.36596 13.187 4.74121 13.187 5.12507C13.187 5.50893 13.0732 5.88418 12.86 6.20341L12.335 6.99091C12.0408 7.43257 12.5683 7.95924 13.01 7.66424L13.7967 7.13924C14.1159 6.92606 14.4911 6.81228 14.875 6.81228C15.2589 6.81228 15.6341 6.92606 15.9533 7.13924L16.7408 7.66424C17.1825 7.95924 17.7092 7.43257 17.4142 6.99091L16.8892 6.20341C16.676 5.88418 16.5622 5.50893 16.5622 5.12507C16.5622 4.74121 16.676 4.36596 16.8892 4.04674L17.4142 3.25924C17.7092 2.81757 17.1825 2.29091 16.74 2.58591L15.9533 3.11091C15.6341 3.32409 15.2589 3.43787 14.875 3.43787C14.4911 3.43787 14.1159 3.32409 13.7967 3.11091L13.0092 2.58591Z" fill="#9B3FAA" />
+                                                                </svg>
+
+                                                            </p>
+                                                            <p>
+                                                                {formatSlotTimeLabel(slot.startTime)}
+                                                                <span>{isAvailable ? roomCard.available : roomCard.unavailable}</span>
+                                                            </p>
+                                                        </>
+                                                            : <>
+                                                                <p><TbClock />{formatSlotTimeLabel(slot.startTime)}</p>
+                                                                <p>{isAvailable ? roomCard.available : roomCard.unavailable}</p>
+                                                            </>
+                                                    }
                                             </button>
                                         );
                                     })}
@@ -1687,7 +1761,7 @@ export const TurneraComponent = () => {
                                     <path d="M0 1H10" stroke="#0A001A" strokewidthidth="2" />
                                 </svg>
                                 </button>
-                                <button onClick={()=>setShowCantidadJugadores(!showCantidadJugadores)}>{cantidadJugadores} <svg width="13" height="8" viewBox="0 0 13 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <button onClick={() => setShowCantidadJugadores(!showCantidadJugadores)}>{cantidadJugadores} <svg width="13" height="8" viewBox="0 0 13 8" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M11.91 -0.000161692L12.97 1.06084L7.193 6.83984C7.10043 6.93299 6.99036 7.00692 6.86911 7.05737C6.74786 7.10782 6.61783 7.13379 6.4865 7.13379C6.35517 7.13379 6.22514 7.10782 6.10389 7.05737C5.98264 7.00692 5.87257 6.93299 5.78 6.83984L-2.65457e-07 1.06084L1.06 0.00083871L6.485 5.42484L11.91 -0.000161692Z" fill="#0A001A" />
                                 </svg>
                                 </button>
@@ -1701,7 +1775,7 @@ export const TurneraComponent = () => {
                                         { length: selectedCapacity.max - selectedCapacity.min + 1 },
                                         (_, index) => selectedCapacity.min + index
                                     ).map((cantidad) => (
-                                        <p key={cantidad} onClick={()=>{setCantidadJugadores(cantidad); setShowCantidadJugadores(false);}}>
+                                        <p key={cantidad} onClick={() => { setCantidadJugadores(cantidad); setShowCantidadJugadores(false); }}>
                                             {cantidad}
                                         </p>
                                     ))}
@@ -1720,7 +1794,7 @@ export const TurneraComponent = () => {
                             <p>{detail.promoQuestion}</p>
                             <p>{detail.promoNotice.before} <b>{detail.promoNotice.bold}</b>{detail.promoNotice.after}</p>
                             <div>
-                                <button onClick={()=>setShowIngresarCodigo(!showIngresarCodigo)}>{detail.enterCode} <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <button onClick={() => setShowIngresarCodigo(!showIngresarCodigo)}>{detail.enterCode} <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M17.1585 6.84369C16.7686 6.4536 16.5403 5.93069 16.5192 5.37951C16.4982 4.82834 16.686 4.28955 17.0451 3.87088C17.0748 3.83606 17.0902 3.7913 17.0883 3.74557C17.0864 3.69985 17.0673 3.65653 17.0348 3.62431L14.9662 1.55338C14.932 1.5192 14.8856 1.5 14.8373 1.5C14.7889 1.5 14.7426 1.5192 14.7084 1.55338L11.4112 4.85056C11.2895 4.97217 11.1979 5.12047 11.1435 5.28369C11.0894 5.44727 10.9978 5.59599 10.8762 5.71804C10.7546 5.84009 10.6062 5.93211 10.4428 5.98681C10.2794 6.04123 10.131 6.13286 10.0092 6.25447L1.55338 14.7084C1.5192 14.7426 1.5 14.7889 1.5 14.8373C1.5 14.8856 1.5192 14.932 1.55338 14.9662L3.62197 17.0348C3.65419 17.0673 3.6975 17.0864 3.74323 17.0883C3.78895 17.0902 3.83371 17.0748 3.86853 17.0451C4.28711 16.6856 4.82603 16.4975 5.37739 16.5184C5.92875 16.5393 6.45187 16.7677 6.84203 17.1579C7.23218 17.548 7.46057 18.0711 7.48148 18.6225C7.50239 19.1739 7.31427 19.7128 6.95478 20.1313C6.92508 20.1662 6.90964 20.2109 6.91155 20.2567C6.91347 20.3024 6.93259 20.3457 6.9651 20.3779L9.03369 22.4465C9.06788 22.4807 9.11425 22.4999 9.1626 22.4999C9.21094 22.4999 9.25731 22.4807 9.2915 22.4465L17.7478 13.9907C17.8694 13.8689 17.961 13.7204 18.0154 13.5571C18.0696 13.3935 18.1611 13.2448 18.2827 13.1228C18.4044 13.0007 18.5528 12.9087 18.7162 12.854C18.8794 12.7997 19.0277 12.708 19.1493 12.5863L22.4465 9.28916C22.4807 9.25496 22.4999 9.2086 22.4999 9.16025C22.4999 9.11191 22.4807 9.06554 22.4465 9.03135L20.3779 6.96275C20.3457 6.93025 20.3024 6.91112 20.2567 6.90921C20.2109 6.9073 20.1662 6.92274 20.1313 6.95244C19.7133 7.31215 19.1748 7.50078 18.6236 7.48061C18.0725 7.46045 17.5492 7.23298 17.1585 6.84369Z" stroke="white" strokemiterlimiterlimit="10" />
                                     <path d="M11.7422 6.58348L10.9683 5.80957M13.8056 8.64691L13.2895 8.13129M15.869 10.7108L15.3534 10.1947M18.1908 13.0321L17.4169 12.2582" stroke="white" strokemiterlimiterlimit="10" strokelinecapnecap="round" />
                                 </svg>
@@ -1798,7 +1872,7 @@ export const TurneraComponent = () => {
                                 <path d="M18.2082 3.073C14.0429 -1.02433 7.28955 -1.02433 3.12422 3.073C2.13526 4.03918 1.34943 5.19331 0.812907 6.46755C0.276384 7.74178 0 9.11042 0 10.493C0 11.8756 0.276384 13.2442 0.812907 14.5185C1.34943 15.7927 2.13526 16.9468 3.12422 17.913L10.6656 25.333L18.2082 17.913C19.1972 16.9468 19.983 15.7927 20.5195 14.5185C21.0561 13.2442 21.3324 11.8756 21.3324 10.493C21.3324 9.11042 21.0561 7.74178 20.5195 6.46755C19.983 5.19331 19.1972 4.03918 18.2082 3.073ZM10.6656 13.9997C9.77489 13.9997 8.93889 13.653 8.30822 13.0237C7.68389 12.398 7.33325 11.5502 7.33325 10.6663C7.33325 9.78245 7.68389 8.93467 8.30822 8.309C8.93755 7.67967 9.77489 7.333 10.6656 7.333C11.5562 7.333 12.3936 7.67967 13.0229 8.309C13.6472 8.93467 13.9979 9.78245 13.9979 10.6663C13.9979 11.5502 13.6472 12.398 13.0229 13.0237C12.3936 13.653 11.5562 13.9997 10.6656 13.9997Z" fill="#0A001A" />
                             </svg>
                             </p>
-                            {!isMobileStep3 &&<p>
+                            {!isMobileStep3 && <p>
                                 <svg width="22" height="24" viewBox="0 0 22 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M11.0015 0C17.0776 0 22.003 4.92537 22.003 11.0015C22.003 17.0776 17.0776 22.003 11.0015 22.003C4.92537 22.003 0 17.0776 0 11.0015C0 4.92537 4.92537 0 11.0015 0ZM11.0015 2.2003C8.66728 2.2003 6.42866 3.12757 4.77811 4.77811C3.12757 6.42866 2.2003 8.66728 2.2003 11.0015C2.2003 13.3357 3.12757 15.5743 4.77811 17.2249C6.42866 18.8754 8.66728 19.8027 11.0015 19.8027C13.3357 19.8027 15.5743 18.8754 17.2249 17.2249C18.8754 15.5743 19.8027 13.3357 19.8027 11.0015C19.8027 8.66728 18.8754 6.42866 17.2249 4.77811C15.5743 3.12757 13.3357 2.2003 11.0015 2.2003ZM11.0015 4.4006C11.271 4.40064 11.531 4.49956 11.7324 4.67862C11.9338 4.85768 12.0624 5.10442 12.0939 5.37203L12.1016 5.50075V10.546L15.0798 13.5241C15.2771 13.7221 15.3916 13.9878 15.4001 14.2672C15.4087 14.5465 15.3105 14.8187 15.1257 15.0284C14.9408 15.238 14.6831 15.3694 14.4048 15.3959C14.1266 15.4224 13.8487 15.342 13.6276 15.1711L13.5241 15.0798L10.2237 11.7793C10.0527 11.6082 9.94289 11.3855 9.91125 11.1456L9.90135 11.0015V5.50075C9.90135 5.20897 10.0173 4.92914 10.2236 4.72283C10.4299 4.51651 10.7097 4.4006 11.0015 4.4006Z" fill="black" />
                                 </svg>

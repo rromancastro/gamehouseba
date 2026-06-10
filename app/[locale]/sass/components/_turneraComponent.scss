@@ -287,13 +287,34 @@
         &:hover,
         &.selected {
             background-color: #5A189A;
+            transform: translateY(-2px);
             p {
                 color: #fff;
             }
         }
 
-        &.selected {
-            transform: translateY(-2px);
+        &.trasnoche {
+            border: 3px solid #9B3FAA;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+
+            p {
+                display: flex;
+                flex-direction: column;
+                gap: 0 !important;
+                justify-content: space-between;
+                height: 30px;
+
+                &:nth-child(1) {
+                    font-size: 10px;
+                    color: #9B3FAA;
+                }
+
+                &:nth-child(2) {
+
+                }
+            }
         }
 
         &.unavailable {
@@ -781,6 +802,8 @@
         flex-direction: column;
         align-items: center;
         gap: 2px;
+        align-items: center;
+        justify-content: center;
 
         &:hover,
         &.selected {
@@ -791,7 +814,28 @@
             }
 
             svg path {
-                fill: #fff;
+            }
+        }
+
+        &.trasnoche {
+            border: 3px solid #9B3FAA;
+            flex-direction: row;
+
+            p {
+                display: flex;
+                flex-direction: column;
+                gap: 0 !important;
+                justify-content: space-between;
+                height: 30px;
+
+                &:nth-child(1) {
+                    font-size: 10px;
+                    color: #9B3FAA;
+                }
+
+                &:nth-child(2) {
+
+                }
             }
         }
 
@@ -818,7 +862,6 @@
 
             svg {
                 path {
-                    fill: #000;
                 }
             }
 
@@ -1162,6 +1205,16 @@
 }
 
 @media (max-width: 1252px) {
+    #turneraStep1SelectContainer {
+        padding-left: 0px !important;
+        padding-right: 0px !important;
+    }
+
+    #turneraStep1SelectNav {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+    }
+
     #turneraStep2 {
         padding: 16px;
         padding-top: 80px;
@@ -1583,5 +1636,11 @@
 
     #turneraStep1SelectNav {
         padding-top: 110px;
+
+        &>div {
+            h2 {
+                font-size: 24px !important;
+            }
+        }
     }
 }

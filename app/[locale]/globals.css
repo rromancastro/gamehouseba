@@ -200,7 +200,7 @@ nav #navDivMobile {
     border: none;
   }
   nav #whatsapp {
-    display: none;
+    padding-right: 32px;
   }
 }
 #footer {
@@ -2321,12 +2321,27 @@ nav #navDivMobile {
 }
 .cardReservarHorariosContainer button:hover, .cardReservarHorariosContainer button.selected {
   background-color: #5A189A;
+  transform: translateY(-2px);
 }
 .cardReservarHorariosContainer button:hover p, .cardReservarHorariosContainer button.selected p {
   color: #fff;
 }
-.cardReservarHorariosContainer button.selected {
-  transform: translateY(-2px);
+.cardReservarHorariosContainer button.trasnoche {
+  border: 3px solid #9B3FAA;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+.cardReservarHorariosContainer button.trasnoche p {
+  display: flex;
+  flex-direction: column;
+  gap: 0 !important;
+  justify-content: space-between;
+  height: 30px;
+}
+.cardReservarHorariosContainer button.trasnoche p:nth-child(1) {
+  font-size: 10px;
+  color: #9B3FAA;
 }
 .cardReservarHorariosContainer button.unavailable {
   cursor: default;
@@ -2723,6 +2738,8 @@ nav #navDivMobile {
   flex-direction: column;
   align-items: center;
   gap: 2px;
+  align-items: center;
+  justify-content: center;
 }
 #horariosContainer button:hover, #horariosContainer button.selected {
   background-color: #5A189A;
@@ -2730,8 +2747,20 @@ nav #navDivMobile {
 #horariosContainer button:hover p, #horariosContainer button.selected p {
   color: #fff;
 }
-#horariosContainer button:hover svg path, #horariosContainer button.selected svg path {
-  fill: #fff;
+#horariosContainer button.trasnoche {
+  border: 3px solid #9B3FAA;
+  flex-direction: row;
+}
+#horariosContainer button.trasnoche p {
+  display: flex;
+  flex-direction: column;
+  gap: 0 !important;
+  justify-content: space-between;
+  height: 30px;
+}
+#horariosContainer button.trasnoche p:nth-child(1) {
+  font-size: 10px;
+  color: #9B3FAA;
 }
 #horariosContainer button.unavailable {
   cursor: default;
@@ -2749,9 +2778,6 @@ nav #navDivMobile {
 #horariosContainer button p {
   color: #000;
   cursor: pointer;
-}
-#horariosContainer button p svg path {
-  fill: #000;
 }
 #horariosContainer button p:nth-child(1) {
   font-size: 12px;
@@ -2998,6 +3024,14 @@ nav #navDivMobile {
 }
 
 @media (max-width: 1252px) {
+  #turneraStep1SelectContainer {
+    padding-left: 0px !important;
+    padding-right: 0px !important;
+  }
+  #turneraStep1SelectNav {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
   #turneraStep2 {
     padding: 16px;
     padding-top: 80px;
@@ -3312,6 +3346,9 @@ nav #navDivMobile {
   }
   #turneraStep1SelectNav {
     padding-top: 110px;
+  }
+  #turneraStep1SelectNav > div h2 {
+    font-size: 24px !important;
   }
 }
 #adminComponentLogin {

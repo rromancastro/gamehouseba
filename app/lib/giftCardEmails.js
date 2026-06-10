@@ -70,7 +70,7 @@ const renderRecipientGiftCardEmail = ({ activationDate, buyerName, code, recipie
 
     return `
         <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${safeBuyerName} te regal&oacute; una Gift Card de Game House.</div>
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0;padding:0;background:#9D9D9D;font-family:Arial Black,Arial,Helvetica,sans-serif;color:#080018;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0;padding:0;background:#fff;font-family:Arial Black,Arial,Helvetica,sans-serif;color:#080018;">
             <tr>
                 <td align="center" style="padding:3px 10px;">
                     <table role="presentation" width="718" cellspacing="0" cellpadding="0" style="width:718px;max-width:100%;background:#C6F23F;border-radius:28px;">
@@ -148,7 +148,7 @@ const renderBuyerGiftCardEmail = ({ activationDate, amount, buyerName, recipient
 
     return `
         <div style="display:none;max-height:0;overflow:hidden;opacity:0;">La compra de tu Gift Card fue realizada exitosamente.</div>
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0;padding:0;background:#9D9D9D;font-family:Arial,Helvetica,sans-serif;color:#080018;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0;padding:0;background:#fff;font-family:Arial,Helvetica,sans-serif;color:#080018;">
             <tr>
                 <td align="center" style="padding:0 13px;">
                     <table role="presentation" width="818" cellspacing="0" cellpadding="0" style="width:818px;max-width:100%;background:#F7A6EC;border-radius:28px;">

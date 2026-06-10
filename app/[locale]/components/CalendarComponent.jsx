@@ -1,16 +1,20 @@
 import Calendar from "react-calendar";
+import { useLocale } from "next-intl";
 
 export const CalendarComponent = ({fechaDeEntrega, setFechaDeEntrega, setShowCalendar}) => {
+    const locale = useLocale();
+    const calendarLocale = locale === "en" ? "en-US" : "es-AR";
+    const calendarType = locale === "en" ? "gregory" : "iso8601";
 
     const formatearMesAnio = (_, date) => {
-        const mes = new Intl.DateTimeFormat("es-AR", { month: "long" }).format(date);
-        const anio = new Intl.DateTimeFormat("es-AR", { year: "numeric" }).format(date);
+        const mes = new Intl.DateTimeFormat(calendarLocale, { month: "long" }).format(date);
+        const anio = new Intl.DateTimeFormat(calendarLocale, { year: "numeric" }).format(date);
 
         return `${mes} ${anio}`.toUpperCase();
     };
 
     const formatearDiaCorto = (_, date) =>
-        new Intl.DateTimeFormat("es-AR", { weekday: "short" })
+        new Intl.DateTimeFormat(calendarLocale, { weekday: "short" })
             .format(date)
             .replace(".", "")
             .slice(0, 3)
@@ -19,11 +23,11 @@ export const CalendarComponent = ({fechaDeEntrega, setFechaDeEntrega, setShowCal
     return (
         <div id="calendarContainer">
             <Calendar
-                calendarType="iso8601"
+                calendarType={calendarType}
                 className="giftCardCalendar"
                 formatMonthYear={formatearMesAnio}
                 formatShortWeekday={formatearDiaCorto}
-                locale="es-AR"
+                locale={calendarLocale}
                 minDate={new Date()}
                 next2Label={null}
                 onChange={(value) => {
