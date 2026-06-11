@@ -15,12 +15,12 @@ const getPaymentIdFromHash = () => {
 
 export const ConfirmGiftCardPayment = () => {
     const searchParams = useSearchParams();
-    const paymentId = searchParams.get("payment_id") || searchParams.get("collection_id") || getPaymentIdFromHash();
     const [status, setStatus] = useState("loading");
     const [message, setMessage] = useState("");
 
     useEffect(() => {
         document.getElementById("giftCardComponentStep3")?.scrollIntoView();
+        const paymentId = searchParams.get("payment_id") || searchParams.get("collection_id") || getPaymentIdFromHash();
 
         if (!paymentId) {
             setStatus("missing-payment");

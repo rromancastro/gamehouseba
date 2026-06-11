@@ -26,9 +26,9 @@ export const ElOtroLadoComponent = () => {
      const salasRandom = useMemo(() => {
         return salas
             .filter(sala => sala.link !== currentSalaLink)
-            .sort(() => Math.random() - 0.5)
+            .sort((a, b) => a.link.localeCompare(b.link))
             .slice(0, 3);
-    }, [currentSalaLink]);
+    }, [currentSalaLink, salas]);
 
     const textura = 'gotas-rosas-aqua';
     const imgRuta = 'el-otro-lado';

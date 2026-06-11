@@ -1173,7 +1173,7 @@ export const TurneraComponent = () => {
     const salasRandom = useMemo(() => {
         return salas
             .filter(sala => sala.key !== 'operacionMedellin')
-            .sort(() => Math.random() - 0.5)
+            .sort((a, b) => a.key.localeCompare(b.key))
             .slice(0, 3);
     }, [salas]);
 

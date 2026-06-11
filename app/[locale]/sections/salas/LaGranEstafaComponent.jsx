@@ -26,9 +26,9 @@ export const LaGranEstafaComponent = () => {
      const salasRandom = useMemo(() => {
         return salas
             .filter(sala => sala.link !== currentSalaLink)
-            .sort(() => Math.random() - 0.5)
+            .sort((a, b) => a.link.localeCompare(b.link))
             .slice(0, 3);
-    }, [currentSalaLink]);
+    }, [currentSalaLink, salas]);
 
     const textura = 'espiral-rosa-celeste';
     const imgRuta = 'la-gran-estafa';

@@ -1702,6 +1702,9 @@ nav #navDivMobile {
   text-align: center;
   text-wrap: nowrap;
 }
+#giftCardComponentStep3 div p {
+  text-align: center;
+}
 #giftCardComponentStep3 div a {
   background-color: #F8773D;
   height: 56px;

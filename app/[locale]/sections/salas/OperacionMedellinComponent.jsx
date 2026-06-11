@@ -26,9 +26,9 @@ export const OperacionMedellinComponent = () => {
      const salasRandom = useMemo(() => {
         return salas
             .filter(sala => sala.link !== currentSalaLink)
-            .sort(() => Math.random() - 0.5)
+            .sort((a, b) => a.link.localeCompare(b.link))
             .slice(0, 3);
-    }, [currentSalaLink]);
+    }, [currentSalaLink, salas]);
     
     const textura = 'curvas-verde-aqua';
     const imgRuta = 'operacion-medellin';
