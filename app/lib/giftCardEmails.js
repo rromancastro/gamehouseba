@@ -1,20 +1,44 @@
 import { readFileSync } from "fs";
 import { join } from "path";
+import nodemailer from "nodemailer";
 
 const LOGO_CONTENT_ID = "game-house-logo";
 let logoAttachmentContent = null;
+let smtpTransporter = null;
 
 const getEmailConfig = () => {
-    const apiKey = process.env.RESEND_API_KEY;
-    const from = process.env.RESEND_FROM_EMAIL;
-    const replyTo = process.env.RESEND_REPLY_TO_EMAIL;
-    const adminEmail = process.env.RESEND_ADMIN_EMAIL;
+    const user = process.env.SMTP_USER;
+    const pass = process.env.SMTP_PASS;
+    const host = process.env.SMTP_HOST || "smtp.gmail.com";
+    const port = Number(process.env.SMTP_PORT || 465);
+    const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === "true" : port === 465;
+    const from = process.env.SMTP_FROM || `Game House <${user}>`;
+    const replyTo = process.env.SMTP_REPLY_TO || user;
+    const adminEmail = process.env.SMTP_ADMIN_EMAIL;
 
-    if (!apiKey || !from) {
-        throw new Error("Faltan RESEND_API_KEY y/o RESEND_FROM_EMAIL.");
+    if (!user || !pass) {
+        throw new Error("Faltan SMTP_USER y/o SMTP_PASS.");
     }
 
-    return { adminEmail, apiKey, from, replyTo };
+    return { adminEmail, from, host, pass, port, replyTo, secure, user };
+};
+
+const getSmtpTransporter = () => {
+    if (smtpTransporter) return smtpTransporter;
+
+    const { host, pass, port, secure, user } = getEmailConfig();
+
+    smtpTransporter = nodemailer.createTransport({
+        auth: {
+            pass,
+            user,
+        },
+        host,
+        port,
+        secure,
+    });
+
+    return smtpTransporter;
 };
 
 const formatShortDate = (value) => {
@@ -213,45 +237,31 @@ const renderBuyerGiftCardEmail = ({ activationDate, amount, buyerName, recipient
 };
 
 const sendEmail = async ({ to, subject, html, text, bcc }) => {
-    const { adminEmail, apiKey, from, replyTo } = getEmailConfig();
+    const { adminEmail, from, replyTo } = getEmailConfig();
     const logoContent = html.includes(`cid:${LOGO_CONTENT_ID}`) ? getLogoAttachmentContent() : "";
     const payload = {
         from,
-        to,
-        subject,
         html,
+        subject,
         text,
+        to,
     };
 
-    if (replyTo) payload.reply_to = replyTo;
+    if (replyTo) payload.replyTo = replyTo;
     if (bcc || adminEmail) payload.bcc = bcc || adminEmail;
     if (logoContent) {
         payload.attachments = [
             {
                 content: logoContent,
-                content_id: LOGO_CONTENT_ID,
-                content_type: "image/png",
+                cid: LOGO_CONTENT_ID,
+                contentType: "image/png",
+                encoding: "base64",
                 filename: "logo-email.png",
             },
         ];
     }
 
-    const response = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-            Authorization: `Bearer ${apiKey}`,
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data?.message || "No se pudo enviar el email.");
-    }
-
-    return data;
+    return getSmtpTransporter().sendMail(payload);
 };
 
 export const sendBuyerGiftCardEmail = (giftCard) => {

@@ -199,7 +199,7 @@ export const HomeSixthSection = () => {
                         x={0}
                         y={0}
                         width={carouselPosition === 1 ? 360 : 160}
-                        height={carouselPosition === 1 ? 182 : 160}
+                        height={carouselPosition === 1 ? 172 : 160}
                         opacity={carouselPosition === 1 ? 1 : 0}
                         bgColor={'#C6EF4C'}
                         bRadius='0'
@@ -254,7 +254,7 @@ export const HomeSixthSection = () => {
                         x={0}
                         y={0}
                         width={carouselPosition === 4 ? 360 : 160}
-                        height={carouselPosition === 4 ? 157 : 160}
+                        height={carouselPosition === 4 ? 167 : 160}
                         opacity={carouselPosition === 4 ? 1 : 0}
                         bgColor={'#00E1A6'}
                         bRadius='16px'
@@ -291,7 +291,7 @@ export const HomeSixthSection = () => {
                         x={0}
                         y={0}
                         width={carouselPosition === 6 ? 360 : 160}
-                        height={carouselPosition === 6 ? 182 : 160}
+                        height={carouselPosition === 6 ? 192 : 160}
                         opacity={carouselPosition === 6 ? 1 : 0}
                         name={reviews[5].name}
                         imageUrl={"V"}
