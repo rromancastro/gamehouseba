@@ -1,7 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
+import { createGenerateNoIndexMetadata } from "@/app/lib/seo";
 import { FooterMini, Navbar } from "../../components";
 import { GiftCardHeader } from "../../sections";
+
+export const generateMetadata = createGenerateNoIndexMetadata("/gift-card/pending");
 
 export default function GiftCardPending() {
     return (

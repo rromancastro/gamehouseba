@@ -3,6 +3,7 @@ import "./globals.css";
 import SmoothScroll from "./components/SmoothScroll";
 import { NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
+import { buildLocalBusinessJsonLd, getPageMetadata } from "../lib/seo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,16 +15,14 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata = {
-  title: "Game House Buenos Aires | Salas de Escape y Juegos Inmersivos",
-  description: "Viví la mejor experiencia de escape room en Buenos Aires. En Game House te esperan salas de escape únicas, llenas de desafíos y diversión. ¡Descubrí qué hacer en Buenos Aires con amigos o en familia!",
-};
-
 export function generateStaticParams() {
-  return [{locale: 'es'}, {locale: 'en'}];
+  return [{ locale: "es" }, { locale: "en" }];
 }
 
-
+export async function generateMetadata({ params }) {
+  const { locale } = await params;
+  return getPageMetadata("/", locale);
+}
 
 export default async function RootLayout({ children, params }) {
   const { locale } = await params;
@@ -38,6 +37,12 @@ export default async function RootLayout({ children, params }) {
   return (
     <html lang={locale}>
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(buildLocalBusinessJsonLd(locale)),
+          }}
+        />
         <NextIntlClientProvider locale={locale} messages={messages}>
           <SmoothScroll />
           {children}

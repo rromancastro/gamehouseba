@@ -4,7 +4,7 @@ import { useLocale } from "next-intl";
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export const Navbar = () => {
     const t = useTranslations('navbar');
@@ -26,16 +26,13 @@ export const Navbar = () => {
         router.push(localizedPath);
     };
 
-    useEffect(() => {
-        setDrop(false)
-    }, [pathname]);
-
     //drop
-    const [drop, setDrop] = useState(false);
+    const [dropPath, setDropPath] = useState(null);
+    const drop = dropPath === pathname;
+    const setDrop = (nextDrop) => setDropPath(nextDrop ? pathname : null);
 
     //drop desktop
     const [dropDesktop, setDropDesktop] = useState(false);
-
 
     return <><nav>
         <Link href={withLocale('/')}>

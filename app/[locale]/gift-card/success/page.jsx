@@ -1,9 +1,12 @@
 import Link from "next/link";
+import { createGenerateNoIndexMetadata } from "@/app/lib/seo";
 import { FooterMini, Navbar } from "../../components";
 import Image from "next/image";
 import { GiftCardHeader } from "../../sections";
 import { Suspense } from "react";
 import { ConfirmGiftCardPayment } from "./ConfirmGiftCardPayment";
+
+export const generateMetadata = createGenerateNoIndexMetadata("/gift-card/success");
 
 export default function GiftCardSuccess() {
     return (

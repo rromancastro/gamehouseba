@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 
 export const CumpleaniosThirdSection = () => {
     const items = useTranslations('cumpleanios').raw('included');
@@ -6,10 +7,12 @@ export const CumpleaniosThirdSection = () => {
         <section id="cumpleaniosThirdSection">
 
             <article>
-                <img
+                <Image
                     className="cumpleaniosThirdSection__background"
                     src="/cumpleanios/third-section-background.svg"
                     alt=""
+                    width={1352}
+                    height={179}
                     aria-hidden="true"
                 />
 

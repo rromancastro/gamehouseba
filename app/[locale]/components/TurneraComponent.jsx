@@ -595,29 +595,33 @@ const getPrintableReservationHtml = ({
 
         .booking-pdf__slot {
             width: 381px;
-            min-height: 45px;
+            min-height: 58px;
             margin-top: 31px;
-            padding: 0 29px;
+            padding: 8px 18px;
             border-radius: 24px;
             background: #FFFFFF;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 20px;
+            gap: 12px;
             color: #080018;
-            font-size: 16px;
+            font-size: 14px;
             font-weight: 800;
         }
 
         .booking-pdf__slot-time {
             display: flex;
             align-items: center;
-            gap: 31px;
+            gap: 10px;
+            flex: 0 0 auto;
             white-space: nowrap;
         }
 
         .booking-pdf__date {
-            white-space: nowrap;
+            max-width: 136px;
+            line-height: 1.15;
+            text-align: right;
+            white-space: normal;
         }
 
         .booking-pdf__number-label {
@@ -858,23 +862,24 @@ const createReservationPdfElement = ({
 
             .booking-download-pdf__slot {
                 width: 381px;
-                height: 45px;
+                min-height: 58px;
                 margin-top: 31px;
-                padding: 0 29px;
+                padding: 8px 18px;
                 border-radius: 24px;
                 background: #FFFFFF;
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                gap: 20px;
-                font-size: 16px;
+                gap: 12px;
+                font-size: 14px;
                 font-weight: 800;
             }
 
             .booking-download-pdf__slot-time {
                 display: flex;
                 align-items: center;
-                gap: 31px;
+                gap: 10px;
+                flex: 0 0 auto;
                 white-space: nowrap;
             }
 
@@ -910,7 +915,10 @@ const createReservationPdfElement = ({
             }
 
             .booking-download-pdf__date {
-                white-space: nowrap;
+                max-width: 136px;
+                line-height: 1.15;
+                text-align: right;
+                white-space: normal;
             }
 
             .booking-download-pdf__number-label {
@@ -1237,9 +1245,9 @@ export const TurneraComponent = () => {
     const selectedSala = selectedProduct?.localSala || selectedSlot?.localSala || null;
     const selectedCapacity = getCapacityRange(selectedSala?.cantidad);
     const selectedRoomName = selectedSala?.nombre || selectedSlot?.productName || selectedProduct?.name || detail.room;
-    const selectedSlotDisplayDate = selectedSlot?.startTime ? getSlotDisplayDate(selectedSlot.startTime) : fechaSeleccionada;
+    const selectedSlotRealDate = selectedSlot?.startTime ? new Date(selectedSlot.startTime) : fechaSeleccionada;
     const selectedTimeLabel = formatSlotTimeLabel(selectedSlot?.startTime);
-    const selectedDateLabel = formatSlotDate(selectedSlotDisplayDate, locale);
+    const selectedDateLabel = formatSlotDate(selectedSlotRealDate, locale);
     const fallbackUnitPriceAmount = getPriceAmount(selectedSlot, parsePriceAmount(detail.price.unit));
     const unitPriceAmount = getPriceForPlayers(precios, cantidadJugadores, fallbackUnitPriceAmount);
     const baseTotalPriceAmount = unitPriceAmount * cantidadJugadores;
@@ -1266,7 +1274,7 @@ export const TurneraComponent = () => {
             reservationNumber,
             roomName: selectedRoomName,
             siteLabel: roomCard.site,
-            slotDate: formatPdfDate(selectedSlotDisplayDate, locale),
+            slotDate: formatPdfDate(selectedSlotRealDate, locale),
             slotTime: isTrasnocheSlot(selectedSlot?.startTime)
                 ? `TRASNOCHE ${formatPdfTime(selectedSlot?.startTime, locale)}`
                 : formatPdfTime(selectedSlot?.startTime || fechaSeleccionada, locale),

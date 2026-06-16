@@ -1,5 +1,8 @@
 import { FooterMini, Navbar } from "../components";
+import { createGenerateMetadata } from "@/app/lib/seo";
 import { EmpresasEighthSection, EmpresasFifthSection, EmpresasFourthSection, EmpresasHeader, EmpresasSecondSection, EmpresasSeventhSection, EmpresasSixthSection, EmpresasThirdSection } from "../sections";
+
+export const generateMetadata = createGenerateMetadata("/empresas");
 
 export default function Empresas() {
     return <>

@@ -1,4 +1,7 @@
 import { AdminComponent } from "../components";
+import { createGenerateNoIndexMetadata } from "@/app/lib/seo";
+
+export const generateMetadata = createGenerateNoIndexMetadata("/admin");
 
 export default function AdminPage() {
     return <>

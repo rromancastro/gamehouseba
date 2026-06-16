@@ -1,29 +1,8 @@
-"use client"
-import { FooterMini, Navbar } from "../components";
-import { useIsMobile } from "../helpers/useIsMobile";
-import { CumpleaniosEighthSection, CumpleaniosFifthSection, CumpleaniosFourthSection, CumpleaniosHeader, CumpleaniosSecondSection, CumpleaniosSeventhSection, CumpleaniosSixthSection, CumpleaniosThirdSection } from "../sections";
+import { createGenerateMetadata } from "@/app/lib/seo";
+import CumpleaniosPageClient from "./CumpleaniosPageClient";
+
+export const generateMetadata = createGenerateMetadata("/cumpleanios");
 
 export default function Cumpleanios() {
-
-    const isMobile = useIsMobile(769);
-
-    return <>
-        <Navbar />
-        {!isMobile ? <>
-        <CumpleaniosHeader />
-        <CumpleaniosSecondSection />
-        <CumpleaniosThirdSection />
-        <CumpleaniosFourthSection />
-        <CumpleaniosFifthSection />
-        <CumpleaniosSixthSection />
-        <CumpleaniosEighthSection /></>
-        :   <>
-        <CumpleaniosHeader />
-        <CumpleaniosFifthSection />
-        <CumpleaniosSixthSection />
-        <CumpleaniosSecondSection />
-        <CumpleaniosEighthSection />
-        </>}
-        <FooterMini />
-    </>
+    return <CumpleaniosPageClient />;
 }
