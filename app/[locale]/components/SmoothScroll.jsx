@@ -1,11 +1,15 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
+import { usePathname } from "next/navigation"
 import Lenis from "lenis"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 
 export default function SmoothScroll() {
+    const pathname = usePathname()
+    const lenisRef = useRef(null)
+
     useEffect(() => {
         gsap.registerPlugin(ScrollTrigger)
 
@@ -14,6 +18,8 @@ export default function SmoothScroll() {
             smoothWheel: true,
             smoothTouch: false,
         })
+
+        lenisRef.current = lenis
 
         const updateScroll = () => {
             ScrollTrigger.update()
@@ -31,8 +37,17 @@ export default function SmoothScroll() {
             lenis.off("scroll", updateScroll)
             gsap.ticker.remove(onTick)
             lenis.destroy()
+            lenisRef.current = null
         }
     }, [])
+
+    useEffect(() => {
+        if (window.location.hash) return
+
+        lenisRef.current?.scrollTo(0, { immediate: true })
+        window.scrollTo(0, 0)
+        ScrollTrigger.refresh()
+    }, [pathname])
 
     return null
 }

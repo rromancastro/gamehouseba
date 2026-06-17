@@ -44,6 +44,7 @@
                             height: 100%;
                             width: auto;
                             grid-column: 2/3;
+
                             path {
                                 color: #C6EF4C;
                             }
@@ -78,6 +79,36 @@
                 display: flex;
                 align-items: center;
                 gap: 24px;
+
+                .emailFooter {
+                    font-size: 48px;
+                    height: 100%;
+                    display: flex;
+                    cursor: pointer;
+
+                    p {
+                        z-index: -1;
+                        position: absolute;
+                        top: 3px;
+                        left: -5px;
+                        background-color: #FFB9F4;
+                        padding: 8px 16px;
+                        height: 44px;
+                        border-radius: 40px;
+                        display: flex;
+                        gap: 10px;
+                        align-items: center;
+                        font-size: 14px;
+                        color: #000;
+                        font-weight: 600;
+                    }
+
+                    &:hover {
+                        p {
+                            z-index: 2;
+                        }
+                    }
+                }
 
                 a {
                     font-size: 48px;
@@ -140,9 +171,11 @@
 
                 p {
                     font-size: 14px;
+
                     &:last-child {
                         a {
                             font-size: 16px;
+
                             svg {
                                 font-size: 40px;
                             }
@@ -164,6 +197,7 @@
                     align-items: center;
                     justify-content: center;
                     gap: 16px;
+
                     h3 {
                         width: 100%;
                         text-align: center;
@@ -183,13 +217,16 @@
                 height: 100%;
                 flex-direction: column;
                 gap: 16px;
+
                 img {
                     order: 1;
                 }
+
                 p {
                     &:first-child {
                         order: 2;
                     }
+
                     &:nth-child(3) {
                         order: 3;
                     }
@@ -205,12 +242,15 @@
         article {
             &:nth-child(1) {
                 padding: 0;
+
                 p {
                     &:last-child {
                         gap: 6px;
+
                         a {
                             font-size: 20px;
-                        gap: 4px;
+                            gap: 4px;
+
                             span {
                                 font-size: 10px;
                             }
