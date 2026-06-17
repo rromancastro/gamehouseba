@@ -1,5 +1,5 @@
 "use client"
-import { Star } from "../../components"
+import { LinkComponent, Star } from "../../components"
 import Link from "next/link"
 import { useEffect, useState } from "react";
 import { useIsMobile } from "../../helpers/useIsMobile";
@@ -24,7 +24,7 @@ export const HomeFifthSection = () => {
             <div>
                 <h3>{t('birthday.title1')} <br />{t('birthday.title2')} <br />{t('birthday.title3')}</h3>
                 <p>{t('birthday.subtitle')}</p>
-                <Link href={'/'}>{t('birthday.link')}</Link>
+                <LinkComponent href={'/cumpleanios'}>{t('birthday.link')}</LinkComponent>
                 <p>{t('birthday.note')}</p>
             </div>
             <svg className="fifthSectionSvg" width="549" height="424" viewBox="0 0 549 424" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -81,7 +81,7 @@ export const HomeFifthSection = () => {
             <div>
                 <h3>{t('corporate.title1').toLowerCase()} {!isMobile && <br />}{t('corporate.title2').toLowerCase()} <br />{t('corporate.title3').toLowerCase()}</h3>
                 <p>{t('corporate.subtitle')}</p>
-                <Link href={'/'}>{t('corporate.link')}</Link>
+                <LinkComponent href={'/empresas'}>{t('corporate.link')}</LinkComponent>
                 <p>{t('corporate.note')}</p>
             </div>
             <svg className="fifthSectionSvg" width="502" height="438" viewBox="0 0 502 438" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -192,7 +192,7 @@ export const HomeFifthSection = () => {
             <div>
                 <h3>{t('giftCard.title1').toUpperCase()} <br /> {t('giftCard.title2').toUpperCase()}</h3>
                 <p>{t('giftCard.subtitle')}</p>
-                <Link href={'/'}>{t('giftCard.link')}</Link>
+                <LinkComponent href={'/gift-card'}>{t('giftCard.link')}</LinkComponent>
                 <p>{t('giftCard.note')}</p>
             </div>
             <svg className="fifthSectionSvg" width="484" height="276" viewBox="0 0 484 276" fill="none" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink">
