@@ -1,5 +1,5 @@
 import { MercadoPagoConfig, Payment } from "mercadopago";
-import { collection, doc, getDoc, getDocs, limit, query, setDoc, Timestamp, updateDoc, where } from "firebase/firestore";
+import { collection, doc, getDocs, limit, query, runTransaction, Timestamp, updateDoc, where } from "firebase/firestore";
 import { db } from "@/app/lib/firebase";
 import { sendBuyerGiftCardEmail, sendRecipientGiftCardEmail } from "@/app/lib/giftCardEmails";
 
@@ -59,6 +59,16 @@ const getTimestampFromDate = (value) => {
     return Timestamp.fromDate(date);
 };
 
+const getEmailLockExpiration = () => {
+    return Timestamp.fromDate(new Date(Date.now() + 10 * 60 * 1000));
+};
+
+const isEmailLocked = (value) => {
+    const date = typeof value?.toDate === "function" ? value.toDate() : null;
+
+    return Boolean(date && date.getTime() > Date.now());
+};
+
 const getRequiredMetadata = (payment) => {
     const metadata = payment.metadata || {};
 
@@ -88,15 +98,62 @@ const hasRequiredMetadata = (metadata) => {
     }).every(Boolean);
 };
 
-const sendConfirmationEmails = async (giftCardRef, giftCard, options = {}) => {
+const claimEmailTask = async (giftCardRef, task) => {
+    return runTransaction(db, async (transaction) => {
+        const snapshot = await transaction.get(giftCardRef);
+
+        if (!snapshot.exists()) return null;
+
+        const latestGiftCard = snapshot.data();
+
+        if (latestGiftCard[task.sentField] || isEmailLocked(latestGiftCard[task.lockField])) {
+            return null;
+        }
+
+        transaction.update(giftCardRef, {
+            [task.errorField]: null,
+            [task.lockField]: getEmailLockExpiration(),
+        });
+
+        return latestGiftCard;
+    });
+};
+
+const sendClaimedEmail = async (giftCardRef, giftCard, task) => {
+    try {
+        await task.send(giftCard);
+
+        await updateDoc(giftCardRef, {
+            [task.errorField]: null,
+            [task.lockField]: null,
+            [task.sentField]: true,
+        });
+
+        giftCard[task.errorField] = null;
+        giftCard[task.lockField] = null;
+        giftCard[task.sentField] = true;
+    } catch (error) {
+        const message = error?.message || "No se pudo enviar el email.";
+
+        await updateDoc(giftCardRef, {
+            [task.errorField]: message,
+            [task.lockField]: null,
+        });
+
+        giftCard[task.errorField] = message;
+        giftCard[task.lockField] = null;
+    }
+};
+
+export const sendConfirmationEmails = async (giftCardRef, giftCard, options = {}) => {
     const { onlyPending = false } = options;
     const emailTasks = [];
-    const emailUpdates = {};
 
     if (!onlyPending || !giftCard["email-comprador-enviado"]) {
         emailTasks.push({
             errorField: "email-comprador-error",
-            send: () => sendBuyerGiftCardEmail(giftCard),
+            lockField: "email-comprador-enviando-hasta",
+            send: sendBuyerGiftCardEmail,
             sentField: "email-comprador-enviado",
         });
     }
@@ -104,32 +161,23 @@ const sendConfirmationEmails = async (giftCardRef, giftCard, options = {}) => {
     if (!onlyPending || !giftCard["email-destinatario-enviado"]) {
         emailTasks.push({
             errorField: "email-destinatario-error",
-            send: () => sendRecipientGiftCardEmail(giftCard),
+            lockField: "email-destinatario-enviando-hasta",
+            send: sendRecipientGiftCardEmail,
             sentField: "email-destinatario-enviado",
         });
     }
 
     if (!emailTasks.length) return;
 
-    const emailResults = await Promise.allSettled(emailTasks.map((task) => task.send()));
+    await Promise.all(emailTasks.map(async (task) => {
+        const claimedGiftCard = await claimEmailTask(giftCardRef, task);
 
-    emailResults.forEach((emailResult, index) => {
-        const task = emailTasks[index];
+        if (!claimedGiftCard) return;
 
-        if (emailResult.status === "fulfilled") {
-            emailUpdates[task.sentField] = true;
-            emailUpdates[task.errorField] = null;
-            giftCard[task.sentField] = true;
-            giftCard[task.errorField] = null;
-        } else {
-            emailUpdates[task.errorField] = emailResult.reason?.message || "No se pudo enviar el email.";
-            giftCard[task.errorField] = emailUpdates[task.errorField];
-        }
-    });
+        await sendClaimedEmail(giftCardRef, claimedGiftCard, task);
 
-    if (Object.keys(emailUpdates).length) {
-        await updateDoc(giftCardRef, emailUpdates);
-    }
+        Object.assign(giftCard, claimedGiftCard);
+    }));
 };
 
 export const confirmGiftCardPayment = async (paymentId) => {
@@ -145,16 +193,19 @@ export const confirmGiftCardPayment = async (paymentId) => {
 
     const documentId = payment.external_reference || `payment-${payment.id}`;
     const giftCardRef = doc(db, "gift-cards", documentId);
-    const existingGiftCard = await getDoc(giftCardRef);
+    const existingGiftCard = await runTransaction(db, async (transaction) => {
+        const snapshot = await transaction.get(giftCardRef);
 
-    if (existingGiftCard.exists()) {
-        const giftCard = existingGiftCard.data();
+        return snapshot.exists()
+            ? { id: snapshot.id, giftCard: snapshot.data() }
+            : null;
+    });
 
-        await sendConfirmationEmails(giftCardRef, giftCard, { onlyPending: true });
-
+    if (existingGiftCard) {
+        await sendConfirmationEmails(giftCardRef, existingGiftCard.giftCard, { onlyPending: true });
         return {
             id: existingGiftCard.id,
-            giftCard,
+            giftCard: existingGiftCard.giftCard,
             created: false,
         };
     }
@@ -183,12 +234,29 @@ export const confirmGiftCardPayment = async (paymentId) => {
         "telefono-cliente": metadata.telefonoCliente,
     };
 
-    await setDoc(giftCardRef, giftCard);
-    await sendConfirmationEmails(giftCardRef, giftCard);
+    const createdGiftCard = await runTransaction(db, async (transaction) => {
+        const snapshot = await transaction.get(giftCardRef);
+
+        if (snapshot.exists()) {
+            return {
+                giftCard: snapshot.data(),
+                wasCreated: false,
+            };
+        }
+
+        transaction.set(giftCardRef, giftCard);
+
+        return {
+            giftCard,
+            wasCreated: true,
+        };
+    });
+
+    await sendConfirmationEmails(giftCardRef, createdGiftCard.giftCard, { onlyPending: !createdGiftCard.wasCreated });
 
     return {
         id: giftCardRef.id,
-        giftCard,
-        created: true,
+        giftCard: createdGiftCard.giftCard,
+        created: createdGiftCard.wasCreated,
     };
 };

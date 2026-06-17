@@ -13,10 +13,10 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_REGEX = /^[a-zA-Z\u00C0-\u00FF\s]{3,}$/;
 const PHONE_REGEX = /^[0-9]{8,}$/;
 const GIFT_CARD_PLAYER_OPTIONS = [
-    { players: 3, fallbackAmount: 96000 },
-    { players: 4, fallbackAmount: 116000 },
-    { players: 5, fallbackAmount: 140000 },
-    { players: 6, fallbackAmount: 162000 },
+    { players: 3, fallbackAmount: 0 },
+    { players: 4, fallbackAmount: 0 },
+    { players: 5, fallbackAmount: 0 },
+    { players: 6, fallbackAmount: 0 },
 ];
 
 const getPriceAmount = (value = "") => {

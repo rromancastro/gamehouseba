@@ -1,4 +1,5 @@
 "use client"
+import Image from "next/image"
 import { FaUsers } from "react-icons/fa"
 import { TbClock } from "react-icons/tb"
 import { LinkComponent } from "../../components/LinkComponent"
@@ -67,7 +68,7 @@ const NewYorkSalaCard = ({ difficulty, hovered, id, image, isMobile, linkText, h
         onMouseEnter={() => !isMobile && setHovered(id)}
         onMouseLeave={() => !isMobile && setHovered(false)}
     >
-        <img style={{ filter: isActive ? 'brightness(1)' : 'brightness(.5)' }} src={image} alt={id} />
+        <Image style={{ filter: isActive ? 'brightness(1)' : 'brightness(.5)' }} src={image} alt={id} width={1000} height={1000} />
         <h3>{title}</h3>
         <p>
             <span>{players} <FaUsers /></span>

@@ -1,4 +1,5 @@
 "use client"
+import Image from "next/image"
 import { FaUsers } from "react-icons/fa"
 import { TbClock } from "react-icons/tb"
 import { LinkComponent } from "../../components/LinkComponent"
@@ -54,7 +55,7 @@ const RecoletaSalaCard = ({ difficultyLabel, hovered, isMobile, roomInfo, sala, 
         onMouseLeave={() => !isMobile && setHovered(false)}
     >
         <Textura speed={isActive ? 1 : 0} select={sala.textura} />
-        <img style={{ filter: isActive ? 'brightness(1)' : 'brightness(.5)' }} src={sala.imagen} alt={sala.nombre || sala.title} />
+        <Image style={{ filter: isActive ? 'brightness(1)' : 'brightness(.5)' }} src={sala.imagen} alt={sala.nombre || sala.title} width={1000} height={1000} />
         <div>
             <h3>{sala.nombre || sala.title}</h3>
             <p>

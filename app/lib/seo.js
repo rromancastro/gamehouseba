@@ -1,7 +1,8 @@
 const locales = ["es", "en"];
 const defaultLocale = "es";
 
-const fallbackSiteUrl = "https://gamehouseba.vercel.app";
+const fallbackSiteUrl = "https://gamehouseba.com";
+const defaultOpenGraphImage = "/og-image.jpg";
 
 const trimTrailingSlash = (value) => value.replace(/\/$/, "");
 
@@ -238,7 +239,7 @@ const buildAlternates = (pathname) => {
 export const getPageMetadata = (pathname, locale = defaultLocale) => {
     const page = getPageConfig(pathname);
     const localized = page[locale] || page[defaultLocale];
-    const imageUrl = `${getSiteUrl()}${page.image || "/logo-colorido.png"}`;
+    const imageUrl = `${getSiteUrl()}${defaultOpenGraphImage}`;
 
     return {
         metadataBase: new URL(getSiteUrl()),
@@ -255,6 +256,8 @@ export const getPageMetadata = (pathname, locale = defaultLocale) => {
             images: [
                 {
                     url: imageUrl,
+                    width: 1200,
+                    height: 630,
                     alt: localized.title,
                 },
             ],
@@ -323,7 +326,7 @@ export const buildLocalBusinessJsonLd = (locale = defaultLocale) => {
         name: "Game House Buenos Aires",
         url: absoluteUrl("/", locale),
         logo: `${getSiteUrl()}/logo-colorido.png`,
-        image: `${getSiteUrl()}/logo-colorido.png`,
+        image: `${getSiteUrl()}${defaultOpenGraphImage}`,
         telephone: "+54 9 11 6499-0581",
         sameAs: ["https://www.instagram.com/gamehouseba/"],
         areaServed: {
