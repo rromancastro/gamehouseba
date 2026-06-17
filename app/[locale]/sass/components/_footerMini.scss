@@ -87,7 +87,8 @@
                     cursor: pointer;
 
                     p {
-                        z-index: -1;
+                        z-index: -10;
+                        opacity: 0;
                         position: absolute;
                         top: 3px;
                         left: -5px;
@@ -106,6 +107,7 @@
                     &:hover {
                         p {
                             z-index: 2;
+                            opacity: 1;
                         }
                     }
                 }
