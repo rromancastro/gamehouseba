@@ -297,7 +297,7 @@ nav #navDivMobile {
   display: flex;
   cursor: pointer;
 }
-#footer article:nth-child(3) div div .emailFooter p {
+#footer article:nth-child(3) div div .emailFooter span {
   z-index: -10;
   opacity: 0;
   position: absolute;
@@ -314,7 +314,7 @@ nav #navDivMobile {
   color: #000;
   font-weight: 600;
 }
-#footer article:nth-child(3) div div .emailFooter:hover p {
+#footer article:nth-child(3) div div .emailFooter:hover span {
   z-index: 2;
   opacity: 1;
 }
@@ -524,7 +524,7 @@ nav #navDivMobile {
   display: flex;
   cursor: pointer;
 }
-#footerMini article:nth-child(2) div .emailFooter p {
+#footerMini article:nth-child(2) div .emailFooter span {
   z-index: -10;
   opacity: 0;
   position: absolute;
@@ -541,7 +541,7 @@ nav #navDivMobile {
   color: #000;
   font-weight: 600;
 }
-#footerMini article:nth-child(2) div .emailFooter:hover p {
+#footerMini article:nth-child(2) div .emailFooter:hover span {
   z-index: 2;
   opacity: 1;
 }
@@ -6997,7 +6997,7 @@ nav #navDivMobile {
   overflow: hidden;
   border-radius: 0 0 0 80px;
 }
-#newYorkHeader img {
+#newYorkHeader video {
   position: absolute;
   width: 55% !important;
   top: 25%;

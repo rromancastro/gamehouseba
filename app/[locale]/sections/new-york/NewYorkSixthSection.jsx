@@ -43,7 +43,7 @@ export const NewYorkSixthSection = () => {
                         </ul>
                     </div>
                 </div>
-                <LinkComponent href={'/salas/new-york'}>{buttons('viewRooms')}</LinkComponent>
+                <LinkComponent href={'/salas/new-york#newYorkFifthSection'}>{buttons('viewRooms')}</LinkComponent>
             </article>
             <div id="sixthSectionIframeContainer">
                 <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3284.289789713763!2d-58.391077724899695!3d-34.59683295713345!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95bccab929916cf3%3A0xa9a49a892eea7257!2sGAME%20HOUSE%20-%20Escape%20Room%20en%20Buenos%20Aires!5e0!3m2!1ses-419!2sar!4v1775585091415!5m2!1ses-419!2sar" allowFullScreen="" loading="lazy" referrerPolicy="no-referrer-when-downgrade"></iframe>

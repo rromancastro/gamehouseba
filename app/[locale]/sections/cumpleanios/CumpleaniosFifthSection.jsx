@@ -35,7 +35,7 @@ export const CumpleaniosFifthSection = () => {
                     <p><span>{howToBook.steps[2].number}</span>{howToBook.steps[2].before} <b>{howToBook.steps[2].boldOne}</b> {howToBook.steps[2].middle} <b>{howToBook.steps[2].boldTwo}</b></p>
                     <p><span>{howToBook.steps[3].number}</span>{howToBook.steps[3].before} <b>{howToBook.steps[3].bold}</b> {howToBook.steps[3].after}</p>
                     <p><b>{howToBook.downloadBold}</b></p>
-                    <a download href="/cumpleanios/documento.pdf">{howToBook.download} <RiDownloadLine /></a>
+                    <a download href="/cumpleanios/Propuesta cumpleaños GAME HOUSE 2026.pdf">{howToBook.download} <RiDownloadLine /></a>
                 </div>
                 <svg width="549" height="424" viewBox="0 0 549 424" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <mask id="mask0_1_36" maskUnits="userSpaceOnUse" x="150" y="12" width="246" height="313">

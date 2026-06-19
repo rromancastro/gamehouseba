@@ -1,5 +1,5 @@
 "use client";
-import { Star, Textura } from "../../components"
+import { Star, Textura, Video } from "../../components"
 import Image from "next/image";
 import Link from "next/link"
 import { useEffect, useState } from "react";
@@ -29,6 +29,7 @@ export const NewYorkHeader = () => {
         <div>
             <Textura select={'ondas-naranja-verde'} />
         </div>
-        <Image src="/newyork/header.png" alt={t('imageAlt')} width={1000} height={500} />
+        <Video src="/newyork/newyork.mp4" />
+        
     </section>
 }

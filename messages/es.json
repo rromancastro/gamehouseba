@@ -1111,7 +1111,7 @@
     "theBarberShop": {
       "title": "the\nbarber shop",
       "hook": "¿Te animás a descubrir lo que se esconde detrás de la barbería?",
-      "description": "Nada en esta ciudad es lo que parece. Infiltrate en una barbería de Nueva York y descubrí el secreto que la ciudad esconde detrás de sus fachadas.",
+      "description": "En la histórica barbería de Nueva York, hace un año ocurrió un crimen que nunca pudo probarse. Louie, apareció muerto, y aunque todo apuntaba a Frankie, el barbero, nadie pudo incriminarlo. Vennie, mejor amigo de Louie, necesita ayuda para descubrir la verdad y encontrar el arma que podría finalmente hacer justicia.",
       "boldStory": "Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.",
       "players": "3 a 8",
       "difficulty": {
