@@ -34,6 +34,7 @@ export const routePaths = [
     "/empresas",
     "/cumpleanios",
     "/gift-card",
+    "/politicas-de-privacidad",
 ];
 
 const noIndexPaths = [
@@ -217,6 +218,17 @@ export const seoConfig = {
             description: "Give a Game House experience with gift cards for escape rooms in Buenos Aires.",
         },
         image: "/gift-card/gift-card.png",
+    },
+    "/politicas-de-privacidad": {
+        es: {
+            title: "Política de privacidad | Game House Buenos Aires",
+            description: "Conocé cómo Game House BA recopila, utiliza, conserva y protege los datos personales de sus usuarios.",
+        },
+        en: {
+            title: "Privacy policy | Game House Buenos Aires",
+            description: "Learn how Game House BA collects, uses, stores and protects users' personal data.",
+        },
+        image: "/logo-colorido.png",
     },
 };
 

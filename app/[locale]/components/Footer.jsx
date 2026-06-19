@@ -4,7 +4,7 @@ import Link from "next/link";
 import { PiMapPinFill } from "react-icons/pi";
 import { FaInstagram, FaWhatsapp } from "react-icons/fa";
 import { MdMailOutline } from "react-icons/md";
-import { Textura } from ".";
+import { LinkComponent, Textura } from ".";
 import { useTranslations } from "next-intl";
 
 export const Footer = () => {
@@ -66,8 +66,7 @@ export const Footer = () => {
             <p>{t('copyright')}</p>
 
             <Image src='/logo-llave.png' alt={t('logoAlt')} width={486} height={181} />
-
-            <p>{t('privacy')}</p>
+            <p><LinkComponent href={'/politicas-de-privacidad'} target="_blank">{t('privacy')}</LinkComponent></p>
             <Textura select={'espiral-rosa-verde'} />
         </article>
     </footer>

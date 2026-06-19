@@ -6,6 +6,7 @@ import { MdMailOutline } from "react-icons/md"
 import { PiMapPinFill } from "react-icons/pi"
 import { Textura } from "."
 import { useTranslations } from "next-intl"
+import { LinkComponent } from "./LinkComponent"
 
 export const FooterMini = () => {
     const t = useTranslations('footer');
@@ -50,7 +51,8 @@ export const FooterMini = () => {
 
             <Image src='/logo-llave.png' alt={t('logoAlt')} width={486} height={181} />
 
-            <p>{t('privacy')}</p>
+            <p><LinkComponent href={'/politicas-de-privacidad'} target="_blank">{t('privacy')}</LinkComponent></p>
+            
             <Textura select={'espiral-rosa-verde'} />
         </article>
     </footer>

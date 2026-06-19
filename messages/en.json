@@ -958,6 +958,124 @@
       "button": "Contact us"
     }
   },
+  "privacyPolicy": {
+    "eyebrow": "Legal information",
+    "title": "Privacy policy",
+    "lastUpdated": "Last updated: June 2026",
+    "intro": "At Game House BA, we value and protect our users' privacy. This Privacy Policy explains how we collect, use, store and protect the personal information provided through our website and other contact channels.",
+    "sections": [
+      {
+        "title": "Data controller",
+        "paragraphs": [
+          "Game House BA is responsible for the processing of personal data collected through this website.",
+          "For questions related to privacy or personal data processing, you can contact us through the contact channels published on our website."
+        ]
+      },
+      {
+        "title": "Information we collect",
+        "paragraphs": [
+          "We may collect the following data:"
+        ],
+        "items": [
+          "First and last name.",
+          "Email address.",
+          "Phone number.",
+          "Information related to bookings and events.",
+          "Billing information when applicable.",
+          "Information voluntarily provided by the user through forms, WhatsApp, email or other contact channels.",
+          "Technical browsing information, including IP address, browser, device, visited pages and website activity."
+        ]
+      },
+      {
+        "title": "Purpose of data processing",
+        "paragraphs": [
+          "We use the collected information to:"
+        ],
+        "items": [
+          "Manage bookings and contracted services.",
+          "Respond to questions and requests.",
+          "Coordinate events and experiences.",
+          "Send booking-related communications.",
+          "Improve the website experience and operation.",
+          "Comply with legal, regulatory and tax obligations.",
+          "Send promotional or commercial communications when applicable."
+        ]
+      },
+      {
+        "title": "Data retention",
+        "paragraphs": [
+          "Personal data will be retained only for the time needed to fulfill the purposes for which it was collected and to comply with applicable legal obligations."
+        ]
+      },
+      {
+        "title": "Information sharing",
+        "paragraphs": [
+          "Game House BA does not sell, rent or trade personal data.",
+          "We may share information only with:"
+        ],
+        "items": [
+          "Technology and infrastructure providers.",
+          "Payment platforms.",
+          "Booking management systems.",
+          "Competent authorities when there is a legal obligation."
+        ]
+      },
+      {
+        "title": "Cookies and similar technologies",
+        "paragraphs": [
+          "Our website may use cookies and analytics tools to improve the user experience and better understand site usage.",
+          "Users may configure their browser to reject or delete cookies, although this may affect certain website features."
+        ]
+      },
+      {
+        "title": "Information security",
+        "paragraphs": [
+          "We implement reasonable technical and organizational measures designed to protect personal data against unauthorized access, loss, alteration or improper disclosure.",
+          "However, no information transmission or storage system is completely secure."
+        ]
+      },
+      {
+        "title": "User rights",
+        "paragraphs": [
+          "Users may request:"
+        ],
+        "items": [
+          "Access to their personal data.",
+          "Correction of incorrect or outdated information.",
+          "Data updates.",
+          "Deletion of information when applicable.",
+          "Withdrawal of previously granted consent."
+        ]
+      },
+      {
+        "title": "Minors",
+        "paragraphs": [
+          "Game House BA experiences may be used by minors only under the supervision and authorization of their parents, guardians or legal representatives."
+        ]
+      },
+      {
+        "title": "Links to third-party sites",
+        "paragraphs": [
+          "Our website may contain links to external pages. Game House BA is not responsible for the privacy practices or content of those sites.",
+          "We recommend reviewing the privacy policies of any external site you visit."
+        ]
+      },
+      {
+        "title": "Changes",
+        "paragraphs": [
+          "We reserve the right to update or modify this Privacy Policy at any time.",
+          "Changes will take effect once published on this website."
+        ]
+      },
+      {
+        "title": "Contact",
+        "paragraphs": [
+          "If you have questions about this Privacy Policy or the processing of your personal data, you can contact us through the contact channels published on our website."
+        ]
+      }
+    ],
+    "closing": "Game House BA"
+  },
   "rooms": {
     "shared": {
       "playersTitle": "PLAYERS",
