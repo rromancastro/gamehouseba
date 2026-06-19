@@ -181,13 +181,13 @@ export const HomeSixthSection = () => {
                 <div
                     style={{
                         transform:
-                            carouselPosition === 1 ? 'translateX(564px)' :
-                                carouselPosition === 2 ? "translateX(376px)" :
-                                    carouselPosition === 3 ? "translateX(188px)" :
+                            carouselPosition === 1 ? 'translateX(1164px)' :
+                                carouselPosition === 2 ? "translateX(776px)" :
+                                    carouselPosition === 3 ? "translateX(388px)" :
                                         carouselPosition === 4 ? "translateX(0px)" :
-                                            carouselPosition === 5 ? "translateX(-188px)" :
-                                                carouselPosition === 6 ? "translateX(-376px)" :
-                                                    carouselPosition === 7 ? "translateX(-564px)" :
+                                            carouselPosition === 5 ? "translateX(-388px)" :
+                                                carouselPosition === 6 ? "translateX(-776px)" :
+                                                    carouselPosition === 7 ? "translateX(-1164px)" :
                                                         'translateX(0px)'
                     }}
 
@@ -198,9 +198,11 @@ export const HomeSixthSection = () => {
                         top={0}
                         x={0}
                         y={0}
-                        width={carouselPosition === 1 ? 360 : 160}
-                        height={carouselPosition === 1 ? 172 : 160}
-                        opacity={carouselPosition === 1 ? 1 : 0}
+                        width={360}
+                        height={172}
+                        opacity={1}
+                        cardOpacity={carouselPosition === 1 ? 1 : 0.5}
+                        onClick={() => setCarouselPosition(1)}
                         bgColor={'#C6EF4C'}
                         bRadius='0'
                         name={reviews[0].name}
@@ -216,9 +218,11 @@ export const HomeSixthSection = () => {
                         top={0}
                         x={0}
                         y={0}
-                        width={carouselPosition === 2 ? 360 : 160}
-                        height={carouselPosition === 2 ? 112 : 160}
-                        opacity={carouselPosition === 2 ? 1 : 0}
+                        width={360}
+                        height={112}
+                        opacity={1}
+                        cardOpacity={carouselPosition === 2 ? 1 : 0.5}
+                        onClick={() => setCarouselPosition(2)}
                         bgColor={'#F8773D'}
                         bRadius='100px'
                         name={reviews[1].name}
@@ -234,9 +238,11 @@ export const HomeSixthSection = () => {
                         top={0}
                         x={0}
                         y={0}
-                        width={carouselPosition === 3 ? 360 : 160}
-                        height={carouselPosition === 3 ? 112 : 160}
-                        opacity={carouselPosition === 3 ? 1 : 0}
+                        width={360}
+                        height={112}
+                        opacity={1}
+                        cardOpacity={carouselPosition === 3 ? 1 : 0.5}
+                        onClick={() => setCarouselPosition(3)}
                         bgColor={'#0092FA'}
                         bRadius='100px'
                         name={reviews[4].name}
@@ -253,9 +259,11 @@ export const HomeSixthSection = () => {
                         top={0}
                         x={0}
                         y={0}
-                        width={carouselPosition === 4 ? 360 : 160}
-                        height={carouselPosition === 4 ? 167 : 160}
-                        opacity={carouselPosition === 4 ? 1 : 0}
+                        width={360}
+                        height={167}
+                        opacity={1}
+                        cardOpacity={carouselPosition === 4 ? 1 : 0.5}
+                        onClick={() => setCarouselPosition(4)}
                         bgColor={'#00E1A6'}
                         bRadius='16px'
                         name={reviews[2].name}
@@ -271,9 +279,11 @@ export const HomeSixthSection = () => {
                         top={0}
                         x={0}
                         y={0}
-                        width={carouselPosition === 5 ? 360 : 160}
-                        height={carouselPosition === 5 ? 172 : 160}
-                        opacity={carouselPosition === 5 ? 1 : 0}
+                        width={360}
+                        height={172}
+                        opacity={1}
+                        cardOpacity={carouselPosition === 5 ? 1 : 0.5}
+                        onClick={() => setCarouselPosition(5)}
                         bgColor={'#FFB9F4'}
                         name={reviews[3].name}
                         imageUrl={"A"}
@@ -290,9 +300,11 @@ export const HomeSixthSection = () => {
                         top={0}
                         x={0}
                         y={0}
-                        width={carouselPosition === 6 ? 360 : 160}
-                        height={carouselPosition === 6 ? 192 : 160}
-                        opacity={carouselPosition === 6 ? 1 : 0}
+                        width={360}
+                        height={192}
+                        opacity={1}
+                        cardOpacity={carouselPosition === 6 ? 1 : 0.5}
+                        onClick={() => setCarouselPosition(6)}
                         name={reviews[5].name}
                         imageUrl={"V"}
                         imageBgColor={'#0092FA'}
@@ -309,9 +321,11 @@ export const HomeSixthSection = () => {
                         top={0}
                         x={0}
                         y={0}
-                        width={carouselPosition === 7 ? 360 : 160}
-                        height={carouselPosition === 7 ? 117 : 160}
-                        opacity={carouselPosition === 7 ? 1 : 0}
+                        width={360}
+                        height={117}
+                        opacity={1}
+                        cardOpacity={carouselPosition === 7 ? 1 : 0.5}
+                        onClick={() => setCarouselPosition(7)}
                         name={reviews[6].name}
                         imageUrl={"L"}
                         imageBgColor={'#F8773D'}

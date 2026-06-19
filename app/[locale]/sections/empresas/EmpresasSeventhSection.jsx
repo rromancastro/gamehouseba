@@ -30,13 +30,13 @@ export const EmpresasSeventhSection = () => {
         <div
             style={{
                 transform:
-                    carouselPosition === 1 ? 'translateX(564px)' :
-                        carouselPosition === 2 ? "translateX(376px)" :
-                            carouselPosition === 3 ? "translateX(188px)" :
+                    carouselPosition === 1 ? 'translateX(1164px)' :
+                        carouselPosition === 2 ? "translateX(776px)" :
+                            carouselPosition === 3 ? "translateX(388px)" :
                                 carouselPosition === 4 ? "translateX(0px)" :
-                                    carouselPosition === 5 ? "translateX(-188px)" :
-                                        carouselPosition === 6 ? "translateX(-376px)" :
-                                            carouselPosition === 7 ? "translateX(-564px)" :
+                                    carouselPosition === 5 ? "translateX(-388px)" :
+                                        carouselPosition === 6 ? "translateX(-776px)" :
+                                            carouselPosition === 7 ? "translateX(-1164px)" :
                                                 'translateX(0px)'
             }}
 
@@ -49,9 +49,11 @@ export const EmpresasSeventhSection = () => {
                 top={0}
                 x={0}
                 y={0}
-                width={carouselPosition === 1 ? 360 : 160}
-                height={carouselPosition === 1 ? 162 : 160}
-                opacity={carouselPosition === 1 ? 1 : 0}
+                width={360}
+                height={162}
+                opacity={1}
+                cardOpacity={carouselPosition === 1 ? 1 : 0.5}
+                onClick={() => setCarouselPosition(1)}
                 name={reviews[0].name}
                 imageUrl={"C"}
                 imageBgColor={'#F8773D'}
@@ -67,9 +69,11 @@ export const EmpresasSeventhSection = () => {
                 top={0}
                 x={0}
                 y={0}
-                width={carouselPosition === 2 ? 360 : 160}
-                height={carouselPosition === 2 ? 182 : 160}
-                opacity={carouselPosition === 2 ? 1 : 0}
+                width={360}
+                height={182}
+                opacity={1}
+                cardOpacity={carouselPosition === 2 ? 1 : 0.5}
+                onClick={() => setCarouselPosition(2)}
                 name={reviews[1].name}
                 imageUrl={"M"}
                 imageBgColor={'#F8773D'}
@@ -85,9 +89,11 @@ export const EmpresasSeventhSection = () => {
                 top={0}
                 x={0}
                 y={0}
-                width={carouselPosition === 3 ? 360 : 160}
-                height={carouselPosition === 3 ? 148 : 160}
-                opacity={carouselPosition === 3 ? 1 : 0}
+                width={360}
+                height={148}
+                opacity={1}
+                cardOpacity={carouselPosition === 3 ? 1 : 0.5}
+                onClick={() => setCarouselPosition(3)}
                 name={reviews[2].name}
                 imageUrl={"A"}
                 userDesc={reviews[2].description}
@@ -102,9 +108,11 @@ export const EmpresasSeventhSection = () => {
                 top={0}
                 x={0}
                 y={0}
-                width={carouselPosition === 4 ? 360 : 160}
-                height={carouselPosition === 4 ? 182 : 160}
-                opacity={carouselPosition === 4 ? 1 : 0}
+                width={360}
+                height={182}
+                opacity={1}
+                cardOpacity={carouselPosition === 4 ? 1 : 0.5}
+                onClick={() => setCarouselPosition(4)}
                 name={reviews[3].name}
                 imageUrl={"C"}
                 imageBgColor={'#9B3FAA'}
@@ -120,9 +128,11 @@ export const EmpresasSeventhSection = () => {
                 top={0}
                 x={0}
                 y={0}
-                width={carouselPosition === 5 ? 360 : 160}
-                height={carouselPosition === 5 ? 162 : 160}
-                opacity={carouselPosition === 5 ? 1 : 0}
+                width={360}
+                height={162}
+                opacity={1}
+                cardOpacity={carouselPosition === 5 ? 1 : 0.5}
+                onClick={() => setCarouselPosition(5)}
                 name={reviews[4].name}
                 imageUrl={"H"}
                 imageBgColor={'#9B3FAA'}
@@ -138,9 +148,11 @@ export const EmpresasSeventhSection = () => {
                 top={0}
                 x={0}
                 y={0}
-                width={carouselPosition === 6 ? 360 : 160}
-                height={carouselPosition === 6 ? 182 : 160}
-                opacity={carouselPosition === 6 ? 1 : 0}
+                width={360}
+                height={182}
+                opacity={1}
+                cardOpacity={carouselPosition === 6 ? 1 : 0.5}
+                onClick={() => setCarouselPosition(6)}
                 name={reviews[5].name}
                 imageUrl={"V"}
                 imageBgColor={'#0092FA'}
@@ -156,9 +168,11 @@ export const EmpresasSeventhSection = () => {
                 top={0}
                 x={0}
                 y={0}
-                width={carouselPosition === 7 ? 360 : 160}
-                height={carouselPosition === 7 ? 117 : 160}
-                opacity={carouselPosition === 7 ? 1 : 0}
+                width={360}
+                height={117}
+                opacity={1}
+                cardOpacity={carouselPosition === 7 ? 1 : 0.5}
+                onClick={() => setCarouselPosition(7)}
                 name={reviews[6].name}
                 imageUrl={"L"}
                 imageBgColor={'#F8773D'}

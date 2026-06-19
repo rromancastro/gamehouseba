@@ -1252,7 +1252,7 @@ nav #navDivMobile {
 }
 .sixthSectionCard {
   width: 360px;
-  height: 200px;
+  height: fit-content;
   display: grid;
   grid-template-columns: auto auto;
   gap: 16px;
@@ -3880,20 +3880,20 @@ nav #navDivMobile {
 #homeSecondSection article h3 {
   font-size: 96px;
   color: #0A001A;
-  transition: 0.5s ease-in-out;
+  transition: 0.3s ease-in-out;
 }
 #homeSecondSection article p {
   color: #0A001A;
   font-size: 36px;
   font-weight: 500;
-  transition: 0.5s ease-in-out;
+  transition: 0.3s ease-in-out;
 }
 #homeSecondSection div {
   display: flex;
   gap: 24px;
   flex-wrap: wrap;
   width: 430px;
-  transition: 1s ease-in-out;
+  transition: 0.3s ease-in-out;
 }
 
 #homeSecondSectionCard1 {
@@ -3906,7 +3906,7 @@ nav #navDivMobile {
 #homeSecondSectionCard1 svg {
   position: absolute;
   z-index: -1;
-  transition: 1s ease-in-out;
+  transition: 0.3s ease-in-out;
 }
 #homeSecondSectionCard1 img {
   width: 100%;
@@ -3918,7 +3918,7 @@ nav #navDivMobile {
   height: 200px;
   width: 200px;
   border-radius: 100px;
-  transition: 1s ease-in-out;
+  transition: 0.3s ease-in-out;
 }
 
 #homeSecondSectionCard3 {
@@ -3939,7 +3939,7 @@ nav #navDivMobile {
   height: 200px;
   width: 200px;
   background-color: #00E1A6;
-  transition: 1s ease-in-out;
+  transition: 0.3s ease-in-out;
 }
 
 @media (max-width: 1252px) {
@@ -4299,6 +4299,9 @@ nav #navDivMobile {
   background-color: #C6EF4C;
   color: #000;
 }
+#homeFifthSection article svg {
+  height: 80%;
+}
 #homeFifthSection article:nth-child(1) {
   background: linear-gradient(180deg, #0084FA 0%, #0264BC 100%);
   z-index: 1;
@@ -4315,6 +4318,33 @@ nav #navDivMobile {
   z-index: 3;
 }
 
+@media (max-width: 1550px) {
+  #homeFifthSection article {
+    height: 55vh;
+    padding: 0 64px;
+    top: 20vh;
+  }
+  #homeFifthSection article .fifthSectionSvg {
+    height: calc(100% - 64px);
+  }
+  #homeFifthSection article div {
+    gap: 16px;
+  }
+  #homeFifthSection article div h3 {
+    font-size: 36px !important;
+  }
+  #homeFifthSection article div p {
+    font-size: 14px;
+  }
+  #homeFifthSection article div p:last-child {
+    font-size: 12px;
+  }
+  #homeFifthSection article div a {
+    height: 40px;
+    font-size: 16px;
+    padding: 0 16px;
+  }
+}
 @media (max-width: 1252px) {
   #homeFifthSection {
     padding: 32px 16px;
@@ -6482,16 +6512,16 @@ nav #navDivMobile {
   align-items: center;
   justify-content: center;
   gap: 16px;
-  transition: 0.7s ease-in-out;
+  transition: 0.5s ease-in-out;
 }
 #recoletaSecondSetion article h3 {
   font-size: 36px;
   text-align: center;
-  transition: 0.7s ease-in-out;
+  transition: 0.5s ease-in-out;
 }
 #recoletaSecondSetion article p {
   text-align: center;
-  transition: 0.7s ease-in-out;
+  transition: 0.5s ease-in-out;
   line-height: 1.4;
 }
 #recoletaSecondSetion article:nth-child(1) {
@@ -7088,16 +7118,16 @@ nav #navDivMobile {
   align-items: center;
   justify-content: center;
   gap: 16px;
-  transition: 0.7s ease-in-out;
+  transition: 0.5s ease-in-out;
 }
 #newYorkSecondSection article h3 {
   font-size: 36px;
   text-align: center;
-  transition: 0.7s ease-in-out;
+  transition: 0.5s ease-in-out;
 }
 #newYorkSecondSection article p {
   text-align: center;
-  transition: 0.7s ease-in-out;
+  transition: 0.5s ease-in-out;
   line-height: 1.4;
 }
 #newYorkSecondSection article:nth-child(1) {

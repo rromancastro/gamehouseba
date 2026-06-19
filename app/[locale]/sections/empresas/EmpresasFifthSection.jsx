@@ -133,7 +133,7 @@ export const EmpresasFifthSection = () => {
                     <p><span>3.</span>{steps[2]}</p>
                     <p><span>4.</span>{steps[3].split('2,5 hs')[0]}{isMobile && <br/>} 2,5 hs</p>
                     <p><b>{t('downloadBold')}</b></p>
-                    <a href="">{t('download')} <RiDownloadLine /></a>
+                    <a download href="/empresas/Propuesta eventos corporativos - Game House 2026.pdf">{t('download')} <RiDownloadLine /></a>
                 </div>
             </article>
         </section>

@@ -23,17 +23,17 @@ export const HomeSecondSection = () => {
         if (inView) {
             setTimeout(() => {
                 setAnimStep(1);
-            }, [1000]);
+            }, [300]);
         }
         if (inView) {
             setTimeout(() => {
                 setAnimStep(2);
-            }, [1500]);
+            }, [600]);
         }
         if (inView) {
             setTimeout(() => {
                 setAnimStep(3);
-            }, [2000]);
+            }, [900]);
         }
     }, [inView])
 

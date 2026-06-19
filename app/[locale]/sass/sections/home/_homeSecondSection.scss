@@ -15,14 +15,14 @@
         h3 {
             font-size: 96px;
             color: #0A001A;
-            transition: .5s ease-in-out;
+            transition: .3s ease-in-out;
         }
 
         p {
             color: #0A001A;
             font-size: 36px;
             font-weight: 500;
-            transition: .5s ease-in-out;
+            transition: .3s ease-in-out;
         }
     }
 
@@ -31,7 +31,7 @@
         gap: 24px;
         flex-wrap: wrap;
         width: 430px;
-        transition: 1s ease-in-out;
+        transition: .3s ease-in-out;
     }
 }
 
@@ -45,7 +45,7 @@
     svg {
         position: absolute;
         z-index: -1;
-        transition: 1s ease-in-out;
+        transition: .3s ease-in-out;
     }
 
     img {
@@ -59,7 +59,7 @@
     height: 200px;
     width: 200px;
     border-radius: 100px;
-    transition: 1s ease-in-out;
+    transition: .3s ease-in-out;
 }
 
 #homeSecondSectionCard3 {
@@ -80,7 +80,7 @@
     height: 200px;
     width: 200px;
     background-color: #00E1A6;
-    transition: 1s ease-in-out;
+    transition: .3s ease-in-out;
 }
 
 @media (max-width: 1252px) {

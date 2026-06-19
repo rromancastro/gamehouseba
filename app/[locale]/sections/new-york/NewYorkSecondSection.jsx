@@ -23,7 +23,7 @@ export const NewYorkSecondSection = () => {
 
             const interval = setInterval(() => {
                 setAnimStep(prev => prev + 1);
-            }, 700);
+            }, 300);
 
             return () => clearInterval(interval);
         }
