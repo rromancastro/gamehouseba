@@ -6770,7 +6770,7 @@ nav #navDivMobile {
   justify-content: center;
   gap: 10px;
   font-weight: 500;
-  font-size: 16px;
+  font-size: 20px;
   color: #0A001A;
 }
 #recoletaThirdSetion div p span {
@@ -7225,7 +7225,7 @@ nav #navDivMobile {
   #newYorkHeader div {
     border-radius: 40px 0 0 40px;
   }
-  #newYorkHeader img {
+  #newYorkHeader video {
     position: absolute;
     width: calc(100% - 64px) !important;
     top: 330px;
@@ -7365,7 +7365,7 @@ nav #navDivMobile {
   justify-content: center;
   gap: 10px;
   font-weight: 500;
-  font-size: 16px;
+  font-size: 20px;
   color: #0A001A;
 }
 #newYorkThirdSetion div p span {
