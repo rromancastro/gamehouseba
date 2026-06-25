@@ -39,6 +39,10 @@
         opacity: .8;
     }
 
+    .homeHeader__videoFallback {
+        opacity: 0;
+    }
+
     .homeHeader__video--hidden {
         opacity: 0;
         pointer-events: none;
