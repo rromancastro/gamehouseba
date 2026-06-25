@@ -45,7 +45,7 @@ export const Footer = () => {
                 <div>
                     <p className="emailFooter">
                         <MdMailOutline />
-                        <span>hola@gamehouseba.com <svg onClick={() => navigator.clipboard.writeText("info@gamehouse.com")} width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <span>hola@gamehouseba.com <svg onClick={() => navigator.clipboard.writeText("hola@gamehouseba.com")} width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M16.667 1.66663H8.33366C7.41699 1.66663 6.66699 2.41663 6.66699 3.33329V11.6666C6.66699 12.5833 7.41699 13.3333 8.33366 13.3333H16.667C17.5837 13.3333 18.3337 12.5833 18.3337 11.6666V3.33329C18.3337 2.41663 17.5837 1.66663 16.667 1.66663ZM16.667 11.6666H8.33366V3.33329H16.667V11.6666Z" fill="#0A001A" />
                             <path d="M11.667 16.6666H3.33366V8.33329H5.00033V6.66663H3.33366C2.41699 6.66663 1.66699 7.41663 1.66699 8.33329V16.6666C1.66699 17.5833 2.41699 18.3333 3.33366 18.3333H11.667C12.5837 18.3333 13.3337 17.5833 13.3337 16.6666V15H11.667V16.6666Z" fill="#0A001A" />
                         </svg>

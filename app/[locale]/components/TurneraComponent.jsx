@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarComponent, PreguntasTurneraComponent, Textura } from ".";
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { EmpresasSeventhSection, HomeSeventhSection } from "../sections";
 import { FaUsers } from "react-icons/fa";
 import { TbClock } from "react-icons/tb";
@@ -17,6 +18,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_REGEX = /^[a-zA-Z\u00C0-\u00FF\s]{3,}$/;
 const PHONE_REGEX = /^[0-9]{8,}$/;
 const CASH_DISCOUNT_CODE = "SOLO_EFECTIVO";
+const BOOKING_WINDOW_DAYS = 15;
 
 const normalizeText = (value = "") =>
     value
@@ -58,6 +60,8 @@ const getDateKey = (date) => {
 
     return `${parsedDate.getFullYear()}-${String(parsedDate.getMonth() + 1).padStart(2, "0")}-${String(parsedDate.getDate()).padStart(2, "0")}`;
 };
+
+const getNormalizedDate = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
 const isTrasnocheSlot = (time) => {
     if (!time) return false;
@@ -1084,7 +1088,9 @@ const downloadReservationPdf = async ({
 
 export const TurneraComponent = () => {
     const locale = useLocale();
+    const searchParams = useSearchParams();
     const t = useTranslations('booking');
+    const theBarberShop = useTranslations('rooms.theBarberShop');
     const header = t.raw('header');
     const roomCard = t.raw('roomCard');
     const detail = t.raw('detail');
@@ -1093,6 +1099,7 @@ export const TurneraComponent = () => {
     const commonButtons = useTranslations('common.buttons');
     const commonCards = useTranslations('common.cards');
     const salas = useTranslatedSalas();
+    const selectedSalaQuery = searchParams.get("sala");
     const discountMessages = getDiscountMessages(locale);
 
     const isMobile = useIsMobile(901);
@@ -1138,9 +1145,32 @@ export const TurneraComponent = () => {
 
     const [step, setStep] = useState(1);
 
-    const normalizarFecha = (fecha) => new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
+    const fechaMaximaReserva = useMemo(() => {
+        const fecha = getNormalizedDate(new Date());
+        fecha.setDate(fecha.getDate() + BOOKING_WINDOW_DAYS);
+        return fecha;
+    }, []);
 
-    const estaEnFechaActual = normalizarFecha(fechaSeleccionada).getTime() <= normalizarFecha(new Date()).getTime();
+    const estaEnFechaActual = getNormalizedDate(fechaSeleccionada).getTime() <= getNormalizedDate(new Date()).getTime();
+    const estaFueraDelRangoReserva = useCallback((fecha) => {
+        const fechaNormalizada = getNormalizedDate(fecha);
+        const hoy = getNormalizedDate(new Date());
+
+        return fechaNormalizada.getTime() < hoy.getTime() || fechaNormalizada.getTime() > fechaMaximaReserva.getTime();
+    }, [fechaMaximaReserva]);
+    const mostrarErrorFechaReserva = useCallback(() => {
+        setBookeoError(t('bookingWindowMessage'));
+    }, [t]);
+    const validarFechaReserva = useCallback((fecha) => {
+        if (estaFueraDelRangoReserva(fecha)) {
+            mostrarErrorFechaReserva();
+            setShowCalendar(false);
+            return true;
+        }
+
+        setBookeoError("");
+        return false;
+    }, [estaFueraDelRangoReserva, mostrarErrorFechaReserva]);
 
     const formatearFechaSeleccionada = (fecha) => {
         return new Intl.DateTimeFormat(getDateLocale(locale), {
@@ -1154,16 +1184,24 @@ export const TurneraComponent = () => {
         setFechaSeleccionada(prevFecha => {
             const fecha = new Date(prevFecha);
             fecha.setDate(fecha.getDate() + 1);
+
+            if (estaFueraDelRangoReserva(fecha)) {
+                mostrarErrorFechaReserva();
+                return prevFecha;
+            }
+
+            setBookeoError("");
             return fecha;
         });
     }
 
     const diaAnterior = () => {
         setFechaSeleccionada(prevFecha => {
-            if (normalizarFecha(prevFecha).getTime() <= normalizarFecha(new Date()).getTime()) return prevFecha;
+            if (getNormalizedDate(prevFecha).getTime() <= getNormalizedDate(new Date()).getTime()) return prevFecha;
 
             const fecha = new Date(prevFecha);
             fecha.setDate(fecha.getDate() - 1);
+            setBookeoError("");
             return fecha;
         });
     }
@@ -1178,15 +1216,44 @@ export const TurneraComponent = () => {
     }
 
 
+    const turneraSalas = useMemo(() => {
+        const hasTheBarberShop = salas.some((sala) => sala.key === "theBarberShop");
+
+        if (hasTheBarberShop) return salas;
+
+        return [
+            ...salas,
+            {
+                key: "theBarberShop",
+                nombre: theBarberShop('title').replace(/\n/g, " "),
+                cantidad: theBarberShop('players'),
+                tiempo: "60 min",
+                dificultad: theBarberShop('difficulty.score'),
+                imagen: "/salas/the-barber-shop/1.png",
+                link: "/salas/new-york/the-barber-shop",
+                textura: "ondas-naranja-verde",
+                sede: "palermo",
+            },
+        ];
+    }, [salas, theBarberShop]);
+
+    const requestedSala = useMemo(() => {
+        if (!selectedSalaQuery) return null;
+
+        const normalizedSalaQuery = normalizeText(selectedSalaQuery);
+
+        return turneraSalas.find((sala) => normalizeText(sala.key) === normalizedSalaQuery) || null;
+    }, [selectedSalaQuery, turneraSalas]);
+
     const salasRandom = useMemo(() => {
-        return salas
+        return turneraSalas
             .filter(sala => sala.key !== 'operacionMedellin')
             .sort((a, b) => a.key.localeCompare(b.key))
             .slice(0, 3);
-    }, [salas]);
+    }, [turneraSalas]);
 
     const salasByName = useMemo(() => {
-        return salas.reduce((acc, sala) => {
+        return turneraSalas.reduce((acc, sala) => {
             acc[normalizeText(sala.nombre)] = sala;
             acc[normalizeText(sala.key)] = sala;
             salaAliases[sala.key]?.forEach((alias) => {
@@ -1194,7 +1261,7 @@ export const TurneraComponent = () => {
             });
             return acc;
         }, {});
-    }, [salas]);
+    }, [turneraSalas]);
 
     const getSalaForProduct = useCallback((product) => {
         const productName = normalizeText(product?.name);
@@ -1202,6 +1269,12 @@ export const TurneraComponent = () => {
 
         return salasByName[productName] || salasByName[productCode] || null;
     }, [salasByName]);
+
+    useEffect(() => {
+        if (!requestedSala?.sede) return;
+
+        setSedeSeleccionada(requestedSala.sede);
+    }, [requestedSala]);
 
     const productsToRender = useMemo(() => {
         return bookeoProducts
@@ -1212,8 +1285,9 @@ export const TurneraComponent = () => {
                 localSala: getSalaForProduct(product),
             }))
             .filter((product) => !product.localSala || product.localSala.sede === sedeSeleccionada)
+            .filter((product) => !requestedSala || product.localSala?.key === requestedSala.key)
             .sort((a, b) => (a.localSala?.nombre || a.name || "").localeCompare(b.localSala?.nombre || b.name || ""));
-    }, [bookeoProducts, getSalaForProduct, sedeSeleccionada]);
+    }, [bookeoProducts, getSalaForProduct, requestedSala, sedeSeleccionada]);
 
     const slotsByProductId = useMemo(() => {
         return bookeoSlots.reduce((acc, slot) => {
@@ -1362,6 +1436,13 @@ export const TurneraComponent = () => {
         const controller = new AbortController();
 
         const getSlots = async () => {
+            if (estaFueraDelRangoReserva(fechaSeleccionada)) {
+                setBookeoSlots([]);
+                setIsLoadingSlots(false);
+                mostrarErrorFechaReserva();
+                return;
+            }
+
             const productIds = productIdsToFetchKey ? productIdsToFetchKey.split("|") : [];
 
             if (productIds.length === 0) {
@@ -1433,7 +1514,7 @@ export const TurneraComponent = () => {
         getSlots();
 
         return () => controller.abort();
-    }, [fechaSeleccionada, productIdsToFetchKey]);
+    }, [estaFueraDelRangoReserva, fechaSeleccionada, mostrarErrorFechaReserva, productIdsToFetchKey]);
 
     useEffect(() => {
         if (step !== 1) return;
@@ -1543,6 +1624,11 @@ export const TurneraComponent = () => {
 
         if (!selectedSlot || !selectedProduct) {
             setBookeoError("Selecciona una sala y un horario disponible antes de reservar.");
+            return;
+        }
+
+        if (estaFueraDelRangoReserva(selectedSlotRealDate)) {
+            mostrarErrorFechaReserva();
             return;
         }
 
@@ -1668,7 +1754,7 @@ export const TurneraComponent = () => {
                                 <path fillRule="evenodd" clipRule="evenodd" d="M22.3333 15.3334C22.5985 15.3334 22.8529 15.4387 23.0404 15.6263C23.2279 15.8138 23.3333 16.0682 23.3333 16.3334V17.3507C24.216 17.3334 25.188 17.3334 26.2573 17.3334H31.7413C32.812 17.3334 33.784 17.3334 34.6666 17.3507V16.3334C34.6666 16.0682 34.772 15.8138 34.9595 15.6263C35.1471 15.4387 35.4014 15.3334 35.6666 15.3334C35.9319 15.3334 36.1862 15.4387 36.3737 15.6263C36.5613 15.8138 36.6666 16.0682 36.6666 16.3334V17.436C37.0133 17.4627 37.3417 17.4965 37.652 17.5374C39.2146 17.748 40.48 18.1907 41.4786 19.188C42.476 20.1867 42.9186 21.452 43.1293 23.0147C43.3333 24.5347 43.3333 26.4747 43.3333 28.9254V31.7414C43.3333 34.192 43.3333 36.1334 43.1293 37.652C42.9186 39.2147 42.476 40.48 41.4786 41.4787C40.48 42.476 39.2146 42.9187 37.652 43.1294C36.132 43.3334 34.192 43.3334 31.7413 43.3334H26.26C23.8093 43.3334 21.868 43.3334 20.3493 43.1294C18.7866 42.9187 17.5213 42.476 16.5226 41.4787C15.5253 40.48 15.0826 39.2147 14.872 37.652C14.668 36.132 14.668 34.192 14.668 31.7414V28.9254C14.668 26.4747 14.668 24.5334 14.872 23.0147C15.0826 21.452 15.5253 20.1867 16.5226 19.188C17.5213 18.1907 18.7866 17.748 20.3493 17.5374C20.6604 17.4965 20.9889 17.4627 21.3346 17.436V16.3334C21.3346 16.0684 21.4398 15.8142 21.6271 15.6267C21.8143 15.4392 22.0683 15.3337 22.3333 15.3334ZM20.6133 19.52C19.2733 19.7 18.5 20.0387 17.936 20.6027C17.372 21.1667 17.0333 21.94 16.8533 23.28C16.8231 23.5067 16.7973 23.7463 16.776 23.9987H41.224C41.2026 23.7463 41.1769 23.5063 41.1466 23.2787C40.9666 21.9387 40.628 21.1654 40.064 20.6014C39.5 20.0374 38.7266 19.6987 37.3853 19.5187C36.016 19.3347 34.2093 19.332 31.6666 19.332H26.3333C23.7906 19.332 21.9853 19.336 20.6133 19.52ZM16.6666 29C16.6666 27.8614 16.6666 26.8707 16.684 26H41.316C41.3333 26.8707 41.3333 27.8614 41.3333 29V31.6667C41.3333 34.2094 41.3306 36.016 41.1466 37.3867C40.9666 38.7267 40.628 39.5 40.064 40.064C39.5 40.628 38.7266 40.9667 37.3853 41.1467C36.016 41.3307 34.2093 41.3334 31.6666 41.3334H26.3333C23.7906 41.3334 21.9853 41.3307 20.6133 41.1467C19.2733 40.9667 18.5 40.628 17.936 40.064C17.372 39.5 17.0333 38.7267 16.8533 37.3854C16.6693 36.016 16.6666 34.2094 16.6666 31.6667V29Z" fill="#0A001A" />
                             </svg>
                             </h2>
-                            {showCalendar && <CalendarComponent fechaDeEntrega={fechaSeleccionada} setFechaDeEntrega={setFechaSeleccionada} setShowCalendar={setShowCalendar} />}
+                            {showCalendar && <CalendarComponent fechaDeEntrega={fechaSeleccionada} setFechaDeEntrega={setFechaSeleccionada} setShowCalendar={setShowCalendar} onInvalidDate={validarFechaReserva} />}
                             <button onClick={diaSiguiente}>{header.nextDay} <svg width="8" height="15" viewBox="0 0 8 15" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M7.39743e-07 1.18871L1.1898 2.34835e-05L7.67036 6.47834C7.77483 6.58214 7.85773 6.70558 7.9143 6.84155C7.97088 6.97752 8 7.12334 8 7.27061C8 7.41788 7.97088 7.56369 7.9143 7.69966C7.85773 7.83563 7.77483 7.95907 7.67036 8.06287L1.18981 14.5446L0.00112285 13.3559L6.08359 7.27229L7.39743e-07 1.18871Z" fill="#0A001A" />
                             </svg>
@@ -1794,7 +1880,7 @@ export const TurneraComponent = () => {
                                 <button onClick={() => setShowCalendar(!showCalendar)}>
                                     {selectedDateLabel}
                                 </button>
-                                {showCalendar && <CalendarComponent fechaDeEntrega={fechaSeleccionada} setFechaDeEntrega={setFechaSeleccionada} setShowCalendar={setShowCalendar} />}
+                                {showCalendar && <CalendarComponent fechaDeEntrega={fechaSeleccionada} setFechaDeEntrega={setFechaSeleccionada} setShowCalendar={setShowCalendar} onInvalidDate={validarFechaReserva} />}
                                 {showHorarios && <div id="horariosContainer">
                                     {selectedProductSlots.map((slot) => {
                                         const isAvailable = slot.numSeatsAvailable === undefined || slot.numSeatsAvailable > 0;

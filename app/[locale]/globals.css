@@ -4173,6 +4173,7 @@ nav #navDivMobile {
   width: 200px;
   font-size: 16px;
   margin-top: 32px;
+  display: none;
 }
 
 @media (max-width: 1252px) {

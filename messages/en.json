@@ -473,7 +473,7 @@
       "siteTitle": "SEDE RECOLETA",
       "address": "Paraná 1022\nBetween Santa Fe & Marcelo T.\nCABA (C1018)",
       "contact": "Phone: 011 15-6499-0581",
-      "rooms": "7 tematic experiences",
+      "rooms": "6 rooms and one mobile room",
       "parking": "Marcelo T. de Alvear 1566\nA few steps from the venue.",
       "location": "Right in the heart of Recoleta, with easy access by multiple transportation options."
     }
@@ -856,6 +856,7 @@
       "previousDay": "Previous day",
       "nextDay": "Next day"
     },
+    "bookingWindowMessage": "Reservations are accepted up to 15 days in advance.",
     "roomCard": {
       "site": "Recoleta Venue",
       "room": "infiltrados en\nla casa blanca",

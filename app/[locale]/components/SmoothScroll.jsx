@@ -42,11 +42,62 @@ export default function SmoothScroll() {
     }, [])
 
     useEffect(() => {
-        if (window.location.hash) return
+        const scrollToHash = (hashValue = window.location.hash, attempt = 0) => {
+            const hash = decodeURIComponent(hashValue.replace("#", ""))
+            if (!hash) return false
 
-        lenisRef.current?.scrollTo(0, { immediate: true })
-        window.scrollTo(0, 0)
-        ScrollTrigger.refresh()
+            const target = document.getElementById(hash)
+            if (!target) {
+                if (attempt < 20) {
+                    window.setTimeout(() => scrollToHash(hashValue, attempt + 1), 50)
+                }
+
+                return true
+            }
+
+            requestAnimationFrame(() => {
+                lenisRef.current?.scrollTo(target, { offset: 0 })
+                ScrollTrigger.refresh()
+            })
+
+            return true
+        }
+
+        const handleAnchorClick = (event) => {
+            const anchor = event.target.closest?.("a[href*='#']")
+            if (!anchor) return
+
+            const url = new URL(anchor.href, window.location.href)
+            const isSamePage = url.origin === window.location.origin && url.pathname === window.location.pathname
+
+            if (!isSamePage || !url.hash) return
+
+            event.preventDefault()
+
+            if (window.location.hash !== url.hash) {
+                window.history.pushState(null, "", `${url.pathname}${url.search}${url.hash}`)
+            }
+
+            scrollToHash(url.hash)
+        }
+
+        const handleHashChange = () => {
+            scrollToHash()
+        }
+
+        document.addEventListener("click", handleAnchorClick, true)
+        window.addEventListener("hashchange", handleHashChange)
+
+        if (!scrollToHash()) {
+            lenisRef.current?.scrollTo(0, { immediate: true })
+            window.scrollTo(0, 0)
+            ScrollTrigger.refresh()
+        }
+
+        return () => {
+            document.removeEventListener("click", handleAnchorClick, true)
+            window.removeEventListener("hashchange", handleHashChange)
+        }
     }, [pathname])
 
     return null

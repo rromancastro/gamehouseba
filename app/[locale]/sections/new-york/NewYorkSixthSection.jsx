@@ -46,7 +46,7 @@ export const NewYorkSixthSection = () => {
                 <LinkComponent href={'/salas/new-york#newYorkFifthSection'}>{buttons('viewRooms')}</LinkComponent>
             </article>
             <div id="sixthSectionIframeContainer">
-                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3284.289789713763!2d-58.391077724899695!3d-34.59683295713345!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95bccab929916cf3%3A0xa9a49a892eea7257!2sGAME%20HOUSE%20-%20Escape%20Room%20en%20Buenos%20Aires!5e0!3m2!1ses-419!2sar!4v1775585091415!5m2!1ses-419!2sar" allowFullScreen="" loading="lazy" referrerPolicy="no-referrer-when-downgrade"></iframe>
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3285.0124432397333!2d-58.42475890000001!3d-34.5785517!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95bcb59b14356a6d%3A0x9f8b2ee037b72e13!2sAv.%20Sta.%20Fe%204569%2C%20C1425BHH%20Villa%20Ballester%2C%20Cdad.%20Aut%C3%B3noma%20de%20Buenos%20Aires!5e0!3m2!1ses-419!2sar!4v1782400327973!5m2!1ses-419!2sar" width="600" height="450" allowFullScreen="" loading="lazy" referrerPolicy="strict-origin-when-cross-origin"></iframe>
                 <Link target="_blank" href={'https://maps.app.goo.gl/AixseZxz2cQ3CHf99'}>{buttons('howToGetThere')}</Link>
             </div>
         </div>

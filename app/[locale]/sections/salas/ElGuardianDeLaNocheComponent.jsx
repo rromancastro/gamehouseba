@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Star, Textura, Video } from "../../components";
 import { TbClock } from "react-icons/tb";
 import { FaUsers } from "react-icons/fa";
-import Link from "next/link";
 import { PiMapPinFill } from "react-icons/pi";
 import { MdOutlineRemoveRedEye } from "react-icons/md";
 import { useIsMobile } from "../../helpers/useIsMobile";
@@ -140,7 +139,7 @@ export const ElGuardianDeLaNocheComponent = () => {
         <section id="salaComponentLastSection">
             <h3>{shared('ctaTitle').split('\n')[0]} {!isMobile &&<br />} {shared('ctaTitle').split('\n')[1]} {!isMobile &&<br />}{shared('ctaTitle').split('\n')[2]}</h3>
             <p>{shared('ctaSubtitle')}</p>
-            <Link href={'/reservar'} className="button-g">{shared('button')}</Link>
+            <LinkComponent href={'/reservar?sala=guardian'} className="button-g">{shared('button')}</LinkComponent>
         </section>
 
         <section id="homeFourthSection">

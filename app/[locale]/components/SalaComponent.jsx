@@ -5,7 +5,6 @@ import { IoIosStar, IoIosStarHalf, IoIosStarOutline } from "react-icons/io";
 import { Star, Textura } from ".";
 import { TbClock } from "react-icons/tb";
 import { FaUsers } from "react-icons/fa";
-import Link from "next/link";
 import { PiMapPinFill } from "react-icons/pi";
 import { MdOutlineRemoveRedEye } from "react-icons/md";
 import { useIsMobile } from "../helpers/useIsMobile";
@@ -122,7 +121,7 @@ export const SalaComponent = () => {
         <section id="salaComponentLastSection">
             <h3>ESTO ES SOLO UNA {!isMobile &&<br />} parte. reservá y viví {!isMobile &&<br />}la experiencia</h3>
             <p>Si lo dejás para después, te quedás sin turno.</p>
-            <Link href={'/reservar'} className="button-g">Ver turnos disponibles</Link>
+            <LinkComponent href={'/reservar?sala=operacionMedellin'} className="button-g">Ver turnos disponibles</LinkComponent>
         </section>
 
         <section id="homeFourthSection">

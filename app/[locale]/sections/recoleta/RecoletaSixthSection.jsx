@@ -22,11 +22,6 @@ export const RecoletaSixthSection = () => {
                         {t('address').split('\n')[2]}
                         <span>{common('labels.contact')}</span>
                         {t('contact')}
-                        <span>{common('labels.hours')}</span>
-                        {hours[0]} <br />
-                        {hours[1]} <br />
-                        {hours[2]} <br />
-                        {hours[3]} <br />
                         <span>{common('labels.rooms')}</span>
                         {t('rooms')}
                     </p>

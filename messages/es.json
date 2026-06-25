@@ -473,7 +473,7 @@
       "siteTitle": "SEDE RECOLETA",
       "address": "Paraná 1022\nEntre Santa Fe y Marcelo T.\nCABA (C1018)",
       "contact": "Teléfono: 011 15-6499-0581",
-      "rooms": "7 experiencias temáticas",
+      "rooms": "6 salas más una sala movil",
       "parking": "Marcelo T. de Alvear 1566\nA pocos metros de la sede",
       "location": "En el corazón de Recoleta, con fácil acceso y múltiples medios de transporte."
     }
@@ -856,6 +856,7 @@
       "previousDay": "Día anterior",
       "nextDay": "Día siguiente"
     },
+    "bookingWindowMessage": "Las reservas se toman con 15 días de anticipación.",
     "roomCard": {
       "site": "Sede Recoleta",
       "room": "infiltrados en\nla casa blanca",
