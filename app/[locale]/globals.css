@@ -1116,7 +1116,7 @@ nav #navDivMobile {
     font-size: 16px;
   }
   #salaComponentThirdSection {
-    gap: 64px;
+    gap: 32px;
   }
   #salaComponentThirdSection article {
     gap: 16px;
@@ -2287,7 +2287,7 @@ nav #navDivMobile {
 }
 
 .turneraBookeoStatus {
-  color: #000;
+  color: #fff;
   font-size: 16px;
   font-weight: 500;
   padding: 24px 64px 0;
@@ -3409,16 +3409,16 @@ nav #navDivMobile {
 }
 @media (max-width: 768px) {
   #turneraHeader {
-    height: 350px;
+    height: 410px;
   }
   #turneraHeader h1 {
     margin-top: 160px;
   }
   #turneraHeader .texturaContainer {
-    height: 406px !important;
+    height: 466px !important;
   }
   #turneraStep1SelectNav {
-    padding-top: 110px;
+    padding-top: 50px;
   }
   #turneraStep1SelectNav > div h2 {
     font-size: 24px !important;
@@ -3770,7 +3770,8 @@ nav #navDivMobile {
   z-index: 0;
   overflow: hidden;
 }
-#homeHeader .homeHeader__video {
+#homeHeader .homeHeader__video,
+#homeHeader .homeHeader__videoFallback {
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -3780,6 +3781,10 @@ nav #navDivMobile {
   object-position: center;
   display: block;
   opacity: 0.8;
+}
+#homeHeader .homeHeader__video--hidden {
+  opacity: 0;
+  pointer-events: none;
 }
 #homeHeader .homeHeader__content {
   position: relative;

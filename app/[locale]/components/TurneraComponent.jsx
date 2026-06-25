@@ -1125,6 +1125,7 @@ export const TurneraComponent = () => {
     const [isCreatingBooking, setIsCreatingBooking] = useState(false);
     const [isApplyingDiscount, setIsApplyingDiscount] = useState(false);
     const [bookeoError, setBookeoError] = useState("");
+    const [bookingDateError, setBookingDateError] = useState("");
     const [discountMessage, setDiscountMessage] = useState("");
     const [createdBooking, setCreatedBooking] = useState(null);
     const [nombreApellido, setNombreApellido] = useState('');
@@ -1159,7 +1160,7 @@ export const TurneraComponent = () => {
         return fechaNormalizada.getTime() < hoy.getTime() || fechaNormalizada.getTime() > fechaMaximaReserva.getTime();
     }, [fechaMaximaReserva]);
     const mostrarErrorFechaReserva = useCallback(() => {
-        setBookeoError(t('bookingWindowMessage'));
+        setBookingDateError(t('bookingWindowMessage'));
     }, [t]);
     const validarFechaReserva = useCallback((fecha) => {
         if (estaFueraDelRangoReserva(fecha)) {
@@ -1168,7 +1169,7 @@ export const TurneraComponent = () => {
             return true;
         }
 
-        setBookeoError("");
+        setBookingDateError("");
         return false;
     }, [estaFueraDelRangoReserva, mostrarErrorFechaReserva]);
 
@@ -1190,7 +1191,7 @@ export const TurneraComponent = () => {
                 return prevFecha;
             }
 
-            setBookeoError("");
+            setBookingDateError("");
             return fecha;
         });
     }
@@ -1201,7 +1202,7 @@ export const TurneraComponent = () => {
 
             const fecha = new Date(prevFecha);
             fecha.setDate(fecha.getDate() - 1);
-            setBookeoError("");
+            setBookingDateError("");
             return fecha;
         });
     }
@@ -1761,9 +1762,10 @@ export const TurneraComponent = () => {
                             </button>
                         </div>
                     </div>
+                    {bookingDateError && <p className="turneraBookeoStatus">{bookingDateError}</p>}
                     {bookeoError && <p className="turneraBookeoStatus">{bookeoError}</p>}
                     {(isLoadingProducts || isLoadingSlots) && <p className="turneraBookeoStatus">Cargando disponibilidad...</p>}
-                    {!isLoadingProducts && !bookeoError && productsToRender.length === 0 && (
+                    {!isLoadingProducts && !bookingDateError && !bookeoError && productsToRender.length === 0 && (
                         <p className="turneraBookeoStatus">No hay salas disponibles para esta sede.</p>
                     )}
                     <div id="cardsContainer">
@@ -2002,6 +2004,7 @@ export const TurneraComponent = () => {
                                 {dataError.email && <label htmlFor="email">{errors('required')}</label>}
                                 <input style={{ border: dataError.telefono ? '3px solid #F8773D' : null }} type="tel" name="telefono" id="telefono" placeholder={detail.placeholders.phone} value={telefono} onChange={(e) => setTelefono(e.target.value)} />
                                 {dataError.telefono && <label htmlFor="telefono">{errors('required')}</label>}
+                                {bookingDateError && <span className="turneraBookeoStatus turneraBookeoStatus--form">{bookingDateError}</span>}
                                 {bookeoError && <span className="turneraBookeoStatus turneraBookeoStatus--form">{bookeoError}</span>}
                             </form>
                             <p>{detail.termsTitle}</p>

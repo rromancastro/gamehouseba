@@ -25,6 +25,11 @@ export default function SmoothScroll() {
             ScrollTrigger.update()
         }
 
+        const refreshScrollBounds = () => {
+            lenis.resize()
+            ScrollTrigger.refresh()
+        }
+
         const onTick = (time) => {
             lenis.raf(time * 1000)
         }
@@ -32,8 +37,19 @@ export default function SmoothScroll() {
         lenis.on("scroll", updateScroll)
         gsap.ticker.add(onTick)
         gsap.ticker.lagSmoothing(0)
+        window.addEventListener("load", refreshScrollBounds)
+        window.addEventListener("resize", refreshScrollBounds)
+        window.addEventListener("orientationchange", refreshScrollBounds)
+
+        const frameId = requestAnimationFrame(refreshScrollBounds)
+        const timeoutId = window.setTimeout(refreshScrollBounds, 600)
 
         return () => {
+            cancelAnimationFrame(frameId)
+            window.clearTimeout(timeoutId)
+            window.removeEventListener("load", refreshScrollBounds)
+            window.removeEventListener("resize", refreshScrollBounds)
+            window.removeEventListener("orientationchange", refreshScrollBounds)
             lenis.off("scroll", updateScroll)
             gsap.ticker.remove(onTick)
             lenis.destroy()
@@ -42,6 +58,11 @@ export default function SmoothScroll() {
     }, [])
 
     useEffect(() => {
+        const refreshScrollBounds = () => {
+            lenisRef.current?.resize()
+            ScrollTrigger.refresh()
+        }
+
         const scrollToHash = (hashValue = window.location.hash, attempt = 0) => {
             const hash = decodeURIComponent(hashValue.replace("#", ""))
             if (!hash) return false
@@ -56,8 +77,8 @@ export default function SmoothScroll() {
             }
 
             requestAnimationFrame(() => {
+                refreshScrollBounds()
                 lenisRef.current?.scrollTo(target, { offset: 0 })
-                ScrollTrigger.refresh()
             })
 
             return true
@@ -91,10 +112,15 @@ export default function SmoothScroll() {
         if (!scrollToHash()) {
             lenisRef.current?.scrollTo(0, { immediate: true })
             window.scrollTo(0, 0)
-            ScrollTrigger.refresh()
+            refreshScrollBounds()
         }
 
+        const frameId = requestAnimationFrame(refreshScrollBounds)
+        const timeoutId = window.setTimeout(refreshScrollBounds, 600)
+
         return () => {
+            cancelAnimationFrame(frameId)
+            window.clearTimeout(timeoutId)
             document.removeEventListener("click", handleAnchorClick, true)
             window.removeEventListener("hashchange", handleHashChange)
         }
