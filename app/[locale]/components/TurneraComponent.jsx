@@ -1100,7 +1100,13 @@ export const TurneraComponent = () => {
     const commonCards = useTranslations('common.cards');
     const salas = useTranslatedSalas();
     const selectedSalaQuery = searchParams.get("sala");
+    const selectedSedeQuery = searchParams.get("sede");
     const discountMessages = getDiscountMessages(locale);
+    const requestedSede = useMemo(() => {
+        const normalizedSedeQuery = normalizeText(selectedSedeQuery || "");
+
+        return ["recoleta", "palermo"].includes(normalizedSedeQuery) ? normalizedSedeQuery : null;
+    }, [selectedSedeQuery]);
 
     const isMobile = useIsMobile(901);
     const isMobileStep3 = useIsMobile(961);
@@ -1272,10 +1278,11 @@ export const TurneraComponent = () => {
     }, [salasByName]);
 
     useEffect(() => {
-        if (!requestedSala?.sede) return;
+        const nextSede = requestedSala?.sede || requestedSede;
+        if (!nextSede) return;
 
-        setSedeSeleccionada(requestedSala.sede);
-    }, [requestedSala]);
+        setSedeSeleccionada(nextSede);
+    }, [requestedSala, requestedSede]);
 
     const productsToRender = useMemo(() => {
         return bookeoProducts

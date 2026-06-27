@@ -1,9 +1,8 @@
 "use client";
 import { Star, Textura, Video } from "../../components"
-import Image from "next/image";
-import Link from "next/link"
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { LinkComponent } from "../../components/LinkComponent";
 
 export const NewYorkHeader = () => {
     const t = useTranslations('newYork.header');
@@ -21,7 +20,7 @@ export const NewYorkHeader = () => {
         <h1>{t('title')}</h1>
         <h2>{t('subtitle').split('\n')[0]} <br /> {t('subtitle').split('\n')[1]}</h2>
         <p>{t('description')}</p>
-        <Link href={'/reservar'} className="button-g">{t('button')}</Link>
+        <LinkComponent href={'/reservar?sede=palermo'} className="button-g">{t('button')}</LinkComponent>
 
         <Star width={'4%'} top={'30%'} right={'60%'} opacity={animStep === 1 ? '1' : 0} />
         <Star width={'5%'} top={'80%'} right={'40%'} opacity={animStep === 2 ? '1' : 0} />
