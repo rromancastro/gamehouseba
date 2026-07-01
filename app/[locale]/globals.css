@@ -3422,7 +3422,7 @@ nav #navDivMobile {
   }
   #turneraStep1SelectNav > p {
     position: absolute;
-    top: 95vh;
+    top: 95svh;
     background-color: #0A001A;
     padding: 12px 16px;
     border-radius: 16px 16px 0 0;
@@ -4432,7 +4432,7 @@ nav #navDivMobile {
   align-items: center;
   overflow: hidden;
   margin: 64px 0;
-  z-index: 400;
+  z-index: 90;
 }
 #homeSeventhSection p {
   text-transform: uppercase;
