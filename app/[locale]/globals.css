@@ -3409,16 +3409,23 @@ nav #navDivMobile {
 }
 @media (max-width: 768px) {
   #turneraHeader {
-    height: 410px;
+    height: 440px;
   }
   #turneraHeader h1 {
     margin-top: 160px;
   }
   #turneraHeader .texturaContainer {
-    height: 466px !important;
+    height: 536px !important;
   }
   #turneraStep1SelectNav {
-    padding-top: 50px;
+    padding-top: 140px;
+  }
+  #turneraStep1SelectNav > p {
+    position: absolute;
+    top: 95vh;
+    background-color: #0A001A;
+    padding: 12px 16px;
+    border-radius: 16px 16px 0 0;
   }
   #turneraStep1SelectNav > div h2 {
     font-size: 24px !important;
@@ -4020,6 +4027,7 @@ nav #navDivMobile {
   position: absolute;
   z-index: -1;
   transition: 0.5s ease-in-out;
+  opacity: 0.6;
 }
 #homeThirdSection img:nth-child(1) {
   width: 100%;
@@ -4424,6 +4432,7 @@ nav #navDivMobile {
   align-items: center;
   overflow: hidden;
   margin: 64px 0;
+  z-index: 400;
 }
 #homeSeventhSection p {
   text-transform: uppercase;

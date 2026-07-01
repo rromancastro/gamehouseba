@@ -19,6 +19,7 @@
         position: absolute;
         z-index: -1;
         transition: .5s ease-in-out;
+        opacity: 0.6;
 
         &:nth-child(1) {
             width: 100%;
