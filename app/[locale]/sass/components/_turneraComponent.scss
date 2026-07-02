@@ -47,7 +47,8 @@
     position: sticky;
     top: 0;
     background-color: #0A001A;
-    z-index: 50;box-shadow: 0px 16px 16px 0px #0A001A66;
+    z-index: 50;
+    box-shadow: 0px 16px 16px 0px #0A001A66;
 
     width: 100%;
     height: auto;
@@ -74,13 +75,16 @@
             border-radius: 40px;
             height: 48px;
             cursor: pointer;
+
             svg {
                 path {
                     fill: #fff;
                 }
             }
+
             &:hover {
                 color: #C6EF4C;
+
                 svg {
                     path {
                         fill: #C6EF4C;
@@ -129,12 +133,14 @@
 
             svg {
                 cursor: pointer;
-                    rect {
-                        fill: #FFB9F4;
-                        }
+
+                rect {
+                    fill: #FFB9F4;
+                }
+
                 &:hover {
                     rect {
-                        fill:#C6EF4C;
+                        fill: #C6EF4C;
                     }
                 }
             }
@@ -224,7 +230,7 @@
         height: 100%;
         display: block;
         object-fit: cover;
-        
+
     }
 
     button {
@@ -288,6 +294,7 @@
         &.selected {
             background-color: #5A189A;
             transform: translateY(-2px);
+
             p {
                 color: #fff;
             }
@@ -311,9 +318,6 @@
                     color: #9B3FAA;
                 }
 
-                &:nth-child(2) {
-
-                }
             }
         }
 
@@ -660,8 +664,6 @@
                 font-size: 16px;
                 border-radius: 40px;
 
-                &:nth-child(9) {}
-
                 &:nth-child(10) {
                     display: flex;
                     gap: 10px;
@@ -748,6 +750,89 @@
                     font-size: 14px;
                     color: #F8773D;
                 }
+
+                .turneraChoiceOptions {
+                    border: none;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 16px;
+                    margin: 0;
+                    padding: 0;
+
+                    legend {
+                        color: #000;
+                        font-size: 16px;
+                        font-weight: 500;
+                        line-height: 1;
+                        margin-bottom: 24px;
+                    }
+
+                    .turneraChoiceOption {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 8px;
+                        position: relative;
+
+                        >p {
+                            color: #000;
+                            font-size: 14px;
+                            font-weight: 300;
+                            line-height: 1;
+                        }
+                    }
+
+                    .turneraChoiceSelect {
+                        background-color: #fff;
+                        border: none;
+                        border-radius: 40px;
+                        color: #A39EAA !important;
+                        cursor: pointer;
+                        font-size: 14px;
+                        height: 48px;
+                        outline: none;
+                        padding: 0 24px;
+                        text-align: left;
+                        width: 100%;
+
+                        &.has-value {
+                            color: #000 !important;
+                        }
+                    }
+
+                    .turneraChoiceDropdown {
+                        background-color: #0084FA;
+                        border-radius: 16px;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 16px;
+                        right: 0;
+                        padding: 16px;
+                        position: absolute;
+                        top: 23px;
+                        width: 80%;
+                        z-index: 55;
+
+                        button {
+                            background-color: #8DCCFF;
+                            border: none;
+                            border-radius: 40px;
+                            color: #0A001A;
+                            cursor: pointer;
+                            font-size: 14px;
+                            height: 32px;
+                            padding: 0 16px;
+                            text-align: center;
+
+                            &:hover {
+                                background-color: #fff;
+                            }
+
+                            &.selected {
+                                background-color: #FFB9F4;
+                            }
+                        }
+                    }
+                }
             }
 
             .turneraTermsError {
@@ -813,8 +898,6 @@
                 color: #fff;
             }
 
-            svg path {
-            }
         }
 
         &.trasnoche {
@@ -831,10 +914,6 @@
                 &:nth-child(1) {
                     font-size: 10px;
                     color: #9B3FAA;
-                }
-
-                &:nth-child(2) {
-
                 }
             }
         }
@@ -859,11 +938,6 @@
         p {
             color: #000;
             cursor: pointer;
-
-            svg {
-                path {
-                }
-            }
 
             &:nth-child(1) {
                 font-size: 12px;
@@ -1322,9 +1396,10 @@
         padding: 16px;
 
         >h3 {
-            
+
             height: 42px;
         }
+
         >p {
             font-size: 16px;
         }
@@ -1623,31 +1698,49 @@
 
 @media (max-width: 768px) {
     #turneraHeader {
-        height: 440px;
+        height: 470px;
 
         h1 {
             margin-top: 160px;
         }
 
         .texturaContainer {
-            height: 536px !important;
+            height: 556px !important;
         }
     }
 
     #turneraStep1SelectNav {
-        padding-top: 140px;
+        padding-top: 130px;
+        padding-bottom: 16px;
 
-        >p {
+        >article {
             position: absolute;
-            top: 95svh;
+            top: 91svh;
             background-color: #0A001A;
-            padding: 12px 16px;
-            border-radius: 16px 16px 0 0;
+            padding: 12px 12px;
+            border-radius: 24px;
+
+            p {
+                background: #FFFFFF33;
+                border-radius: 24px;
+            }
         }
 
         &>div {
             h2 {
                 font-size: 24px !important;
+
+                svg {
+                    height: 32px;
+                    width: 32px;
+                }
+            }
+
+            &>button {
+                font-size: 14px;
+                height: 32px;
+                padding: 0;
+                width: 118px;
             }
         }
     }

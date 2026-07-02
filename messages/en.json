@@ -897,6 +897,10 @@
         "email": "Email",
         "phone": "Phone number"
       },
+      "choiceOptions": {
+        "title": "Options",
+        "placeholder": "Answers"
+      },
       "termsTitle": "Terms and Conditions",
       "terms": [
         "Remember that the reservation value does not include VAT, when paying with credit.",

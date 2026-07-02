@@ -2764,6 +2764,79 @@ nav #navDivMobile {
   font-size: 14px;
   color: #F8773D;
 }
+.turneraStep2Card > div:nth-child(2) form .turneraChoiceOptions {
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+}
+.turneraStep2Card > div:nth-child(2) form .turneraChoiceOptions legend {
+  color: #000;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  margin-bottom: 24px;
+}
+.turneraStep2Card > div:nth-child(2) form .turneraChoiceOptions .turneraChoiceOption {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+}
+.turneraStep2Card > div:nth-child(2) form .turneraChoiceOptions .turneraChoiceOption > p {
+  color: #000;
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1;
+}
+.turneraStep2Card > div:nth-child(2) form .turneraChoiceOptions .turneraChoiceSelect {
+  background-color: #fff;
+  border: none;
+  border-radius: 40px;
+  color: #A39EAA !important;
+  cursor: pointer;
+  font-size: 14px;
+  height: 48px;
+  outline: none;
+  padding: 0 24px;
+  text-align: left;
+  width: 100%;
+}
+.turneraStep2Card > div:nth-child(2) form .turneraChoiceOptions .turneraChoiceSelect.has-value {
+  color: #000 !important;
+}
+.turneraStep2Card > div:nth-child(2) form .turneraChoiceOptions .turneraChoiceDropdown {
+  background-color: #0084FA;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  right: 0;
+  padding: 16px;
+  position: absolute;
+  top: 23px;
+  width: 80%;
+  z-index: 55;
+}
+.turneraStep2Card > div:nth-child(2) form .turneraChoiceOptions .turneraChoiceDropdown button {
+  background-color: #8DCCFF;
+  border: none;
+  border-radius: 40px;
+  color: #0A001A;
+  cursor: pointer;
+  font-size: 14px;
+  height: 32px;
+  padding: 0 16px;
+  text-align: center;
+}
+.turneraStep2Card > div:nth-child(2) form .turneraChoiceOptions .turneraChoiceDropdown button:hover {
+  background-color: #fff;
+}
+.turneraStep2Card > div:nth-child(2) form .turneraChoiceOptions .turneraChoiceDropdown button.selected {
+  background-color: #FFB9F4;
+}
 .turneraStep2Card > div:nth-child(2) .turneraTermsError {
   color: #F8773D;
   font-size: 14px;
@@ -3409,26 +3482,41 @@ nav #navDivMobile {
 }
 @media (max-width: 768px) {
   #turneraHeader {
-    height: 440px;
+    height: 470px;
   }
   #turneraHeader h1 {
     margin-top: 160px;
   }
   #turneraHeader .texturaContainer {
-    height: 536px !important;
+    height: 556px !important;
   }
   #turneraStep1SelectNav {
-    padding-top: 140px;
+    padding-top: 130px;
+    padding-bottom: 16px;
   }
-  #turneraStep1SelectNav > p {
+  #turneraStep1SelectNav > article {
     position: absolute;
-    top: 95svh;
+    top: 91svh;
     background-color: #0A001A;
-    padding: 12px 16px;
-    border-radius: 16px 16px 0 0;
+    padding: 12px 12px;
+    border-radius: 24px;
+  }
+  #turneraStep1SelectNav > article p {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 24px;
   }
   #turneraStep1SelectNav > div h2 {
     font-size: 24px !important;
+  }
+  #turneraStep1SelectNav > div h2 svg {
+    height: 32px;
+    width: 32px;
+  }
+  #turneraStep1SelectNav > div > button {
+    font-size: 14px;
+    height: 32px;
+    padding: 0;
+    width: 118px;
   }
 }
 #adminComponentLogin {
@@ -7933,6 +8021,10 @@ h4, h5, h6, p, a, li, ul, label, input, textarea, select, button {
   color: #ffffff;
   text-decoration: none;
   line-height: 1;
+}
+
+* {
+  font-family: "Roboto", sans-serif;
 }
 
 h1, h2, h3 {

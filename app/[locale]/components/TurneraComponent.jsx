@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CalendarComponent, PreguntasTurneraComponent, Textura } from ".";
 import Image from "next/image";
 import Link from "next/link";
@@ -1110,6 +1110,7 @@ export const TurneraComponent = () => {
 
     const isMobile = useIsMobile(901);
     const isMobileStep3 = useIsMobile(961);
+    const isMobileNavStep1 = useIsMobile(769);
 
     const [showCalendar, setShowCalendar] = useState(false);
     const [showHorarios, setShowHorarios] = useState(false);
@@ -1132,6 +1133,8 @@ export const TurneraComponent = () => {
     const [isApplyingDiscount, setIsApplyingDiscount] = useState(false);
     const [bookeoError, setBookeoError] = useState("");
     const [bookingDateError, setBookingDateError] = useState("");
+    const cardsContainerRef = useRef(null);
+    const choiceOptionsRef = useRef(null);
     const [discountMessage, setDiscountMessage] = useState("");
     const [createdBooking, setCreatedBooking] = useState(null);
     const [nombreApellido, setNombreApellido] = useState('');
@@ -1141,6 +1144,8 @@ export const TurneraComponent = () => {
     const [cantidadJugadores, setCantidadJugadores] = useState(1);
     const [codigoDescuento, setCodigoDescuento] = useState("");
     const [descuentoAplicado, setDescuentoAplicado] = useState(null);
+    const [bookingChoiceAnswers, setBookingChoiceAnswers] = useState({});
+    const [openChoiceOption, setOpenChoiceOption] = useState(null);
     const [aceptaTerminos, setAceptaTerminos] = useState(false);
     const [dataError, setDataError] = useState({
         nombreApellido: false,
@@ -1327,6 +1332,32 @@ export const TurneraComponent = () => {
     const selectedSala = selectedProduct?.localSala || selectedSlot?.localSala || null;
     const selectedCapacity = getCapacityRange(selectedSala?.cantidad);
     const selectedRoomName = selectedSala?.nombre || selectedSlot?.productName || selectedProduct?.name || detail.room;
+    const selectedChoiceOptions = useMemo(() => {
+        const options = selectedSala?.choiseOptions || selectedSala?.choiceOptions || selectedProduct?.choiseOptions || selectedProduct?.choiceOptions || [];
+
+        return Array.isArray(options) ? options.filter((option) => option?.enabled !== false && option?.showToCustomers !== false) : [];
+    }, [selectedProduct, selectedSala]);
+
+    useEffect(() => {
+        setBookingChoiceAnswers({});
+        setOpenChoiceOption(null);
+    }, [selectedProduct?.productId, selectedSala?.key]);
+
+    useEffect(() => {
+        if (!openChoiceOption) return;
+
+        const handleOutsideClick = (event) => {
+            if (choiceOptionsRef.current?.contains(event.target)) return;
+            setOpenChoiceOption(null);
+        };
+
+        document.addEventListener("mousedown", handleOutsideClick);
+
+        return () => {
+            document.removeEventListener("mousedown", handleOutsideClick);
+        };
+    }, [openChoiceOption]);
+
     const selectedSlotRealDate = selectedSlot?.startTime ? new Date(selectedSlot.startTime) : fechaSeleccionada;
     const selectedTimeLabel = formatSlotTimeLabel(selectedSlot?.startTime);
     const selectedDateLabel = formatSlotDate(selectedSlotRealDate, locale);
@@ -1726,6 +1757,49 @@ export const TurneraComponent = () => {
         });
     };
 
+    const getSedeButtonStyle = (sede) => {
+        const isSelected = sedeSeleccionada === sede;
+
+        return {
+            color: isSelected ? "#000" : "#9d99a3",
+            backgroundColor: isSelected ? (sede === "recoleta" ? "#C6EF4C" : "#FF9869") : "transparent",
+        };
+    };
+
+    const getSedeIconStyle = (sede) => ({
+        fill: sedeSeleccionada === sede ? "#000" : "#9d99a3",
+    });
+
+    const getChoiceOptionKey = (option, index) => option?.id || option?.name || `choice-option-${index}`;
+    const getChoiceValueLabel = (value) => value?.value || value?.name || value?.label || String(value || "");
+    const getChoiceValues = (option) => Array.isArray(option?.values) ? option.values : [];
+
+    const handleChoiceAnswerChange = (optionKey, value) => {
+        setBookingChoiceAnswers((prevAnswers) => ({
+            ...prevAnswers,
+            [optionKey]: value,
+        }));
+        setOpenChoiceOption(null);
+    };
+
+    const selectSede = (sede) => {
+        if (sedeSeleccionada === sede) return;
+
+        setSedeSeleccionada(sede);
+        window.requestAnimationFrame(() => {
+            const cardsContainer = cardsContainerRef.current;
+            if (!cardsContainer) return;
+
+            const navHeight = document.getElementById("turneraStep1SelectNav")?.offsetHeight || 0;
+            const scrollTop = cardsContainer.getBoundingClientRect().top + window.scrollY - navHeight - 24;
+
+            window.scrollTo({
+                top: scrollTop,
+                behavior: "smooth",
+            });
+        });
+    };
+
 
     return (
         <main id="turneraComponent">
@@ -1737,20 +1811,39 @@ export const TurneraComponent = () => {
             {step === 1 && <div id="turneraStep1">
                 <section id="turneraStep1SelectContainer">
                     <div id="turneraStep1SelectNav">
+                        {
+                            !isMobileNavStep1 ? 
                         <p>
-                            <span onClick={() => setSedeSeleccionada('recoleta')} style={{ color: sedeSeleccionada === 'recoleta' ? "#000" : null, backgroundColor: sedeSeleccionada === "recoleta" ? "#FFB9F4" : 'transparent' }}>
+                            <span onClick={() => selectSede('recoleta')} style={getSedeButtonStyle('recoleta')}>
                                 Recoleta
                                 <svg width="27" height="32" viewBox="0 0 27 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M22.7603 3.84125C17.5536 -1.28042 9.11194 -1.28042 3.90528 3.84125C2.66908 5.04897 1.68679 6.49163 1.01613 8.08443C0.34548 9.67723 0 11.388 0 13.1163C0 14.8445 0.34548 16.5553 1.01613 18.1481C1.68679 19.7409 2.66908 21.1835 3.90528 22.3912L13.3319 31.6663L22.7603 22.3912C23.9965 21.1835 24.9788 19.7409 25.6494 18.1481C26.3201 16.5553 26.6655 14.8445 26.6655 13.1163C26.6655 11.388 26.3201 9.67723 25.6494 8.08443C24.9788 6.49163 23.9965 5.04897 22.7603 3.84125ZM13.3319 17.4996C12.2186 17.4996 11.1736 17.0662 10.3853 16.2796C9.60486 15.4975 9.16657 14.4378 9.16657 13.3329C9.16657 12.2281 9.60486 11.1683 10.3853 10.3862C11.1719 9.59958 12.2186 9.16625 13.3319 9.16625C14.4453 9.16625 15.4919 9.59958 16.2786 10.3862C17.059 11.1683 17.4973 12.2281 17.4973 13.3329C17.4973 14.4378 17.059 15.4975 16.2786 16.2796C15.4919 17.0662 14.4453 17.4996 13.3319 17.4996Z" style={{ fill: sedeSeleccionada === 'recoleta' ? '#000' : null }} />
+                                    <path d="M22.7603 3.84125C17.5536 -1.28042 9.11194 -1.28042 3.90528 3.84125C2.66908 5.04897 1.68679 6.49163 1.01613 8.08443C0.34548 9.67723 0 11.388 0 13.1163C0 14.8445 0.34548 16.5553 1.01613 18.1481C1.68679 19.7409 2.66908 21.1835 3.90528 22.3912L13.3319 31.6663L22.7603 22.3912C23.9965 21.1835 24.9788 19.7409 25.6494 18.1481C26.3201 16.5553 26.6655 14.8445 26.6655 13.1163C26.6655 11.388 26.3201 9.67723 25.6494 8.08443C24.9788 6.49163 23.9965 5.04897 22.7603 3.84125ZM13.3319 17.4996C12.2186 17.4996 11.1736 17.0662 10.3853 16.2796C9.60486 15.4975 9.16657 14.4378 9.16657 13.3329C9.16657 12.2281 9.60486 11.1683 10.3853 10.3862C11.1719 9.59958 12.2186 9.16625 13.3319 9.16625C14.4453 9.16625 15.4919 9.59958 16.2786 10.3862C17.059 11.1683 17.4973 12.2281 17.4973 13.3329C17.4973 14.4378 17.059 15.4975 16.2786 16.2796C15.4919 17.0662 14.4453 17.4996 13.3319 17.4996Z" style={getSedeIconStyle('recoleta')} />
                                 </svg>
                             </span>
-                            <span onClick={() => setSedeSeleccionada('palermo')} style={{ color: sedeSeleccionada === 'palermo' ? "#000" : null, backgroundColor: sedeSeleccionada === "palermo" ? "#FFB9F4" : 'transparent' }}>
+                            <span onClick={() => selectSede('palermo')} style={getSedeButtonStyle('palermo')}>
                                 Palermo
                                 <svg width="27" height="32" viewBox="0 0 27 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M22.7603 3.84125C17.5536 -1.28042 9.11194 -1.28042 3.90528 3.84125C2.66908 5.04897 1.68679 6.49163 1.01613 8.08443C0.34548 9.67723 0 11.388 0 13.1163C0 14.8445 0.34548 16.5553 1.01613 18.1481C1.68679 19.7409 2.66908 21.1835 3.90528 22.3912L13.3319 31.6663L22.7603 22.3912C23.9965 21.1835 24.9788 19.7409 25.6494 18.1481C26.3201 16.5553 26.6655 14.8445 26.6655 13.1163C26.6655 11.388 26.3201 9.67723 25.6494 8.08443C24.9788 6.49163 23.9965 5.04897 22.7603 3.84125ZM13.3319 17.4996C12.2186 17.4996 11.1736 17.0662 10.3853 16.2796C9.60486 15.4975 9.16657 14.4378 9.16657 13.3329C9.16657 12.2281 9.60486 11.1683 10.3853 10.3862C11.1719 9.59958 12.2186 9.16625 13.3319 9.16625C14.4453 9.16625 15.4919 9.59958 16.2786 10.3862C17.059 11.1683 17.4973 12.2281 17.4973 13.3329C17.4973 14.4378 17.059 15.4975 16.2786 16.2796C15.4919 17.0662 14.4453 17.4996 13.3319 17.4996Z" style={{ fill: sedeSeleccionada === 'palermo' ? '#000' : null }} />
+                                    <path d="M22.7603 3.84125C17.5536 -1.28042 9.11194 -1.28042 3.90528 3.84125C2.66908 5.04897 1.68679 6.49163 1.01613 8.08443C0.34548 9.67723 0 11.388 0 13.1163C0 14.8445 0.34548 16.5553 1.01613 18.1481C1.68679 19.7409 2.66908 21.1835 3.90528 22.3912L13.3319 31.6663L22.7603 22.3912C23.9965 21.1835 24.9788 19.7409 25.6494 18.1481C26.3201 16.5553 26.6655 14.8445 26.6655 13.1163C26.6655 11.388 26.3201 9.67723 25.6494 8.08443C24.9788 6.49163 23.9965 5.04897 22.7603 3.84125ZM13.3319 17.4996C12.2186 17.4996 11.1736 17.0662 10.3853 16.2796C9.60486 15.4975 9.16657 14.4378 9.16657 13.3329C9.16657 12.2281 9.60486 11.1683 10.3853 10.3862C11.1719 9.59958 12.2186 9.16625 13.3319 9.16625C14.4453 9.16625 15.4919 9.59958 16.2786 10.3862C17.059 11.1683 17.4973 12.2281 17.4973 13.3329C17.4973 14.4378 17.059 15.4975 16.2786 16.2796C15.4919 17.0662 14.4453 17.4996 13.3319 17.4996Z" style={getSedeIconStyle('palermo')} />
                                 </svg>
                             </span>
-                        </p>
+                        </p> : 
+                        <article>
+                            <p>
+                                <span onClick={() => selectSede('recoleta')} style={getSedeButtonStyle('recoleta')}>
+                                    Recoleta
+                                    <svg width="27" height="32" viewBox="0 0 27 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M22.7603 3.84125C17.5536 -1.28042 9.11194 -1.28042 3.90528 3.84125C2.66908 5.04897 1.68679 6.49163 1.01613 8.08443C0.34548 9.67723 0 11.388 0 13.1163C0 14.8445 0.34548 16.5553 1.01613 18.1481C1.68679 19.7409 2.66908 21.1835 3.90528 22.3912L13.3319 31.6663L22.7603 22.3912C23.9965 21.1835 24.9788 19.7409 25.6494 18.1481C26.3201 16.5553 26.6655 14.8445 26.6655 13.1163C26.6655 11.388 26.3201 9.67723 25.6494 8.08443C24.9788 6.49163 23.9965 5.04897 22.7603 3.84125ZM13.3319 17.4996C12.2186 17.4996 11.1736 17.0662 10.3853 16.2796C9.60486 15.4975 9.16657 14.4378 9.16657 13.3329C9.16657 12.2281 9.60486 11.1683 10.3853 10.3862C11.1719 9.59958 12.2186 9.16625 13.3319 9.16625C14.4453 9.16625 15.4919 9.59958 16.2786 10.3862C17.059 11.1683 17.4973 12.2281 17.4973 13.3329C17.4973 14.4378 17.059 15.4975 16.2786 16.2796C15.4919 17.0662 14.4453 17.4996 13.3319 17.4996Z" style={getSedeIconStyle('recoleta')} />
+                                    </svg>
+                                </span>
+                                <span onClick={() => selectSede('palermo')} style={getSedeButtonStyle('palermo')}>
+                                    Palermo
+                                    <svg width="27" height="32" viewBox="0 0 27 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M22.7603 3.84125C17.5536 -1.28042 9.11194 -1.28042 3.90528 3.84125C2.66908 5.04897 1.68679 6.49163 1.01613 8.08443C0.34548 9.67723 0 11.388 0 13.1163C0 14.8445 0.34548 16.5553 1.01613 18.1481C1.68679 19.7409 2.66908 21.1835 3.90528 22.3912L13.3319 31.6663L22.7603 22.3912C23.9965 21.1835 24.9788 19.7409 25.6494 18.1481C26.3201 16.5553 26.6655 14.8445 26.6655 13.1163C26.6655 11.388 26.3201 9.67723 25.6494 8.08443C24.9788 6.49163 23.9965 5.04897 22.7603 3.84125ZM13.3319 17.4996C12.2186 17.4996 11.1736 17.0662 10.3853 16.2796C9.60486 15.4975 9.16657 14.4378 9.16657 13.3329C9.16657 12.2281 9.60486 11.1683 10.3853 10.3862C11.1719 9.59958 12.2186 9.16625 13.3319 9.16625C14.4453 9.16625 15.4919 9.59958 16.2786 10.3862C17.059 11.1683 17.4973 12.2281 17.4973 13.3329C17.4973 14.4378 17.059 15.4975 16.2786 16.2796C15.4919 17.0662 14.4453 17.4996 13.3319 17.4996Z" style={getSedeIconStyle('palermo')} />
+                                    </svg>
+                                </span>
+                            </p>
+                        </article>
+                        }
                         <div>
                             <button onClick={diaAnterior} disabled={estaEnFechaActual} aria-disabled={estaEnFechaActual}><svg width="8" height="15" viewBox="0 0 8 15" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M8 13.3559L6.8102 14.5445L0.329634 8.06622C0.225171 7.96242 0.142267 7.83898 0.0856951 7.70301C0.0291229 7.56704 -1.29757e-06 7.42122 -1.27182e-06 7.27395C-1.24607e-06 7.12668 0.029123 6.98087 0.0856953 6.8449C0.142268 6.70893 0.225171 6.58549 0.329634 6.48168L6.8102 1.19073e-06L7.99888 1.18868L1.91641 7.27227L8 13.3559Z" fill="#0A001A" />
@@ -1775,7 +1868,7 @@ export const TurneraComponent = () => {
                     {!isLoadingProducts && !bookingDateError && !bookeoError && productsToRender.length === 0 && (
                         <p className="turneraBookeoStatus">No hay salas disponibles para esta sede.</p>
                     )}
-                    <div id="cardsContainer">
+                    <div id="cardsContainer" ref={cardsContainerRef}>
                         {productsToRender.map((product) => {
                             const productId = getProductId(product);
                             const slots = (slotsByProductId[productId] || [])
@@ -2011,6 +2104,51 @@ export const TurneraComponent = () => {
                                 {dataError.email && <label htmlFor="email">{errors('required')}</label>}
                                 <input style={{ border: dataError.telefono ? '3px solid #F8773D' : null }} type="tel" name="telefono" id="telefono" placeholder={detail.placeholders.phone} value={telefono} onChange={(e) => setTelefono(e.target.value)} />
                                 {dataError.telefono && <label htmlFor="telefono">{errors('required')}</label>}
+                                {selectedChoiceOptions.length > 0 && (
+                                    <fieldset className="turneraChoiceOptions" ref={choiceOptionsRef}>
+                                        <legend>{detail.choiceOptions?.title || "Opciones"}</legend>
+                                        {selectedChoiceOptions.map((option, index) => {
+                                            const optionKey = getChoiceOptionKey(option, index);
+                                            const values = getChoiceValues(option);
+                                            const selectedAnswer = bookingChoiceAnswers[optionKey] || "";
+                                            const isOpen = openChoiceOption === optionKey;
+
+                                            return (
+                                                <div className="turneraChoiceOption" key={optionKey}>
+                                                    <p>{option.name}</p>
+                                                    <button
+                                                        type="button"
+                                                        className={`turneraChoiceSelect ${selectedAnswer ? "has-value" : ""}`.trim()}
+                                                        aria-expanded={isOpen}
+                                                        onClick={() => setOpenChoiceOption(isOpen ? null : optionKey)}
+                                                    >
+                                                        {selectedAnswer || detail.choiceOptions?.placeholder || "Respuestas"}
+                                                    </button>
+                                                    {isOpen && (
+                                                        <div className="turneraChoiceDropdown">
+                                                        {values.map((value, valueIndex) => {
+                                                            const valueLabel = getChoiceValueLabel(value);
+                                                            const valueKey = value?.id || valueLabel || valueIndex;
+                                                            const isSelected = selectedAnswer === valueLabel;
+
+                                                            return (
+                                                                <button
+                                                                    type="button"
+                                                                    key={valueKey}
+                                                                    className={isSelected ? "selected" : ""}
+                                                                    onClick={() => handleChoiceAnswerChange(optionKey, valueLabel)}
+                                                                >
+                                                                    {valueLabel}
+                                                                </button>
+                                                            );
+                                                        })}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+                                    </fieldset>
+                                )}
                                 {bookingDateError && <span className="turneraBookeoStatus turneraBookeoStatus--form">{bookingDateError}</span>}
                                 {bookeoError && <span className="turneraBookeoStatus turneraBookeoStatus--form">{bookeoError}</span>}
                             </form>

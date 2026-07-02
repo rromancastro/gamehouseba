@@ -897,6 +897,10 @@
         "email": "Email",
         "phone": "Teléfono"
       },
+      "choiceOptions": {
+        "title": "Opciones",
+        "placeholder": "Respuestas"
+      },
       "termsTitle": "Términos y Condiciones",
       "terms": [
         "Recordar que el valor de la reserva no incluye IVA, Al abonar con crédito.",
