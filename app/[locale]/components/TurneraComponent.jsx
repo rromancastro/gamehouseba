@@ -1335,7 +1335,7 @@ export const TurneraComponent = () => {
     const selectedChoiceOptions = useMemo(() => {
         const options = selectedSala?.choiseOptions || selectedSala?.choiceOptions || selectedProduct?.choiseOptions || selectedProduct?.choiceOptions || [];
 
-        return Array.isArray(options) ? options.filter((option) => option?.enabled !== false && option?.showToCustomers !== false) : [];
+        return Array.isArray(options) ? options.filter((option) => option?.enabled !== false && option?.shownToCustomers !== false && option?.showToCustomers !== false) : [];
     }, [selectedProduct, selectedSala]);
 
     useEffect(() => {
@@ -1686,6 +1686,23 @@ export const TurneraComponent = () => {
             return;
         }
 
+        const bookingOptions = selectedChoiceOptions.map((option, index) => {
+            const optionKey = getChoiceOptionKey(option, index);
+            const answer = bookingChoiceAnswers[optionKey];
+
+            if (!option?.id || !answer?.label) return null;
+
+            return {
+                id: option.id,
+                value: answer.label,
+            };
+        });
+
+        if (selectedChoiceOptions.length > 0 && bookingOptions.some((option) => !option)) {
+            setBookeoError("Responde todas las preguntas antes de reservar.");
+            return;
+        }
+
         const bookingPayload = {
             action: "booking",
             eventId: selectedSlot.eventId,
@@ -1711,6 +1728,10 @@ export const TurneraComponent = () => {
             },
             productId: selectedSlot.productId,
         };
+
+        if (bookingOptions.length > 0) {
+            bookingPayload.options = bookingOptions;
+        }
 
         if (bookingPayload.eventId) {
             delete bookingPayload.startTime;
@@ -1772,12 +1793,20 @@ export const TurneraComponent = () => {
 
     const getChoiceOptionKey = (option, index) => option?.id || option?.name || `choice-option-${index}`;
     const getChoiceValueLabel = (value) => value?.value || value?.name || value?.label || String(value || "");
+    const getChoiceValueId = (value) => value?.id || value?.valueId || value?.optionValueId || getChoiceValueLabel(value);
     const getChoiceValues = (option) => Array.isArray(option?.values) ? option.values : [];
 
-    const handleChoiceAnswerChange = (optionKey, value) => {
+    const handleChoiceAnswerChange = (optionKey, option, value) => {
+        const label = getChoiceValueLabel(value);
+
         setBookingChoiceAnswers((prevAnswers) => ({
             ...prevAnswers,
-            [optionKey]: value,
+            [optionKey]: {
+                optionId: option?.id || optionKey,
+                optionName: option?.name || "",
+                valueId: getChoiceValueId(value),
+                label,
+            },
         }));
         setOpenChoiceOption(null);
     };
@@ -2110,7 +2139,7 @@ export const TurneraComponent = () => {
                                         {selectedChoiceOptions.map((option, index) => {
                                             const optionKey = getChoiceOptionKey(option, index);
                                             const values = getChoiceValues(option);
-                                            const selectedAnswer = bookingChoiceAnswers[optionKey] || "";
+                                            const selectedAnswer = bookingChoiceAnswers[optionKey]?.label || "";
                                             const isOpen = openChoiceOption === optionKey;
 
                                             return (
@@ -2136,7 +2165,7 @@ export const TurneraComponent = () => {
                                                                     type="button"
                                                                     key={valueKey}
                                                                     className={isSelected ? "selected" : ""}
-                                                                    onClick={() => handleChoiceAnswerChange(optionKey, valueLabel)}
+                                                                    onClick={() => handleChoiceAnswerChange(optionKey, option, value)}
                                                                 >
                                                                     {valueLabel}
                                                                 </button>
