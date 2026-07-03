@@ -1470,7 +1470,7 @@ export const TurneraComponent = () => {
                 }
             } catch (error) {
                 if (isMounted) {
-                    setBookeoError(isPermissionDeniedError(error) ? "No se pudieron cargar los precios." : error.message || "No se pudieron cargar los precios.");
+                    console.warn("No se pudieron cargar los precios.", error);
                 }
             } finally {
                 if (isMounted) {

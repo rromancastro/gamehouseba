@@ -1,5 +1,4 @@
-import { collection, getDocs, query, where } from "firebase/firestore";
-import { db } from "@/app/lib/firebase";
+import { getAdminDb } from "@/app/lib/firebaseAdmin";
 import { sendConfirmationEmails } from "@/app/lib/giftCardPayments";
 
 const isAuthorized = (req) => {
@@ -18,17 +17,15 @@ export async function GET(req) {
         );
     }
 
-    const recipientEmailsQuery = query(
-        collection(db, "gift-cards"),
-        where("email-destinatario-enviado", "==", false)
-    );
-    const buyerEmailsQuery = query(
-        collection(db, "gift-cards"),
-        where("email-comprador-enviado", "==", false)
-    );
     const [recipientEmailsSnapshot, buyerEmailsSnapshot] = await Promise.all([
-        getDocs(recipientEmailsQuery),
-        getDocs(buyerEmailsQuery),
+        getAdminDb()
+            .collection("gift-cards")
+            .where("email-destinatario-enviado", "==", false)
+            .get(),
+        getAdminDb()
+            .collection("gift-cards")
+            .where("email-comprador-enviado", "==", false)
+            .get(),
     ]);
     const documentsById = new Map();
 

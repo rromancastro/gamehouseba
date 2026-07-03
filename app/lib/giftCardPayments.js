@@ -1,6 +1,6 @@
 import { MercadoPagoConfig, Payment } from "mercadopago";
-import { collection, doc, getDocs, limit, query, runTransaction, Timestamp, updateDoc, where } from "firebase/firestore";
-import { db } from "@/app/lib/firebase";
+import { Timestamp } from "firebase-admin/firestore";
+import { getAdminDb } from "@/app/lib/firebaseAdmin";
 import { sendBuyerGiftCardEmail, sendRecipientGiftCardEmail } from "@/app/lib/giftCardEmails";
 
 const CODE_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -27,12 +27,11 @@ const generateGiftCardCode = () => {
 };
 
 const codeExists = async (code) => {
-    const giftCardsQuery = query(
-        collection(db, "gift-cards"),
-        where("codigo-gift-card", "==", code),
-        limit(1)
-    );
-    const snapshot = await getDocs(giftCardsQuery);
+    const snapshot = await getAdminDb()
+        .collection("gift-cards")
+        .where("codigo-gift-card", "==", code)
+        .limit(1)
+        .get();
 
     return !snapshot.empty;
 };
@@ -99,7 +98,7 @@ const hasRequiredMetadata = (metadata) => {
 };
 
 const claimEmailTask = async (giftCardRef, task) => {
-    return runTransaction(db, async (transaction) => {
+    return getAdminDb().runTransaction(async (transaction) => {
         const snapshot = await transaction.get(giftCardRef);
 
         if (!snapshot.exists()) return null;
@@ -123,7 +122,7 @@ const sendClaimedEmail = async (giftCardRef, giftCard, task) => {
     try {
         await task.send(giftCard);
 
-        await updateDoc(giftCardRef, {
+        await giftCardRef.update({
             [task.errorField]: null,
             [task.lockField]: null,
             [task.sentField]: true,
@@ -135,7 +134,7 @@ const sendClaimedEmail = async (giftCardRef, giftCard, task) => {
     } catch (error) {
         const message = error?.message || "No se pudo enviar el email.";
 
-        await updateDoc(giftCardRef, {
+        await giftCardRef.update({
             [task.errorField]: message,
             [task.lockField]: null,
         });
@@ -192,8 +191,8 @@ export const confirmGiftCardPayment = async (paymentId) => {
     }
 
     const documentId = payment.external_reference || `payment-${payment.id}`;
-    const giftCardRef = doc(db, "gift-cards", documentId);
-    const existingGiftCard = await runTransaction(db, async (transaction) => {
+    const giftCardRef = getAdminDb().collection("gift-cards").doc(documentId);
+    const existingGiftCard = await getAdminDb().runTransaction(async (transaction) => {
         const snapshot = await transaction.get(giftCardRef);
 
         return snapshot.exists()
@@ -234,7 +233,7 @@ export const confirmGiftCardPayment = async (paymentId) => {
         "telefono-cliente": metadata.telefonoCliente,
     };
 
-    const createdGiftCard = await runTransaction(db, async (transaction) => {
+    const createdGiftCard = await getAdminDb().runTransaction(async (transaction) => {
         const snapshot = await transaction.get(giftCardRef);
 
         if (snapshot.exists()) {
