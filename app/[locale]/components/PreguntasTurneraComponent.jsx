@@ -78,7 +78,7 @@ export const PreguntasTurneraComponent = () => {
                 </p>
             </article>
 
-            <Link href={'/'}>{t('button')}</Link>
+            <Link href={'https://wa.me/5491164990581?text=Hola!'}>{t('button')}</Link>
         </div>
 
         <svg style={{ transform: `translate(${clockPos[0]}px, ${clockPos[1]}px)` }} id="homeEigthSectionClock" width="576" height="478" viewBox="0 0 576 478" fill="none" xmlns="http://www.w3.org/2000/svg">

@@ -1159,6 +1159,19 @@ export const TurneraComponent = () => {
 
     const [step, setStep] = useState(1);
 
+    useEffect(() => {
+        if (step !== 2 && step !== 3) return;
+
+        const frameId = window.requestAnimationFrame(() => {
+            document.getElementById(`turneraStep${step}`)?.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+            });
+        });
+
+        return () => window.cancelAnimationFrame(frameId);
+    }, [step]);
+
     const fechaMaximaReserva = useMemo(() => {
         const fecha = getNormalizedDate(new Date());
         fecha.setDate(fecha.getDate() + BOOKING_WINDOW_DAYS);
