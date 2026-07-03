@@ -262,6 +262,8 @@ const getBookeoErrorMessage = (payload) => {
     return payload?.message || payload?.error || "No se pudo crear la reserva en Bookeo.";
 };
 
+const isPermissionDeniedError = (error) => error?.code === "permission-denied";
+
 const getSalaCarouselImages = (image = "") => {
     if (!image) return ["/salas/operacion-medellin/1.png"];
 
@@ -1455,7 +1457,7 @@ export const TurneraComponent = () => {
                 }
             } catch (error) {
                 if (isMounted) {
-                    setBookeoError(error.message || "No se pudieron cargar los precios.");
+                    setBookeoError(isPermissionDeniedError(error) ? "No se pudieron cargar los precios." : error.message || "No se pudieron cargar los precios.");
                 }
             } finally {
                 if (isMounted) {
@@ -1629,7 +1631,7 @@ export const TurneraComponent = () => {
             setDiscountMessage(discountMessages.applied);
         } catch (error) {
             setDescuentoAplicado(null);
-            setDiscountMessage(error.message || discountMessages.error);
+            setDiscountMessage(isPermissionDeniedError(error) ? discountMessages.error : error.message || discountMessages.error);
         } finally {
             setIsApplyingDiscount(false);
         }

@@ -152,7 +152,6 @@ export const HomeHeader = () => {
                     ref={videoRef}
                     className={`homeHeader__video${isVideoBlocked ? " homeHeader__video--hidden" : ""}`}
                     autoPlay
-                    defaultMuted
                     muted
                     loop
                     playsInline

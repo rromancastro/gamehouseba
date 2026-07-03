@@ -38,10 +38,17 @@ const formatFieldValue = (value) => {
     return String(value);
 };
 
+const getFirebaseErrorMessage = (error, fallbackMessage) => {
+    if (error?.code === "permission-denied") return fallbackMessage;
+
+    return error?.message || fallbackMessage;
+};
+
 export const AdminComponent = () => {
     const [correo, setCorreo] = useState("");
     const [password, setPassword] = useState("");
     const [user, setUser] = useState(null);
+    const [isCheckingAuth, setIsCheckingAuth] = useState(true);
     const [error, setError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
 
@@ -59,6 +66,23 @@ export const AdminComponent = () => {
     const [precioSuccess, setPrecioSuccess] = useState("");
 
     useEffect(() => {
+        const unsubscribe = listenAuthState((currentUser) => {
+            setUser(currentUser);
+            setIsCheckingAuth(false);
+        });
+
+        return () => unsubscribe();
+    }, []);
+
+    useEffect(() => {
+        if (!user) {
+            setGiftCards([]);
+            setPrecios([]);
+            setGiftCardsError("");
+            setPreciosError("");
+            return;
+        }
+
         let isMounted = true;
 
         const getGiftCards = async () => {
@@ -75,7 +99,7 @@ export const AdminComponent = () => {
                 }
             } catch (firebaseError) {
                 if (isMounted) {
-                    setGiftCardsError(firebaseError.message);
+                    setGiftCardsError(getFirebaseErrorMessage(firebaseError, "No tenes permisos para ver las gift cards."));
                 }
             } finally {
                 if (isMounted) {
@@ -100,7 +124,7 @@ export const AdminComponent = () => {
                 }
             } catch (firebaseError) {
                 if (isMounted) {
-                    setPreciosError(firebaseError.message);
+                    setPreciosError(getFirebaseErrorMessage(firebaseError, "No tenes permisos para ver los precios."));
                 }
             } finally {
                 if (isMounted) {
@@ -114,15 +138,7 @@ export const AdminComponent = () => {
         return () => {
             isMounted = false;
         };
-    }, []);
-
-    useEffect(() => {
-        const unsubscribe = listenAuthState((currentUser) => {
-            setUser(currentUser);
-        });
-
-        return () => unsubscribe();
-    }, []);
+    }, [user]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -132,7 +148,7 @@ export const AdminComponent = () => {
             setError("");
             await loginWithEmail(correo.trim(), password);
         } catch (firebaseError) {
-            setError(firebaseError.message);
+            setError(getFirebaseErrorMessage(firebaseError, "No se pudo iniciar sesion."));
         } finally {
             setIsLoading(false);
         }
@@ -165,7 +181,7 @@ export const AdminComponent = () => {
                 currentGiftCards.filter((currentGiftCard) => currentGiftCard.id !== giftCard.id)
             ));
         } catch (firebaseError) {
-            setGiftCardsError(firebaseError.message);
+            setGiftCardsError(getFirebaseErrorMessage(firebaseError, "No tenes permisos para eliminar esta gift card."));
         } finally {
             setDeletingGiftCardId("");
         }
@@ -198,11 +214,21 @@ export const AdminComponent = () => {
             }));
             setPrecioSuccess("Precio guardado correctamente.");
         } catch (firebaseError) {
-            setPreciosError(firebaseError.message);
+            setPreciosError(getFirebaseErrorMessage(firebaseError, "No tenes permisos para guardar este precio."));
         } finally {
             setSavingPrecioId("");
         }
     };
+
+    if (isCheckingAuth) {
+        return (
+            <div id="adminComponentLogin">
+                <p>GAME HOUSE</p>
+                <h1>Panel de administracion</h1>
+                <span>Cargando...</span>
+            </div>
+        );
+    }
 
     if (user) {
         return (
