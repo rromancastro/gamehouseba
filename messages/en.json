@@ -859,6 +859,10 @@
     "bookingWindowMessage": "Reservations are accepted up to 15 days in advance.",
     "roomCard": {
       "site": "Recoleta Venue",
+      "sites": {
+        "recoleta": "Recoleta Venue",
+        "palermo": "Palermo Venue"
+      },
       "room": "infiltrados en\nla casa blanca",
       "selectTime": "Select a time to continue",
       "available": "Available",
@@ -1237,6 +1241,7 @@
       "description": "In the historic barbershop in New York, a crime occurred a year ago that could never be proven. Louie was found dead, and although everything pointed to Frankie, the barber, no one could frame him. Vennie, Louie's best friend, needs help uncovering the truth and finding the weapon that could finally do justice.",
       "boldStory": "You have 60 minutes to solve the puzzles, make high-pressure decisions, and escape before it's too late.",
       "players": "3 to 8",
+      "location": "Palermo",
       "difficulty": {
         "label": "Difficulty:",
         "bold": "Advanced",

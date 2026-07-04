@@ -61,7 +61,7 @@ export const TheBarberShopComponent = () => {
                     <span>{shared('time')} <TbClock size={24} /></span>
                     <span>{cards('difficultyLabel')} <b>{t('difficulty.score')}</b></span>
                 </p>
-                <p>{shared('location')} <PiMapPinFill /></p>
+                <p>{t('location')} <PiMapPinFill /></p>
             </div>
             <div id="salaComponentHeaderVideoContainer">
                 <Image src="/salas/the-barber-shop/1.png" alt="the barber shop" fill objectFit="cover" />
@@ -160,7 +160,7 @@ export const TheBarberShopComponent = () => {
                 }
             </div>
 
-            <LinkComponent className="button-g" href={'/salas/recoleta'}>{buttons('viewAll')}<MdOutlineRemoveRedEye size={24} /></LinkComponent>
+            <LinkComponent className="button-g" href={'/salas/new-york'}>{buttons('viewAll')}<MdOutlineRemoveRedEye size={24} /></LinkComponent>
         </section>
     </main>
     );

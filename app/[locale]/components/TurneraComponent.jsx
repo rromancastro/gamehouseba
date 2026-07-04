@@ -1347,6 +1347,7 @@ export const TurneraComponent = () => {
     const selectedSala = selectedProduct?.localSala || selectedSlot?.localSala || null;
     const selectedCapacity = getCapacityRange(selectedSala?.cantidad);
     const selectedRoomName = selectedSala?.nombre || selectedSlot?.productName || selectedProduct?.name || detail.room;
+    const selectedSiteLabel = roomCard.sites?.[selectedSala?.sede] || roomCard.site;
     const selectedChoiceOptions = useMemo(() => {
         const options = selectedSala?.choiseOptions || selectedSala?.choiceOptions || selectedProduct?.choiseOptions || selectedProduct?.choiceOptions || [];
 
@@ -1401,7 +1402,7 @@ export const TurneraComponent = () => {
             logoUrl,
             reservationNumber,
             roomName: selectedRoomName,
-            siteLabel: roomCard.site,
+            siteLabel: selectedSiteLabel,
             slotDate: formatPdfDate(selectedSlotRealDate, locale),
             slotTime: isTrasnocheSlot(selectedSlot?.startTime)
                 ? `TRASNOCHE ${formatPdfTime(selectedSlot?.startTime, locale)}`
@@ -1921,6 +1922,7 @@ export const TurneraComponent = () => {
                             const productImage = productImages[carouselIndexes[productId] || 0];
                             const productLink = product.localSala?.link || "/";
                             const productDisplayName = product.localSala?.nombre || product.name;
+                            const productSiteLabel = roomCard.sites?.[product.localSala?.sede] || roomCard.site;
 
                             return (
                                 <article className="cardReservar" key={productId}>
@@ -1944,7 +1946,7 @@ export const TurneraComponent = () => {
                                                 <path d="M1.28445e-06 1.30763L1.33853 -6.69787e-07L8.62916 7.1266C8.74668 7.24079 8.83995 7.37658 8.90359 7.52616C8.96724 7.67574 9 7.83614 9 7.99815C9 8.16016 8.96724 8.32056 8.90359 8.47014C8.83995 8.61971 8.74668 8.75551 8.62916 8.8697L1.33853 16L0.00126087 14.6924L6.84403 8L1.28445e-06 1.30763Z" fill="white" />
                                             </svg>
                                         </button>
-                                        <p>{roomCard.site} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <p>{productSiteLabel} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <path d="M18.2082 3.073C14.0429 -1.02433 7.28955 -1.02433 3.12422 3.073C2.13526 4.03918 1.34943 5.19331 0.812907 6.46755C0.276384 7.74178 0 9.11042 0 10.493C0 11.8756 0.276384 13.2442 0.812907 14.5185C1.34943 15.7927 2.13526 16.9468 3.12422 17.913L10.6656 25.333L18.2082 17.913C19.1972 16.9468 19.983 15.7927 20.5195 14.5185C21.0561 13.2442 21.3324 11.8756 21.3324 10.493C21.3324 9.11042 21.0561 7.74178 20.5195 6.46755C19.983 5.19331 19.1972 4.03918 18.2082 3.073ZM10.6656 13.9997C9.77489 13.9997 8.93889 13.653 8.30822 13.0237C7.68389 12.398 7.33325 11.5502 7.33325 10.6663C7.33325 9.78245 7.68389 8.93467 8.30822 8.309C8.93755 7.67967 9.77489 7.333 10.6656 7.333C11.5562 7.333 12.3936 7.67967 13.0229 8.309C13.6472 8.93467 13.9979 9.78245 13.9979 10.6663C13.9979 11.5502 13.6472 12.398 13.0229 13.0237C12.3936 13.653 11.5562 13.9997 10.6656 13.9997Z" fill="white" />
                                         </svg>
                                         </p>
@@ -2014,7 +2016,7 @@ export const TurneraComponent = () => {
                     <article className="turneraStep2Card">
                         <div>
                             <h3>{selectedRoomName}</h3>
-                            <p>{roomCard.site} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <p>{selectedSiteLabel} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M18.2082 3.073C14.0429 -1.02433 7.28955 -1.02433 3.12422 3.073C2.13526 4.03918 1.34943 5.19331 0.812907 6.46755C0.276384 7.74178 0 9.11042 0 10.493C0 11.8756 0.276384 13.2442 0.812907 14.5185C1.34943 15.7927 2.13526 16.9468 3.12422 17.913L10.6656 25.333L18.2082 17.913C19.1972 16.9468 19.983 15.7927 20.5195 14.5185C21.0561 13.2442 21.3324 11.8756 21.3324 10.493C21.3324 9.11042 21.0561 7.74178 20.5195 6.46755C19.983 5.19331 19.1972 4.03918 18.2082 3.073ZM10.6656 13.9997C9.77489 13.9997 8.93889 13.653 8.30822 13.0237C7.68389 12.398 7.33325 11.5502 7.33325 10.6663C7.33325 9.78245 7.68389 8.93467 8.30822 8.309C8.93755 7.67967 9.77489 7.333 10.6656 7.333C11.5562 7.333 12.3936 7.67967 13.0229 8.309C13.6472 8.93467 13.9979 9.78245 13.9979 10.6663C13.9979 11.5502 13.6472 12.398 13.0229 13.0237C12.3936 13.653 11.5562 13.9997 10.6656 13.9997Z" fill="#0A001A" />
                             </svg>
                             </p>
@@ -2229,7 +2231,7 @@ export const TurneraComponent = () => {
                         <h3>{confirmation.title}</h3>
                         <div>
                             <h3>{selectedRoomName}</h3>
-                            <p>{roomCard.site} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <p>{selectedSiteLabel} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M18.2082 3.073C14.0429 -1.02433 7.28955 -1.02433 3.12422 3.073C2.13526 4.03918 1.34943 5.19331 0.812907 6.46755C0.276384 7.74178 0 9.11042 0 10.493C0 11.8756 0.276384 13.2442 0.812907 14.5185C1.34943 15.7927 2.13526 16.9468 3.12422 17.913L10.6656 25.333L18.2082 17.913C19.1972 16.9468 19.983 15.7927 20.5195 14.5185C21.0561 13.2442 21.3324 11.8756 21.3324 10.493C21.3324 9.11042 21.0561 7.74178 20.5195 6.46755C19.983 5.19331 19.1972 4.03918 18.2082 3.073ZM10.6656 13.9997C9.77489 13.9997 8.93889 13.653 8.30822 13.0237C7.68389 12.398 7.33325 11.5502 7.33325 10.6663C7.33325 9.78245 7.68389 8.93467 8.30822 8.309C8.93755 7.67967 9.77489 7.333 10.6656 7.333C11.5562 7.333 12.3936 7.67967 13.0229 8.309C13.6472 8.93467 13.9979 9.78245 13.9979 10.6663C13.9979 11.5502 13.6472 12.398 13.0229 13.0237C12.3936 13.653 11.5562 13.9997 10.6656 13.9997Z" fill="#0A001A" />
                             </svg>
                             </p>

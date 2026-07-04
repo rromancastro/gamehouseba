@@ -859,6 +859,10 @@
     "bookingWindowMessage": "Las reservas se toman con 15 días de anticipación.",
     "roomCard": {
       "site": "Sede Recoleta",
+      "sites": {
+        "recoleta": "Sede Recoleta",
+        "palermo": "Sede Palermo"
+      },
       "room": "infiltrados en\nla casa blanca",
       "selectTime": "Seleccione un horario para continuar",
       "available": "Disponible",
@@ -1147,7 +1151,7 @@
       "title": "paraná\nairlines",
       "hook": "¿Podés tomar el\ncontrol antes del impacto final?",
       "description": "El despegue marcó el inicio del fin. No hay piloto. No hay tripulación. El avión está fuera de control.",
-      "boldStory": "Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.",
+      "boldStory": "Tienen 60 minutos para resolver acertijos, tomar decisiones bajo presión y cumplir la misión.",
       "players": "3 a 6",
       "difficulty": {
         "label": "Dificultad:",
@@ -1161,7 +1165,7 @@
       "title": "OPERACIÓN\nMEDELLÍN",
       "hook": "¿Tenés lo necesario para infiltrarte en el cartel más peligroso?",
       "description": "La DEA tiene información clave. Un cartel sigue operativo. Infiltrense y desmantelen la red criminal más grande de la historia.",
-      "boldStory": "Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.",
+      "boldStory": "Tienen 60 minutos para resolver acertijos, tomar decisiones bajo presión y cumplir la misión. ",
       "players": "2 a 6",
       "difficulty": {
         "label": "Dificultad:",
@@ -1176,7 +1180,7 @@
       "title": "EL\nOTRO LADO",
       "hook": "¿Te animás a cruzar al otro lado… y volver?",
       "description": "Entraron buscando respuestas. Despertaron algo que no debían. En el pueblo empezaron a pasar cosas extrañas. Ahora El Otro Lado ya no piensa soltarlos.",
-      "boldStory": "Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.",
+      "boldStory": "Tienen 60 minutos para resolver acertijos, tomar decisiones bajo presión y cumplir la misión.",
       "players": "2 a 8",
       "difficulty": {
         "label": "Dificultad:",
@@ -1190,7 +1194,7 @@
       "title": "la gran\nestafa",
       "hook": "¿Podés ejecutar el robo perfecto sin dejar rastro?",
       "description": "Un equipo de estafadores maestros. Una fábrica abandonada. Una bóveda secreta. El objetivo: La Gema Original.",
-      "boldStory": "Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.",
+      "boldStory": "Tienen 60 minutos para resolver acertijos, tomar decisiones bajo presión y cumplir la misión.",
       "players": "3 a 5",
       "age": "Desde 14",
       "difficulty": {
@@ -1206,7 +1210,7 @@
       "title": "infiltrados",
       "hook": "¿Podés escapar antes de que la CIA\ndescubra quién sos realmente?",
       "description": "Turistas por fuera. Sospechosos por dentro. La CIA los atrapó y los encerró en la Casa Blanca. Una misión. Un error.",
-      "boldStory": "Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.",
+      "boldStory": "Tienen 60 minutos para resolver acertijos, tomar decisiones bajo presión y cumplir la misión.",
       "players": "3 a 6",
       "difficulty": {
         "label": "Dificultad:",
@@ -1220,7 +1224,7 @@
       "title": "el guardián\nde la noche",
       "hook": "¿Vas a salvar la\nmansión… o caer en la oscuridad?",
       "description": "La fiesta de gala fue solo el comienzo. Un villano tomó la mansión y todo quedó a oscuras. El Guardián necesita tu ayuda.",
-      "boldStory": "Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.",
+      "boldStory": "Tienen 60 minutos para resolver acertijos, tomar decisiones bajo presión y cumplir la misión.",
       "players": "3 a 6",
       "difficulty": {
         "label": "Dificultad:",
@@ -1235,8 +1239,9 @@
       "title": "the\nbarber shop",
       "hook": "¿Te animás a descubrir lo que se esconde detrás de la barbería?",
       "description": "En la histórica barbería de Nueva York, hace un año ocurrió un crimen que nunca pudo probarse. Louie, apareció muerto, y aunque todo apuntaba a Frankie, el barbero, nadie pudo incriminarlo. Vennie, mejor amigo de Louie, necesita ayuda para descubrir la verdad y encontrar el arma que podría finalmente hacer justicia.",
-      "boldStory": "Tienen 60 min para resolver acertijos, tomar decisiones bajo presión y capturar al el narco más buscado.",
+      "boldStory": "Tienen 60 minutos para resolver acertijos, tomar decisiones bajo presión y cumplir la misión.",
       "players": "3 a 8",
+      "location": "Palermo",
       "difficulty": {
         "label": "Dificultad:",
         "bold": "Avanzada",
