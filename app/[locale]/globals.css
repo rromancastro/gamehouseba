@@ -3504,7 +3504,7 @@ nav #navDivMobile {
   }
   #turneraStep1SelectNav > article {
     position: fixed;
-    top: 93svh;
+    bottom: 12px;
     background-color: #0A001A;
     padding: 12px;
     border-radius: 24px;
