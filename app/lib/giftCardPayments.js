@@ -101,7 +101,7 @@ const claimEmailTask = async (giftCardRef, task) => {
     return getAdminDb().runTransaction(async (transaction) => {
         const snapshot = await transaction.get(giftCardRef);
 
-        if (!snapshot.exists()) return null;
+        if (!snapshot.exists) return null;
 
         const latestGiftCard = snapshot.data();
 
@@ -195,7 +195,7 @@ export const confirmGiftCardPayment = async (paymentId) => {
     const existingGiftCard = await getAdminDb().runTransaction(async (transaction) => {
         const snapshot = await transaction.get(giftCardRef);
 
-        return snapshot.exists()
+        return snapshot.exists
             ? { id: snapshot.id, giftCard: snapshot.data() }
             : null;
     });
@@ -236,7 +236,7 @@ export const confirmGiftCardPayment = async (paymentId) => {
     const createdGiftCard = await getAdminDb().runTransaction(async (transaction) => {
         const snapshot = await transaction.get(giftCardRef);
 
-        if (snapshot.exists()) {
+        if (snapshot.exists) {
             return {
                 giftCard: snapshot.data(),
                 wasCreated: false,

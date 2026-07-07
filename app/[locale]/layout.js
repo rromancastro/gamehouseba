@@ -5,6 +5,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
 import { buildLocalBusinessJsonLd, buildOrganizationJsonLd, getPageMetadata } from "../lib/seo";
 
+const locales = ["es", "en"];
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -21,11 +23,20 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
+
+  if (!locales.includes(locale)) {
+    return {};
+  }
+
   return getPageMetadata("/", locale);
 }
 
 export default async function RootLayout({ children, params }) {
   const { locale } = await params;
+
+  if (!locales.includes(locale)) {
+    notFound();
+  }
 
   let messages;
   try {
