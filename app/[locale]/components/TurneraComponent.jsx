@@ -12,12 +12,11 @@ import { useIsMobile } from "../helpers/useIsMobile";
 import { LinkComponent } from "./LinkComponent";
 import { useLocale, useTranslations } from "next-intl";
 import { useTranslatedSalas } from "../helpers/useTranslatedSalas";
-import { getDocumentById, getDocuments } from "@/app/lib/firestore";
+import { getDocuments } from "@/app/lib/firestore";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_REGEX = /^[a-zA-Z\u00C0-\u00FF\s]{3,}$/;
 const PHONE_REGEX = /^[0-9]{8,}$/;
-const CASH_DISCOUNT_CODE = "SOLO_EFECTIVO";
 const BOOKING_WINDOW_DAYS = 15;
 
 const normalizeText = (value = "") =>
@@ -359,55 +358,6 @@ const getPriceForPlayers = (precios = [], cantidadJugadores, fallbackAmount) => 
     return normalizedPrices[0]?.precio || fallbackAmount;
 };
 
-const getDiscountConfig = (discountDoc) => {
-    if (!discountDoc) return null;
-
-    const percentageKeys = ["porcentaje", "porcentajeDescuento", "discountPercentage"];
-    const perPlayerKeys = ["descuento_por_jugador", "descuentoPorJugador", "discountPerPlayer"];
-    const amountKeys = ["monto", "montoDescuento", "importe", "valorFijo", "discountAmount"];
-    const genericKeys = ["descuento", "valor", "discount"];
-    const type = normalizeText(discountDoc.tipo || discountDoc.type || "");
-
-    const percentageKey = percentageKeys.find((key) => discountDoc[key] !== undefined);
-    if (percentageKey) {
-        return {
-            ...discountDoc,
-            discountType: "percentage",
-            discountValue: parseNumericValue(discountDoc[percentageKey]),
-        };
-    }
-
-    const perPlayerKey = perPlayerKeys.find((key) => discountDoc[key] !== undefined);
-    if (perPlayerKey) {
-        return {
-            ...discountDoc,
-            discountType: "perPlayer",
-            discountValue: parsePriceAmount(discountDoc[perPlayerKey]),
-        };
-    }
-
-    const amountKey = amountKeys.find((key) => discountDoc[key] !== undefined);
-    if (amountKey) {
-        return {
-            ...discountDoc,
-            discountType: "amount",
-            discountValue: parsePriceAmount(discountDoc[amountKey]),
-        };
-    }
-
-    const genericKey = genericKeys.find((key) => discountDoc[key] !== undefined);
-    const genericValue = parseNumericValue(discountDoc[genericKey]);
-    if (!genericKey || genericValue <= 0) return null;
-
-    const isPercentage = type.includes("porcentaje") || type.includes("percent") || genericValue <= 100;
-
-    return {
-        ...discountDoc,
-        discountType: isPercentage ? "percentage" : "amount",
-        discountValue: isPercentage ? genericValue : parsePriceAmount(discountDoc[genericKey]),
-    };
-};
-
 const getDiscountAmount = (totalAmount, discountConfig, cantidadJugadores) => {
     if (!discountConfig?.discountValue) return 0;
 
@@ -420,6 +370,21 @@ const getDiscountAmount = (totalAmount, discountConfig, cantidadJugadores) => {
     }
 
     return Math.min(totalAmount, discountConfig.discountValue);
+};
+
+const getMoneyAmount = (money) => {
+    if (money === undefined || money === null) return 0;
+    if (typeof money === "number") return money;
+
+    const amount = money.amount ?? money.total ?? money.value ?? money;
+    return parseNumericValue(amount);
+};
+
+const getHoldId = (hold) => {
+    if (hold?.id) return hold.id;
+    if (!hold?.location) return "";
+
+    return hold.location.split("/").filter(Boolean).at(-1) || "";
 };
 
 const getDiscountMessages = (locale) => {
@@ -438,27 +403,6 @@ const getDiscountMessages = (locale) => {
         applied: "Codigo aplicado correctamente.",
         error: "No se pudo validar el codigo.",
     };
-};
-
-const getDiscountDocument = async (code) => {
-    const codeKey = normalizeText(code);
-    const discountDoc = await getDocumentById("codigos_descuentos", code);
-
-    if (discountDoc) return discountDoc;
-
-    const discountDocs = await getDocuments("codigos_descuentos");
-
-    return discountDocs.find((doc) => {
-        const candidateCodes = [
-            doc.id,
-            doc.codigo,
-            doc.code,
-            doc.nombre,
-            doc.name,
-        ];
-
-        return candidateCodes.some((candidateCode) => normalizeText(candidateCode) === codeKey);
-    }) || null;
 };
 
 const getPdfCopy = (locale) => {
@@ -1355,6 +1299,11 @@ export const TurneraComponent = () => {
     }, [selectedProduct, selectedSala]);
 
     useEffect(() => {
+        setDescuentoAplicado(null);
+        setDiscountMessage("");
+    }, [cantidadJugadores, selectedSlot?.eventId, selectedSlot?.productId, selectedSlot?.startTime]);
+
+    useEffect(() => {
         setBookingChoiceAnswers({});
         setOpenChoiceOption(null);
     }, [selectedProduct?.productId, selectedSala?.key]);
@@ -1391,7 +1340,7 @@ export const TurneraComponent = () => {
 
         const logoUrl = `${window.location.origin}/logo-email.png`;
         const discountCode = discountAmount > 0
-            ? (descuentoAplicado?.codigo || descuentoAplicado?.code || descuentoAplicado?.id || codigoDescuento || CASH_DISCOUNT_CODE)
+            ? (descuentoAplicado?.codigo || descuentoAplicado?.code || descuentoAplicado?.id || codigoDescuento)
             : "";
 
         await downloadReservationPdf({
@@ -1621,9 +1570,17 @@ export const TurneraComponent = () => {
             return;
         }
 
-        if (normalizeText(normalizedCode) !== normalizeText(CASH_DISCOUNT_CODE)) {
+        if (!selectedSlot || !selectedProduct) {
             setDescuentoAplicado(null);
-            setDiscountMessage(discountMessages.invalid);
+            setDiscountMessage("Selecciona una sala y un horario antes de validar el codigo.");
+            return;
+        }
+
+        const peopleCategoryId = getPeopleCategoryId(selectedProduct, peopleCategories);
+
+        if (!peopleCategoryId) {
+            setDescuentoAplicado(null);
+            setDiscountMessage("No se encontro la categoria de participantes de Bookeo para validar el codigo.");
             return;
         }
 
@@ -1631,8 +1588,58 @@ export const TurneraComponent = () => {
             setIsApplyingDiscount(true);
             setDiscountMessage("");
 
-            const discountDoc = await getDiscountDocument(CASH_DISCOUNT_CODE);
-            const discountConfig = getDiscountConfig(discountDoc);
+            const holdPayload = {
+                action: "hold",
+                eventId: selectedSlot.eventId,
+                startTime: selectedSlot.startTime,
+                participants: {
+                    numbers: [
+                        {
+                            peopleCategoryId,
+                            number: cantidadJugadores,
+                        },
+                    ],
+                },
+                productId: selectedSlot.productId,
+                promotionCodeInput: normalizedCode,
+            };
+
+            if (holdPayload.eventId) {
+                delete holdPayload.startTime;
+            } else {
+                delete holdPayload.eventId;
+            }
+
+            const response = await fetch("/api/bookeo?action=hold&holdDurationSeconds=60", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(holdPayload),
+            });
+            const data = await response.json();
+            const holdId = getHoldId(data);
+
+            if (holdId) {
+                fetch(`/api/bookeo?holdId=${encodeURIComponent(holdId)}`, {
+                    method: "DELETE",
+                }).catch(() => {});
+            }
+
+            if (!response.ok) {
+                throw new Error(getBookeoErrorMessage(data));
+            }
+
+            const discountValue = getMoneyAmount(data?.appliedPromotionDiscount);
+            const discountConfig = data?.promotionApplicable && discountValue > 0
+                ? {
+                    codigo: normalizedCode,
+                    code: normalizedCode,
+                    discountType: "amount",
+                    discountValue,
+                    promotionName: data.promotionName,
+                }
+                : null;
 
             if (!discountConfig) {
                 setDescuentoAplicado(null);
@@ -1640,7 +1647,7 @@ export const TurneraComponent = () => {
                 return;
             }
 
-            setCodigoDescuento(CASH_DISCOUNT_CODE);
+            setCodigoDescuento(normalizedCode);
             setDescuentoAplicado(discountConfig);
             setDiscountMessage(discountMessages.applied);
         } catch (error) {
@@ -1747,6 +1754,14 @@ export const TurneraComponent = () => {
 
         if (bookingOptions.length > 0) {
             bookingPayload.options = bookingOptions;
+        }
+
+        const appliedDiscountCode = discountAmount > 0
+            ? (descuentoAplicado?.codigo || descuentoAplicado?.code || codigoDescuento)
+            : "";
+
+        if (appliedDiscountCode) {
+            bookingPayload.promotionCodeInput = appliedDiscountCode;
         }
 
         if (bookingPayload.eventId) {

@@ -1001,6 +1001,7 @@
 
                     svg {
                         display: none;
+
                         path {
                             fill: #FFFFFF;
                         }
@@ -1090,7 +1091,7 @@
                 width: fit-content;
             }
 
-            article { 
+            article {
                 height: 32px;
                 width: 100%;
                 align-items: center;
@@ -1720,6 +1721,22 @@
     #turneraStep1SelectNav {
         padding-top: 130px;
         padding-bottom: 16px;
+        isolation: isolate;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-color: #0A001A;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        >p,
+        >div {
+            position: relative;
+            z-index: 3;
+        }
 
         >article {
             position: fixed;
@@ -1727,6 +1744,7 @@
             background-color: #0A001A;
             padding: 12px;
             border-radius: 24px;
+            z-index: 1;
 
             p {
                 background: #FFFFFF33;

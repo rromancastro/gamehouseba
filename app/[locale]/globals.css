@@ -3501,6 +3501,20 @@ nav #navDivMobile {
   #turneraStep1SelectNav {
     padding-top: 130px;
     padding-bottom: 16px;
+    isolation: isolate;
+  }
+  #turneraStep1SelectNav::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: #0A001A;
+    pointer-events: none;
+    z-index: 2;
+  }
+  #turneraStep1SelectNav > p,
+  #turneraStep1SelectNav > div {
+    position: relative;
+    z-index: 3;
   }
   #turneraStep1SelectNav > article {
     position: fixed;
@@ -3508,6 +3522,7 @@ nav #navDivMobile {
     background-color: #0A001A;
     padding: 12px;
     border-radius: 24px;
+    z-index: 1;
   }
   #turneraStep1SelectNav > article p {
     background: rgba(255, 255, 255, 0.2);
