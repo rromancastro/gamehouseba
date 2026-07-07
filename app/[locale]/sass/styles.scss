@@ -40,9 +40,6 @@
 @use "./sections/privacy-policy/privacyPolicy";
 
 
-@use "./sections/sedes/sedesHeaderSection";
-@use "./sections/sedes/sedesSecondSection";
-
 @use "./sections/recoleta/recoletaHeader";
 @use "./sections/recoleta/recoletaSecondSection";
 @use "./sections/recoleta/recoletaThirdSection";
@@ -209,7 +206,7 @@ body {
     section {
         padding: 32px 16px !important;
     }
-    #homeHeader, #empresasHeader, #sedesHeaderSetion, #cumpleaniosHeader, #salaComponentHeader, #giftCardHeader {
+    #homeHeader, #empresasHeader, #cumpleaniosHeader, #salaComponentHeader, #giftCardHeader {
         padding: 0 !important;
     }
     .button-a, .button-g {

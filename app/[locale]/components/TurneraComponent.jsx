@@ -1257,7 +1257,7 @@ export const TurneraComponent = () => {
                 tiempo: "60 min",
                 dificultad: theBarberShop('difficulty.score'),
                 imagen: "/salas/the-barber-shop/1.png",
-                link: "/salas/new-york/the-barber-shop",
+                link: "/new-york/the-barber-shop",
                 textura: "ondas-naranja-verde",
                 sede: "palermo",
             },
@@ -2284,7 +2284,7 @@ export const TurneraComponent = () => {
                             }
                         </div>
 
-                        <LinkComponent className="button-g" href={'/salas/recoleta'}>{commonButtons('viewAll')}<MdOutlineRemoveRedEye size={24} /></LinkComponent>
+                        <LinkComponent className="button-g" href={'/recoleta'}>{commonButtons('viewAll')}<MdOutlineRemoveRedEye size={24} /></LinkComponent>
                     </section>
                 </div>
             }

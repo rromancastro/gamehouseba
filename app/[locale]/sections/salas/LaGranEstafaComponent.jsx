@@ -20,7 +20,7 @@ export const LaGranEstafaComponent = () => {
     const gallery = useTranslations('common.gallery');
     const playersDefault = shared.raw('playersDefault');
 
-    const currentSalaLink = '/salas/recoleta/la-gran-estafa';
+    const currentSalaLink = '/recoleta/la-gran-estafa';
 
      const salasRandom = useMemo(() => {
         return salas
@@ -166,7 +166,7 @@ export const LaGranEstafaComponent = () => {
                 }
             </div>
 
-            <LinkComponent className="button-g" href={'/salas/recoleta'}>{buttons('viewAll')}<MdOutlineRemoveRedEye size={24} /></LinkComponent>
+            <LinkComponent className="button-g" href={'/recoleta'}>{buttons('viewAll')}<MdOutlineRemoveRedEye size={24} /></LinkComponent>
         </section>
     </main>
     );

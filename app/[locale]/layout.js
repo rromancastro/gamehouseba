@@ -3,7 +3,7 @@ import "./globals.css";
 import SmoothScroll from "./components/SmoothScroll";
 import { NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
-import { buildLocalBusinessJsonLd, getPageMetadata } from "../lib/seo";
+import { buildLocalBusinessJsonLd, buildOrganizationJsonLd, getPageMetadata } from "../lib/seo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -41,6 +41,12 @@ export default async function RootLayout({ children, params }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(buildLocalBusinessJsonLd(locale)),
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(buildOrganizationJsonLd()),
           }}
         />
         <NextIntlClientProvider locale={locale} messages={messages}>

@@ -20,7 +20,7 @@ export const TheBarberShopComponent = () => {
     const gallery = useTranslations('common.gallery');
     const playersDefault = shared.raw('playersDefault');
 
-    const currentSalaLink = '/salas/new-york/the-barber-shop';
+    const currentSalaLink = '/new-york/the-barber-shop';
 
      const salasRandom = useMemo(() => {
         return salas
@@ -160,7 +160,7 @@ export const TheBarberShopComponent = () => {
                 }
             </div>
 
-            <LinkComponent className="button-g" href={'/salas/new-york'}>{buttons('viewAll')}<MdOutlineRemoveRedEye size={24} /></LinkComponent>
+            <LinkComponent className="button-g" href={'/new-york'}>{buttons('viewAll')}<MdOutlineRemoveRedEye size={24} /></LinkComponent>
         </section>
     </main>
     );

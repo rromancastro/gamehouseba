@@ -20,7 +20,7 @@ export const ElGuardianDeLaNocheComponent = () => {
     const gallery = useTranslations('common.gallery');
     const playersDefault = shared.raw('playersDefault');
 
-    const currentSalaLink = '/salas/recoleta/el-guardian-de-la-noche';
+    const currentSalaLink = '/recoleta/el-guardian-de-la-noche';
 
      const salasRandom = useMemo(() => {
         return salas
@@ -165,7 +165,7 @@ export const ElGuardianDeLaNocheComponent = () => {
                 }
             </div>
 
-            <LinkComponent className="button-g" href={'/salas/recoleta'}>{buttons('viewAll')}<MdOutlineRemoveRedEye size={24} /></LinkComponent>
+            <LinkComponent className="button-g" href={'/recoleta'}>{buttons('viewAll')}<MdOutlineRemoveRedEye size={24} /></LinkComponent>
         </section>
     </main>
     );

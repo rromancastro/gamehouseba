@@ -10,7 +10,7 @@ import {
     serverTimestamp,
     updateDoc,
 } from "firebase/firestore";
-import { db } from "./firebase";
+import { db } from "./firebase.js";
 
 export const getDocuments = async (collectionName, options = {}) => {
     const collectionRef = collection(db, collectionName);

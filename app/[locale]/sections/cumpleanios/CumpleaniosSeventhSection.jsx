@@ -26,7 +26,7 @@ export const CumpleaniosSeventhSection = () => {
                         <span>{rooms[0].time} <TbClock /></span>
                         <span>{cards('difficultyLabel')} <b>{rooms[0].difficulty}</b></span>
                     </p>
-                    <LinkComponent href={'/salas/recoleta/parana-airlines'}>{buttons('roomInfo')}</LinkComponent>
+                    <LinkComponent href={'/recoleta/parana-airlines'}>{buttons('roomInfo')}</LinkComponent>
                 </div>
             </article>
             <article>
@@ -39,7 +39,7 @@ export const CumpleaniosSeventhSection = () => {
                         <span>{rooms[1].time} <TbClock /></span>
                         <span>{cards('difficultyLabel')} <b>{rooms[1].difficulty}</b></span>
                     </p>
-                    <LinkComponent href={'/salas/recoleta/operacion-medellin'}>{buttons('roomInfo')}</LinkComponent>
+                    <LinkComponent href={'/recoleta/operacion-medellin'}>{buttons('roomInfo')}</LinkComponent>
                 </div>
             </article>
             <article>
@@ -52,11 +52,11 @@ export const CumpleaniosSeventhSection = () => {
                         <span>{rooms[2].time} <TbClock /></span>
                         <span>{cards('difficultyLabel')} <b>{rooms[2].difficulty}</b></span>
                     </p>
-                    <LinkComponent href={'/salas/recoleta/el-otro-lado'}>{buttons('roomInfo')}</LinkComponent>
+                    <LinkComponent href={'/recoleta/el-otro-lado'}>{buttons('roomInfo')}</LinkComponent>
                 </div>
             </article>
         </div>
 
-        <LinkComponent className="button-g" href={'/salas/recoleta'}>{buttons('viewAll')}<MdOutlineRemoveRedEye size={24} /></LinkComponent>
+        <LinkComponent className="button-g" href={'/recoleta'}>{buttons('viewAll')}<MdOutlineRemoveRedEye size={24} /></LinkComponent>
     </section>
 }

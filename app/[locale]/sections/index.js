@@ -7,9 +7,6 @@ export * from "./home/HomeSeventhSection"
 export * from "./home/HomeEigthSection"
 export * from "./home/HomeSixthSection";
 
-export * from "./sedes/SedesHeaderSection"
-export * from "./sedes/SedesSecondSection"
-
 export * from "./recoleta/RecoletaHeader"
 export * from "./recoleta/RecoletaSecondSection"
 export * from "./recoleta/RecoletaThirdSection"

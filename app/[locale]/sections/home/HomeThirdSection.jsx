@@ -10,7 +10,7 @@ export const HomeThirdSection = () => {
     const [hover, setHover] = useState(false);
     
     return <section onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} id="homeThirdSection">
-        <LinkComponent href={'/salas/new-york'}>
+        <LinkComponent href={'/new-york'}>
             <div>
                 <Image style={{ transform: hover ? 'scale(1.1)' : 'scale(1)' }} src="/home/thirdSection/bg.png" alt="thirdSection bg" width={1384} height={526} />
                 <Image style={{ top: hover ? '-50vh' : null }} src="/home/thirdSection/newyork.png" alt="thirdSection newyork" width={520} height={1000} />

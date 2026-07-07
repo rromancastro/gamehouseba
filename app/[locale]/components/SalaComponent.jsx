@@ -138,7 +138,7 @@ export const SalaComponent = () => {
                             <span>60 min <TbClock /></span>
                             <span>Dificultad <b>8/10</b></span>
                         </p>
-                        <LinkComponent href={'/salas/recoleta/parana-airlines'}>Info sala</LinkComponent>
+                        <LinkComponent href={'/recoleta/parana-airlines'}>Info sala</LinkComponent>
                     </div>
                 </article>
                 <article>
@@ -151,7 +151,7 @@ export const SalaComponent = () => {
                             <span>60 min <TbClock /></span>
                             <span>Dificultad <b>8/10</b></span>
                         </p>
-                        <LinkComponent href={'/salas/recoleta/operacion-medellin'}>Info sala</LinkComponent>
+                        <LinkComponent href={'/recoleta/operacion-medellin'}>Info sala</LinkComponent>
                     </div>
                 </article>
                 <article>
@@ -164,12 +164,12 @@ export const SalaComponent = () => {
                             <span>60 min <TbClock /></span>
                             <span>Dificultad <b>8/10</b></span>
                         </p>
-                        <LinkComponent href={'/salas/recoleta/infiltrados-en-la-casa-blanca'}>Info sala</LinkComponent>
+                        <LinkComponent href={'/recoleta/infiltrados-en-la-casa-blanca'}>Info sala</LinkComponent>
                     </div>
                 </article>
             </div>
 
-            <LinkComponent className="button-g" href={'/salas/recoleta'}>Ver todas<MdOutlineRemoveRedEye size={24} /></LinkComponent>
+            <LinkComponent className="button-g" href={'/recoleta'}>Ver todas<MdOutlineRemoveRedEye size={24} /></LinkComponent>
         </section>
     </main>
     );

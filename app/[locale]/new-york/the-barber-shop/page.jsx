@@ -1,0 +1,40 @@
+import { FooterMini, Navbar } from "@/app/[locale]/components";
+import { buildBreadcrumbListJsonLd, buildRoomProductJsonLd, createGenerateMetadata } from "@/app/lib/seo";
+import { TheBarberShopComponent } from "@/app/[locale]/sections/salas/TheBarberShopComponent";
+
+export const generateMetadata = createGenerateMetadata("/new-york/the-barber-shop");
+
+export default async function TheBarberShop({ params }) {
+    const { locale } = await params;
+    const messages = (await import(`../../../../messages/${locale}.json`)).default;
+    const productJsonLd = await buildRoomProductJsonLd({
+        locale,
+        roomKey: "theBarberShop",
+        room: messages.rooms.theBarberShop,
+        roomList: messages.rooms.list,
+        fallbackPrices: messages.common.prices.items,
+    });
+
+    return <>
+        {productJsonLd && (
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(productJsonLd),
+                }}
+            />
+        )}
+        <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+                __html: JSON.stringify(buildBreadcrumbListJsonLd(locale, [
+                    { name: "New York", path: "/new-york" },
+                    { name: "The Barber Shop", path: "/new-york/the-barber-shop" },
+                ])),
+            }}
+        />
+        <Navbar />
+        <TheBarberShopComponent />
+        <FooterMini />
+    </>
+}

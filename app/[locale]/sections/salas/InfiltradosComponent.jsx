@@ -20,7 +20,7 @@ export const InfiltradosComponent = () => {
     const gallery = useTranslations('common.gallery');
     const playersDefault = shared.raw('playersDefault');
 
-    const currentSalaLink = '/salas/recoleta/infiltrados-en-la-casa-blanca';
+    const currentSalaLink = '/recoleta/infiltrados-en-la-casa-blanca';
 
      const salasRandom = useMemo(() => {
         return salas
@@ -160,7 +160,7 @@ export const InfiltradosComponent = () => {
                 }
             </div>
 
-            <LinkComponent className="button-g" href={'/salas/recoleta'}>{buttons('viewAll')}<MdOutlineRemoveRedEye size={24} /></LinkComponent>
+            <LinkComponent className="button-g" href={'/recoleta'}>{buttons('viewAll')}<MdOutlineRemoveRedEye size={24} /></LinkComponent>
         </section>
     </main>
     );

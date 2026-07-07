@@ -26,7 +26,7 @@ export const NewYorkFifthSection = () => {
                 image="/salas/the-barber-shop/1.png"
                 isMobile={isMobile}
                 linkText={rooms.barberShop.button}
-                href={'/salas/new-york/the-barber-shop'}
+                href={'/new-york/the-barber-shop'}
                 players={rooms.barberShop.players}
                 time={rooms.barberShop.time}
                 difficulty={rooms.barberShop.difficulty}

@@ -1,0 +1,40 @@
+import { FooterMini, Navbar} from "@/app/[locale]/components";
+import { buildBreadcrumbListJsonLd, buildRoomProductJsonLd, createGenerateMetadata } from "@/app/lib/seo";
+import { ElOtroLadoComponent } from "@/app/[locale]/sections/salas/ElOtroLadoComponent";
+
+export const generateMetadata = createGenerateMetadata("/recoleta/el-otro-lado");
+
+export default async function ElOtroLado({ params }) {
+    const { locale } = await params;
+    const messages = (await import(`../../../../messages/${locale}.json`)).default;
+    const productJsonLd = await buildRoomProductJsonLd({
+        locale,
+        roomKey: "elOtroLado",
+        room: messages.rooms.elOtroLado,
+        roomList: messages.rooms.list,
+        fallbackPrices: messages.common.prices.items,
+    });
+
+    return <>
+        {productJsonLd && (
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(productJsonLd),
+                }}
+            />
+        )}
+        <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+                __html: JSON.stringify(buildBreadcrumbListJsonLd(locale, [
+                    { name: "Recoleta", path: "/recoleta" },
+                    { name: "El Otro Lado", path: "/recoleta/el-otro-lado" },
+                ])),
+            }}
+        />
+        <Navbar />
+        <ElOtroLadoComponent />
+        <FooterMini />
+    </>
+}
