@@ -3898,10 +3898,10 @@ nav #navDivMobile {
   object-fit: cover;
   object-position: center;
   display: block;
-  opacity: 0.8;
+  opacity: 1;
 }
 #homeHeader .homeHeader__videoFallback {
-  opacity: 0;
+  opacity: 1;
 }
 #homeHeader .homeHeader__video--hidden {
   opacity: 0;

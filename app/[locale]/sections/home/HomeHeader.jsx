@@ -155,7 +155,7 @@ export const HomeHeader = () => {
                     muted
                     loop
                     playsInline
-                    preload="auto"
+                    preload="metadata"
                     aria-hidden="true"
                 >
                     <source src="/home/heroVideo.mp4" type="video/mp4" />

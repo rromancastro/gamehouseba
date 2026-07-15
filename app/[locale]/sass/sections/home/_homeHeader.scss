@@ -36,11 +36,11 @@
         object-fit: cover;
         object-position: center;
         display: block;
-        opacity: .8;
+        opacity: 1;
     }
 
     .homeHeader__videoFallback {
-        opacity: 0;
+        opacity: 1;
     }
 
     .homeHeader__video--hidden {
