@@ -25,15 +25,7 @@
             width: 100%;
             object-fit: cover;
             height: 100%;
-            filter: brightness(.5);
-        }
-
-        &:nth-child(2) {
-            width: 800px;
-            height: auto;
-            filter: brightness(.5);
-            left: -100;
-            top: -30vh;
+            filter: brightness(.6);
         }
     }
 

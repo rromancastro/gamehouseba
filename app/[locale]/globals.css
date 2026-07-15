@@ -4144,14 +4144,7 @@ nav #navDivMobile {
   width: 100%;
   object-fit: cover;
   height: 100%;
-  filter: brightness(0.5);
-}
-#homeThirdSection img:nth-child(2) {
-  width: 800px;
-  height: auto;
-  filter: brightness(0.5);
-  left: -100;
-  top: -30vh;
+  filter: brightness(0.6);
 }
 #homeThirdSection h3 {
   font-size: 48px;
