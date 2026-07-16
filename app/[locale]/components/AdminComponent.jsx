@@ -3,6 +3,7 @@
 import { listenAuthState, loginWithEmail, logout } from "@/app/lib/auth";
 import { deleteDocument, getDocuments, listenDocuments, setDocument, updateDocument } from "@/app/lib/firestore";
 import { useEffect, useMemo, useState } from "react";
+import Calendar from "react-calendar";
 
 const giftCardFields = [
     ["codigo-gift-card", "Codigo"],
@@ -15,6 +16,8 @@ const giftCardFields = [
     ["email-destinatario", "Email destinatario"],
     ["fecha-compra", "Fecha compra"],
     ["fecha-activacion", "Fecha activacion", "fecha-entrega"],
+    ["monto", "Monto pagado"],
+    ["cantidad-personas", "Personas seleccionadas"],
     ["email-comprador-enviado", "Email comprador enviado"],
     ["email-comprador-error", "Error email comprador"],
     ["email-destinatario-enviado", "Email destinatario enviado"],
@@ -41,6 +44,36 @@ const getDateInputValue = (date = new Date()) => {
 
     return `${parsedDate.getFullYear()}-${String(parsedDate.getMonth() + 1).padStart(2, "0")}-${String(parsedDate.getDate()).padStart(2, "0")}`;
 };
+
+const getDateFromInputValue = (dateValue) => {
+    const [year, month, day] = dateValue.split("-").map(Number);
+    return new Date(year, month - 1, day);
+};
+
+const formatReservaDateLabel = (dateValue) => {
+    const parsedDate = getDateFromInputValue(dateValue);
+
+    return new Intl.DateTimeFormat("es-AR", {
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+    }).format(parsedDate);
+};
+
+const formatReservasMonthYear = (_, date) => {
+    const month = new Intl.DateTimeFormat("es-AR", { month: "long" }).format(date);
+    const year = new Intl.DateTimeFormat("es-AR", { year: "numeric" }).format(date);
+
+    return `${month} ${year}`.toUpperCase();
+};
+
+const formatReservasWeekday = (_, date) =>
+    new Intl.DateTimeFormat("es-AR", { weekday: "short" })
+        .format(date)
+        .replace(".", "")
+        .slice(0, 3)
+        .toUpperCase();
 
 const getDayRange = (dateValue) => {
     const [year, month, day] = dateValue.split("-").map(Number);
@@ -157,16 +190,56 @@ const getBookingOptions = (booking) => {
 
             return value || optionName;
         })
+        .filter((option) => normalizeOptionText(option) !== "false" && !normalizeOptionText(option).endsWith(": false"))
         .filter(Boolean);
 };
 
-const getPromotionCode = (booking) =>
-    booking?.promotionCodeInput ||
-    booking?.promotionCode ||
-    booking?.appliedPromotionCode ||
-    booking?.promotion?.code ||
-    booking?.discount?.code ||
-    "";
+const normalizePromoValue = (value) => {
+    if (value === false || value === null || value === undefined) return "";
+    if (typeof value === "object") return "";
+
+    return String(value).trim();
+};
+
+const getPromotionCodeFromObject = (value, depth = 0) => {
+    if (!value || typeof value !== "object" || depth > 4) return "";
+
+    if (Array.isArray(value)) {
+        return value.map((item) => getPromotionCodeFromObject(item, depth + 1)).find(Boolean) || "";
+    }
+
+    const directKeys = [
+        "promotionCodeInput",
+        "promotionCode",
+        "appliedPromotionCode",
+        "couponCode",
+        "promoCode",
+    ];
+
+    for (const key of directKeys) {
+        const directValue = normalizePromoValue(value?.[key]);
+        if (directValue) return directValue;
+    }
+
+    if (depth > 0) {
+        const codeValue = normalizePromoValue(value?.code);
+        if (codeValue) return codeValue;
+    }
+
+    for (const [key, nestedValue] of Object.entries(value)) {
+        const normalizedKey = normalizeOptionText(key);
+        const looksLikePromoContainer = normalizedKey.includes("promotion") || normalizedKey.includes("promo") || normalizedKey.includes("coupon") || normalizedKey.includes("discount");
+
+        if (looksLikePromoContainer) {
+            const nestedCode = getPromotionCodeFromObject(nestedValue, depth + 1);
+            if (nestedCode) return nestedCode;
+        }
+    }
+
+    return "";
+};
+
+const getPromotionCode = (booking) => getPromotionCodeFromObject(booking);
 
 const getMaxCapacity = (product, slot) => {
     const capacityCandidates = [
@@ -242,6 +315,58 @@ const formatFieldValue = (value) => {
     return String(value);
 };
 
+const getNumericFieldValue = (value) => {
+    if (value === null || value === undefined || value === "") return 0;
+    if (typeof value === "number") return value;
+
+    return Number(String(value).replace(/[^\d.-]/g, "")) || 0;
+};
+
+const formatMoneyFieldValue = (value) => {
+    const amount = getNumericFieldValue(value);
+
+    if (!amount) return "-";
+
+    return `$${new Intl.NumberFormat("es-AR").format(amount)}`;
+};
+
+const getGiftCardPlayers = (giftCard, precios = []) => {
+    const storedPlayers = getNumericFieldValue(
+        giftCard["cantidad-personas"] ??
+        giftCard["cantidad-jugadores"] ??
+        giftCard.personas ??
+        giftCard.players
+    );
+
+    if (storedPlayers) return storedPlayers;
+
+    const amount = getNumericFieldValue(giftCard.monto);
+    if (!amount) return 0;
+
+    return precios
+        .map((precio) => {
+            const cantidad = getNumericFieldValue(precio.cantidad);
+            const precioUnitario = getNumericFieldValue(precio.precio);
+
+            return {
+                cantidad,
+                total: cantidad * precioUnitario,
+            };
+        })
+        .find((precio) => precio.cantidad && precio.total === amount)?.cantidad || 0;
+};
+
+const formatGiftCardFieldValue = (giftCard, fieldName, fallbackFieldName, precios) => {
+    if (fieldName === "monto") return formatMoneyFieldValue(giftCard.monto ?? giftCard.total ?? giftCard.precio);
+
+    if (fieldName === "cantidad-personas") {
+        const players = getGiftCardPlayers(giftCard, precios);
+        return players ? `${players} personas` : "-";
+    }
+
+    return formatFieldValue(giftCard[fieldName] ?? giftCard[fallbackFieldName]);
+};
+
 const getFirebaseErrorMessage = (error, fallbackMessage) => {
     if (error?.code === "permission-denied") return fallbackMessage;
 
@@ -274,6 +399,7 @@ export const AdminComponent = () => {
     const [bookeoSlots, setBookeoSlots] = useState([]);
     const [bookeoBookings, setBookeoBookings] = useState([]);
     const [reservaStatuses, setReservaStatuses] = useState({});
+    const [showReservasCalendar, setShowReservasCalendar] = useState(false);
     const [isLoadingReservas, setIsLoadingReservas] = useState(false);
     const [reservasError, setReservasError] = useState("");
     const [reservasSyncWarning, setReservasSyncWarning] = useState("");
@@ -588,6 +714,20 @@ export const AdminComponent = () => {
         Object.values(reservasItemsByProduct).some((items) => items.length > 0)
     ), [reservasItemsByProduct]);
 
+    const reservasSummary = useMemo(() => {
+        const confirmadas = bookeoBookings.reduce((acc, booking) => {
+            const reservaId = getBookingKey(booking);
+            return reservaStatuses[reservaId] === "confirmado" ? acc + 1 : acc;
+        }, 0);
+        const total = bookeoBookings.length;
+
+        return {
+            total,
+            confirmadas,
+            pendientes: total - confirmadas,
+        };
+    }, [bookeoBookings, reservaStatuses]);
+
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -764,7 +904,7 @@ export const AdminComponent = () => {
                                             {giftCardFields.map(([fieldName, label, fallbackFieldName]) => (
                                                 <p key={fieldName}>
                                                     <span>{label}</span>
-                                                    <b>{formatFieldValue(giftCard[fieldName] ?? giftCard[fallbackFieldName])}</b>
+                                                    <b>{formatGiftCardFieldValue(giftCard, fieldName, fallbackFieldName, precios)}</b>
                                                 </p>
                                             ))}
                                         </div>
@@ -845,16 +985,51 @@ export const AdminComponent = () => {
                                     <h1>Reservas</h1>
                                     <p>Turnos por sala para el dia seleccionado.</p>
                                 </div>
-                                <label>
-                                    Dia
-                                    <input
-                                        type="date"
-                                        value={reservasDate}
-                                        onChange={(e) => {
-                                            if (e.target.value) setReservasDate(e.target.value);
-                                        }}
-                                    />
-                                </label>
+                                <div className="adminReservasDatePicker">
+                                    <span>Dia</span>
+                                    <button
+                                        type="button"
+                                        className={`adminReservasDateButton ${showReservasCalendar ? "adminReservasDateButton--open" : ""}`}
+                                        onClick={() => setShowReservasCalendar((currentValue) => !currentValue)}
+                                    >
+                                        <span>{formatReservaDateLabel(reservasDate)}</span>
+                                        <i aria-hidden="true" />
+                                    </button>
+                                    {showReservasCalendar && (
+                                        <div className="adminReservasCalendarWrap">
+                                            <Calendar
+                                                calendarType="iso8601"
+                                                className="adminReservasCalendar"
+                                                formatMonthYear={formatReservasMonthYear}
+                                                formatShortWeekday={formatReservasWeekday}
+                                                locale="es-AR"
+                                                next2Label={null}
+                                                onChange={(value) => {
+                                                    setReservasDate(getDateInputValue(value));
+                                                    setShowReservasCalendar(false);
+                                                }}
+                                                prev2Label={null}
+                                                showNeighboringMonth={false}
+                                                value={getDateFromInputValue(reservasDate)}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="adminReservasSummary" aria-label="Resumen del dia seleccionado">
+                                <div>
+                                    <span>Cantidad de reservas</span>
+                                    <strong>{reservasSummary.total}</strong>
+                                </div>
+                                <div>
+                                    <span>Confirmadas</span>
+                                    <strong>{reservasSummary.confirmadas}</strong>
+                                </div>
+                                <div>
+                                    <span>Pendientes</span>
+                                    <strong>{reservasSummary.pendientes}</strong>
+                                </div>
                             </div>
 
                             {isLoadingReservas && <p className="adminReservasStatus">Cargando reservas...</p>}

@@ -19,7 +19,7 @@ export const HomeFourthSection = () => {
         <div>
             <article>
                 <Textura select="gotas-rosa-verde" />
-                <Image src="/salas/parana-airlines/1.png" alt="fourthSection card" width={372} height={328} />
+                <Image src="/salas/parana-airlines/1.avif" alt="fourthSection card" width={372} height={328} />
                 <div>
                     <h3>{rooms[0].title.split('\n')[0]} <br /> {rooms[0].title.split('\n')[1]}</h3>
                     <p>
@@ -32,7 +32,7 @@ export const HomeFourthSection = () => {
             </article>
             <article>
                 <Textura select="curvas-verde-aqua" />
-                <Image src="/salas/operacion-medellin/1.png" alt="fourthSection card" width={372} height={328} />
+                <Image src="/salas/operacion-medellin/1.avif" alt="fourthSection card" width={372} height={328} />
                 <div>
                     <h3>{rooms[1].title.split('\n')[0]} <br /> {rooms[1].title.split('\n')[1]}</h3>
                     <p>
@@ -45,7 +45,7 @@ export const HomeFourthSection = () => {
             </article>
             <article>
                 <Textura select='gotas-rosas-aqua' rotate="90deg" scale={'0.7'} x={0} />
-                <Image src="/salas/el-otro-lado/1.png" alt="fourthSection card" width={372} height={328} />
+                <Image src="/salas/el-otro-lado/1.avif" alt="fourthSection card" width={372} height={328} />
                 <div>
                     <h3>{rooms[2].title.split('\n')[0]} <br /> {rooms[2].title.split('\n')[1]}</h3>
                     <p>

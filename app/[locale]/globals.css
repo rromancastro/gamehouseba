@@ -3719,24 +3719,204 @@ nav #navDivMobile {
   justify-content: space-between;
   gap: 24px;
 }
-#adminReservas .adminReservasHeader label {
+#adminReservas .adminReservasHeader .adminReservasDatePicker {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 236px;
   color: #68736f;
   font-size: 13px;
   font-weight: 800;
 }
-#adminReservas .adminReservasHeader input {
-  height: 44px;
-  min-width: 168px;
-  padding: 0 14px;
+#adminReservas .adminReservasHeader .adminReservasDateButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
   border: 1px solid #d7ddda;
   border-radius: 8px;
   background-color: #fff;
   color: #151515;
   font-size: 15px;
+  font-weight: 800;
   outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+#adminReservas .adminReservasHeader .adminReservasDateButton:hover, #adminReservas .adminReservasHeader .adminReservasDateButton--open {
+  border-color: #12996f;
+  background-color: #fbfffd;
+  box-shadow: 0 10px 24px rgba(18, 153, 111, 0.12);
+}
+#adminReservas .adminReservasHeader .adminReservasDateButton i {
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid #12996f;
+  border-bottom: 2px solid #12996f;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s ease;
+}
+#adminReservas .adminReservasHeader .adminReservasDateButton--open i {
+  transform: translateY(3px) rotate(225deg);
+}
+#adminReservas .adminReservasHeader .adminReservasCalendarWrap {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 20;
+  width: min(342px, 100vw - 32px);
+  padding: 14px;
+  border: 1px solid #dfe8e4;
+  border-radius: 8px;
+  background-color: #ffffff;
+  box-shadow: 0 22px 60px rgba(20, 37, 31, 0.18);
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar,
+#adminReservas .adminReservasHeader .adminReservasCalendar *,
+#adminReservas .adminReservasHeader .adminReservasCalendar *::before,
+#adminReservas .adminReservasHeader .adminReservasCalendar *::after {
+  box-sizing: border-box;
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar {
+  width: 100%;
+  border: 0;
+  color: #17211d;
+  font-family: "Roboto", sans-serif;
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-family: inherit;
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__navigation {
+  display: grid;
+  grid-template-columns: 36px 1fr 36px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__navigation button {
+  min-width: 0;
+  height: 36px;
+  border-radius: 8px;
+  font-size: 0;
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__navigation__label {
+  pointer-events: none;
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__navigation__label__labelText {
+  color: #17211d;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__navigation__arrow {
+  position: relative;
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__navigation__arrow:hover {
+  background-color: #eef6f3;
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__navigation__arrow::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-top: 2px solid #12996f;
+  border-right: 2px solid #12996f;
+  transform-origin: center;
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__navigation__prev-button::before {
+  transform: translate(-35%, -50%) rotate(-135deg);
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__navigation__next-button::before {
+  transform: translate(-65%, -50%) rotate(45deg);
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__month-view__weekdays,
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__month-view__days {
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__month-view__weekdays {
+  margin-bottom: 6px;
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__month-view__weekdays__weekday {
+  padding: 8px 0;
+  text-align: center;
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__month-view__weekdays__weekday abbr {
+  color: #7b8782;
+  font-size: 11px;
+  font-weight: 900;
+  text-decoration: none;
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  max-width: none !important;
+  height: 38px;
+  padding: 0;
+  border-radius: 8px;
+  color: #28342f;
+  font-size: 14px;
+  font-weight: 800;
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__tile abbr {
+  text-decoration: none;
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__tile:enabled:hover, #adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__tile:enabled:focus {
+  background-color: #eef6f3;
+  color: #0d6b4e;
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__tile--now {
+  background-color: #fff4db;
+  color: #8b5a00;
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__tile--active,
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__tile--active:enabled:hover,
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__tile--active:enabled:focus {
+  background-color: #12996f;
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(18, 153, 111, 0.24);
+}
+#adminReservas .adminReservasSummary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+#adminReservas .adminReservasSummary div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 76px;
+  padding: 18px;
+  border: 1px solid #dfe5e2;
+  border-radius: 8px;
+  background-color: #ffffff;
+  box-shadow: 0 12px 28px rgba(20, 37, 31, 0.06);
+}
+#adminReservas .adminReservasSummary span {
+  color: #66736e;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+#adminReservas .adminReservasSummary strong {
+  color: #151515;
+  font-family: "Vastago Grotesk", sans-serif;
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1;
 }
 #adminReservas .adminReservasStatus,
 #adminReservas .adminReservasError,
@@ -4047,6 +4227,20 @@ nav #navDivMobile {
   #adminReservas .adminReservasHeader {
     align-items: flex-start;
     flex-direction: column;
+  }
+  #adminReservas .adminReservasHeader .adminReservasDatePicker {
+    width: 100%;
+    min-width: 0;
+  }
+  #adminReservas .adminReservasHeader .adminReservasCalendarWrap {
+    left: 0;
+    right: auto;
+  }
+  #adminReservas .adminReservasSummary {
+    grid-template-columns: 1fr;
+  }
+  #adminReservas .adminReservasSummary div {
+    min-height: 66px;
   }
 }
 @media (max-width: 560px) {

@@ -161,6 +161,7 @@ export const GiftCardComponent = () => {
                 },
                 body: JSON.stringify({
                     price: monto,
+                    selectedPlayers,
                     nombreCliente,
                     apellidoCliente,
                     emailCliente,

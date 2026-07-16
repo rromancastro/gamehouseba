@@ -64,7 +64,7 @@ export const TheBarberShopComponent = () => {
                 <p>{t('location')} <PiMapPinFill /></p>
             </div>
             <div id="salaComponentHeaderVideoContainer">
-                <Image src="/salas/the-barber-shop/1.png" alt="the barber shop" fill objectFit="cover" />
+                <Image src="/salas/the-barber-shop/1.avif" alt="the barber shop" fill objectFit="cover" />
             </div>
         </section>
 
@@ -97,26 +97,26 @@ export const TheBarberShopComponent = () => {
         <section id="salaComponentThirdSection">
             <h2>{shared('galleryTitle').split('\n')[0]} <br /> {shared('galleryTitle').split('\n')[1]}</h2>
             <article>
-                <Image id="imagenPrincipal" src={`/salas/${imgRuta}/${fotoSelected}.png`} alt={gallery('alt')} width={1000} height={1000} />
+                <Image id="imagenPrincipal" src={`/salas/${imgRuta}/${fotoSelected}.avif`} alt={gallery('alt')} width={1000} height={1000} />
                 <div>
-                    <Image onClick={() => setFotoSelected(2)} style={{ opacity: fotoSelected == 2 ? '1' : '.5' }} src={`/salas/${imgRuta}/2.png`} alt={gallery('alt')} width={300} height={300} />
-                    <Image onClick={() => setFotoSelected(3)} style={{ opacity: fotoSelected == 3 ? '1' : '.5' }} src={`/salas/${imgRuta}/3.png`} alt={gallery('alt')} width={300} height={300} />
-                    <Image onClick={() => setFotoSelected(4)} style={{ opacity: fotoSelected == 4 ? '1' : '.5' }} src={`/salas/${imgRuta}/4.png`} alt={gallery('alt')} width={300} height={300} />
-                    <Image onClick={() => setFotoSelected(5)} style={{ opacity: fotoSelected == 5 ? '1' : '.5' }} src={`/salas/${imgRuta}/5.png`} alt={gallery('alt')} width={300} height={300} />
+                    <Image onClick={() => setFotoSelected(2)} style={{ opacity: fotoSelected == 2 ? '1' : '.5' }} src={`/salas/${imgRuta}/2.avif`} alt={gallery('alt')} width={300} height={300} />
+                    <Image onClick={() => setFotoSelected(3)} style={{ opacity: fotoSelected == 3 ? '1' : '.5' }} src={`/salas/${imgRuta}/3.avif`} alt={gallery('alt')} width={300} height={300} />
+                    <Image onClick={() => setFotoSelected(4)} style={{ opacity: fotoSelected == 4 ? '1' : '.5' }} src={`/salas/${imgRuta}/4.avif`} alt={gallery('alt')} width={300} height={300} />
+                    <Image onClick={() => setFotoSelected(5)} style={{ opacity: fotoSelected == 5 ? '1' : '.5' }} src={`/salas/${imgRuta}/5.avif`} alt={gallery('alt')} width={300} height={300} />
                 </div>
             </article>
         </section>
 
         <section id="salaComponentVideoContainer">
             <Textura autoplay={false} select={textura} />
-            <Image src="/salas/the-barber-shop/video.png" alt="the barber shop" width={1000} height={1000} objectFit="cover" />
+            <Image src="/salas/the-barber-shop/video.avif" alt="the barber shop" width={1000} height={1000} objectFit="cover" />
         </section>
 
         <section id="salaComponentGalery">
             <article>
-                <Image src={`/salas/${imgRuta}/6.png`} alt={gallery('alt')} width={300} height={300} />
+                <Image src={`/salas/${imgRuta}/6.avif`} alt={gallery('alt')} width={300} height={300} />
                 <div>
-                    <Image src={`/salas/${imgRuta}/7.png`} alt={gallery('alt')} width={300} height={300} />
+                    <Image src={`/salas/${imgRuta}/7.avif`} alt={gallery('alt')} width={300} height={300} />
                     <p>{t('galleryText')}</p>
                 </div>
             </article>
@@ -125,9 +125,9 @@ export const TheBarberShopComponent = () => {
                     <div id="salaComponentGaleryTexturaContainer">
                         <Textura select={textura} />
                     </div>
-                    <Image src={`/salas/${imgRuta}/8.png`} alt={gallery('alt')} width={300} height={300} />
+                    <Image src={`/salas/${imgRuta}/8.avif`} alt={gallery('alt')} width={300} height={300} />
                 </div>
-                <Image src={`/salas/${imgRuta}/9.png`} alt={gallery('alt')} width={300} height={300} />
+                <Image src={`/salas/${imgRuta}/9.avif`} alt={gallery('alt')} width={300} height={300} />
             </article>
         </section>
 

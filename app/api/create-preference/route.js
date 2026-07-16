@@ -56,32 +56,33 @@ const isPublicSiteUrl = (siteUrl) => {
     }
 };
 
-const getAllowedGiftCardPrices = async () => {
+const getAllowedGiftCardOptions = async () => {
     const docs = await getDocuments("precios");
-    const allowedPrices = docs.reduce((prices, precio) => {
+    const allowedOptions = docs.reduce((options, precio) => {
         const cantidad = getPriceAmount(precio.cantidad);
         const precioUnitario = getPriceAmount(precio.precio);
 
         if (GIFT_CARD_PLAYER_OPTIONS.has(cantidad) && precioUnitario) {
-            prices.add(cantidad * precioUnitario);
+            options.set(cantidad, cantidad * precioUnitario);
         }
 
-        return prices;
-    }, new Set());
+        return options;
+    }, new Map());
 
     if (isMercadoPagoTestMode()) {
-        allowedPrices.add(100);
+        allowedOptions.set(3, 100);
     }
 
-    return allowedPrices;
+    return allowedOptions;
 };
 
 const isValidGiftCardRequest = async (body) => {
     const price = Number(body.price);
-    const allowedPrices = await getAllowedGiftCardPrices();
+    const selectedPlayers = Number(body.selectedPlayers);
+    const allowedOptions = await getAllowedGiftCardOptions();
 
     return (
-        allowedPrices.has(price) &&
+        allowedOptions.get(selectedPlayers) === price &&
         NAME_REGEX.test(String(body.nombreCliente || "").trim()) &&
         NAME_REGEX.test(String(body.apellidoCliente || "").trim()) &&
         EMAIL_REGEX.test(String(body.emailCliente || "")) &&
@@ -106,6 +107,7 @@ export async function POST(req) {
 
         const siteUrl = getSiteUrl(req);
         const price = Number(body.price);
+        const selectedPlayers = Number(body.selectedPlayers);
         const externalReference = `gift-card-${randomUUID()}`;
         const accessToken = getMercadoPagoAccessToken();
         const isTestMode = isMercadoPagoTestMode();
@@ -144,6 +146,7 @@ export async function POST(req) {
             external_reference: externalReference,
             metadata: {
                 gift_card_amount: price,
+                gift_card_players: selectedPlayers,
                 customer_name: body.nombreCliente,
                 customer_last_name: body.apellidoCliente,
                 customer_email: body.emailCliente,

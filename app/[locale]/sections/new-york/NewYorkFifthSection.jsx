@@ -23,7 +23,7 @@ export const NewYorkFifthSection = () => {
             <NewYorkSalaCard
                 hovered={hovered}
                 id="the-barber-shop"
-                image="/salas/the-barber-shop/1.png"
+                image="/salas/the-barber-shop/1.avif"
                 isMobile={isMobile}
                 linkText={rooms.barberShop.button}
                 href={'/new-york/the-barber-shop'}

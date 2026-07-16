@@ -142,7 +142,7 @@ export const HomeHeader = () => {
             <div className="homeHeader__scene">
                 <Image
                     className="homeHeader__videoFallback"
-                    src="/home/header.png"
+                    src="/home/header.avif"
                     alt=""
                     fill
                     priority

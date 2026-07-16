@@ -264,10 +264,10 @@ const getBookeoErrorMessage = (payload) => {
 const isPermissionDeniedError = (error) => error?.code === "permission-denied";
 
 const getSalaCarouselImages = (image = "") => {
-    if (!image) return ["/salas/operacion-medellin/1.png"];
+    if (!image) return ["/salas/operacion-medellin/1.avif"];
 
-    const basePath = image.replace(/\/\d+\.png$/, "");
-    return [2, 3, 4].map((imageNumber) => `${basePath}/${imageNumber}.png`);
+    const basePath = image.replace(/\/\d+\.(png|avif)$/, "");
+    return [2, 3, 4].map((imageNumber) => `${basePath}/${imageNumber}.avif`);
 };
 
 const salaAliases = {
@@ -1200,7 +1200,7 @@ export const TurneraComponent = () => {
                 cantidad: theBarberShop('players'),
                 tiempo: "60 min",
                 dificultad: theBarberShop('difficulty.score'),
-                imagen: "/salas/the-barber-shop/1.png",
+                imagen: "/salas/the-barber-shop/1.avif",
                 link: "/new-york/the-barber-shop",
                 textura: "ondas-naranja-verde",
                 sede: "palermo",

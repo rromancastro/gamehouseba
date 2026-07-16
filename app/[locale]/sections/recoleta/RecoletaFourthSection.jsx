@@ -10,7 +10,7 @@ export const RecoletaFourthSection = () => {
 
     return (
         <section id="recoletaFourthSection">
-            <Image src="/recoleta/casa.png" alt="Casa" width={653} height={566} />
+            <Image src="/recoleta/casa.avif" alt="Casa" width={653} height={566} />
             <div>
                 <h3>{t('title')}</h3>
                 {steps.map((step, index) => <p key={step}><span>{index + 1}.</span>{step}</p>)}

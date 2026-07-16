@@ -10,31 +10,31 @@ const firestoreApiKey = "AIzaSyA49EVmJD7seMVKG1H6NlijnFjHwdrBRj0";
 const roomProductConfig = {
     operacionMedellin: {
         path: "/recoleta/operacion-medellin",
-        image: "/salas/operacion-medellin/1.png",
+        image: "/salas/operacion-medellin/1.avif",
     },
     elOtroLado: {
         path: "/recoleta/el-otro-lado",
-        image: "/salas/el-otro-lado/1.png",
+        image: "/salas/el-otro-lado/1.avif",
     },
     laGranEstafa: {
         path: "/recoleta/la-gran-estafa",
-        image: "/salas/la-gran-estafa/1.png",
+        image: "/salas/la-gran-estafa/1.avif",
     },
     infiltrados: {
         path: "/recoleta/infiltrados-en-la-casa-blanca",
-        image: "/salas/infiltrados/1.png",
+        image: "/salas/infiltrados/1.avif",
     },
     paranaAirlines: {
         path: "/recoleta/parana-airlines",
-        image: "/salas/parana-airlines/1.png",
+        image: "/salas/parana-airlines/1.avif",
     },
     guardian: {
         path: "/recoleta/el-guardian-de-la-noche",
-        image: "/salas/guardian/1.png",
+        image: "/salas/guardian/1.avif",
     },
     theBarberShop: {
         path: "/new-york/the-barber-shop",
-        image: "/salas/the-barber-shop/1.png",
+        image: "/salas/the-barber-shop/1.avif",
     },
 };
 
@@ -118,7 +118,7 @@ export const seoConfig = {
             title: "Operacion Medellin | Escape room in Recoleta",
             description: "Play Operacion Medellin at Game House Recoleta, an immersive escape room for teams looking for adrenaline and challenge.",
         },
-        image: "/salas/operacion-medellin/1.png",
+        image: "/salas/operacion-medellin/1.avif",
     },
     "/recoleta/el-otro-lado": {
         es: {
@@ -129,7 +129,7 @@ export const seoConfig = {
             title: "El Otro Lado | Escape room in Recoleta",
             description: "Step into El Otro Lado, an immersive escape room in Recoleta with mystery, puzzles and a cinematic setting.",
         },
-        image: "/salas/el-otro-lado/1.png",
+        image: "/salas/el-otro-lado/1.avif",
     },
     "/recoleta/la-gran-estafa": {
         es: {
@@ -140,7 +140,7 @@ export const seoConfig = {
             title: "La Gran Estafa | Escape room in Recoleta",
             description: "Plan La Gran Estafa at Game House Recoleta, an escape room designed for teamwork, puzzles and immersive play.",
         },
-        image: "/salas/la-gran-estafa/1.png",
+        image: "/salas/la-gran-estafa/1.avif",
     },
     "/recoleta/infiltrados-en-la-casa-blanca": {
         es: {
@@ -151,7 +151,7 @@ export const seoConfig = {
             title: "Infiltrados en la Casa Blanca | Recoleta escape room",
             description: "Play Infiltrados en la Casa Blanca, a Game House Recoleta escape room for teams that notice every detail.",
         },
-        image: "/salas/infiltrados/1.png",
+        image: "/salas/infiltrados/1.avif",
     },
     "/recoleta/parana-airlines": {
         es: {
@@ -162,7 +162,7 @@ export const seoConfig = {
             title: "Parana Airlines | Escape room in Recoleta",
             description: "Board Parana Airlines at Game House Recoleta, an immersive escape room mission for your team.",
         },
-        image: "/salas/parana-airlines/1.png",
+        image: "/salas/parana-airlines/1.avif",
     },
     "/recoleta/el-guardian-de-la-noche": {
         es: {
@@ -173,7 +173,7 @@ export const seoConfig = {
             title: "El Guardian de la Noche | Recoleta escape room",
             description: "Discover El Guardian de la Noche, a Game House Recoleta escape room with mystery, tension and team challenges.",
         },
-        image: "/salas/guardian/1.png",
+        image: "/salas/guardian/1.avif",
     },
     "/new-york": {
         es: {
@@ -195,7 +195,7 @@ export const seoConfig = {
             title: "The Barber Shop | Escape room in Palermo",
             description: "Book The Barber Shop at Game House New York, an immersive escape room experience in Palermo, Buenos Aires.",
         },
-        image: "/salas/the-barber-shop/1.png",
+        image: "/salas/the-barber-shop/1.avif",
     },
     "/reservar": {
         es: {
