@@ -3676,7 +3676,8 @@ nav #navDivMobile {
 }
 
 #adminGiftCards,
-#adminPrecios {
+#adminPrecios,
+#adminReservas {
   min-width: 0;
   width: 100%;
   padding: 48px;
@@ -3684,26 +3685,227 @@ nav #navDivMobile {
 #adminGiftCards h1,
 #adminGiftCards p,
 #adminPrecios h1,
-#adminPrecios p {
+#adminPrecios p,
+#adminReservas h1,
+#adminReservas p {
   margin: 0;
+  color: #151515;
 }
 #adminGiftCards h1,
-#adminPrecios h1 {
+#adminPrecios h1,
+#adminReservas h1 {
   color: #151515;
   font-size: clamp(32px, 4vw, 48px);
   line-height: 1;
 }
 #adminGiftCards > p,
-#adminPrecios > p {
+#adminPrecios > p,
+#adminReservas > p {
   margin-top: 10px;
   color: #56625e;
 }
 #adminGiftCards > span,
-#adminPrecios > span {
+#adminPrecios > span,
+#adminReservas > span {
   display: inline-block;
   margin-top: 16px;
   color: #c93a21;
   font-weight: 700;
+}
+
+#adminReservas .adminReservasHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+#adminReservas .adminReservasHeader label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #68736f;
+  font-size: 13px;
+  font-weight: 800;
+}
+#adminReservas .adminReservasHeader input {
+  height: 44px;
+  min-width: 168px;
+  padding: 0 14px;
+  border: 1px solid #d7ddda;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #151515;
+  font-size: 15px;
+  outline: none;
+}
+#adminReservas .adminReservasStatus,
+#adminReservas .adminReservasError,
+#adminReservas .adminReservasWarning {
+  display: block;
+  margin-top: 18px;
+  color: #56625e;
+  font-weight: 700;
+}
+#adminReservas .adminReservasError {
+  color: #c93a21;
+}
+#adminReservas .adminReservasWarning {
+  color: #9a6400;
+}
+
+.adminReservasTableWrap {
+  width: 100%;
+  margin-top: 30px;
+  overflow-x: hidden;
+  border: 1px solid #dfe5e2;
+  border-radius: 8px;
+  background-color: #eef2f0;
+}
+
+.adminReservasTable {
+  display: grid;
+  min-width: 0;
+  width: 100%;
+  gap: 1px;
+  background-color: #dfe5e2;
+  align-items: stretch;
+}
+
+.adminReservasRoomColumn {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background-color: #dfe5e2;
+}
+
+.adminReservasColumnHead {
+  min-height: 50px;
+  padding: 10px 8px;
+  display: flex;
+  align-items: center;
+  background-color: #fff;
+  color: #151515;
+  font-size: 12px;
+  font-weight: 900;
+  justify-content: center;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.adminReservasRoomSlots {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.adminReservasNoSlots {
+  height: 230px;
+  padding: 10px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f8faf9;
+  color: #68736f;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.adminReservasSlot {
+  height: 230px;
+  padding: 10px 8px;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  color: #151515;
+  text-align: left;
+}
+.adminReservasSlot strong,
+.adminReservasSlot p,
+.adminReservasSlot span {
+  color: inherit;
+  line-height: 1.2;
+}
+.adminReservasSlot strong {
+  font-size: 15px;
+  font-weight: 900;
+}
+.adminReservasSlot p,
+.adminReservasSlot span {
+  font-size: 11px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.adminReservasSlot--free {
+  background-color: #fff;
+}
+.adminReservasSlot--free p {
+  color: #56625e;
+}
+
+.adminReservasSlot--blocked {
+  background-color: #d8dedb;
+  color: #52605b;
+}
+
+.adminReservasSlot--booked {
+  background-color: #FF9869;
+  cursor: pointer;
+}
+.adminReservasSlot--booked:hover {
+  background-color: #f07f4c;
+}
+.adminReservasSlot--booked:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.adminReservasSlot--confirmed {
+  background-color: #00E1A6;
+}
+.adminReservasSlot--confirmed:hover {
+  background-color: #00E1A6;
+}
+
+.adminReservasSlotTop {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.adminReservasCustomer {
+  font-size: 12px !important;
+  font-weight: 900 !important;
+}
+
+.adminReservasTag,
+.adminReservasPromo,
+.adminReservasState {
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.5019607843);
+  overflow-wrap: anywhere;
+}
+
+.adminReservasPromo {
+  background-color: #fff;
+}
+
+.adminReservasState {
+  margin-top: auto;
+  background-color: #151515;
+  color: #fff !important;
 }
 
 #adminGiftCardsList,
@@ -3838,8 +4040,13 @@ nav #navDivMobile {
     text-align: center;
   }
   #adminGiftCards,
-  #adminPrecios {
+  #adminPrecios,
+  #adminReservas {
     padding: 32px 20px;
+  }
+  #adminReservas .adminReservasHeader {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 @media (max-width: 560px) {
@@ -3850,7 +4057,8 @@ nav #navDivMobile {
     font-size: 12px;
   }
   #adminGiftCards,
-  #adminPrecios {
+  #adminPrecios,
+  #adminReservas {
     padding: 24px 14px;
   }
   #adminGiftCardsList,

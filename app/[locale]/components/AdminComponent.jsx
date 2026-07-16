@@ -1,8 +1,8 @@
 "use client";
 
 import { listenAuthState, loginWithEmail, logout } from "@/app/lib/auth";
-import { deleteDocument, getDocuments, updateDocument } from "@/app/lib/firestore";
-import { useEffect, useState } from "react";
+import { deleteDocument, getDocuments, listenDocuments, setDocument, updateDocument } from "@/app/lib/firestore";
+import { useEffect, useMemo, useState } from "react";
 
 const giftCardFields = [
     ["codigo-gift-card", "Codigo"],
@@ -25,6 +25,210 @@ const precioFields = [
     ["cantidad", "Cantidad"],
     ["precio", "Precio unitario"],
 ];
+
+const RESERVAS_REFRESH_INTERVAL = 15000;
+
+const getArrayPayload = (payload) => {
+    if (Array.isArray(payload)) return payload;
+    if (Array.isArray(payload?.data)) return payload.data;
+    if (Array.isArray(payload?.data?.items)) return payload.data.items;
+    if (Array.isArray(payload?.items)) return payload.items;
+    return [];
+};
+
+const getDateInputValue = (date = new Date()) => {
+    const parsedDate = new Date(date);
+
+    return `${parsedDate.getFullYear()}-${String(parsedDate.getMonth() + 1).padStart(2, "0")}-${String(parsedDate.getDate()).padStart(2, "0")}`;
+};
+
+const getDayRange = (dateValue) => {
+    const [year, month, day] = dateValue.split("-").map(Number);
+    const start = new Date(year, month - 1, day);
+    const end = new Date(year, month - 1, day + 1, 2, 0, 0, 0);
+
+    return {
+        startTime: start.toISOString(),
+        endTime: end.toISOString(),
+    };
+};
+
+const getProductId = (product) => product?.productId || product?.id || product?.productCode;
+
+const getBookingProductId = (booking) =>
+    booking?.productId ||
+    booking?.product?.productId ||
+    booking?.product?.id ||
+    booking?.event?.productId ||
+    booking?.slot?.productId;
+
+const getBookingStartTime = (booking) =>
+    booking?.startTime ||
+    booking?.event?.startTime ||
+    booking?.slot?.startTime;
+
+const getBookingKey = (booking) =>
+    String(booking?.bookingNumber || booking?.id || booking?.bookingId || `${getBookingProductId(booking)}-${getBookingStartTime(booking)}`);
+
+const getSlotTimeKey = (time) => {
+    if (!time) return "";
+
+    const date = new Date(time);
+    return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+};
+
+const formatDateTime = (value) => {
+    if (!value) return "-";
+
+    const parsedDate = typeof value?.toDate === "function" ? value.toDate() : new Date(value);
+    if (Number.isNaN(parsedDate.getTime())) return String(value);
+
+    return new Intl.DateTimeFormat("es-AR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+    }).format(parsedDate);
+};
+
+const getCreatedAt = (booking) =>
+    booking?.createdTime ||
+    booking?.creationTime ||
+    booking?.createdAt ||
+    booking?.dateCreated ||
+    booking?.creationDate ||
+    booking?.created;
+
+const wasCreatedInLast24Hours = (booking) => {
+    const createdAt = getCreatedAt(booking);
+    if (!createdAt) return false;
+
+    const createdDate = new Date(createdAt);
+    if (Number.isNaN(createdDate.getTime())) return false;
+
+    return Date.now() - createdDate.getTime() <= 24 * 60 * 60 * 1000;
+};
+
+const getCustomerName = (booking) => {
+    const customer = booking?.customer || booking?.customerDetails || booking?.participants?.customer;
+    const nameCandidates = [
+        customer?.fullName,
+        customer?.name,
+        `${customer?.firstName || ""} ${customer?.lastName || ""}`.trim(),
+        booking?.customerName,
+        booking?.title,
+    ];
+
+    return nameCandidates.find(Boolean) || "Sin nombre";
+};
+
+const getParticipantsCount = (booking) => {
+    const numbers = booking?.participants?.numbers || booking?.participants || booking?.peopleNumbers || [];
+
+    if (Array.isArray(numbers)) {
+        const total = numbers.reduce((acc, participant) => acc + Number(participant?.number || participant?.count || participant?.quantity || 0), 0);
+        if (total > 0) return total;
+    }
+
+    return Number(booking?.participantsNumber || booking?.numParticipants || booking?.peopleCount || booking?.numberOfPeople || 0);
+};
+
+const normalizeOptionText = (value = "") =>
+    value
+        .toString()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+
+const getBookingOptions = (booking) => {
+    const options = booking?.options || booking?.answers || booking?.customFields || [];
+    if (!Array.isArray(options)) return [];
+
+    return options
+        .map((option) => {
+            const value = option?.value || option?.answer || option?.selectedValue || option?.label || "";
+            const optionName = option?.name || option?.question || option?.label || "";
+            const normalizedName = normalizeOptionText(optionName);
+            const isKidsOption = normalizedName.includes("nino") || normalizedName.includes("niño") || normalizedName.includes("kid") || normalizedName.includes("adapt");
+
+            if (isKidsOption && value) return `Niños: ${value}`;
+
+            return value || optionName;
+        })
+        .filter(Boolean);
+};
+
+const getPromotionCode = (booking) =>
+    booking?.promotionCodeInput ||
+    booking?.promotionCode ||
+    booking?.appliedPromotionCode ||
+    booking?.promotion?.code ||
+    booking?.discount?.code ||
+    "";
+
+const getMaxCapacity = (product, slot) => {
+    const capacityCandidates = [
+        slot?.numSeatsAvailable,
+        slot?.seatsAvailable,
+        slot?.availability?.numSeatsAvailable,
+        product?.maxParticipants,
+        product?.maxCapacity,
+        product?.capacity,
+        product?.bookingLimits?.[0]?.max,
+        product?.bookingLimits?.[0]?.maxParticipants,
+        product?.bookingLimits?.[0]?.maximum,
+    ];
+    const capacity = capacityCandidates.map(Number).find((value) => Number.isFinite(value) && value > 0);
+
+    return capacity || 12;
+};
+
+const getStoredReservaStatuses = () => {
+    if (typeof window === "undefined") return {};
+
+    try {
+        return JSON.parse(window.localStorage.getItem("gamehouse-reservas-status") || "{}");
+    } catch {
+        return {};
+    }
+};
+
+const setStoredReservaStatus = (reservaId, estado) => {
+    if (typeof window === "undefined") return;
+
+    const currentStatuses = getStoredReservaStatuses();
+    window.localStorage.setItem("gamehouse-reservas-status", JSON.stringify({
+        ...currentStatuses,
+        [reservaId]: estado,
+    }));
+};
+
+const getSlotAvailableSeats = (slot) => {
+    const seats = [
+        slot?.numSeatsAvailable,
+        slot?.seatsAvailable,
+        slot?.availability?.numSeatsAvailable,
+    ].map(Number).find((value) => Number.isFinite(value));
+
+    return seats;
+};
+
+const isBlockedSlot = (slot) => {
+    if (!slot) return false;
+
+    const availableSeats = getSlotAvailableSeats(slot);
+    const status = String(slot?.status || slot?.availabilityStatus || slot?.state || "").toLowerCase();
+
+    return availableSeats === 0 || ["blocked", "unavailable", "closed", "full"].includes(status);
+};
+
+const NewBadgeIcon = () => (
+    <svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M22.1395 12.49C22.1395 12.2688 22.0307 12.0743 21.8652 11.9523L21.8687 11.9463L19.5377 10.6005L20.8795 8.27652L20.875 8.27377C20.9173 8.17797 20.9365 8.07356 20.931 7.96898C20.9254 7.8644 20.8954 7.76258 20.8432 7.67177C20.7906 7.5811 20.7173 7.50411 20.6294 7.44704C20.5414 7.38996 20.4413 7.35441 20.337 7.34326V7.33677H17.645V4.65252H17.6395C17.6282 4.54839 17.5926 4.44838 17.5356 4.36057C17.4785 4.27275 17.4016 4.1996 17.311 4.14701C17.2201 4.0946 17.1181 4.06444 17.0132 4.05901C16.9084 4.05357 16.8038 4.07302 16.708 4.11576L16.7047 4.11002L14.3345 5.47851L13.022 3.20501L13.0172 3.20777C12.9554 3.12323 12.8746 3.05442 12.7813 3.00691C12.6879 2.9594 12.5847 2.93451 12.48 2.93427C12.2587 2.93427 12.064 3.04301 11.9422 3.20851L11.9362 3.20501L10.602 5.51601L8.3045 4.18951L8.30175 4.19427C8.20595 4.15196 8.10154 4.13279 7.99696 4.13831C7.89238 4.14383 7.79057 4.17387 7.69975 4.22601C7.60903 4.27864 7.532 4.3519 7.47488 4.43986C7.41776 4.52781 7.38217 4.62799 7.371 4.73227H7.36425V7.40077H4.71125V7.40602C4.60713 7.41728 4.50712 7.45288 4.4193 7.50995C4.33148 7.56701 4.25833 7.64394 4.20575 7.73452C4.15356 7.82542 4.12352 7.92733 4.11804 8.032C4.11257 8.13668 4.13183 8.24117 4.17425 8.33702L4.1685 8.34052L5.48 10.6123L3.1315 11.9683L3.13425 11.973C3.04971 12.0348 2.9809 12.1157 2.93339 12.209C2.88588 12.3023 2.86099 12.4055 2.86075 12.5103C2.86075 12.7315 2.9695 12.9263 3.135 13.048L3.1315 13.054L5.4625 14.3998L4.12075 16.7238L4.12525 16.7263C4.08295 16.8221 4.06378 16.9265 4.06929 17.0311C4.07481 17.1356 4.10485 17.2374 4.157 17.3283C4.20965 17.4189 4.28293 17.4959 4.37088 17.553C4.45883 17.6101 4.55899 17.6456 4.66325 17.6568V17.6635H7.355V20.3475H7.3605C7.3835 20.5515 7.49775 20.7425 7.689 20.853C7.77998 20.9052 7.882 20.9353 7.98676 20.9407C8.09153 20.9461 8.1961 20.9268 8.292 20.8843L8.29525 20.89L10.6655 19.5215L11.978 21.795L11.9827 21.7923C12.0446 21.8768 12.1254 21.9456 12.2187 21.9931C12.3121 22.0406 12.4153 22.0655 12.52 22.0658C12.7412 22.0658 12.936 21.957 13.0577 21.7918L13.0635 21.795L14.3977 19.484L16.6955 20.8105L16.6982 20.8058C16.794 20.8481 16.8985 20.8672 17.003 20.8617C17.1076 20.8562 17.2094 20.8262 17.3002 20.774C17.391 20.7214 17.468 20.6481 17.5251 20.5602C17.5822 20.4722 17.6178 20.372 17.629 20.2678H17.6357V17.5995H20.289V17.5943C20.3931 17.583 20.4931 17.5474 20.5809 17.4903C20.6688 17.4333 20.7419 17.3563 20.7945 17.2658C20.8467 17.1748 20.8768 17.0729 20.8823 16.9682C20.8877 16.8634 20.8685 16.7589 20.826 16.663L20.8317 16.6598L19.5202 14.388L21.8687 13.032L21.866 13.0273C21.9505 12.9654 22.0193 12.8846 22.0669 12.7913C22.1144 12.6979 22.1393 12.5947 22.1395 12.49ZM10.9287 15.3388L8.46725 14.2513L9.5535 16.1325L8.9395 16.487L7.274 13.6028L7.90525 13.238L10.2877 14.2785L9.2415 12.4665L9.85575 12.112L11.5207 14.9963L10.9287 15.3388ZM12.0917 14.6673L10.4265 11.7828L12.4677 10.6045L12.7797 11.145L11.3525 11.9688L11.702 12.5743L13.0987 11.768L13.4107 12.308L12.014 13.1148L12.3935 13.772L13.8207 12.9483L14.1327 13.4888L12.0917 14.6673ZM16.8182 11.9385L15.1687 10.25L15.8105 12.52L15.1577 12.897L12.6665 10.4898L13.354 10.0928L15.0635 11.8848L14.4092 9.48351L14.8892 9.20652L16.6375 10.9763L15.94 8.59976L16.6275 8.20277L17.4712 11.5618L16.8182 11.9385Z" fill="#E11919" />
+    </svg>
+);
 
 const formatFieldValue = (value) => {
     if (!value) return "-";
@@ -52,7 +256,7 @@ export const AdminComponent = () => {
     const [error, setError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
 
-    const [settings, setSettings] = useState("gift-cards");
+    const [settings, setSettings] = useState("reservas");
 
     const [giftCards, setGiftCards] = useState([]);
     const [isLoadingGiftCards, setIsLoadingGiftCards] = useState(false);
@@ -64,6 +268,16 @@ export const AdminComponent = () => {
     const [preciosError, setPreciosError] = useState("");
     const [savingPrecioId, setSavingPrecioId] = useState("");
     const [precioSuccess, setPrecioSuccess] = useState("");
+
+    const [reservasDate, setReservasDate] = useState(getDateInputValue());
+    const [bookeoProducts, setBookeoProducts] = useState([]);
+    const [bookeoSlots, setBookeoSlots] = useState([]);
+    const [bookeoBookings, setBookeoBookings] = useState([]);
+    const [reservaStatuses, setReservaStatuses] = useState({});
+    const [isLoadingReservas, setIsLoadingReservas] = useState(false);
+    const [reservasError, setReservasError] = useState("");
+    const [reservasSyncWarning, setReservasSyncWarning] = useState("");
+    const [savingReservaId, setSavingReservaId] = useState("");
 
     useEffect(() => {
         const unsubscribe = listenAuthState((currentUser) => {
@@ -78,8 +292,14 @@ export const AdminComponent = () => {
         if (!user) {
             setGiftCards([]);
             setPrecios([]);
+            setBookeoProducts([]);
+            setBookeoSlots([]);
+            setBookeoBookings([]);
+            setReservaStatuses({});
             setGiftCardsError("");
             setPreciosError("");
+            setReservasError("");
+            setReservasSyncWarning("");
             return;
         }
 
@@ -139,6 +359,234 @@ export const AdminComponent = () => {
             isMounted = false;
         };
     }, [user]);
+
+    useEffect(() => {
+        if (!user) return;
+
+        const controller = new AbortController();
+
+        const getBookeoProducts = async () => {
+            try {
+                setReservasError("");
+                const response = await fetch("/api/bookeo?action=products&itemsPerPage=100", {
+                    signal: controller.signal,
+                    cache: "no-store",
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data?.error || "No se pudieron cargar las salas de Bookeo.");
+                }
+
+                setBookeoProducts(getArrayPayload(data));
+            } catch (firebaseError) {
+                if (firebaseError.name !== "AbortError") {
+                    setReservasError(firebaseError.message || "No se pudieron cargar las salas.");
+                }
+            }
+        };
+
+        getBookeoProducts();
+
+        return () => controller.abort();
+    }, [user]);
+
+    useEffect(() => {
+        if (!user) return;
+
+        const unsubscribe = listenDocuments(
+            "reservas-admin-status",
+            (statusDocs) => {
+                const storedStatuses = getStoredReservaStatuses();
+
+                setReservaStatuses(statusDocs.reduce((acc, statusDoc) => {
+                    acc[statusDoc.id] = statusDoc.estado || "pendiente";
+                    return acc;
+                }, storedStatuses));
+                setReservasSyncWarning("");
+            },
+            (firebaseError) => {
+                setReservaStatuses(getStoredReservaStatuses());
+                setReservasSyncWarning(getFirebaseErrorMessage(
+                    firebaseError,
+                    "Firestore no permite sincronizar estados entre dispositivos. Ajusta permisos para reservas-admin-status."
+                ));
+            }
+        );
+
+        return () => unsubscribe();
+    }, [user]);
+
+    const reservasProducts = useMemo(() => (
+        bookeoProducts
+            .filter((product) => product?.shownToCustomers !== false)
+            .filter((product) => product?.apiBookingsAllowed !== false)
+            .sort((a, b) => (a.name || "").localeCompare(b.name || ""))
+    ), [bookeoProducts]);
+
+    const productIdsToFetchKey = useMemo(() => (
+        reservasProducts.map(getProductId).filter(Boolean).join("|")
+    ), [reservasProducts]);
+
+    useEffect(() => {
+        if (!user || !productIdsToFetchKey || !reservasDate) return;
+
+        let isMounted = true;
+        const controllers = new Set();
+        const productIds = productIdsToFetchKey.split("|");
+        const { startTime, endTime } = getDayRange(reservasDate);
+
+        const getReservas = async ({ silent = false } = {}) => {
+            const controller = new AbortController();
+            controllers.add(controller);
+
+            try {
+                if (!silent) setIsLoadingReservas(true);
+                setReservasError("");
+
+                const slotsParams = new URLSearchParams({
+                    action: "slots",
+                    startTime,
+                    endTime,
+                    itemsPerPage: "100",
+                    mode: "all",
+                });
+                const bookingsParams = new URLSearchParams({
+                    action: "bookings",
+                    startTime,
+                    endTime,
+                    includeCanceled: "false",
+                    expandCustomer: "true",
+                    expandParticipants: "true",
+                    itemsPerPage: "100",
+                });
+
+                const fetchSlots = async () => {
+                    const response = await fetch(`/api/bookeo?${slotsParams.toString()}`, {
+                        signal: controller.signal,
+                        cache: "no-store",
+                    });
+                    const data = await response.json();
+
+                    if (response.ok || response.status !== 400) {
+                        return { response, data };
+                    }
+
+                    slotsParams.delete("mode");
+                    const fallbackResponse = await fetch(`/api/bookeo?${slotsParams.toString()}`, {
+                        signal: controller.signal,
+                        cache: "no-store",
+                    });
+                    const fallbackData = await fallbackResponse.json();
+
+                    return { response: fallbackResponse, data: fallbackData };
+                };
+
+                const [slotsResult, bookingsResponse] = await Promise.all([
+                    fetchSlots(),
+                    fetch(`/api/bookeo?${bookingsParams.toString()}`, {
+                        signal: controller.signal,
+                        cache: "no-store",
+                    }),
+                ]);
+                const bookingsData = await bookingsResponse.json();
+                const { response: slotsResponse, data: slotsData } = slotsResult;
+
+                if (!slotsResponse.ok) {
+                    throw new Error(slotsData?.error || "No se pudieron cargar los turnos de Bookeo.");
+                }
+
+                if (!bookingsResponse.ok) {
+                    throw new Error(bookingsData?.error || "No se pudieron cargar las reservas de Bookeo.");
+                }
+
+                if (!isMounted) return;
+
+                setBookeoSlots(getArrayPayload(slotsData).filter((slot) => productIds.includes(slot?.productId)));
+                setBookeoBookings(getArrayPayload(bookingsData).filter((booking) => productIds.includes(getBookingProductId(booking))));
+            } catch (firebaseError) {
+                if (isMounted && firebaseError.name !== "AbortError") {
+                    setReservasError(firebaseError.message || "No se pudieron cargar las reservas.");
+                }
+            } finally {
+                controllers.delete(controller);
+                if (isMounted) setIsLoadingReservas(false);
+            }
+        };
+
+        getReservas();
+        const intervalId = window.setInterval(() => {
+            getReservas({ silent: true });
+        }, RESERVAS_REFRESH_INTERVAL);
+
+        return () => {
+            isMounted = false;
+            window.clearInterval(intervalId);
+            controllers.forEach((controller) => controller.abort());
+        };
+    }, [productIdsToFetchKey, reservasDate, user]);
+
+    const reservasByCell = useMemo(() => {
+        return bookeoBookings.reduce((acc, booking) => {
+            const productId = getBookingProductId(booking);
+            const timeKey = getSlotTimeKey(getBookingStartTime(booking));
+            if (!productId || !timeKey) return acc;
+
+            acc[`${productId}-${timeKey}`] = booking;
+            return acc;
+        }, {});
+    }, [bookeoBookings]);
+
+    const reservasItemsByProduct = useMemo(() => {
+        const itemsByProduct = {};
+
+        bookeoSlots.forEach((slot) => {
+            const productId = slot?.productId;
+            const timeKey = getSlotTimeKey(slot?.startTime);
+            if (!productId || !timeKey) return;
+
+            const cellKey = `${productId}-${timeKey}`;
+            itemsByProduct[productId] = [
+                ...(itemsByProduct[productId] || []),
+                {
+                    key: cellKey,
+                    timeKey,
+                    slot,
+                    booking: reservasByCell[cellKey] || null,
+                },
+            ];
+        });
+
+        bookeoBookings.forEach((booking) => {
+            const productId = getBookingProductId(booking);
+            const timeKey = getSlotTimeKey(getBookingStartTime(booking));
+            if (!productId || !timeKey) return;
+
+            const cellKey = `${productId}-${timeKey}`;
+            const alreadyHasSlot = itemsByProduct[productId]?.some((item) => item.key === cellKey);
+            if (alreadyHasSlot) return;
+
+            itemsByProduct[productId] = [
+                ...(itemsByProduct[productId] || []),
+                {
+                    key: cellKey,
+                    timeKey,
+                    slot: null,
+                    booking,
+                },
+            ];
+        });
+
+        Object.keys(itemsByProduct).forEach((productId) => {
+            itemsByProduct[productId].sort((a, b) => a.timeKey.localeCompare(b.timeKey));
+        });
+
+        return itemsByProduct;
+    }, [bookeoBookings, bookeoSlots, reservasByCell]);
+
+    const hasReservasItems = useMemo(() => (
+        Object.values(reservasItemsByProduct).some((items) => items.length > 0)
+    ), [reservasItemsByProduct]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -220,6 +668,40 @@ export const AdminComponent = () => {
         }
     };
 
+    const toggleReservaStatus = async (booking) => {
+        const reservaId = getBookingKey(booking);
+        if (!reservaId) return;
+
+        const nextEstado = reservaStatuses[reservaId] === "confirmado" ? "pendiente" : "confirmado";
+
+        try {
+            setSavingReservaId(reservaId);
+            setReservasError("");
+
+            await setDocument("reservas-admin-status", reservaId, {
+                estado: nextEstado,
+                bookingNumber: booking?.bookingNumber || "",
+                productId: getBookingProductId(booking) || "",
+                startTime: getBookingStartTime(booking) || "",
+            });
+
+            setStoredReservaStatus(reservaId, nextEstado);
+            setReservaStatuses((currentStatuses) => ({
+                ...currentStatuses,
+                [reservaId]: nextEstado,
+            }));
+        } catch (firebaseError) {
+            setStoredReservaStatus(reservaId, nextEstado);
+            setReservaStatuses((currentStatuses) => ({
+                ...currentStatuses,
+                [reservaId]: nextEstado,
+            }));
+            setReservasError(`La reserva quedo en estado ${nextEstado} en este navegador, pero Firestore no permitio guardarla para otros dispositivos.`);
+        } finally {
+            setSavingReservaId("");
+        }
+    };
+
     if (isCheckingAuth) {
         return (
             <div id="adminComponentLogin">
@@ -239,6 +721,12 @@ export const AdminComponent = () => {
                         <span>{user.email}</span>
                     </div>
                     <div className="adminAsideMenu">
+                        <button
+                            className={settings === "reservas" ? "active" : ""}
+                            onClick={() => setSettings("reservas")}
+                        >
+                            Reservas
+                        </button>
                         <button
                             className={settings === "gift-cards" ? "active" : ""}
                             onClick={() => setSettings("gift-cards")}
@@ -345,6 +833,121 @@ export const AdminComponent = () => {
                                 ))}
                             </div>
                             {precioSuccess && <p>{precioSuccess}</p>}
+                        </div>
+                    )
+                }
+
+                {
+                    settings == "reservas" && (
+                        <div id="adminReservas">
+                            <div className="adminReservasHeader">
+                                <div>
+                                    <h1>Reservas</h1>
+                                    <p>Turnos por sala para el dia seleccionado.</p>
+                                </div>
+                                <label>
+                                    Dia
+                                    <input
+                                        type="date"
+                                        value={reservasDate}
+                                        onChange={(e) => {
+                                            if (e.target.value) setReservasDate(e.target.value);
+                                        }}
+                                    />
+                                </label>
+                            </div>
+
+                            {isLoadingReservas && <p className="adminReservasStatus">Cargando reservas...</p>}
+                            {reservasError && <span className="adminReservasError">{reservasError}</span>}
+                            {reservasSyncWarning && <span className="adminReservasWarning">{reservasSyncWarning}</span>}
+                            {!isLoadingReservas && !reservasError && reservasProducts.length === 0 && (
+                                <p className="adminReservasStatus">No hay salas disponibles para mostrar.</p>
+                            )}
+                            {!isLoadingReservas && !reservasError && reservasProducts.length > 0 && !hasReservasItems && (
+                                <p className="adminReservasStatus">No hay turnos para este dia.</p>
+                            )}
+
+                            {reservasProducts.length > 0 && hasReservasItems && (
+                                <div className="adminReservasTableWrap">
+                                    <div
+                                        className="adminReservasTable"
+                                        style={{ gridTemplateColumns: `repeat(${reservasProducts.length}, minmax(0, 1fr))` }}
+                                    >
+                                        {reservasProducts.map((product) => (
+                                            <div className="adminReservasRoomColumn" key={getProductId(product)}>
+                                                <div className="adminReservasColumnHead">
+                                                    {product.name || product.productCode || "Sala"}
+                                                </div>
+                                                <div className="adminReservasRoomSlots">
+                                                    {(reservasItemsByProduct[getProductId(product)] || []).map(({ key, timeKey, slot, booking }) => {
+                                                    const reservaId = booking ? getBookingKey(booking) : "";
+                                                    const estado = reservaStatuses[reservaId] === "confirmado" ? "confirmado" : "pendiente";
+                                                    const promoCode = booking ? getPromotionCode(booking) : "";
+                                                    const bookingOptions = booking ? getBookingOptions(booking) : [];
+                                                    const isBlocked = !booking && isBlockedSlot(slot);
+
+                                                    if (!booking) {
+                                                        return (
+                                                            <div className={`adminReservasSlot ${isBlocked ? "adminReservasSlot--blocked" : "adminReservasSlot--free"}`} key={key}>
+                                                                <strong>{timeKey}</strong>
+                                                                {isBlocked ? (
+                                                                    <>
+                                                                        <p>Turno bloqueado</p>
+                                                                        <p>No disponible en Bookeo</p>
+                                                                    </>
+                                                                ) : (
+                                                                    <>
+                                                                        <p>0 reservados</p>
+                                                                        <p>{getMaxCapacity(product, slot)} disponible</p>
+                                                                    </>
+                                                                )}
+                                                            </div>
+                                                        );
+                                                    }
+
+                                                    return (
+                                                        <button
+                                                            type="button"
+                                                            className={`adminReservasSlot adminReservasSlot--booked ${estado === "confirmado" ? "adminReservasSlot--confirmed" : ""}`}
+                                                            key={key}
+                                                            disabled={savingReservaId === reservaId}
+                                                            onClick={() => toggleReservaStatus(booking)}
+                                                            title={estado === "confirmado" ? "Click para volver a pendiente" : "Click para confirmar"}
+                                                        >
+                                                            <span className="adminReservasSlotTop">
+                                                                <strong>{timeKey}</strong>
+                                                                {wasCreatedInLast24Hours(booking) && <NewBadgeIcon />}
+                                                            </span>
+                                                            <span className="adminReservasCustomer">{getCustomerName(booking)}</span>
+                                                            <span>{getParticipantsCount(booking) || "-"} PAX</span>
+                                                            {bookingOptions.map((option) => (
+                                                                <span className="adminReservasTag" key={`${reservaId}-${option}`}>
+                                                                    {option}
+                                                                </span>
+                                                            ))}
+                                                            {promoCode && (
+                                                                <span className="adminReservasPromo">
+                                                                    Promo: {promoCode}
+                                                                </span>
+                                                            )}
+                                                            <span>Creada: {formatDateTime(getCreatedAt(booking))}</span>
+                                                            <span className="adminReservasState">
+                                                                {savingReservaId === reservaId ? "Guardando..." : estado === "confirmado" ? "Confirmado" : "Pendiente"}
+                                                            </span>
+                                                        </button>
+                                                    );
+                                                    })}
+                                                    {(reservasItemsByProduct[getProductId(product)] || []).length === 0 && (
+                                                        <div className="adminReservasNoSlots">
+                                                            Sin turnos
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     )
                 }

@@ -5,9 +5,11 @@ import {
     doc,
     getDoc,
     getDocs,
+    onSnapshot,
     orderBy,
     query,
     serverTimestamp,
+    setDoc,
     updateDoc,
 } from "firebase/firestore";
 import { db } from "./firebase.js";
@@ -24,6 +26,20 @@ export const getDocuments = async (collectionName, options = {}) => {
         id: document.id,
         ...document.data(),
     }));
+};
+
+export const listenDocuments = (collectionName, callback, onError, options = {}) => {
+    const collectionRef = collection(db, collectionName);
+    const collectionQuery = options.orderBy
+        ? query(collectionRef, orderBy(options.orderBy, options.direction || "desc"))
+        : collectionRef;
+
+    return onSnapshot(collectionQuery, (snapshot) => {
+        callback(snapshot.docs.map((document) => ({
+            id: document.id,
+            ...document.data(),
+        })));
+    }, onError);
 };
 
 export const getDocumentById = async (collectionName, documentId) => {
@@ -54,6 +70,17 @@ export const updateDocument = async (collectionName, documentId, data) => {
         ...data,
         updatedAt: serverTimestamp(),
     });
+
+    return documentId;
+};
+
+export const setDocument = async (collectionName, documentId, data) => {
+    const documentRef = doc(db, collectionName, documentId);
+
+    await setDoc(documentRef, {
+        ...data,
+        updatedAt: serverTimestamp(),
+    }, { merge: true });
 
     return documentId;
 };
