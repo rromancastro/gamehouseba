@@ -211,15 +211,144 @@ const normalizeOptionText = (value = "") =>
         .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase();
 
+const optionContainerKeys = [
+    "options",
+    "answers",
+    "customFields",
+    "customFieldValues",
+    "bookingOptions",
+    "questionAnswers",
+];
+
+const optionAnswerKeys = [
+    "value",
+    "answer",
+    "selectedValue",
+    "selectedValues",
+    "selectedOption",
+    "selectedOptions",
+    "selected",
+    "choice",
+    "choices",
+    "optionValue",
+    "optionValues",
+    "displayValue",
+    "values",
+    "items",
+    "text",
+];
+
+const getOptionTextValue = (value) => {
+    if (value === false || value === null || value === undefined) return "";
+    if (value === true) return "Si";
+
+    if (Array.isArray(value)) {
+        return value.map(getOptionTextValue).filter(Boolean).join(", ");
+    }
+
+    if (typeof value === "object") {
+        for (const key of optionAnswerKeys) {
+            const nestedValue = getOptionTextValue(value?.[key]);
+            if (nestedValue) return nestedValue;
+        }
+
+        for (const key of ["label", "name", "title"]) {
+            const nestedValue = getOptionTextValue(value?.[key]);
+            if (nestedValue) return nestedValue;
+        }
+
+        return "";
+    }
+
+    return String(value).trim();
+};
+
+const getOptionAnswer = (option) => {
+    for (const key of optionAnswerKeys) {
+        const value = getOptionTextValue(option?.[key]);
+        if (value) return value;
+    }
+
+    const labelValue = getOptionTextValue(option?.label);
+    const questionValue = getOptionTextValue(option?.name || option?.question || option?.title);
+
+    if (labelValue && normalizeOptionText(labelValue) !== normalizeOptionText(questionValue)) {
+        return labelValue;
+    }
+
+    return "";
+};
+
+const getBookingOptionContainers = (booking) => {
+    const containers = [
+        ...optionContainerKeys.map((key) => booking?.[key]),
+        booking?.customer?.customFields,
+        booking?.customerDetails?.customFields,
+        booking?.participants?.options,
+        booking?.participants?.answers,
+    ];
+
+    return containers.flatMap((container) => {
+        if (Array.isArray(container)) return container;
+        if (!container || typeof container !== "object") return [];
+
+        return Object.entries(container).map(([key, value]) => (
+            value && typeof value === "object"
+                ? { id: key, ...value }
+                : { id: key, value }
+        ));
+    });
+};
+
 const getBookingOptions = (booking) => {
-    const options = booking?.options || booking?.answers || booking?.customFields || [];
+    const options = getBookingOptionContainers(booking);
     if (!Array.isArray(options)) return [];
 
-    return options
+    const normalizedOptionObjects = options
         .map((option) => {
-            const value = option?.value || option?.answer || option?.selectedValue || option?.label || "";
-            const optionName = option?.name || option?.question || option?.label || "";
+            const value = getOptionAnswer(option);
+            const optionName = getOptionTextValue(option?.name || option?.question || option?.label || option?.title);
             const normalizedName = normalizeOptionText(optionName);
+            const normalizedValue = normalizeOptionText(value);
+            const isKidsOption = normalizedName.includes("nino") || normalizedName.includes("kid") || normalizedName.includes("adapt");
+            const optionKey = getOptionTextValue(option?.id || option?.optionId || option?.customFieldId) || optionName || value;
+
+            if (isKidsOption && (!value || normalizedValue === "false")) return null;
+
+            const label = isKidsOption && value
+                ? `Ninos: ${value}`
+                : normalizedValue === "false"
+                    ? "No"
+                : value || optionName;
+
+            if (!label) return null;
+
+            return {
+                key: `${optionKey}|${label}`,
+                label,
+            };
+        })
+        .filter((option) => option?.label)
+        .filter((option) => !normalizeOptionText(option.label).endsWith(": false"));
+
+    const seenOptions = new Set();
+
+    return normalizedOptionObjects.reduce((acc, option) => {
+        if (seenOptions.has(option.key)) return acc;
+
+        seenOptions.add(option.key);
+        acc.push(option.label);
+        return acc;
+    }, []);
+
+    const normalizedOptions = options
+        .map((option) => {
+            const value = getOptionAnswer(option);
+            const optionName = getOptionTextValue(option?.name || option?.question || option?.label || option?.title);
+            const normalizedName = normalizeOptionText(optionName);
+            const isHiddenEmptyKidsOption = (normalizedName.includes("nino") || normalizedName.includes("kid") || normalizedName.includes("adapt")) && !value;
+            if (isHiddenEmptyKidsOption) return "";
+            if ((normalizedName.includes("nino") || normalizedName.includes("kid") || normalizedName.includes("adapt")) && value) return `Ninos: ${value}`;
             const isKidsOption = normalizedName.includes("nino") || normalizedName.includes("niño") || normalizedName.includes("kid") || normalizedName.includes("adapt");
 
             if (isKidsOption && value) return `Niños: ${value}`;
@@ -228,6 +357,8 @@ const getBookingOptions = (booking) => {
         })
         .filter((option) => normalizeOptionText(option) !== "false" && !normalizeOptionText(option).endsWith(": false"))
         .filter(Boolean);
+
+    return [...new Set(normalizedOptions)];
 };
 
 const normalizePromoValue = (value) => {
@@ -718,6 +849,7 @@ export const AdminComponent = () => {
 
                 setBookeoSlots(getArrayPayload(slotsData).filter((slot) => productIds.includes(slot?.productId)));
                 setBookeoBookings(getArrayPayload(bookingsData).filter((booking) => productIds.includes(getBookingProductId(booking))));
+                console.log(bookingsData)
             } catch (firebaseError) {
                 if (isMounted && firebaseError.name !== "AbortError") {
                     setReservasError(firebaseError.message || "No se pudieron cargar las reservas.");
