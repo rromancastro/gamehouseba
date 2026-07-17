@@ -368,16 +368,17 @@ const normalizePromoValue = (value) => {
     return String(value).trim();
 };
 
-const getPromotionCodeFromObject = (value, depth = 0) => {
-    if (!value || typeof value !== "object" || depth > 4) return "";
+const getPromotionInfoFromObject = (value, depth = 0) => {
+    if (!value || typeof value !== "object" || depth > 4) return null;
 
     if (Array.isArray(value)) {
-        return value.map((item) => getPromotionCodeFromObject(item, depth + 1)).find(Boolean) || "";
+        return value.map((item) => getPromotionInfoFromObject(item, depth + 1)).find(Boolean) || null;
     }
 
     const directKeys = [
         "promotionCodeInput",
         "promotionCode",
+        "promotionName",
         "appliedPromotionCode",
         "couponCode",
         "promoCode",
@@ -385,12 +386,12 @@ const getPromotionCodeFromObject = (value, depth = 0) => {
 
     for (const key of directKeys) {
         const directValue = normalizePromoValue(value?.[key]);
-        if (directValue) return directValue;
+        if (directValue) return { value: directValue, source: key };
     }
 
     if (depth > 0) {
         const codeValue = normalizePromoValue(value?.code);
-        if (codeValue) return codeValue;
+        if (codeValue) return { value: codeValue, source: "code" };
     }
 
     for (const [key, nestedValue] of Object.entries(value)) {
@@ -398,15 +399,15 @@ const getPromotionCodeFromObject = (value, depth = 0) => {
         const looksLikePromoContainer = normalizedKey.includes("promotion") || normalizedKey.includes("promo") || normalizedKey.includes("coupon") || normalizedKey.includes("discount");
 
         if (looksLikePromoContainer) {
-            const nestedCode = getPromotionCodeFromObject(nestedValue, depth + 1);
+            const nestedCode = getPromotionInfoFromObject(nestedValue, depth + 1);
             if (nestedCode) return nestedCode;
         }
     }
 
-    return "";
+    return null;
 };
 
-const getPromotionCode = (booking) => getPromotionCodeFromObject(booking);
+const getPromotionInfo = (booking) => getPromotionInfoFromObject(booking);
 
 const getMaxCapacity = (product, slot) => {
     const capacityCandidates = [
@@ -1323,7 +1324,7 @@ export const AdminComponent = () => {
                                                                 {(reservasItemsByProduct[getProductId(product)] || []).map(({ key, timeKey, slot, booking }) => {
                                                                     const reservaId = booking ? getBookingKey(booking) : "";
                                                                     const estado = reservaStatuses[reservaId] === "confirmado" ? "confirmado" : "pendiente";
-                                                                    const promoCode = booking ? getPromotionCode(booking) : "";
+                                                                    const promotionInfo = booking ? getPromotionInfo(booking) : null;
                                                                     const bookingOptions = booking ? getBookingOptions(booking) : [];
                                                                     const isBlocked = !booking && isBlockedSlot(slot);
 
@@ -1366,9 +1367,9 @@ export const AdminComponent = () => {
                                                                                     {option}
                                                                                 </span>
                                                                             ))}
-                                                                            {promoCode && (
-                                                                                <span className="adminReservasPromo">
-                                                                                    Promo: {promoCode}
+                                                                            {promotionInfo?.value && (
+                                                                                <span className={`adminReservasPromo ${promotionInfo.source === "promotionName" ? "adminReservasPromo--name" : ""}`}>
+                                                                                    Promo: {promotionInfo.value}
                                                                                 </span>
                                                                             )}
                                                                             <span>Creada: {formatDateTime(getCreatedAt(booking))}</span>
@@ -1401,7 +1402,7 @@ export const AdminComponent = () => {
                                         const reservaId = getBookingKey(booking);
                                         const estado = reservaStatuses[reservaId] === "confirmado" ? "confirmado" : "pendiente";
                                         const product = reservasProductById[getBookingProductId(booking)];
-                                        const promoCode = getPromotionCode(booking);
+                                        const promotionInfo = getPromotionInfo(booking);
                                         const bookingOptions = getBookingOptions(booking);
 
                                         return (
@@ -1430,7 +1431,11 @@ export const AdminComponent = () => {
                                                             {option}
                                                         </span>
                                                     ))}
-                                                    {promoCode && <span className="adminReservasPromo">Promo: {promoCode}</span>}
+                                                    {promotionInfo?.value && (
+                                                        <span className={`adminReservasPromo ${promotionInfo.source === "promotionName" ? "adminReservasPromo--name" : ""}`}>
+                                                            Promo: {promotionInfo.value}
+                                                        </span>
+                                                    )}
                                                 </span>
                                                 <span className="adminReservasState">
                                                     {savingReservaId === reservaId ? "Guardando..." : estado === "confirmado" ? (
