@@ -32,7 +32,7 @@ export const HomeFourthSection = () => {
             </article>
             <article>
                 <Textura select="curvas-verde-aqua" />
-                <Image src="/salas/operacion-medellin/1.avif" alt="fourthSection card" width={372} height={328} />
+                <Image src="/salas/the-barber-shop/1.avif" alt="fourthSection card" width={372} height={328} />
                 <div>
                     <h3>{rooms[1].title.split('\n')[0]} <br /> {rooms[1].title.split('\n')[1]}</h3>
                     <p>
@@ -40,7 +40,7 @@ export const HomeFourthSection = () => {
                         <span>{rooms[1].time} <TbClock /></span>
                         <span>{cards('difficultyLabel')} <b>{rooms[1].difficulty}</b></span>
                     </p>
-                    <LinkComponent href={'/recoleta/operacion-medellin'}>{buttons('roomInfo')}</LinkComponent>
+                    <LinkComponent href={'/new-york/the-barber-shop'}>{buttons('roomInfo')}</LinkComponent>
                 </div>
             </article>
             <article>

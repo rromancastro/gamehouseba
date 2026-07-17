@@ -4,6 +4,7 @@ import { listenAuthState, loginWithEmail, logout } from "@/app/lib/auth";
 import { deleteDocument, getDocuments, listenDocuments, setDocument, updateDocument } from "@/app/lib/firestore";
 import { useEffect, useMemo, useState } from "react";
 import Calendar from "react-calendar";
+import { FaWhatsapp } from "react-icons/fa";
 
 const giftCardFields = [
     ["codigo-gift-card", "Codigo"],
@@ -88,6 +89,33 @@ const getDayRange = (dateValue) => {
 
 const getProductId = (product) => product?.productId || product?.id || product?.productCode;
 
+const RECOLETA_ROOM_ORDER = [
+    "infiltrados",
+    "el otro lado",
+    "operacion medellin",
+    "el guardian de la noche",
+    "parana airlines",
+    "la gran estafa",
+];
+
+const getProductSearchText = (product) => [
+    product?.name,
+    product?.productCode,
+    product?.productId,
+    product?.id,
+].filter(Boolean).join(" ");
+
+const isPalermoProduct = (product) => {
+    return normalizeOptionText(getProductSearchText(product)).includes("barber");
+};
+
+const getRecoletaRoomOrder = (product) => {
+    const productText = normalizeOptionText(getProductSearchText(product));
+    const index = RECOLETA_ROOM_ORDER.findIndex((roomName) => productText.includes(roomName));
+
+    return index === -1 ? RECOLETA_ROOM_ORDER.length : index;
+};
+
 const getBookingProductId = (booking) =>
     booking?.productId ||
     booking?.product?.productId ||
@@ -142,6 +170,14 @@ const wasCreatedInLast24Hours = (booking) => {
     if (Number.isNaN(createdDate.getTime())) return false;
 
     return Date.now() - createdDate.getTime() <= 24 * 60 * 60 * 1000;
+};
+
+const getBookingCreatedTimestamp = (booking) => {
+    const createdAt = getCreatedAt(booking);
+    if (!createdAt) return 0;
+
+    const createdDate = new Date(createdAt);
+    return Number.isNaN(createdDate.getTime()) ? 0 : createdDate.getTime();
 };
 
 const getCustomerName = (booking) => {
@@ -400,6 +436,8 @@ export const AdminComponent = () => {
     const [bookeoBookings, setBookeoBookings] = useState([]);
     const [reservaStatuses, setReservaStatuses] = useState({});
     const [showReservasCalendar, setShowReservasCalendar] = useState(false);
+    const [reservasVenue, setReservasVenue] = useState("recoleta");
+    const [reservasViewMode, setReservasViewMode] = useState("grid");
     const [isLoadingReservas, setIsLoadingReservas] = useState(false);
     const [reservasError, setReservasError] = useState("");
     const [reservasSyncWarning, setReservasSyncWarning] = useState("");
@@ -549,6 +587,56 @@ export const AdminComponent = () => {
             .filter((product) => product?.apiBookingsAllowed !== false)
             .sort((a, b) => (a.name || "").localeCompare(b.name || ""))
     ), [bookeoProducts]);
+
+    const reservasProductSections = useMemo(() => {
+        const palermoProducts = reservasProducts.filter(isPalermoProduct);
+        const recoletaProducts = reservasProducts
+            .filter((product) => !isPalermoProduct(product))
+            .sort((a, b) => {
+                const orderDifference = getRecoletaRoomOrder(a) - getRecoletaRoomOrder(b);
+                if (orderDifference !== 0) return orderDifference;
+
+                return (a.name || "").localeCompare(b.name || "");
+            });
+
+        return [
+            {
+                key: "recoleta",
+                title: "Recoleta",
+                products: recoletaProducts,
+            },
+            {
+                key: "palermo",
+                title: "Palermo",
+                products: palermoProducts,
+            },
+        ].filter((section) => section.products.length > 0);
+    }, [reservasProducts]);
+
+    useEffect(() => {
+        if (!reservasProductSections.length) return;
+        if (reservasProductSections.some((section) => section.key === reservasVenue)) return;
+
+        setReservasVenue(reservasProductSections[0].key);
+    }, [reservasProductSections, reservasVenue]);
+
+    const activeReservasSection = useMemo(() => (
+        reservasProductSections.find((section) => section.key === reservasVenue) ||
+        reservasProductSections[0] ||
+        { key: reservasVenue, title: "Sede", products: [] }
+    ), [reservasProductSections, reservasVenue]);
+
+    const activeReservasProductIds = useMemo(() => (
+        new Set(activeReservasSection.products.map(getProductId).filter(Boolean))
+    ), [activeReservasSection]);
+
+    const reservasProductById = useMemo(() => (
+        reservasProducts.reduce((acc, product) => {
+            const productId = getProductId(product);
+            if (productId) acc[productId] = product;
+            return acc;
+        }, {})
+    ), [reservasProducts]);
 
     const productIdsToFetchKey = useMemo(() => (
         reservasProducts.map(getProductId).filter(Boolean).join("|")
@@ -710,23 +798,31 @@ export const AdminComponent = () => {
         return itemsByProduct;
     }, [bookeoBookings, bookeoSlots, reservasByCell]);
 
-    const hasReservasItems = useMemo(() => (
-        Object.values(reservasItemsByProduct).some((items) => items.length > 0)
-    ), [reservasItemsByProduct]);
+    const hasActiveReservasItems = useMemo(() => (
+        activeReservasSection.products.some((product) => (
+            (reservasItemsByProduct[getProductId(product)] || []).length > 0
+        ))
+    ), [activeReservasSection, reservasItemsByProduct]);
+
+    const activeReservasBookings = useMemo(() => (
+        bookeoBookings
+            .filter((booking) => activeReservasProductIds.has(getBookingProductId(booking)))
+            .sort((a, b) => getBookingCreatedTimestamp(b) - getBookingCreatedTimestamp(a))
+    ), [activeReservasProductIds, bookeoBookings]);
 
     const reservasSummary = useMemo(() => {
-        const confirmadas = bookeoBookings.reduce((acc, booking) => {
+        const confirmadas = activeReservasBookings.reduce((acc, booking) => {
             const reservaId = getBookingKey(booking);
             return reservaStatuses[reservaId] === "confirmado" ? acc + 1 : acc;
         }, 0);
-        const total = bookeoBookings.length;
+        const total = activeReservasBookings.length;
 
         return {
             total,
             confirmadas,
             pendientes: total - confirmadas,
         };
-    }, [bookeoBookings, reservaStatuses]);
+    }, [activeReservasBookings, reservaStatuses]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -985,35 +1081,64 @@ export const AdminComponent = () => {
                                     <h1>Reservas</h1>
                                     <p>Turnos por sala para el dia seleccionado.</p>
                                 </div>
-                                <div className="adminReservasDatePicker">
-                                    <span>Dia</span>
-                                    <button
-                                        type="button"
-                                        className={`adminReservasDateButton ${showReservasCalendar ? "adminReservasDateButton--open" : ""}`}
-                                        onClick={() => setShowReservasCalendar((currentValue) => !currentValue)}
-                                    >
-                                        <span>{formatReservaDateLabel(reservasDate)}</span>
-                                        <i aria-hidden="true" />
-                                    </button>
-                                    {showReservasCalendar && (
-                                        <div className="adminReservasCalendarWrap">
-                                            <Calendar
-                                                calendarType="iso8601"
-                                                className="adminReservasCalendar"
-                                                formatMonthYear={formatReservasMonthYear}
-                                                formatShortWeekday={formatReservasWeekday}
-                                                locale="es-AR"
-                                                next2Label={null}
-                                                onChange={(value) => {
-                                                    setReservasDate(getDateInputValue(value));
-                                                    setShowReservasCalendar(false);
-                                                }}
-                                                prev2Label={null}
-                                                showNeighboringMonth={false}
-                                                value={getDateFromInputValue(reservasDate)}
-                                            />
+                                <div className="adminReservasControls">
+                                    <div className="adminReservasDatePicker">
+                                        <span>Dia</span>
+                                        <button
+                                            type="button"
+                                            className={`adminReservasDateButton ${showReservasCalendar ? "adminReservasDateButton--open" : ""}`}
+                                            onClick={() => setShowReservasCalendar((currentValue) => !currentValue)}
+                                        >
+                                            <span>{formatReservaDateLabel(reservasDate)}</span>
+                                            <i aria-hidden="true" />
+                                        </button>
+                                        {showReservasCalendar && (
+                                            <div className="adminReservasCalendarWrap">
+                                                <Calendar
+                                                    calendarType="iso8601"
+                                                    className="adminReservasCalendar"
+                                                    formatMonthYear={formatReservasMonthYear}
+                                                    formatShortWeekday={formatReservasWeekday}
+                                                    locale="es-AR"
+                                                    next2Label={null}
+                                                    onChange={(value) => {
+                                                        setReservasDate(getDateInputValue(value));
+                                                        setShowReservasCalendar(false);
+                                                    }}
+                                                    prev2Label={null}
+                                                    showNeighboringMonth={false}
+                                                    value={getDateFromInputValue(reservasDate)}
+                                                />
+                                            </div>
+                                        )}
+                                    </div>
+                                    <label className="adminReservasSelectField">
+                                        <span>Sede</span>
+                                        <select value={reservasVenue} onChange={(e) => setReservasVenue(e.target.value)}>
+                                            {reservasProductSections.map((section) => (
+                                                <option key={section.key} value={section.key}>{section.title}</option>
+                                            ))}
+                                        </select>
+                                    </label>
+                                    <div className="adminReservasViewSwitch" aria-label="Cambiar vista">
+                                        <span>Vista</span>
+                                        <div>
+                                            <button
+                                                type="button"
+                                                className={reservasViewMode === "grid" ? "active" : ""}
+                                                onClick={() => setReservasViewMode("grid")}
+                                            >
+                                                Cuadricula
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className={reservasViewMode === "list" ? "active" : ""}
+                                                onClick={() => setReservasViewMode("list")}
+                                            >
+                                                Lista
+                                            </button>
                                         </div>
-                                    )}
+                                    </div>
                                 </div>
                             </div>
 
@@ -1038,89 +1163,153 @@ export const AdminComponent = () => {
                             {!isLoadingReservas && !reservasError && reservasProducts.length === 0 && (
                                 <p className="adminReservasStatus">No hay salas disponibles para mostrar.</p>
                             )}
-                            {!isLoadingReservas && !reservasError && reservasProducts.length > 0 && !hasReservasItems && (
-                                <p className="adminReservasStatus">No hay turnos para este dia.</p>
+                            {!isLoadingReservas && !reservasError && reservasProducts.length > 0 && reservasViewMode === "grid" && !hasActiveReservasItems && (
+                                <p className="adminReservasStatus">No hay turnos para este dia en {activeReservasSection.title}.</p>
+                            )}
+                            {!isLoadingReservas && !reservasError && reservasProducts.length > 0 && reservasViewMode === "list" && activeReservasBookings.length === 0 && (
+                                <p className="adminReservasStatus">No hay reservas para este dia en {activeReservasSection.title}.</p>
                             )}
 
-                            {reservasProducts.length > 0 && hasReservasItems && (
-                                <div className="adminReservasTableWrap">
-                                    <div
-                                        className="adminReservasTable"
-                                        style={{ gridTemplateColumns: `repeat(${reservasProducts.length}, minmax(0, 1fr))` }}
-                                    >
-                                        {reservasProducts.map((product) => (
-                                            <div className="adminReservasRoomColumn" key={getProductId(product)}>
-                                                <div className="adminReservasColumnHead">
-                                                    {product.name || product.productCode || "Sala"}
-                                                </div>
-                                                <div className="adminReservasRoomSlots">
-                                                    {(reservasItemsByProduct[getProductId(product)] || []).map(({ key, timeKey, slot, booking }) => {
-                                                    const reservaId = booking ? getBookingKey(booking) : "";
-                                                    const estado = reservaStatuses[reservaId] === "confirmado" ? "confirmado" : "pendiente";
-                                                    const promoCode = booking ? getPromotionCode(booking) : "";
-                                                    const bookingOptions = booking ? getBookingOptions(booking) : [];
-                                                    const isBlocked = !booking && isBlockedSlot(slot);
+                            {reservasProducts.length > 0 && reservasViewMode === "grid" && hasActiveReservasItems && (
+                                <div className="adminReservasVenueList">
+                                    <section className="adminReservasVenueSection">
+                                            <h2>{activeReservasSection.title}</h2>
+                                            <div className="adminReservasTableWrap">
+                                                <div
+                                                    className="adminReservasTable"
+                                                    style={{
+                                                        gridTemplateColumns: `repeat(${activeReservasSection.products.length}, minmax(0, 1fr))`,
+                                                        maxWidth: `${activeReservasSection.products.length * 280}px`,
+                                                    }}
+                                                >
+                                                    {activeReservasSection.products.map((product) => (
+                                                        <div className="adminReservasRoomColumn" key={getProductId(product)}>
+                                                            <div className="adminReservasColumnHead">
+                                                                {product.name || product.productCode || "Sala"}
+                                                            </div>
+                                                            <div className="adminReservasRoomSlots">
+                                                                {(reservasItemsByProduct[getProductId(product)] || []).map(({ key, timeKey, slot, booking }) => {
+                                                                    const reservaId = booking ? getBookingKey(booking) : "";
+                                                                    const estado = reservaStatuses[reservaId] === "confirmado" ? "confirmado" : "pendiente";
+                                                                    const promoCode = booking ? getPromotionCode(booking) : "";
+                                                                    const bookingOptions = booking ? getBookingOptions(booking) : [];
+                                                                    const isBlocked = !booking && isBlockedSlot(slot);
 
-                                                    if (!booking) {
-                                                        return (
-                                                            <div className={`adminReservasSlot ${isBlocked ? "adminReservasSlot--blocked" : "adminReservasSlot--free"}`} key={key}>
-                                                                <strong>{timeKey}</strong>
-                                                                {isBlocked ? (
-                                                                    <>
-                                                                        <p>Turno bloqueado</p>
-                                                                        <p>No disponible en Bookeo</p>
-                                                                    </>
-                                                                ) : (
-                                                                    <>
-                                                                        <p>0 reservados</p>
-                                                                        <p>{getMaxCapacity(product, slot)} disponible</p>
-                                                                    </>
+                                                                    if (!booking) {
+                                                                        return (
+                                                                            <div className={`adminReservasSlot ${isBlocked ? "adminReservasSlot--blocked" : "adminReservasSlot--free"}`} key={key}>
+                                                                                <strong>{timeKey}</strong>
+                                                                                {isBlocked ? (
+                                                                                    <>
+                                                                                        <p>Turno bloqueado</p>
+                                                                                        <p>No disponible en Bookeo</p>
+                                                                                    </>
+                                                                                ) : (
+                                                                                    <>
+                                                                                        <p>0 reservados</p>
+                                                                                        <p>{getMaxCapacity(product, slot)} disponible</p>
+                                                                                    </>
+                                                                                )}
+                                                                            </div>
+                                                                        );
+                                                                    }
+
+                                                                    return (
+                                                                        <button
+                                                                            type="button"
+                                                                            className={`adminReservasSlot adminReservasSlot--booked ${estado === "confirmado" ? "adminReservasSlot--confirmed" : ""}`}
+                                                                            key={key}
+                                                                            disabled={savingReservaId === reservaId}
+                                                                            onClick={() => toggleReservaStatus(booking)}
+                                                                            title={estado === "confirmado" ? "Click para volver a pendiente" : "Click para confirmar"}
+                                                                        >
+                                                                            <span className="adminReservasSlotTop">
+                                                                                <strong>{timeKey}</strong>
+                                                                                {wasCreatedInLast24Hours(booking) && <NewBadgeIcon />}
+                                                                            </span>
+                                                                            <span className="adminReservasCustomer">{getCustomerName(booking)}</span>
+                                                                            <span>{getParticipantsCount(booking) || "-"} PAX</span>
+                                                                            {bookingOptions.map((option) => (
+                                                                                <span className="adminReservasTag" key={`${reservaId}-${option}`}>
+                                                                                    {option}
+                                                                                </span>
+                                                                            ))}
+                                                                            {promoCode && (
+                                                                                <span className="adminReservasPromo">
+                                                                                    Promo: {promoCode}
+                                                                                </span>
+                                                                            )}
+                                                                            <span>Creada: {formatDateTime(getCreatedAt(booking))}</span>
+                                                                            <span className="adminReservasState">
+                                                                                {savingReservaId === reservaId ? "Guardando..." : estado === "confirmado" ? (
+                                                                                    <>
+                                                                                        Confirmado <FaWhatsapp aria-hidden="true" />
+                                                                                    </>
+                                                                                ) : "Pendiente"}
+                                                                            </span>
+                                                                        </button>
+                                                                    );
+                                                                })}
+                                                                {(reservasItemsByProduct[getProductId(product)] || []).length === 0 && (
+                                                                    <div className="adminReservasNoSlots">
+                                                                        Sin turnos
+                                                                    </div>
                                                                 )}
                                                             </div>
-                                                        );
-                                                    }
-
-                                                    return (
-                                                        <button
-                                                            type="button"
-                                                            className={`adminReservasSlot adminReservasSlot--booked ${estado === "confirmado" ? "adminReservasSlot--confirmed" : ""}`}
-                                                            key={key}
-                                                            disabled={savingReservaId === reservaId}
-                                                            onClick={() => toggleReservaStatus(booking)}
-                                                            title={estado === "confirmado" ? "Click para volver a pendiente" : "Click para confirmar"}
-                                                        >
-                                                            <span className="adminReservasSlotTop">
-                                                                <strong>{timeKey}</strong>
-                                                                {wasCreatedInLast24Hours(booking) && <NewBadgeIcon />}
-                                                            </span>
-                                                            <span className="adminReservasCustomer">{getCustomerName(booking)}</span>
-                                                            <span>{getParticipantsCount(booking) || "-"} PAX</span>
-                                                            {bookingOptions.map((option) => (
-                                                                <span className="adminReservasTag" key={`${reservaId}-${option}`}>
-                                                                    {option}
-                                                                </span>
-                                                            ))}
-                                                            {promoCode && (
-                                                                <span className="adminReservasPromo">
-                                                                    Promo: {promoCode}
-                                                                </span>
-                                                            )}
-                                                            <span>Creada: {formatDateTime(getCreatedAt(booking))}</span>
-                                                            <span className="adminReservasState">
-                                                                {savingReservaId === reservaId ? "Guardando..." : estado === "confirmado" ? "Confirmado" : "Pendiente"}
-                                                            </span>
-                                                        </button>
-                                                    );
-                                                    })}
-                                                    {(reservasItemsByProduct[getProductId(product)] || []).length === 0 && (
-                                                        <div className="adminReservasNoSlots">
-                                                            Sin turnos
                                                         </div>
-                                                    )}
+                                                    ))}
                                                 </div>
                                             </div>
-                                        ))}
-                                    </div>
+                                    </section>
+                                </div>
+                            )}
+                            {reservasProducts.length > 0 && reservasViewMode === "list" && activeReservasBookings.length > 0 && (
+                                <div className="adminReservasList">
+                                    {activeReservasBookings.map((booking) => {
+                                        const reservaId = getBookingKey(booking);
+                                        const estado = reservaStatuses[reservaId] === "confirmado" ? "confirmado" : "pendiente";
+                                        const product = reservasProductById[getBookingProductId(booking)];
+                                        const promoCode = getPromotionCode(booking);
+                                        const bookingOptions = getBookingOptions(booking);
+
+                                        return (
+                                            <button
+                                                type="button"
+                                                className={`adminReservasListItem ${estado === "confirmado" ? "adminReservasListItem--confirmed" : ""}`}
+                                                key={reservaId}
+                                                disabled={savingReservaId === reservaId}
+                                                onClick={() => toggleReservaStatus(booking)}
+                                                title={estado === "confirmado" ? "Click para volver a pendiente" : "Click para confirmar"}
+                                            >
+                                                <span className="adminReservasListTime">
+                                                    <span>
+                                                        <strong>{getSlotTimeKey(getBookingStartTime(booking))}</strong>
+                                                        {wasCreatedInLast24Hours(booking) && <NewBadgeIcon />}
+                                                    </span>
+                                                    <small>Creada: {formatDateTime(getCreatedAt(booking))}</small>
+                                                </span>
+                                                <span className="adminReservasListMain">
+                                                    <strong>{getCustomerName(booking)}</strong>
+                                                    <small>{product?.name || product?.productCode || "Sala"} · {getParticipantsCount(booking) || "-"} PAX</small>
+                                                </span>
+                                                <span className="adminReservasListMeta">
+                                                    {bookingOptions.map((option) => (
+                                                        <span className="adminReservasTag" key={`${reservaId}-${option}`}>
+                                                            {option}
+                                                        </span>
+                                                    ))}
+                                                    {promoCode && <span className="adminReservasPromo">Promo: {promoCode}</span>}
+                                                </span>
+                                                <span className="adminReservasState">
+                                                    {savingReservaId === reservaId ? "Guardando..." : estado === "confirmado" ? (
+                                                        <>
+                                                            Confirmado <FaWhatsapp aria-hidden="true" />
+                                                        </>
+                                                    ) : "Pendiente"}
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
                                 </div>
                             )}
                         </div>

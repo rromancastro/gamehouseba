@@ -188,6 +188,14 @@
         justify-content: space-between;
         gap: 24px;
 
+        .adminReservasControls {
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
         .adminReservasDatePicker {
             position: relative;
             display: flex;
@@ -197,6 +205,56 @@
             color: #68736f;
             font-size: 13px;
             font-weight: 800;
+        }
+
+        .adminReservasSelectField,
+        .adminReservasViewSwitch {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            color: #68736f;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .adminReservasSelectField select {
+            min-height: 48px;
+            min-width: 150px;
+            padding: 0 40px 0 14px;
+            border: 1px solid #d7ddda;
+            border-radius: 8px;
+            background-color: #fff;
+            color: #151515;
+            font-size: 15px;
+            font-weight: 800;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .adminReservasViewSwitch > div {
+            display: flex;
+            min-height: 48px;
+            padding: 4px;
+            border: 1px solid #d7ddda;
+            border-radius: 8px;
+            background-color: #fff;
+
+            button {
+                min-width: 92px;
+                padding: 0 12px;
+                border: 0;
+                border-radius: 6px;
+                background-color: transparent;
+                color: #68736f;
+                font-size: 13px;
+                font-weight: 900;
+                cursor: pointer;
+
+                &.active {
+                    background-color: #12996f;
+                    color: #fff;
+                }
+            }
         }
 
         .adminReservasDateButton {
@@ -439,9 +497,113 @@
     }
 }
 
+.adminReservasVenueList {
+    display: flex;
+    flex-direction: column;
+    gap: 34px;
+    margin-top: 30px;
+}
+
+.adminReservasVenueSection {
+    h2 {
+        margin: 0 0 12px;
+        color: #151515;
+        font-family: "Vastago Grotesk", sans-serif;
+        font-size: 26px;
+        font-weight: 900;
+        line-height: 1;
+    }
+}
+
+.adminReservasList {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 30px;
+}
+
+.adminReservasListItem {
+    display: grid;
+    grid-template-columns: minmax(120px, .8fr) minmax(180px, 1.2fr) minmax(180px, 1.4fr) auto;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #e0c24f;
+    border-radius: 8px;
+    background-color: #ffd95a;
+    color: #151515;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+        background-color: #f1c94b;
+    }
+
+    &:disabled {
+        cursor: default;
+        opacity: 1;
+    }
+}
+
+.adminReservasListItem--confirmed {
+    border-color: #00bc8a;
+    background-color: #00E1A6;
+
+    &:hover {
+        background-color: #00E1A6;
+    }
+}
+
+.adminReservasListTime,
+.adminReservasListMain {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+
+    strong,
+    small {
+        color: inherit;
+        overflow-wrap: anywhere;
+    }
+
+    strong {
+        font-size: 15px;
+        font-weight: 900;
+    }
+
+    small {
+        font-size: 12px;
+        font-weight: 800;
+    }
+}
+
+.adminReservasListTime > span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    svg {
+        flex: 0 0 auto;
+    }
+}
+
+.adminReservasListMeta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.adminReservasListItem .adminReservasState {
+    justify-self: end;
+    margin-top: 0;
+}
+
 .adminReservasTableWrap {
     width: 100%;
-    margin-top: 30px;
     overflow-x: hidden;
     border: 1px solid #dfe5e2;
     border-radius: 8px;
@@ -541,16 +703,16 @@
 }
 
 .adminReservasSlot--blocked {
-    background-color: #d8dedb;
-    color: #52605b;
+    background-color: #ff9869;
+    color: #151515;
 }
 
 .adminReservasSlot--booked {
-    background-color: #FF9869;
+    background-color: #ffd95a;
     cursor: pointer;
 
     &:hover {
-        background-color: #f07f4c;
+        background-color: #f1c94b;
     }
 
     &:disabled {
@@ -596,9 +758,18 @@
 }
 
 .adminReservasState {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     margin-top: auto;
     background-color: #151515;
     color: #fff !important;
+
+    svg {
+        width: 13px;
+        height: 13px;
+        flex: 0 0 auto;
+    }
 }
 
 #adminGiftCardsList,
@@ -753,15 +924,35 @@
         align-items: flex-start;
         flex-direction: column;
 
+        .adminReservasControls {
+            width: 100%;
+            justify-content: flex-start;
+        }
+
         .adminReservasDatePicker {
             width: 100%;
             min-width: 0;
+        }
+
+        .adminReservasSelectField,
+        .adminReservasViewSwitch {
+            flex: 1 1 220px;
+        }
+
+        .adminReservasSelectField select,
+        .adminReservasViewSwitch > div {
+            width: 100%;
         }
 
         .adminReservasCalendarWrap {
             left: 0;
             right: auto;
         }
+    }
+
+    .adminReservasListItem {
+        grid-template-columns: 1fr;
+        align-items: flex-start;
     }
 
     #adminReservas .adminReservasSummary {
