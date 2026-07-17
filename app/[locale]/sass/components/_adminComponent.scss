@@ -184,7 +184,7 @@
 #adminReservas {
     .adminReservasHeader {
         display: flex;
-        align-items: flex-end;
+        align-items: flex-start;
         justify-content: space-between;
         gap: 24px;
 
@@ -229,6 +229,15 @@
             font-weight: 800;
             outline: none;
             cursor: pointer;
+        }
+
+        .adminReservasOrderField {
+            width: 150px;
+
+            &--hidden {
+                visibility: hidden;
+                pointer-events: none;
+            }
         }
 
         .adminReservasViewSwitch > div {
@@ -625,11 +634,15 @@
 }
 
 .adminReservasTable {
-    display: grid;
     min-width: 0;
     width: 100%;
-    gap: 1px;
     background-color: #dfe5e2;
+}
+
+.adminReservasGrid {
+    display: grid;
+    width: 100%;
+    gap: 1px;
     align-items: stretch;
 }
 
@@ -663,6 +676,14 @@
     flex: 1;
     flex-direction: column;
     gap: 1px;
+}
+
+.adminReservasHourCell {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background-color: #dfe5e2;
 }
 
 .adminReservasNoSlots {
@@ -719,6 +740,10 @@
 .adminReservasSlot--blocked {
     background-color: #ff9869;
     color: #151515;
+}
+
+.adminReservasSlot--empty {
+    background-color: #f8faf9;
 }
 
 .adminReservasSlot--booked {
