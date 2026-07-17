@@ -570,6 +570,7 @@ export const AdminComponent = () => {
     const [showReservasCalendar, setShowReservasCalendar] = useState(false);
     const [reservasVenue, setReservasVenue] = useState("recoleta");
     const [reservasViewMode, setReservasViewMode] = useState("grid");
+    const [reservasListOrder, setReservasListOrder] = useState("recent");
     const [isLoadingReservas, setIsLoadingReservas] = useState(false);
     const [reservasError, setReservasError] = useState("");
     const [reservasSyncWarning, setReservasSyncWarning] = useState("");
@@ -937,11 +938,33 @@ export const AdminComponent = () => {
         ))
     ), [activeReservasSection, reservasItemsByProduct]);
 
+    const activeReservasProductOrderById = useMemo(() => (
+        activeReservasSection.products.reduce((acc, product, index) => {
+            const productId = getProductId(product);
+            if (productId) acc[productId] = index;
+            return acc;
+        }, {})
+    ), [activeReservasSection]);
+
     const activeReservasBookings = useMemo(() => (
         bookeoBookings
             .filter((booking) => activeReservasProductIds.has(getBookingProductId(booking)))
-            .sort((a, b) => getBookingCreatedTimestamp(b) - getBookingCreatedTimestamp(a))
     ), [activeReservasProductIds, bookeoBookings]);
+
+    const visibleReservasBookings = useMemo(() => {
+        const sortedBookings = [...activeReservasBookings];
+
+        if (reservasListOrder === "room") {
+            return sortedBookings.sort((a, b) => {
+                const roomDifference = (activeReservasProductOrderById[getBookingProductId(a)] ?? 999) - (activeReservasProductOrderById[getBookingProductId(b)] ?? 999);
+                if (roomDifference !== 0) return roomDifference;
+
+                return getSlotTimeKey(getBookingStartTime(a)).localeCompare(getSlotTimeKey(getBookingStartTime(b)));
+            });
+        }
+
+        return sortedBookings.sort((a, b) => getBookingCreatedTimestamp(b) - getBookingCreatedTimestamp(a));
+    }, [activeReservasBookings, activeReservasProductOrderById, reservasListOrder]);
 
     const reservasSummary = useMemo(() => {
         const confirmadas = activeReservasBookings.reduce((acc, booking) => {
@@ -1272,6 +1295,15 @@ export const AdminComponent = () => {
                                             </button>
                                         </div>
                                     </div>
+                                    {reservasViewMode === "list" && (
+                                        <label className="adminReservasSelectField">
+                                            <span>Ordenar</span>
+                                            <select value={reservasListOrder} onChange={(e) => setReservasListOrder(e.target.value)}>
+                                                <option value="recent">Recientes</option>
+                                                <option value="room">Por sala</option>
+                                            </select>
+                                        </label>
+                                    )}
                                 </div>
                             </div>
 
@@ -1398,18 +1430,24 @@ export const AdminComponent = () => {
                             )}
                             {reservasProducts.length > 0 && reservasViewMode === "list" && activeReservasBookings.length > 0 && (
                                 <div className="adminReservasList">
-                                    {activeReservasBookings.map((booking) => {
+                                    {visibleReservasBookings.map((booking, index) => {
                                         const reservaId = getBookingKey(booking);
                                         const estado = reservaStatuses[reservaId] === "confirmado" ? "confirmado" : "pendiente";
-                                        const product = reservasProductById[getBookingProductId(booking)];
+                                        const productId = getBookingProductId(booking);
+                                        const previousProductId = index > 0 ? getBookingProductId(visibleReservasBookings[index - 1]) : "";
+                                        const product = reservasProductById[productId];
+                                        const shouldShowRoomHeading = reservasListOrder === "room" && productId !== previousProductId;
                                         const promotionInfo = getPromotionInfo(booking);
                                         const bookingOptions = getBookingOptions(booking);
 
                                         return (
+                                            <div className="adminReservasListGroup" key={reservaId}>
+                                                {shouldShowRoomHeading && (
+                                                    <h3>{product?.name || product?.productCode || "Sala"}</h3>
+                                                )}
                                             <button
                                                 type="button"
                                                 className={`adminReservasListItem ${estado === "confirmado" ? "adminReservasListItem--confirmed" : ""}`}
-                                                key={reservaId}
                                                 disabled={savingReservaId === reservaId}
                                                 onClick={() => toggleReservaStatus(booking)}
                                                 title={estado === "confirmado" ? "Click para volver a pendiente" : "Click para confirmar"}
@@ -1445,6 +1483,7 @@ export const AdminComponent = () => {
                                                     ) : "Pendiente"}
                                                 </span>
                                             </button>
+                                            </div>
                                         );
                                     })}
                                 </div>

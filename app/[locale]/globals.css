@@ -4030,6 +4030,19 @@ nav #navDivMobile {
   opacity: 1;
 }
 
+.adminReservasListGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.adminReservasListGroup h3 {
+  margin: 10px 0 0;
+  color: #151515;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
 .adminReservasListItem--confirmed {
   border-color: #00bc8a;
   background-color: #00E1A6;
