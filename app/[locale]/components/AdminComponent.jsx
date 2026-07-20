@@ -128,6 +128,44 @@ const getBookingStartTime = (booking) =>
     booking?.event?.startTime ||
     booking?.slot?.startTime;
 
+const isBookingCanceled = (booking) => {
+    const status = String(
+        booking?.status ||
+        booking?.state ||
+        booking?.bookingStatus ||
+        booking?.cancellationStatus ||
+        ""
+    ).toLowerCase();
+
+    return Boolean(
+        booking?.canceled ||
+        booking?.cancelled ||
+        booking?.canceledTime ||
+        booking?.cancelledTime ||
+        booking?.cancellationTime ||
+        booking?.cancellationDate ||
+        status.includes("cancel")
+    );
+};
+
+const getEffectiveReservaEstado = (reservaStatuses, reservaId, booking) => {
+    if (isBookingCanceled(booking)) return "cancelado";
+
+    const storedEstado = reservaStatuses[reservaId];
+    return storedEstado === "confirmado" || storedEstado === "cancelado" ? storedEstado : "pendiente";
+};
+
+const shouldPreferBookingForCell = (currentBooking, nextBooking) => {
+    if (!currentBooking) return true;
+
+    const currentCanceled = isBookingCanceled(currentBooking);
+    const nextCanceled = isBookingCanceled(nextBooking);
+
+    if (currentCanceled !== nextCanceled) return currentCanceled && !nextCanceled;
+
+    return getBookingCreatedTimestamp(nextBooking) > getBookingCreatedTimestamp(currentBooking);
+};
+
 const getBookingKey = (booking) =>
     String(booking?.bookingNumber || booking?.id || booking?.bookingId || `${getBookingProductId(booking)}-${getBookingStartTime(booking)}`);
 
@@ -803,7 +841,7 @@ export const AdminComponent = () => {
                     action: "bookings",
                     startTime,
                     endTime,
-                    includeCanceled: "false",
+                    includeCanceled: "true",
                     expandCustomer: "true",
                     expandParticipants: "true",
                     itemsPerPage: "100",
@@ -852,7 +890,6 @@ export const AdminComponent = () => {
 
                 setBookeoSlots(getArrayPayload(slotsData).filter((slot) => productIds.includes(slot?.productId)));
                 setBookeoBookings(getArrayPayload(bookingsData).filter((booking) => productIds.includes(getBookingProductId(booking))));
-                console.log(bookingsData)
             } catch (firebaseError) {
                 if (isMounted && firebaseError.name !== "AbortError") {
                     setReservasError(firebaseError.message || "No se pudieron cargar las reservas.");
@@ -881,10 +918,16 @@ export const AdminComponent = () => {
             const timeKey = getSlotTimeKey(getBookingStartTime(booking));
             if (!productId || !timeKey) return acc;
 
-            acc[`${productId}-${timeKey}`] = booking;
+            const cellKey = `${productId}-${timeKey}`;
+            if (shouldPreferBookingForCell(acc[cellKey], booking)) {
+                acc[cellKey] = booking;
+            }
+
             return acc;
         }, {});
     }, [bookeoBookings]);
+
+    const visibleBookeoBookings = useMemo(() => Object.values(reservasByCell), [reservasByCell]);
 
     const reservasItemsByProduct = useMemo(() => {
         const itemsByProduct = {};
@@ -906,7 +949,7 @@ export const AdminComponent = () => {
             ];
         });
 
-        bookeoBookings.forEach((booking) => {
+        visibleBookeoBookings.forEach((booking) => {
             const productId = getBookingProductId(booking);
             const timeKey = getSlotTimeKey(getBookingStartTime(booking));
             if (!productId || !timeKey) return;
@@ -931,7 +974,7 @@ export const AdminComponent = () => {
         });
 
         return itemsByProduct;
-    }, [bookeoBookings, bookeoSlots, reservasByCell]);
+    }, [bookeoSlots, reservasByCell, visibleBookeoBookings]);
 
     const hasActiveReservasItems = useMemo(() => (
         activeReservasSection.products.some((product) => (
@@ -975,9 +1018,9 @@ export const AdminComponent = () => {
     ), [activeReservasSection]);
 
     const activeReservasBookings = useMemo(() => (
-        bookeoBookings
+        visibleBookeoBookings
             .filter((booking) => activeReservasProductIds.has(getBookingProductId(booking)))
-    ), [activeReservasProductIds, bookeoBookings]);
+    ), [activeReservasProductIds, visibleBookeoBookings]);
 
     const visibleReservasBookings = useMemo(() => {
         const sortedBookings = [...activeReservasBookings];
@@ -997,8 +1040,9 @@ export const AdminComponent = () => {
     const reservasSummary = useMemo(() => {
         const summary = activeReservasBookings.reduce((acc, booking) => {
             const reservaId = getBookingKey(booking);
-            if (reservaStatuses[reservaId] === "confirmado") acc.confirmadas += 1;
-            if (reservaStatuses[reservaId] === "cancelado") acc.canceladas += 1;
+            const estado = getEffectiveReservaEstado(reservaStatuses, reservaId, booking);
+            if (estado === "confirmado") acc.confirmadas += 1;
+            if (estado === "cancelado") acc.canceladas += 1;
             return acc;
         }, { confirmadas: 0, canceladas: 0 });
         const total = activeReservasBookings.length;
@@ -1091,9 +1135,8 @@ export const AdminComponent = () => {
         }
     };
 
-    const getReservaEstado = (reservaId) => {
-        const storedEstado = reservaStatuses[reservaId];
-        return storedEstado === "confirmado" || storedEstado === "cancelado" ? storedEstado : "pendiente";
+    const getReservaEstado = (reservaId, booking) => {
+        return getEffectiveReservaEstado(reservaStatuses, reservaId, booking);
     };
 
     const openReservaActions = (booking) => {
@@ -1106,11 +1149,52 @@ export const AdminComponent = () => {
     const setReservaStatus = async (booking, nextEstado) => {
         const reservaId = getBookingKey(booking);
         if (!reservaId) return;
-        if (getReservaEstado(reservaId) === nextEstado) return;
+        if (getReservaEstado(reservaId, booking) === nextEstado) return;
+        if (isBookingCanceled(booking) && nextEstado !== "cancelado") {
+            setReservasError("Esta reserva ya esta cancelada en Bookeo y no se puede reactivar desde el admin.");
+            setActiveReservaActionsId("");
+            return;
+        }
+
+        let bookeoCancellationCompleted = isBookingCanceled(booking) || nextEstado !== "cancelado";
 
         try {
             setSavingReservaId(reservaId);
             setReservasError("");
+
+            if (nextEstado === "cancelado" && !isBookingCanceled(booking)) {
+                const bookingNumber = booking?.bookingNumber || booking?.id || booking?.bookingId;
+
+                if (!bookingNumber) {
+                    throw new Error("No se encontro el numero de reserva para cancelar en Bookeo.");
+                }
+
+                const cancelParams = new URLSearchParams({
+                    action: "booking",
+                    bookingNumber: String(bookingNumber),
+                    notifyUsers: "true",
+                    notifyCustomer: "true",
+                    trackInCustomerHistory: "true",
+                    reason: "Cancelada desde el panel admin",
+                });
+                const response = await fetch(`/api/bookeo?${cancelParams.toString()}`, {
+                    method: "DELETE",
+                    cache: "no-store",
+                });
+                const responseText = await response.text();
+                const data = responseText ? JSON.parse(responseText) : null;
+
+                if (!response.ok) {
+                    throw new Error(data?.details?.message || data?.message || data?.error || "Bookeo no permitio cancelar la reserva.");
+                }
+
+                bookeoCancellationCompleted = true;
+                setBookeoBookings((currentBookings) => currentBookings.map((currentBooking) => (
+                    getBookingKey(currentBooking) === reservaId
+                        ? { ...currentBooking, canceled: true, status: "canceled" }
+                        : currentBooking
+                )));
+            }
 
             await setDocument("reservas-admin-status", reservaId, {
                 estado: nextEstado,
@@ -1125,6 +1209,11 @@ export const AdminComponent = () => {
                 [reservaId]: nextEstado,
             }));
         } catch (firebaseError) {
+            if (!bookeoCancellationCompleted) {
+                setReservasError(firebaseError.message || "No se pudo cancelar la reserva en Bookeo.");
+                return;
+            }
+
             setStoredReservaStatus(reservaId, nextEstado);
             setReservaStatuses((currentStatuses) => ({
                 ...currentStatuses,
@@ -1150,15 +1239,16 @@ export const AdminComponent = () => {
     const renderReservaActions = (booking, reservaId) => {
         if (activeReservaActionsId !== reservaId) return null;
 
-        const estado = getReservaEstado(reservaId);
+        const estado = getReservaEstado(reservaId, booking);
         const isSaving = savingReservaId === reservaId;
+        const isCanceledInBookeo = isBookingCanceled(booking);
 
         return (
             <span className="adminReservasActions">
                 <button
                     type="button"
                     className={estado === "pendiente" ? "active" : ""}
-                    disabled={isSaving}
+                    disabled={isSaving || isCanceledInBookeo}
                     onClick={(event) => {
                         event.stopPropagation();
                         setReservaStatus(booking, "pendiente");
@@ -1169,7 +1259,7 @@ export const AdminComponent = () => {
                 <button
                     type="button"
                     className={estado === "confirmado" ? "active" : ""}
-                    disabled={isSaving}
+                    disabled={isSaving || isCanceledInBookeo}
                     onClick={(event) => {
                         event.stopPropagation();
                         setReservaStatus(booking, "confirmado");
@@ -1197,7 +1287,7 @@ export const AdminComponent = () => {
 
         const { key, timeKey, slot, booking } = item;
         const reservaId = booking ? getBookingKey(booking) : "";
-        const estado = getReservaEstado(reservaId);
+        const estado = getReservaEstado(reservaId, booking);
         const promotionInfo = booking ? getPromotionInfo(booking) : null;
         const bookingOptions = booking ? getBookingOptions(booking) : [];
         const isBlocked = !booking && isBlockedSlot(slot);
@@ -1552,7 +1642,7 @@ export const AdminComponent = () => {
                                                             <div className="adminReservasRoomSlots">
                                                                 {(reservasItemsByProduct[getProductId(product)] || []).map(({ key, timeKey, slot, booking }) => {
                                                                     const reservaId = booking ? getBookingKey(booking) : "";
-                                                                    const estado = getReservaEstado(reservaId);
+                                                                    const estado = getReservaEstado(reservaId, booking);
                                                                     const promotionInfo = booking ? getPromotionInfo(booking) : null;
                                                                     const bookingOptions = booking ? getBookingOptions(booking) : [];
                                                                     const isBlocked = !booking && isBlockedSlot(slot);
@@ -1631,7 +1721,7 @@ export const AdminComponent = () => {
                                 <div className="adminReservasList">
                                     {visibleReservasBookings.map((booking, index) => {
                                         const reservaId = getBookingKey(booking);
-                                        const estado = getReservaEstado(reservaId);
+                                        const estado = getReservaEstado(reservaId, booking);
                                         const productId = getBookingProductId(booking);
                                         const previousProductId = index > 0 ? getBookingProductId(visibleReservasBookings[index - 1]) : "";
                                         const product = reservasProductById[productId];

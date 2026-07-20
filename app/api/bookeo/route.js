@@ -12,6 +12,10 @@ const getBookeoConfig = () => {
 };
 
 const jsonResponse = (body, status = 200, headers = {}) => {
+    if (status === 204 || status === 205) {
+        return new Response(null, { status, headers });
+    }
+
     return Response.json(body, { status, headers });
 };
 
@@ -213,7 +217,29 @@ export async function POST(req) {
 export async function DELETE(req) {
     try {
         const requestUrl = new URL(req.url);
+        const action = requestUrl.searchParams.get("action");
         const holdId = requestUrl.searchParams.get("holdId");
+
+        if (action === "booking") {
+            const bookingNumber = requestUrl.searchParams.get("bookingNumber");
+
+            if (!bookingNumber) {
+                return jsonResponse({ error: "bookingNumber es requerido." }, 400);
+            }
+
+            return handleBookeoResult(
+                await bookeoFetch(`/bookings/${encodeURIComponent(bookingNumber)}`, {
+                    method: "DELETE",
+                    query: collectAllowedParams(requestUrl.searchParams, [
+                        "notifyUsers",
+                        "notifyCustomer",
+                        "applyCancellationPolicy",
+                        "trackInCustomerHistory",
+                        "reason",
+                    ]),
+                })
+            );
+        }
 
         if (!holdId) {
             return jsonResponse({ error: "holdId es requerido." }, 400);
