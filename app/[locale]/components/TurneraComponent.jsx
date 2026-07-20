@@ -251,6 +251,10 @@ const getPeopleCategoryId = (product, categories = []) => {
 const getBookeoErrorMessage = (payload) => {
     const details = payload?.details;
 
+    if (payload?.status === 429) {
+        return "Bookeo esta recibiendo demasiadas consultas. Reintentando en unos segundos.";
+    }
+
     if (typeof details === "string") return details;
     if (details?.message) return details.message;
     if (details?.error) return details.error;
@@ -260,6 +264,8 @@ const getBookeoErrorMessage = (payload) => {
 
     return payload?.message || payload?.error || "No se pudo crear la reserva en Bookeo.";
 };
+
+const isBookeoRateLimitError = (error) => error?.status === 429 || String(error?.message || "").includes("429");
 
 const isPermissionDeniedError = (error) => error?.code === "permission-denied";
 
@@ -1081,6 +1087,7 @@ export const TurneraComponent = () => {
     const [bookingDateError, setBookingDateError] = useState("");
     const cardsContainerRef = useRef(null);
     const choiceOptionsRef = useRef(null);
+    const lastSuccessfulSlotsRef = useRef([]);
     const [discountMessage, setDiscountMessage] = useState("");
     const [createdBooking, setCreatedBooking] = useState(null);
     const [nombreApellido, setNombreApellido] = useState('');
@@ -1382,13 +1389,13 @@ export const TurneraComponent = () => {
                 const peopleCategoriesData = await peopleCategoriesResponse.json();
 
                 if (!productsResponse.ok) {
-                    throw new Error(productsData?.error || "No se pudieron cargar las salas de Bookeo.");
+                    throw new Error(getBookeoErrorMessage(productsData));
                 }
 
                 if (!peopleCategoriesResponse.ok) {
-                    throw new Error(peopleCategoriesData?.error || "No se pudieron cargar las categorias de Bookeo.");
+                    throw new Error(getBookeoErrorMessage(peopleCategoriesData));
                 }
-                console.log("Products data:", productsData);
+
                 setBookeoProducts(getArrayPayload(productsData));
                 setPeopleCategories(getPeopleCategoriesPayload(peopleCategoriesData));
             } catch (error) {
@@ -1500,14 +1507,23 @@ export const TurneraComponent = () => {
                 }
 
                 if (!response.ok) {
-                    throw new Error(data?.error || "No se pudieron cargar los horarios de Bookeo.");
+                    const slotsError = new Error(getBookeoErrorMessage(data));
+                    slotsError.status = data?.status || response.status;
+                    throw slotsError;
                 }
 
                 const availableSlots = getArrayPayload(data).filter((slot) => productIds.includes(slot?.productId));
+                const mergedSlots = mergeSlotsWithBookedSlots(availableSlots, bookedSlots);
 
-                setBookeoSlots(mergeSlotsWithBookedSlots(availableSlots, bookedSlots));
+                lastSuccessfulSlotsRef.current = mergedSlots;
+                setBookeoSlots(mergedSlots);
             } catch (error) {
                 if (error.name !== "AbortError") {
+                    if (isBookeoRateLimitError(error) && lastSuccessfulSlotsRef.current.length > 0) {
+                        setBookeoSlots(lastSuccessfulSlotsRef.current);
+                        return;
+                    }
+
                     setBookeoError(error.message);
                 }
             } finally {

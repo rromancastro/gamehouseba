@@ -40,6 +40,18 @@ const getArrayPayload = (payload) => {
     return [];
 };
 
+const getBookeoErrorMessage = (payload, fallbackMessage) => {
+    const details = payload?.details;
+    const detailMessage = details?.message || details?.error || details?.errorMessage || details?.details?.message;
+
+    if (detailMessage) return detailMessage;
+    if (payload?.message) return payload.message;
+    if (payload?.error && payload.error !== "BOOKEO_REQUEST_FAILED") return payload.error;
+    if (payload?.status) return `${fallbackMessage} Bookeo respondio con estado ${payload.status}.`;
+
+    return fallbackMessage;
+};
+
 const getDateInputValue = (date = new Date()) => {
     const parsedDate = new Date(date);
 
@@ -879,11 +891,11 @@ export const AdminComponent = () => {
                 const { response: slotsResponse, data: slotsData } = slotsResult;
 
                 if (!slotsResponse.ok) {
-                    throw new Error(slotsData?.error || "No se pudieron cargar los turnos de Bookeo.");
+                    throw new Error(getBookeoErrorMessage(slotsData, "No se pudieron cargar los turnos de Bookeo."));
                 }
 
                 if (!bookingsResponse.ok) {
-                    throw new Error(bookingsData?.error || "No se pudieron cargar las reservas de Bookeo.");
+                    throw new Error(getBookeoErrorMessage(bookingsData, "No se pudieron cargar las reservas de Bookeo."));
                 }
 
                 if (!isMounted) return;
@@ -892,6 +904,8 @@ export const AdminComponent = () => {
                 setBookeoBookings(getArrayPayload(bookingsData).filter((booking) => productIds.includes(getBookingProductId(booking))));
             } catch (firebaseError) {
                 if (isMounted && firebaseError.name !== "AbortError") {
+                    if (silent) return;
+
                     setReservasError(firebaseError.message || "No se pudieron cargar las reservas.");
                 }
             } finally {
