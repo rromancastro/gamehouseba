@@ -4026,6 +4026,7 @@ nav #navDivMobile {
 }
 
 .adminReservasListItem {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(120px, 0.8fr) minmax(180px, 1.2fr) minmax(180px, 1.4fr) auto;
   align-items: center;
@@ -4124,6 +4125,12 @@ nav #navDivMobile {
   margin-top: 0;
 }
 
+.adminReservasListItem .adminReservasActions {
+  right: 16px;
+  left: auto;
+  bottom: 10px;
+}
+
 .adminReservasTableWrap {
   width: 100%;
   overflow-x: hidden;
@@ -4198,6 +4205,7 @@ nav #navDivMobile {
 }
 
 .adminReservasSlot {
+  position: relative;
   height: 230px;
   padding: 10px 8px;
   border: 0;
@@ -4293,10 +4301,19 @@ nav #navDivMobile {
 }
 
 .adminReservasActions {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 2;
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
-  margin-top: auto;
+  max-width: calc(100% - 16px);
+  padding: 4px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 8px 18px rgba(21, 21, 21, 0.18);
+  backdrop-filter: blur(4px);
 }
 .adminReservasActions button {
   min-height: 26px;
