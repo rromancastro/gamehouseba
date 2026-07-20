@@ -466,7 +466,7 @@
 
     .adminReservasSummary {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 12px;
         margin-top: 22px;
 
@@ -560,7 +560,7 @@
         background-color: #f1c94b;
     }
 
-    &:disabled {
+    &[aria-disabled="true"] {
         cursor: default;
         opacity: 1;
     }
@@ -586,6 +586,16 @@
 
     &:hover {
         background-color: #00E1A6;
+    }
+}
+
+.adminReservasListItem--cancelled {
+    border-color: #d7332f;
+    background-color: #ff5a55;
+    color: #151515;
+
+    &:hover {
+        background-color: #ff5a55;
     }
 }
 
@@ -765,7 +775,7 @@
         background-color: #f1c94b;
     }
 
-    &:disabled {
+    &[aria-disabled="true"] {
         cursor: default;
         opacity: 1;
     }
@@ -776,6 +786,15 @@
 
     &:hover {
         background-color: #00E1A6;
+    }
+}
+
+.adminReservasSlot--cancelled {
+    background-color: #ff5a55;
+    color: #151515;
+
+    &:hover {
+        background-color: #ff5a55;
     }
 }
 
@@ -801,6 +820,44 @@
     border-radius: 999px;
     background-color: #ffffff80;
     overflow-wrap: anywhere;
+}
+
+.adminReservasActions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: auto;
+
+    button {
+        min-height: 26px;
+        padding: 4px 8px;
+        border: 0;
+        border-radius: 999px;
+        background-color: #151515;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 900;
+        cursor: pointer;
+
+        &:first-child {
+            background-color: #f5b800;
+            color: #151515;
+        }
+
+        &:last-child {
+            background-color: #b91c1c;
+        }
+
+        &.active {
+            outline: 2px solid #ffffff;
+            box-shadow: 0 0 0 1px #151515;
+        }
+
+        &:disabled {
+            cursor: default;
+            opacity: 0.65;
+        }
+    }
 }
 
 .adminReservasPromo {

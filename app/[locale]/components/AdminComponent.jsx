@@ -575,6 +575,7 @@ export const AdminComponent = () => {
     const [reservasError, setReservasError] = useState("");
     const [reservasSyncWarning, setReservasSyncWarning] = useState("");
     const [savingReservaId, setSavingReservaId] = useState("");
+    const [activeReservaActionsId, setActiveReservaActionsId] = useState("");
 
     useEffect(() => {
         const unsubscribe = listenAuthState((currentUser) => {
@@ -994,16 +995,19 @@ export const AdminComponent = () => {
     }, [activeReservasBookings, activeReservasProductOrderById, reservasListOrder]);
 
     const reservasSummary = useMemo(() => {
-        const confirmadas = activeReservasBookings.reduce((acc, booking) => {
+        const summary = activeReservasBookings.reduce((acc, booking) => {
             const reservaId = getBookingKey(booking);
-            return reservaStatuses[reservaId] === "confirmado" ? acc + 1 : acc;
-        }, 0);
+            if (reservaStatuses[reservaId] === "confirmado") acc.confirmadas += 1;
+            if (reservaStatuses[reservaId] === "cancelado") acc.canceladas += 1;
+            return acc;
+        }, { confirmadas: 0, canceladas: 0 });
         const total = activeReservasBookings.length;
 
         return {
             total,
-            confirmadas,
-            pendientes: total - confirmadas,
+            confirmadas: summary.confirmadas,
+            canceladas: summary.canceladas,
+            pendientes: total - summary.confirmadas - summary.canceladas,
         };
     }, [activeReservasBookings, reservaStatuses]);
 
@@ -1087,11 +1091,22 @@ export const AdminComponent = () => {
         }
     };
 
-    const toggleReservaStatus = async (booking) => {
+    const getReservaEstado = (reservaId) => {
+        const storedEstado = reservaStatuses[reservaId];
+        return storedEstado === "confirmado" || storedEstado === "cancelado" ? storedEstado : "pendiente";
+    };
+
+    const openReservaActions = (booking) => {
+        const reservaId = getBookingKey(booking);
+        if (!reservaId || savingReservaId === reservaId) return;
+
+        setActiveReservaActionsId((currentId) => currentId === reservaId ? "" : reservaId);
+    };
+
+    const setReservaStatus = async (booking, nextEstado) => {
         const reservaId = getBookingKey(booking);
         if (!reservaId) return;
-
-        const nextEstado = reservaStatuses[reservaId] === "confirmado" ? "pendiente" : "confirmado";
+        if (getReservaEstado(reservaId) === nextEstado) return;
 
         try {
             setSavingReservaId(reservaId);
@@ -1118,7 +1133,63 @@ export const AdminComponent = () => {
             setReservasError(`La reserva quedo en estado ${nextEstado} en este navegador, pero Firestore no permitio guardarla para otros dispositivos.`);
         } finally {
             setSavingReservaId("");
+            setActiveReservaActionsId("");
         }
+    };
+
+    const renderReservaState = (estado, reservaId) => (
+        <span className="adminReservasState">
+            {savingReservaId === reservaId ? "Guardando..." : estado === "confirmado" ? (
+                <>
+                    Confirmado <FaWhatsapp aria-hidden="true" />
+                </>
+            ) : estado === "cancelado" ? "Cancelado" : "Pendiente"}
+        </span>
+    );
+
+    const renderReservaActions = (booking, reservaId) => {
+        if (activeReservaActionsId !== reservaId) return null;
+
+        const estado = getReservaEstado(reservaId);
+        const isSaving = savingReservaId === reservaId;
+
+        return (
+            <span className="adminReservasActions">
+                <button
+                    type="button"
+                    className={estado === "pendiente" ? "active" : ""}
+                    disabled={isSaving}
+                    onClick={(event) => {
+                        event.stopPropagation();
+                        setReservaStatus(booking, "pendiente");
+                    }}
+                >
+                    Pendiente
+                </button>
+                <button
+                    type="button"
+                    className={estado === "confirmado" ? "active" : ""}
+                    disabled={isSaving}
+                    onClick={(event) => {
+                        event.stopPropagation();
+                        setReservaStatus(booking, "confirmado");
+                    }}
+                >
+                    Confirmar
+                </button>
+                <button
+                    type="button"
+                    className={estado === "cancelado" ? "active" : ""}
+                    disabled={isSaving}
+                    onClick={(event) => {
+                        event.stopPropagation();
+                        setReservaStatus(booking, "cancelado");
+                    }}
+                >
+                    Cancelar
+                </button>
+            </span>
+        );
     };
 
     const renderReservaGridCell = (product, item) => {
@@ -1126,7 +1197,7 @@ export const AdminComponent = () => {
 
         const { key, timeKey, slot, booking } = item;
         const reservaId = booking ? getBookingKey(booking) : "";
-        const estado = reservaStatuses[reservaId] === "confirmado" ? "confirmado" : "pendiente";
+        const estado = getReservaEstado(reservaId);
         const promotionInfo = booking ? getPromotionInfo(booking) : null;
         const bookingOptions = booking ? getBookingOptions(booking) : [];
         const isBlocked = !booking && isBlockedSlot(slot);
@@ -1151,13 +1222,20 @@ export const AdminComponent = () => {
         }
 
         return (
-            <button
-                type="button"
-                className={`adminReservasSlot adminReservasSlot--booked ${estado === "confirmado" ? "adminReservasSlot--confirmed" : ""}`}
+            <article
+                role="button"
+                tabIndex={0}
+                className={`adminReservasSlot adminReservasSlot--booked ${estado === "confirmado" ? "adminReservasSlot--confirmed" : ""} ${estado === "cancelado" ? "adminReservasSlot--cancelled" : ""}`}
                 key={key}
-                disabled={savingReservaId === reservaId}
-                onClick={() => toggleReservaStatus(booking)}
-                title={estado === "confirmado" ? "Click para volver a pendiente" : "Click para confirmar"}
+                aria-disabled={savingReservaId === reservaId}
+                onClick={() => openReservaActions(booking)}
+                onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        openReservaActions(booking);
+                    }
+                }}
+                title="Click para cambiar estado"
             >
                 <span className="adminReservasSlotTop">
                     <strong>{timeKey}</strong>
@@ -1176,14 +1254,9 @@ export const AdminComponent = () => {
                     </span>
                 )}
                 <span>Creada: {formatDateTime(getCreatedAt(booking))}</span>
-                <span className="adminReservasState">
-                    {savingReservaId === reservaId ? "Guardando..." : estado === "confirmado" ? (
-                        <>
-                            Confirmado <FaWhatsapp aria-hidden="true" />
-                        </>
-                    ) : "Pendiente"}
-                </span>
-            </button>
+                {renderReservaState(estado, reservaId)}
+                {renderReservaActions(booking, reservaId)}
+            </article>
         );
     };
 
@@ -1416,6 +1489,10 @@ export const AdminComponent = () => {
                                         <span>Pendientes</span>
                                         <strong>{reservasSummary.pendientes}</strong>
                                     </div>
+                                    <div>
+                                        <span>Canceladas</span>
+                                        <strong>{reservasSummary.canceladas}</strong>
+                                    </div>
                                 </div>
                             </div>
 
@@ -1475,7 +1552,7 @@ export const AdminComponent = () => {
                                                             <div className="adminReservasRoomSlots">
                                                                 {(reservasItemsByProduct[getProductId(product)] || []).map(({ key, timeKey, slot, booking }) => {
                                                                     const reservaId = booking ? getBookingKey(booking) : "";
-                                                                    const estado = reservaStatuses[reservaId] === "confirmado" ? "confirmado" : "pendiente";
+                                                                    const estado = getReservaEstado(reservaId);
                                                                     const promotionInfo = booking ? getPromotionInfo(booking) : null;
                                                                     const bookingOptions = booking ? getBookingOptions(booking) : [];
                                                                     const isBlocked = !booking && isBlockedSlot(slot);
@@ -1500,13 +1577,20 @@ export const AdminComponent = () => {
                                                                     }
 
                                                                     return (
-                                                                        <button
-                                                                            type="button"
-                                                                            className={`adminReservasSlot adminReservasSlot--booked ${estado === "confirmado" ? "adminReservasSlot--confirmed" : ""}`}
+                                                                        <article
+                                                                            role="button"
+                                                                            tabIndex={0}
+                                                                            className={`adminReservasSlot adminReservasSlot--booked ${estado === "confirmado" ? "adminReservasSlot--confirmed" : ""} ${estado === "cancelado" ? "adminReservasSlot--cancelled" : ""}`}
                                                                             key={key}
-                                                                            disabled={savingReservaId === reservaId}
-                                                                            onClick={() => toggleReservaStatus(booking)}
-                                                                            title={estado === "confirmado" ? "Click para volver a pendiente" : "Click para confirmar"}
+                                                                            aria-disabled={savingReservaId === reservaId}
+                                                                            onClick={() => openReservaActions(booking)}
+                                                                            onKeyDown={(event) => {
+                                                                                if (event.key === "Enter" || event.key === " ") {
+                                                                                    event.preventDefault();
+                                                                                    openReservaActions(booking);
+                                                                                }
+                                                                            }}
+                                                                            title="Click para cambiar estado"
                                                                         >
                                                                             <span className="adminReservasSlotTop">
                                                                                 <strong>{timeKey}</strong>
@@ -1525,14 +1609,9 @@ export const AdminComponent = () => {
                                                                                 </span>
                                                                             )}
                                                                             <span>Creada: {formatDateTime(getCreatedAt(booking))}</span>
-                                                                            <span className="adminReservasState">
-                                                                                {savingReservaId === reservaId ? "Guardando..." : estado === "confirmado" ? (
-                                                                                    <>
-                                                                                        Confirmado <FaWhatsapp aria-hidden="true" />
-                                                                                    </>
-                                                                                ) : "Pendiente"}
-                                                                            </span>
-                                                                        </button>
+                                                                            {renderReservaState(estado, reservaId)}
+                                                                            {renderReservaActions(booking, reservaId)}
+                                                                        </article>
                                                                     );
                                                                 })}
                                                                 {(reservasItemsByProduct[getProductId(product)] || []).length === 0 && (
@@ -1552,7 +1631,7 @@ export const AdminComponent = () => {
                                 <div className="adminReservasList">
                                     {visibleReservasBookings.map((booking, index) => {
                                         const reservaId = getBookingKey(booking);
-                                        const estado = reservaStatuses[reservaId] === "confirmado" ? "confirmado" : "pendiente";
+                                        const estado = getReservaEstado(reservaId);
                                         const productId = getBookingProductId(booking);
                                         const previousProductId = index > 0 ? getBookingProductId(visibleReservasBookings[index - 1]) : "";
                                         const product = reservasProductById[productId];
@@ -1565,12 +1644,19 @@ export const AdminComponent = () => {
                                                 {shouldShowRoomHeading && (
                                                     <h3>{product?.name || product?.productCode || "Sala"}</h3>
                                                 )}
-                                            <button
-                                                type="button"
-                                                className={`adminReservasListItem ${estado === "confirmado" ? "adminReservasListItem--confirmed" : ""}`}
-                                                disabled={savingReservaId === reservaId}
-                                                onClick={() => toggleReservaStatus(booking)}
-                                                title={estado === "confirmado" ? "Click para volver a pendiente" : "Click para confirmar"}
+                                            <article
+                                                role="button"
+                                                tabIndex={0}
+                                                className={`adminReservasListItem ${estado === "confirmado" ? "adminReservasListItem--confirmed" : ""} ${estado === "cancelado" ? "adminReservasListItem--cancelled" : ""}`}
+                                                aria-disabled={savingReservaId === reservaId}
+                                                onClick={() => openReservaActions(booking)}
+                                                onKeyDown={(event) => {
+                                                    if (event.key === "Enter" || event.key === " ") {
+                                                        event.preventDefault();
+                                                        openReservaActions(booking);
+                                                    }
+                                                }}
+                                                title="Click para cambiar estado"
                                             >
                                                 <span className="adminReservasListTime">
                                                     <span>
@@ -1595,14 +1681,9 @@ export const AdminComponent = () => {
                                                         </span>
                                                     )}
                                                 </span>
-                                                <span className="adminReservasState">
-                                                    {savingReservaId === reservaId ? "Guardando..." : estado === "confirmado" ? (
-                                                        <>
-                                                            Confirmado <FaWhatsapp aria-hidden="true" />
-                                                        </>
-                                                    ) : "Pendiente"}
-                                                </span>
-                                            </button>
+                                                {renderReservaState(estado, reservaId)}
+                                                {renderReservaActions(booking, reservaId)}
+                                            </article>
                                             </div>
                                         );
                                     })}

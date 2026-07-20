@@ -3958,7 +3958,7 @@ nav #navDivMobile {
 }
 #adminReservas .adminReservasSummary {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin-top: 22px;
 }
@@ -4042,7 +4042,7 @@ nav #navDivMobile {
 .adminReservasListItem:hover {
   background-color: #f1c94b;
 }
-.adminReservasListItem:disabled {
+.adminReservasListItem[aria-disabled=true] {
   cursor: default;
   opacity: 1;
 }
@@ -4066,6 +4066,15 @@ nav #navDivMobile {
 }
 .adminReservasListItem--confirmed:hover {
   background-color: #00E1A6;
+}
+
+.adminReservasListItem--cancelled {
+  border-color: #d7332f;
+  background-color: #ff5a55;
+  color: #151515;
+}
+.adminReservasListItem--cancelled:hover {
+  background-color: #ff5a55;
 }
 
 .adminReservasListTime,
@@ -4239,7 +4248,7 @@ nav #navDivMobile {
 .adminReservasSlot--booked:hover {
   background-color: #f1c94b;
 }
-.adminReservasSlot--booked:disabled {
+.adminReservasSlot--booked[aria-disabled=true] {
   cursor: default;
   opacity: 1;
 }
@@ -4249,6 +4258,14 @@ nav #navDivMobile {
 }
 .adminReservasSlot--confirmed:hover {
   background-color: #00E1A6;
+}
+
+.adminReservasSlot--cancelled {
+  background-color: #ff5a55;
+  color: #151515;
+}
+.adminReservasSlot--cancelled:hover {
+  background-color: #ff5a55;
 }
 
 .adminReservasSlotTop {
@@ -4273,6 +4290,39 @@ nav #navDivMobile {
   border-radius: 999px;
   background-color: rgba(255, 255, 255, 0.5019607843);
   overflow-wrap: anywhere;
+}
+
+.adminReservasActions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+.adminReservasActions button {
+  min-height: 26px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background-color: #151515;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.adminReservasActions button:first-child {
+  background-color: #f5b800;
+  color: #151515;
+}
+.adminReservasActions button:last-child {
+  background-color: #b91c1c;
+}
+.adminReservasActions button.active {
+  outline: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px #151515;
+}
+.adminReservasActions button:disabled {
+  cursor: default;
+  opacity: 0.65;
 }
 
 .adminReservasPromo {
