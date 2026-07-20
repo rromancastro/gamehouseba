@@ -1325,95 +1325,97 @@ export const AdminComponent = () => {
                 {
                     settings == "reservas" && (
                         <div id="adminReservas">
-                            <div className="adminReservasHeader">
-                                <div>
-                                    <h1>Reservas</h1>
-                                    <p>Turnos por sala para el dia seleccionado.</p>
-                                </div>
-                                <div className="adminReservasControls">
-                                    <div className="adminReservasDatePicker">
-                                        <span>Dia</span>
-                                        <button
-                                            type="button"
-                                            className={`adminReservasDateButton ${showReservasCalendar ? "adminReservasDateButton--open" : ""}`}
-                                            onClick={() => setShowReservasCalendar((currentValue) => !currentValue)}
-                                        >
-                                            <span>{formatReservaDateLabel(reservasDate)}</span>
-                                            <i aria-hidden="true" />
-                                        </button>
-                                        {showReservasCalendar && (
-                                            <div className="adminReservasCalendarWrap">
-                                                <Calendar
-                                                    calendarType="iso8601"
-                                                    className="adminReservasCalendar"
-                                                    formatMonthYear={formatReservasMonthYear}
-                                                    formatShortWeekday={formatReservasWeekday}
-                                                    locale="es-AR"
-                                                    next2Label={null}
-                                                    onChange={(value) => {
-                                                        setReservasDate(getDateInputValue(value));
-                                                        setShowReservasCalendar(false);
-                                                    }}
-                                                    prev2Label={null}
-                                                    showNeighboringMonth={false}
-                                                    value={getDateFromInputValue(reservasDate)}
-                                                />
-                                            </div>
-                                        )}
+                            <div className="adminReservasStickyMenu">
+                                <div className="adminReservasHeader">
+                                    <div>
+                                        <h1>Reservas</h1>
+                                        <p>Turnos por sala para el dia seleccionado.</p>
                                     </div>
-                                    <label className="adminReservasSelectField">
-                                        <span>Sede</span>
-                                        <select value={reservasVenue} onChange={(e) => setReservasVenue(e.target.value)}>
-                                            {reservasProductSections.map((section) => (
-                                                <option key={section.key} value={section.key}>{section.title}</option>
-                                            ))}
-                                        </select>
-                                    </label>
-                                    <div className="adminReservasViewSwitch" aria-label="Cambiar vista">
-                                        <span>Vista</span>
-                                        <div>
+                                    <div className="adminReservasControls">
+                                        <div className="adminReservasDatePicker">
+                                            <span>Dia</span>
                                             <button
                                                 type="button"
-                                                className={reservasViewMode === "grid" ? "active" : ""}
-                                                onClick={() => setReservasViewMode("grid")}
+                                                className={`adminReservasDateButton ${showReservasCalendar ? "adminReservasDateButton--open" : ""}`}
+                                                onClick={() => setShowReservasCalendar((currentValue) => !currentValue)}
                                             >
-                                                Cuadricula
+                                                <span>{formatReservaDateLabel(reservasDate)}</span>
+                                                <i aria-hidden="true" />
                                             </button>
-                                            <button
-                                                type="button"
-                                                className={reservasViewMode === "list" ? "active" : ""}
-                                                onClick={() => setReservasViewMode("list")}
-                                            >
-                                                Lista
-                                            </button>
+                                            {showReservasCalendar && (
+                                                <div className="adminReservasCalendarWrap">
+                                                    <Calendar
+                                                        calendarType="iso8601"
+                                                        className="adminReservasCalendar"
+                                                        formatMonthYear={formatReservasMonthYear}
+                                                        formatShortWeekday={formatReservasWeekday}
+                                                        locale="es-AR"
+                                                        next2Label={null}
+                                                        onChange={(value) => {
+                                                            setReservasDate(getDateInputValue(value));
+                                                            setShowReservasCalendar(false);
+                                                        }}
+                                                        prev2Label={null}
+                                                        showNeighboringMonth={false}
+                                                        value={getDateFromInputValue(reservasDate)}
+                                                    />
+                                                </div>
+                                            )}
                                         </div>
+                                        <label className="adminReservasSelectField">
+                                            <span>Sede</span>
+                                            <select value={reservasVenue} onChange={(e) => setReservasVenue(e.target.value)}>
+                                                {reservasProductSections.map((section) => (
+                                                    <option key={section.key} value={section.key}>{section.title}</option>
+                                                ))}
+                                            </select>
+                                        </label>
+                                        <div className="adminReservasViewSwitch" aria-label="Cambiar vista">
+                                            <span>Vista</span>
+                                            <div>
+                                                <button
+                                                    type="button"
+                                                    className={reservasViewMode === "grid" ? "active" : ""}
+                                                    onClick={() => setReservasViewMode("grid")}
+                                                >
+                                                    Cuadricula
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className={reservasViewMode === "list" ? "active" : ""}
+                                                    onClick={() => setReservasViewMode("list")}
+                                                >
+                                                    Lista
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <label className={`adminReservasSelectField adminReservasOrderField ${reservasViewMode !== "list" ? "adminReservasOrderField--hidden" : ""}`}>
+                                            <span>Ordenar</span>
+                                            <select
+                                                value={reservasListOrder}
+                                                onChange={(e) => setReservasListOrder(e.target.value)}
+                                                disabled={reservasViewMode !== "list"}
+                                            >
+                                                <option value="recent">Recientes</option>
+                                                <option value="room">Por sala</option>
+                                            </select>
+                                        </label>
                                     </div>
-                                    <label className={`adminReservasSelectField adminReservasOrderField ${reservasViewMode !== "list" ? "adminReservasOrderField--hidden" : ""}`}>
-                                        <span>Ordenar</span>
-                                        <select
-                                            value={reservasListOrder}
-                                            onChange={(e) => setReservasListOrder(e.target.value)}
-                                            disabled={reservasViewMode !== "list"}
-                                        >
-                                            <option value="recent">Recientes</option>
-                                            <option value="room">Por sala</option>
-                                        </select>
-                                    </label>
                                 </div>
-                            </div>
 
-                            <div className="adminReservasSummary" aria-label="Resumen del dia seleccionado">
-                                <div>
-                                    <span>Cantidad de reservas</span>
-                                    <strong>{reservasSummary.total}</strong>
-                                </div>
-                                <div>
-                                    <span>Confirmadas</span>
-                                    <strong>{reservasSummary.confirmadas}</strong>
-                                </div>
-                                <div>
-                                    <span>Pendientes</span>
-                                    <strong>{reservasSummary.pendientes}</strong>
+                                <div className="adminReservasSummary" aria-label="Resumen del dia seleccionado">
+                                    <div>
+                                        <span>Cantidad de reservas</span>
+                                        <strong>{reservasSummary.total}</strong>
+                                    </div>
+                                    <div>
+                                        <span>Confirmadas</span>
+                                        <strong>{reservasSummary.confirmadas}</strong>
+                                    </div>
+                                    <div>
+                                        <span>Pendientes</span>
+                                        <strong>{reservasSummary.pendientes}</strong>
+                                    </div>
                                 </div>
                             </div>
 

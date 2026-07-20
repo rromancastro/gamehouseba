@@ -3713,6 +3713,15 @@ nav #navDivMobile {
   font-weight: 700;
 }
 
+#adminReservas .adminReservasStickyMenu {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: -18px 0 24px;
+  padding: 18px 0 16px;
+  background-color: #f4f6f5;
+  box-shadow: 0 18px 28px rgba(244, 246, 245, 0.92);
+}
 #adminReservas .adminReservasHeader {
   display: flex;
   align-items: flex-start;
@@ -3762,8 +3771,7 @@ nav #navDivMobile {
   width: 150px;
 }
 #adminReservas .adminReservasHeader .adminReservasOrderField--hidden {
-  visibility: hidden;
-  pointer-events: none;
+  display: none;
 }
 #adminReservas .adminReservasHeader .adminReservasViewSwitch > div {
   display: flex;
@@ -3897,13 +3905,14 @@ nav #navDivMobile {
 #adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__navigation__next-button::before {
   transform: translate(-65%, -50%) rotate(45deg);
 }
-#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__month-view__weekdays,
-#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__month-view__days {
-  display: grid !important;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-}
 #adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__month-view__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   margin-bottom: 6px;
+}
+#adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__month-view__days {
+  display: flex;
+  flex-wrap: wrap;
 }
 #adminReservas .adminReservasHeader .adminReservasCalendar .react-calendar__month-view__weekdays__weekday {
   padding: 8px 0;
@@ -3919,8 +3928,9 @@ nav #navDivMobile {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 14.2857%;
   min-width: 0;
-  max-width: none !important;
+  max-width: 14.2857% !important;
   height: 38px;
   padding: 0;
   border-radius: 8px;
@@ -8301,14 +8311,14 @@ nav #navDivMobile {
   src: url("/fonts/VastagoGrotesk-Heavy.otf") format("opentype");
   font-weight: 900;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 @font-face {
   font-family: "Vastago Grotesk";
   src: url("/fonts/VastagoGrotesk-Bold.otf") format("opentype");
   font-weight: 700;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 @font-face {
   font-family: "Montserrat";
