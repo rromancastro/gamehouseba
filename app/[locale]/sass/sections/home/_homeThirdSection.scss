@@ -15,18 +15,16 @@
         gap: 16px;
     }
 
-    img {
+    video {
         position: absolute;
         z-index: -1;
         transition: .5s ease-in-out;
         opacity: 0.6;
 
-        &:nth-child(1) {
             width: 100%;
             object-fit: cover;
             height: 100%;
             filter: brightness(.6);
-        }
     }
 
     h3 {
@@ -51,9 +49,6 @@
 
         h3 {
             font-size: 16px !important;
-            &:nth-child(3) {
-                transform: translateY(8px);
-            }
             &:last-child {
                 width: 316px;
                 text-align: center;

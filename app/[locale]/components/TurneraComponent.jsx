@@ -316,6 +316,21 @@ const salaAliases = {
     ],
 };
 
+const turneraRoomOrder = [
+    "theBarberShop",
+    "laGranEstafa",
+    "infiltrados",
+    "guardian",
+    "operacionMedellin",
+    "paranaAirlines",
+    "elOtroLado",
+];
+
+const getTurneraRoomOrder = (product) => {
+    const index = turneraRoomOrder.indexOf(product.localSala?.key);
+    return index === -1 ? turneraRoomOrder.length : index;
+};
+
 const getCapacityRange = (value = "") => {
     const [min, max] = value.toString().match(/\d+/g)?.map(Number) || [];
 
@@ -1263,9 +1278,13 @@ export const TurneraComponent = () => {
                 ...product,
                 localSala: getSalaForProduct(product),
             }))
-            .filter((product) => !product.localSala || product.localSala.sede === sedeSeleccionada)
             .filter((product) => !requestedSala || product.localSala?.key === requestedSala.key)
-            .sort((a, b) => (a.localSala?.nombre || a.name || "").localeCompare(b.localSala?.nombre || b.name || ""));
+            .sort((a, b) => {
+                const orderDiff = getTurneraRoomOrder(a) - getTurneraRoomOrder(b);
+                if (orderDiff !== 0) return orderDiff;
+
+                return (a.localSala?.nombre || a.name || "").localeCompare(b.localSala?.nombre || b.name || "");
+            });
     }, [bookeoProducts, getSalaForProduct, requestedSala, sedeSeleccionada]);
 
     const slotsByProductId = useMemo(() => {
@@ -1887,39 +1906,6 @@ export const TurneraComponent = () => {
             {step === 1 && <div id="turneraStep1">
                 <section id="turneraStep1SelectContainer">
                     <div id="turneraStep1SelectNav">
-                        {
-                            !isMobileNavStep1 ? 
-                        <p>
-                            <span onClick={() => selectSede('recoleta')} style={getSedeButtonStyle('recoleta')}>
-                                Recoleta
-                                <svg width="27" height="32" viewBox="0 0 27 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M22.7603 3.84125C17.5536 -1.28042 9.11194 -1.28042 3.90528 3.84125C2.66908 5.04897 1.68679 6.49163 1.01613 8.08443C0.34548 9.67723 0 11.388 0 13.1163C0 14.8445 0.34548 16.5553 1.01613 18.1481C1.68679 19.7409 2.66908 21.1835 3.90528 22.3912L13.3319 31.6663L22.7603 22.3912C23.9965 21.1835 24.9788 19.7409 25.6494 18.1481C26.3201 16.5553 26.6655 14.8445 26.6655 13.1163C26.6655 11.388 26.3201 9.67723 25.6494 8.08443C24.9788 6.49163 23.9965 5.04897 22.7603 3.84125ZM13.3319 17.4996C12.2186 17.4996 11.1736 17.0662 10.3853 16.2796C9.60486 15.4975 9.16657 14.4378 9.16657 13.3329C9.16657 12.2281 9.60486 11.1683 10.3853 10.3862C11.1719 9.59958 12.2186 9.16625 13.3319 9.16625C14.4453 9.16625 15.4919 9.59958 16.2786 10.3862C17.059 11.1683 17.4973 12.2281 17.4973 13.3329C17.4973 14.4378 17.059 15.4975 16.2786 16.2796C15.4919 17.0662 14.4453 17.4996 13.3319 17.4996Z" style={getSedeIconStyle('recoleta')} />
-                                </svg>
-                            </span>
-                            <span onClick={() => selectSede('palermo')} style={getSedeButtonStyle('palermo')}>
-                                Palermo
-                                <svg width="27" height="32" viewBox="0 0 27 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M22.7603 3.84125C17.5536 -1.28042 9.11194 -1.28042 3.90528 3.84125C2.66908 5.04897 1.68679 6.49163 1.01613 8.08443C0.34548 9.67723 0 11.388 0 13.1163C0 14.8445 0.34548 16.5553 1.01613 18.1481C1.68679 19.7409 2.66908 21.1835 3.90528 22.3912L13.3319 31.6663L22.7603 22.3912C23.9965 21.1835 24.9788 19.7409 25.6494 18.1481C26.3201 16.5553 26.6655 14.8445 26.6655 13.1163C26.6655 11.388 26.3201 9.67723 25.6494 8.08443C24.9788 6.49163 23.9965 5.04897 22.7603 3.84125ZM13.3319 17.4996C12.2186 17.4996 11.1736 17.0662 10.3853 16.2796C9.60486 15.4975 9.16657 14.4378 9.16657 13.3329C9.16657 12.2281 9.60486 11.1683 10.3853 10.3862C11.1719 9.59958 12.2186 9.16625 13.3319 9.16625C14.4453 9.16625 15.4919 9.59958 16.2786 10.3862C17.059 11.1683 17.4973 12.2281 17.4973 13.3329C17.4973 14.4378 17.059 15.4975 16.2786 16.2796C15.4919 17.0662 14.4453 17.4996 13.3319 17.4996Z" style={getSedeIconStyle('palermo')} />
-                                </svg>
-                            </span>
-                        </p> : 
-                        <article>
-                            <p>
-                                <span onClick={() => selectSede('recoleta')} style={getSedeButtonStyle('recoleta')}>
-                                    Recoleta
-                                    <svg width="27" height="32" viewBox="0 0 27 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M22.7603 3.84125C17.5536 -1.28042 9.11194 -1.28042 3.90528 3.84125C2.66908 5.04897 1.68679 6.49163 1.01613 8.08443C0.34548 9.67723 0 11.388 0 13.1163C0 14.8445 0.34548 16.5553 1.01613 18.1481C1.68679 19.7409 2.66908 21.1835 3.90528 22.3912L13.3319 31.6663L22.7603 22.3912C23.9965 21.1835 24.9788 19.7409 25.6494 18.1481C26.3201 16.5553 26.6655 14.8445 26.6655 13.1163C26.6655 11.388 26.3201 9.67723 25.6494 8.08443C24.9788 6.49163 23.9965 5.04897 22.7603 3.84125ZM13.3319 17.4996C12.2186 17.4996 11.1736 17.0662 10.3853 16.2796C9.60486 15.4975 9.16657 14.4378 9.16657 13.3329C9.16657 12.2281 9.60486 11.1683 10.3853 10.3862C11.1719 9.59958 12.2186 9.16625 13.3319 9.16625C14.4453 9.16625 15.4919 9.59958 16.2786 10.3862C17.059 11.1683 17.4973 12.2281 17.4973 13.3329C17.4973 14.4378 17.059 15.4975 16.2786 16.2796C15.4919 17.0662 14.4453 17.4996 13.3319 17.4996Z" style={getSedeIconStyle('recoleta')} />
-                                    </svg>
-                                </span>
-                                <span onClick={() => selectSede('palermo')} style={getSedeButtonStyle('palermo')}>
-                                    Palermo
-                                    <svg width="27" height="32" viewBox="0 0 27 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M22.7603 3.84125C17.5536 -1.28042 9.11194 -1.28042 3.90528 3.84125C2.66908 5.04897 1.68679 6.49163 1.01613 8.08443C0.34548 9.67723 0 11.388 0 13.1163C0 14.8445 0.34548 16.5553 1.01613 18.1481C1.68679 19.7409 2.66908 21.1835 3.90528 22.3912L13.3319 31.6663L22.7603 22.3912C23.9965 21.1835 24.9788 19.7409 25.6494 18.1481C26.3201 16.5553 26.6655 14.8445 26.6655 13.1163C26.6655 11.388 26.3201 9.67723 25.6494 8.08443C24.9788 6.49163 23.9965 5.04897 22.7603 3.84125ZM13.3319 17.4996C12.2186 17.4996 11.1736 17.0662 10.3853 16.2796C9.60486 15.4975 9.16657 14.4378 9.16657 13.3329C9.16657 12.2281 9.60486 11.1683 10.3853 10.3862C11.1719 9.59958 12.2186 9.16625 13.3319 9.16625C14.4453 9.16625 15.4919 9.59958 16.2786 10.3862C17.059 11.1683 17.4973 12.2281 17.4973 13.3329C17.4973 14.4378 17.059 15.4975 16.2786 16.2796C15.4919 17.0662 14.4453 17.4996 13.3319 17.4996Z" style={getSedeIconStyle('palermo')} />
-                                    </svg>
-                                </span>
-                            </p>
-                        </article>
-                        }
                         <div>
                             <button onClick={diaAnterior} disabled={estaEnFechaActual} aria-disabled={estaEnFechaActual}><svg width="8" height="15" viewBox="0 0 8 15" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M8 13.3559L6.8102 14.5445L0.329634 8.06622C0.225171 7.96242 0.142267 7.83898 0.0856951 7.70301C0.0291229 7.56704 -1.29757e-06 7.42122 -1.27182e-06 7.27395C-1.24607e-06 7.12668 0.029123 6.98087 0.0856953 6.8449C0.142268 6.70893 0.225171 6.58549 0.329634 6.48168L6.8102 1.19073e-06L7.99888 1.18868L1.91641 7.27227L8 13.3559Z" fill="#0A001A" />

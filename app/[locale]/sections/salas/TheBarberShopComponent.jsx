@@ -107,11 +107,6 @@ export const TheBarberShopComponent = () => {
             </article>
         </section>
 
-        <section id="salaComponentVideoContainer">
-            <Textura autoplay={false} select={textura} />
-            <Image src="/salas/the-barber-shop/video.avif" alt="the barber shop" width={1000} height={1000} objectFit="cover" />
-        </section>
-
         <section id="salaComponentGalery">
             <article>
                 <Image src={`/salas/${imgRuta}/6.avif`} alt={gallery('alt')} width={300} height={300} />

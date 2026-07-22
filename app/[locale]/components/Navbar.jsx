@@ -5,6 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { PopUpComponent } from ".";
 
 export const Navbar = () => {
     const t = useTranslations('navbar');
@@ -121,5 +122,6 @@ export const Navbar = () => {
                 </p>
             </article>
         </div>
+        <PopUpComponent />
     </>
 }

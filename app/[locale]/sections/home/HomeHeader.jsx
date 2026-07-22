@@ -162,12 +162,16 @@ export const HomeHeader = () => {
                 </video>
 
                 <div className="homeHeader__content" ref={contentRef}>
-                    {
-                        pathname === "/en" ?
-                        <Image id="homeHeaderImg" src="/home/headerTextEn.png" alt={t('imageAlt')} width={2000} height={2000} quality={100} priority />
-                        :
-                        <Image id="homeHeaderImg" src="/home/headerText.png" alt={t('imageAlt')} width={2000} height={2000} quality={100} priority />
-                    }
+                    
+                    <div className="homeHeaderImageContainer">
+                        <p>Salas de Escape</p>
+                        {
+                            pathname === "/en" ?
+                            <Image id="homeHeaderImg" src="/home/headerTextEn.png" alt={t('imageAlt')} width={2000} height={2000} quality={100} priority />
+                            :
+                            <Image id="homeHeaderImg" src="/home/headerText.png" alt={t('imageAlt')} width={2000} height={2000} quality={100} priority />
+                        }
+                    </div>
                 <h1>
                     {t('title').split('\n')[0]}
                     <br /> 

@@ -4,7 +4,7 @@
       "availableSlots": "Ver turnos disponibles",
       "viewAll": "Ver todas",
       "viewRooms": "Ver salas",
-      "roomInfo": "Info sala",
+      "roomInfo": "Descubrir experiencia",
       "contact": "Contactanos",
       "consult": "Consultar",
       "downloadPdf": "Descargar PDF",
@@ -301,6 +301,7 @@
   },
   "home": {
     "header": {
+      "eyebrow": "Salas de Escape",
       "title": "DIVERSIÓN\nGARANTIZADA.\nESCAPAR NO.",
       "subtitle": "Viví los 60 minutos más intensos de Buenos Aires.",
       "button": "Ver turnos disponibles",
@@ -334,7 +335,7 @@
           "title": "the\nbarber shop",
           "players": "3 a 8",
           "time": "60 min",
-          "difficulty": "8/10"
+          "difficulty": "6/10"
         },
         {
           "title": "EL\notro lado",
@@ -343,7 +344,7 @@
           "difficulty": "6/10"
         }
       ],
-      "button": "Ver todas"
+      "button": "Reservar"
     },
     "fifthSection": {
       "birthday": {
@@ -506,8 +507,8 @@
         "title": "the\nbarber shop",
         "players": "3 a 8",
         "time": "60 min",
-        "difficulty": "8/10",
-        "button": "Info sala"
+        "difficulty": "6/10",
+        "button": "Descubrir experiencia"
       },
       "laundry": {
         "title": "the laundry",
@@ -1099,7 +1100,7 @@
       "recommendedTitle": "OTRAS SALAS\nRECOMENDADAS",
       "button": "Ver turnos disponibles",
       "recommendedButton": "Ver todas",
-      "infoButton": "Info sala",
+      "infoButton": "Descubrir experiencia",
       "location": "Recoleta",
       "time": "60 min"
     },
@@ -1192,7 +1193,7 @@
     },
     "laGranEstafa": {
       "title": "la gran\nestafa",
-      "hook": "¿Podés ejecutar el robo perfecto sin dejar rastro?",
+      "hook": "¿Podras escapar antes de ser aplastado?",
       "description": "Un equipo de estafadores maestros. Una fábrica abandonada. Una bóveda secreta. El objetivo: La Gema Original.",
       "boldStory": "Tienen 60 minutos para resolver acertijos, tomar decisiones bajo presión y cumplir la misión.",
       "players": "3 a 5",
@@ -1244,8 +1245,8 @@
       "location": "Palermo",
       "difficulty": {
         "label": "Dificultad:",
-        "bold": "Avanzada",
-        "score": "8/10"
+        "bold": "Intermedia",
+        "score": "6/10"
       },
       "difficultyNote": "Nuestra experiencia más ambiciosa hasta ahora. No es una sala. Es otro nivel.",
       "galleryText": "Lo que empieza como una visita común se transforma en algo mucho más oscuro. Y cuando entendés la verdad… ya es demasiado tarde para salir."

@@ -301,6 +301,7 @@
   },
   "home": {
     "header": {
+      "eyebrow": "Escape Rooms",
       "title": "the thrill is guaranteed. escaping isn't",
       "subtitle": "Step into Buenos Aires' most intense 60-Minutes Adventure.",
       "button": "See avaliable bookings",
@@ -334,7 +335,7 @@
           "title": "the\nbarber shop",
           "players": "3 to 8",
           "time": "60 min",
-          "difficulty": "8/10"
+          "difficulty": "6/10"
         },
         {
           "title": "the\nupside down",
@@ -343,7 +344,7 @@
           "difficulty": "6/10"
         }
       ],
-      "button": "View all"
+      "button": "Book Now"
     },
     "fifthSection": {
       "birthday": {
@@ -506,7 +507,7 @@
         "title": "the\nbarber shop",
         "players": "3 to 8",
         "time": "60 min",
-        "difficulty": "8/10",
+        "difficulty": "6/10",
         "button": "View experience"
       },
       "laundry": {
@@ -1244,8 +1245,8 @@
       "location": "Palermo",
       "difficulty": {
         "label": "Difficulty:",
-        "bold": "Advanced",
-        "score": "8/10"
+        "bold": "Intermediate",
+        "score": "6/10"
       },
       "difficultyNote": "Our most ambitious experience so far. It's not a room. It's another level.",
       "galleryText": "What begins as a common visit turns into something much darker. And when you understand the truth... it's too late to leave."

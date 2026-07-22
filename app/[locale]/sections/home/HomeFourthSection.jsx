@@ -18,19 +18,6 @@ export const HomeFourthSection = () => {
 
         <div>
             <article>
-                <Textura select="gotas-rosa-verde" />
-                <Image src="/salas/parana-airlines/1.avif" alt="fourthSection card" width={372} height={328} />
-                <div>
-                    <h3>{rooms[0].title.split('\n')[0]} <br /> {rooms[0].title.split('\n')[1]}</h3>
-                    <p>
-                        <span>{rooms[0].players} <FaUsers /></span>
-                        <span>{rooms[0].time} <TbClock /></span>
-                        <span>{cards('difficultyLabel')} <b>{rooms[0].difficulty}</b></span>
-                    </p>
-                    <LinkComponent href={'/recoleta/parana-airlines'}>{buttons('roomInfo')}</LinkComponent>
-                </div>
-            </article>
-            <article>
                 <Textura select="curvas-verde-aqua" />
                 <Image src="/salas/the-barber-shop/1.avif" alt="fourthSection card" width={372} height={328} />
                 <div>
@@ -41,6 +28,19 @@ export const HomeFourthSection = () => {
                         <span>{cards('difficultyLabel')} <b>{rooms[1].difficulty}</b></span>
                     </p>
                     <LinkComponent href={'/new-york/the-barber-shop'}>{buttons('roomInfo')}</LinkComponent>
+                </div>
+            </article>
+            <article>
+                <Textura select="gotas-rosa-verde" />
+                <Image src="/salas/parana-airlines/1.avif" alt="fourthSection card" width={372} height={328} />
+                <div>
+                    <h3>{rooms[0].title.split('\n')[0]} <br /> {rooms[0].title.split('\n')[1]}</h3>
+                    <p>
+                        <span>{rooms[0].players} <FaUsers /></span>
+                        <span>{rooms[0].time} <TbClock /></span>
+                        <span>{cards('difficultyLabel')} <b>{rooms[0].difficulty}</b></span>
+                    </p>
+                    <LinkComponent href={'/recoleta/parana-airlines'}>{buttons('roomInfo')}</LinkComponent>
                 </div>
             </article>
             <article>
@@ -58,6 +58,6 @@ export const HomeFourthSection = () => {
             </article>
         </div>
 
-        <LinkComponent className="button-g" href={'/recoleta'}>{t('button')}<MdOutlineRemoveRedEye size={24} /></LinkComponent>
+        <LinkComponent className="button-g" href={'/reservar'}>{t('button')}</LinkComponent>
     </section>
 }

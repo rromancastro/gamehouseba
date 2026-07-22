@@ -1,0 +1,68 @@
+"use client"
+import { useEffect, useState } from "react";
+import { LinkComponent } from ".";
+
+const POPUP_SHOWN_KEY = "gamehouse-popup-shown";
+
+export const PopUpComponent = () => {
+
+    const [showPopUp, setShowPopUp] = useState(false);
+    const [opacity, setOpacity] = useState(0);
+
+    useEffect(() => {
+        if (sessionStorage.getItem(POPUP_SHOWN_KEY) === "true") return;
+
+        const showTimer = setTimeout(() => {
+            sessionStorage.setItem(POPUP_SHOWN_KEY, "true");
+            setShowPopUp(true);
+        }, 40000);
+
+        return () => clearTimeout(showTimer);
+    }, [])
+
+    useEffect(() => {
+        let opacityTimer;
+
+        if (showPopUp) {
+            opacityTimer = setTimeout(() => {
+                setOpacity(1);
+            }, 100);
+        }
+
+        return () => clearTimeout(opacityTimer);
+    }, [showPopUp])
+
+    const handleCerrarPopUp = () => {
+        setOpacity(0);
+        setTimeout(() => {
+            setShowPopUp(false);
+        }, [1000])
+    }
+
+    return <>
+        {
+            showPopUp && <article style={{ opacity: opacity }} id="popUpComponent">
+                <div id="popUpContent">
+                    <div>
+                        <h2>¡Se nos fue la mano!</h2>
+                        <p>Trajimos Nueva York al medio de Palermo con The Barber Shop. Una locura inmersiva de otro nivel. </p>
+                    </div>
+
+                    <div>
+                        <h3>
+                            the <br />
+                            barber shop
+                        </h3>
+                        <p>No entras a una sala, entras a una ciudad.</p>
+                        <LinkComponent href={'/reservar'} className='button-g'>Ver turnos disponibles</LinkComponent>
+                        <svg onClick={handleCerrarPopUp} width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M0.883789 0.884766L12.8838 12.8848" stroke="#0A001A" strokeWidth="2.5" />
+                            <path d="M12.8838 0.884766L0.883789 12.8848" stroke="#0A001A" strokeWidth="2.5" />
+                        </svg>
+                    </div>
+
+                </div>
+            </article>
+        }
+    </>
+};
