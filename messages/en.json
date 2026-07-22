@@ -299,6 +299,10 @@
     "privacy": "Privacy Policy",
     "logoAlt": "Logo"
   },
+  "popup": {
+    "title": "We went all in!",
+    "description": "We brought New York to the middle of Palermo with The Barber Shop. A next-level immersive experience."
+  },
   "home": {
     "header": {
       "eyebrow": "Escape Rooms",
@@ -332,7 +336,7 @@
           "difficulty": "9/10"
         },
         {
-          "title": "the\nbarber shop",
+          "title": "the barber shop",
           "players": "3 to 8",
           "time": "60 min",
           "difficulty": "6/10"
@@ -504,7 +508,7 @@
     "roomsTitle": "Each Room,\n a different adventure",
     "rooms": {
       "barberShop": {
-        "title": "the\nbarber shop",
+        "title": "the barber shop",
         "players": "3 to 8",
         "time": "60 min",
         "difficulty": "6/10",
@@ -1238,6 +1242,7 @@
     },
     "theBarberShop": {
       "title": "the\nbarber shop",
+      "headerSubtitle": "You are not entering a room, you are entering a city.",
       "hook": "ARE YOU READY TO DISCOVER WHAT HIDES BEHIND THE BARBERSHOP?",
       "description": "In the historic barbershop in New York, a crime occurred a year ago that could never be proven. Louie was found dead, and although everything pointed to Frankie, the barber, no one could frame him. Vennie, Louie's best friend, needs help uncovering the truth and finding the weapon that could finally do justice.",
       "boldStory": "You have 60 minutes to solve the puzzles, make high-pressure decisions, and escape before it's too late.",

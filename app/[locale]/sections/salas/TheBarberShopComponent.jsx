@@ -56,6 +56,7 @@ export const TheBarberShopComponent = () => {
             </div>
             <div id="salaComponentHeaderContent">
                 <h1>{t('title').split('\n')[0]} <br />{t('title').split('\n')[1]}</h1>
+                <p id="salaComponentHeaderContentPBarber">{t('headerSubtitle')}</p>
                 <p>
                     <span>{t('players').replace('De ', '')} <FaUsers size={24} /></span>
                     <span>{shared('time')} <TbClock size={24} /></span>

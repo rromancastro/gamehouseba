@@ -59,7 +59,7 @@
                 position: absolute;
                 top: 24px;
                 right: 24px;
-                background-color: #C6EF4C;
+                background-color: #FFB9F4;
                 border-radius: 8px;
                 height: 40px;
                 width: 40px;
@@ -82,6 +82,76 @@
                 position: absolute;
                 bottom: 48px;
                 width: 380px;
+            }
+        }
+    }
+}
+
+
+@media (max-width: 768px) {
+    #popUpComponent {
+        padding: 0 16px;
+    }
+    #popUpContent {
+        width: 100%;
+        max-width: 358px;
+        height: 572px;
+        display: flex;
+        flex-direction: column;
+
+        div {
+            height: fit-content;
+
+            &:nth-child(1) {
+                border-radius: 24px 24px 0 0;
+                gap: 16px;
+                background-size: 220%;
+                align-items: center;
+                padding: 24px 48px;
+                padding-top: 64px;
+
+                h2 {
+                    text-align: center;
+                }
+
+                p {
+                    font-size: 14px;
+                    text-align: center;
+                }
+            }
+
+            &:nth-child(2) {
+                height: 360px;
+                border-radius: 0 0 24px 24px;
+
+                padding: 16px 0;
+                padding-top: 100px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: start;
+                gap: 16px;
+
+                svg {
+                    transform: translateY(-220px);
+                    right: 16px;
+                    top: 16px;
+                }
+
+                h3 {
+                    font-size: 40px !important;
+                    text-shadow: 4px 4px 0px 0px #0A001A, 10px 10px 0px 0px #0A001A, -3px -3px 0px 0px #0A001A, 3px -3px 0px 0px #0A001A, -3px 3px 0px 0px #0A001A, 3px 3px 0px 0px #0A001A;
+                }
+
+                p {
+                    font-size: 14px;
+                }
+
+                a {
+                    font-size: 14px;
+                    bottom: 64px;
+                    width: calc(100% - 32px);
+                }
             }
         }
     }

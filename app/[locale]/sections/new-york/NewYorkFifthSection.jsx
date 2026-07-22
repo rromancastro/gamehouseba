@@ -55,6 +55,7 @@ export const NewYorkFifthSection = () => {
 
 const NewYorkSalaCard = ({ difficulty, hovered, id, image, isMobile, linkText, href, players, setHovered, texture, time, title, avaliable = true }) => {
     const cards = useTranslations('common.cards')
+    const theBarberShop = useTranslations('rooms.theBarberShop')
 
     const { ref, inView } = useInView({
         threshold: 1,
@@ -70,6 +71,9 @@ const NewYorkSalaCard = ({ difficulty, hovered, id, image, isMobile, linkText, h
     >
         <Image style={{ filter: isActive ? 'brightness(1)' : 'brightness(.5)' }} src={image} alt={id} width={1000} height={1000} />
         <h3>{title}</h3>
+        {
+            id === 'the-barber-shop' && <span>{theBarberShop('headerSubtitle')}</span>
+        }
         <p>
             <span>{players} <FaUsers /></span>
             <span>{time} <TbClock /></span>

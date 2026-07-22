@@ -127,7 +127,6 @@
             position: relative;
             text-align: center;
         }
-
         .homeHeader__content {
             display: flex;
             flex-direction: column;
@@ -138,6 +137,12 @@
 
         #homeHeaderImg {
             display: none;
+        }
+
+        .homeHeaderImageContainer {
+            p {
+                font-size: 16px;
+            }
         }
 
         .homeHeader__copy {

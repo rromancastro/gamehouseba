@@ -58,6 +58,13 @@
             width: 452px;
             justify-content: center;
             align-self: center;
+            text-wrap: nowrap;
+        }
+
+        >span {
+            position: absolute;
+            bottom: 175px;
+            font-weight: 500;
         }
 
         p {
@@ -145,6 +152,12 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
+                margin-bottom: 8px;
+            }
+
+            >span {
+                font-size: 12px;
+                bottom: 115px;
             }
 
             img {

@@ -10,6 +10,7 @@ export const HomeFourthSection = () => {
     const t = useTranslations('home.fourthSection');
     const buttons = useTranslations('common.buttons');
     const cards = useTranslations('common.cards');
+    const theBarberShop = useTranslations('rooms.theBarberShop');
     const rooms = t.raw('rooms');
 
     return <section id="homeFourthSection">
@@ -22,6 +23,7 @@ export const HomeFourthSection = () => {
                 <Image src="/salas/the-barber-shop/1.avif" alt="fourthSection card" width={372} height={328} />
                 <div>
                     <h3>{rooms[1].title.split('\n')[0]} <br /> {rooms[1].title.split('\n')[1]}</h3>
+                    <span>{theBarberShop('headerSubtitle')}</span>
                     <p>
                         <span>{rooms[1].players} <FaUsers /></span>
                         <span>{rooms[1].time} <TbClock /></span>
