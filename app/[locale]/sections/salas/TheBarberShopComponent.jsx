@@ -65,7 +65,7 @@ export const TheBarberShopComponent = () => {
                 <p>{t('location')} <PiMapPinFill /></p>
             </div>
             <div id="salaComponentHeaderVideoContainer">
-                <Image src="/salas/the-barber-shop/1.avif" alt="the barber shop" fill objectFit="cover" />
+                <Image src="/salas/the-barber-shop/10.avif" alt="the barber shop" fill objectFit="cover" />
             </div>
         </section>
 
