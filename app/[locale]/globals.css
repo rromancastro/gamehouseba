@@ -4631,7 +4631,7 @@ nav #navDivMobile {
   max-width: 290px;
 }
 #popUpContent div:nth-child(2) {
-  background-image: url("/popUpImage.png");
+  background-image: url("/popUpImage.avif");
   background-size: cover;
   border-radius: 0 24px 24px 0;
   padding: 24px;

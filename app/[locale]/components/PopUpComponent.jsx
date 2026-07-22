@@ -4,6 +4,8 @@ import { LinkComponent } from ".";
 import { useTranslations } from "next-intl";
 
 const POPUP_SHOWN_KEY = "gamehouse-popup-shown";
+const POPUP_STARTED_AT_KEY = "gamehouse-popup-started-at";
+const POPUP_DELAY = 40000;
 
 export const PopUpComponent = () => {
 
@@ -16,10 +18,17 @@ export const PopUpComponent = () => {
     useEffect(() => {
         if (sessionStorage.getItem(POPUP_SHOWN_KEY) === "true") return;
 
+        const storedStartedAt = Number(sessionStorage.getItem(POPUP_STARTED_AT_KEY));
+        const startedAt = Number.isFinite(storedStartedAt) && storedStartedAt > 0 ? storedStartedAt : Date.now();
+        sessionStorage.setItem(POPUP_STARTED_AT_KEY, String(startedAt));
+
+        const elapsed = Date.now() - startedAt;
+        const remainingDelay = Math.max(POPUP_DELAY - elapsed, 0);
+
         const showTimer = setTimeout(() => {
             sessionStorage.setItem(POPUP_SHOWN_KEY, "true");
             setShowPopUp(true);
-        }, 40000);
+        }, remainingDelay);
 
         return () => clearTimeout(showTimer);
     }, [])
