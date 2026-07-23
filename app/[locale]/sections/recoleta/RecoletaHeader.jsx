@@ -5,10 +5,12 @@ import Link from "next/link"
 import { useEffect, useState } from "react";
 import { MdStarRate } from "react-icons/md"
 import { useIsMobile } from "../../helpers/useIsMobile";
+import { useLocale } from "next-intl";
 import { useTranslations } from "next-intl";
 
 export const RecoletaHeader = () => {
     const t = useTranslations('recoleta.header');
+    const locale = useLocale();
 
     const isMobile = useIsMobile(1025);
 
@@ -26,7 +28,7 @@ export const RecoletaHeader = () => {
         <h1>{t('title')}</h1>
         <h2>{t('subtitle').split('\n')[0]} <br /> {t('subtitle').split('\n')[1]}</h2>
         <p>{t('description')}</p>
-        <Link href={'/reservar'} className="button-g">{t('button')}</Link>
+        <Link href={`/${locale}/reservar?sede=recoleta`} className="button-g">{t('button')}</Link>
 
         {!isMobile && <Star width={'4%'} top={'30%'} right={'60%'} opacity={animStep === 1 ? '1' : 0} />}
         {!isMobile && <Star width={'5%'} top={'80%'} right={'40%'} opacity={animStep === 2 ? '1' : 0} />}

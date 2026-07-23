@@ -1263,12 +1263,14 @@ export const TurneraComponent = () => {
         return salasByName[productName] || salasByName[productCode] || null;
     }, [salasByName]);
 
+    const activeSedeFilter = requestedSala?.sede || requestedSede;
+
     useEffect(() => {
-        const nextSede = requestedSala?.sede || requestedSede;
+        const nextSede = activeSedeFilter;
         if (!nextSede) return;
 
         setSedeSeleccionada(nextSede);
-    }, [requestedSala, requestedSede]);
+    }, [activeSedeFilter]);
 
     const productsToRender = useMemo(() => {
         return bookeoProducts
@@ -1279,13 +1281,14 @@ export const TurneraComponent = () => {
                 localSala: getSalaForProduct(product),
             }))
             .filter((product) => !requestedSala || product.localSala?.key === requestedSala.key)
+            .filter((product) => !activeSedeFilter || product.localSala?.sede === activeSedeFilter)
             .sort((a, b) => {
                 const orderDiff = getTurneraRoomOrder(a) - getTurneraRoomOrder(b);
                 if (orderDiff !== 0) return orderDiff;
 
                 return (a.localSala?.nombre || a.name || "").localeCompare(b.localSala?.nombre || b.name || "");
             });
-    }, [bookeoProducts, getSalaForProduct, requestedSala, sedeSeleccionada]);
+    }, [activeSedeFilter, bookeoProducts, getSalaForProduct, requestedSala]);
 
     const slotsByProductId = useMemo(() => {
         return bookeoSlots.reduce((acc, slot) => {

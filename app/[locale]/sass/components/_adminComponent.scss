@@ -828,6 +828,29 @@
     font-weight: 900 !important;
 }
 
+.adminReservasCustomer,
+.adminReservasListMain strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.adminReservasCustomerCount {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #8707ff;
+    color: #fff !important;
+    font-size: 11px !important;
+    font-weight: 900 !important;
+    line-height: 1;
+}
+
 .adminReservasTag,
 .adminReservasPromo,
 .adminReservasState {

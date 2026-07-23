@@ -243,6 +243,25 @@ const getCustomerName = (booking) => {
     return nameCandidates.find(Boolean) || "Sin nombre";
 };
 
+const getCustomerIdentity = (booking) => {
+    const customer = booking?.customer || booking?.customerDetails || booking?.participants?.customer;
+    const identityCandidates = [
+        customer?.email,
+        customer?.emailAddress,
+        booking?.customerEmail,
+        booking?.email,
+        customer?.phone,
+        customer?.phoneNumber,
+        customer?.mobilePhone,
+        booking?.customerPhone,
+        booking?.phone,
+        getCustomerName(booking),
+    ];
+    const identity = identityCandidates.find(Boolean) || "";
+
+    return normalizeOptionText(identity).replace(/[^a-z0-9]+/g, "");
+};
+
 const getParticipantsCount = (booking) => {
     const numbers = booking?.participants?.numbers || booking?.participants || booking?.peopleNumbers || [];
 
@@ -943,6 +962,21 @@ export const AdminComponent = () => {
 
     const visibleBookeoBookings = useMemo(() => Object.values(reservasByCell), [reservasByCell]);
 
+    const reservasCountByCustomer = useMemo(() => {
+        return visibleBookeoBookings.reduce((acc, booking) => {
+            const customerIdentity = getCustomerIdentity(booking);
+            if (!customerIdentity) return acc;
+
+            acc[customerIdentity] = (acc[customerIdentity] || 0) + 1;
+            return acc;
+        }, {});
+    }, [visibleBookeoBookings]);
+
+    const getReservasCountForCustomer = (booking) => {
+        const customerIdentity = getCustomerIdentity(booking);
+        return customerIdentity ? reservasCountByCustomer[customerIdentity] || 0 : 0;
+    };
+
     const reservasItemsByProduct = useMemo(() => {
         const itemsByProduct = {};
 
@@ -1296,6 +1330,21 @@ export const AdminComponent = () => {
         );
     };
 
+    const renderReservaCustomerName = (booking) => {
+        const reservasCount = getReservasCountForCustomer(booking);
+
+        return (
+            <>
+                {getCustomerName(booking)}
+                {reservasCount >= 2 && (
+                    <span className="adminReservasCustomerCount" title={`${reservasCount} reservas para este dia`}>
+                        {reservasCount}
+                    </span>
+                )}
+            </>
+        );
+    };
+
     const renderReservaGridCell = (product, item) => {
         if (!item) return <div className="adminReservasSlot adminReservasSlot--empty" />;
 
@@ -1345,7 +1394,7 @@ export const AdminComponent = () => {
                     <strong>{timeKey}</strong>
                     {wasCreatedInLast24Hours(booking) && <NewBadgeIcon />}
                 </span>
-                <span className="adminReservasCustomer">{getCustomerName(booking)}</span>
+                <span className="adminReservasCustomer">{renderReservaCustomerName(booking)}</span>
                 <span>{getParticipantsCount(booking) || "-"} PAX</span>
                 {bookingOptions.map((option) => (
                     <span className="adminReservasTag" key={`${reservaId}-${option}`}>
@@ -1700,7 +1749,7 @@ export const AdminComponent = () => {
                                                                                 <strong>{timeKey}</strong>
                                                                                 {wasCreatedInLast24Hours(booking) && <NewBadgeIcon />}
                                                                             </span>
-                                                                            <span className="adminReservasCustomer">{getCustomerName(booking)}</span>
+                                                                            <span className="adminReservasCustomer">{renderReservaCustomerName(booking)}</span>
                                                                             <span>{getParticipantsCount(booking) || "-"} PAX</span>
                                                                             {bookingOptions.map((option) => (
                                                                                 <span className="adminReservasTag" key={`${reservaId}-${option}`}>
@@ -1770,7 +1819,7 @@ export const AdminComponent = () => {
                                                     <small>Creada: {formatDateTime(getCreatedAt(booking))}</small>
                                                 </span>
                                                 <span className="adminReservasListMain">
-                                                    <strong>{getCustomerName(booking)}</strong>
+                                                    <strong>{renderReservaCustomerName(booking)}</strong>
                                                     <small>{product?.name || product?.productCode || "Sala"} · {getParticipantsCount(booking) || "-"} PAX</small>
                                                 </span>
                                                 <span className="adminReservasListMeta">
