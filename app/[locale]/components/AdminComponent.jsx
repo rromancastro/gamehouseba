@@ -128,6 +128,10 @@ const getRecoletaRoomOrder = (product) => {
     return index === -1 ? RECOLETA_ROOM_ORDER.length : index;
 };
 
+const isLaGranEstafaProduct = (product) => (
+    normalizeOptionText(getProductSearchText(product)).includes("la gran estafa")
+);
+
 const getBookingProductId = (booking) =>
     booking?.productId ||
     booking?.product?.productId ||
@@ -176,6 +180,13 @@ const shouldPreferBookingForCell = (currentBooking, nextBooking) => {
     if (currentCanceled !== nextCanceled) return currentCanceled && !nextCanceled;
 
     return getBookingCreatedTimestamp(nextBooking) > getBookingCreatedTimestamp(currentBooking);
+};
+
+const getBookingCellKey = (booking) => {
+    const productId = getBookingProductId(booking);
+    const timeKey = getSlotTimeKey(getBookingStartTime(booking));
+
+    return productId && timeKey ? `${productId}-${timeKey}` : "";
 };
 
 const getBookingKey = (booking) =>
@@ -430,6 +441,135 @@ const getBookingOptions = (booking) => {
     return [...new Set(normalizedOptions)];
 };
 
+const getBookingOptionValueByName = (booking, nameMatcher) => {
+    return getBookingOptionContainers(booking)
+        .map((option) => {
+            const optionName = getOptionTextValue(option?.name || option?.question || option?.label || option?.title || option?.id);
+            const value = getOptionAnswer(option);
+
+            return {
+                normalizedName: normalizeOptionText(optionName),
+                value,
+            };
+        })
+        .find((option) => nameMatcher(option.normalizedName))?.value || "";
+};
+
+const getBooleanOptionLabel = (value) => {
+    const normalizedValue = normalizeOptionText(value);
+
+    if (["true", "si", "yes", "1"].includes(normalizedValue)) return "Si";
+    if (["false", "no", "0"].includes(normalizedValue)) return "No";
+
+    return value;
+};
+
+const getBookingKidsValue = (booking, product) => {
+    if (isLaGranEstafaProduct(product)) {
+        const ageValue = getBookingOptionValueByName(booking, (optionName) => (
+            optionName.includes("14") ||
+            optionName.includes("mayor") ||
+            optionName.includes("edad")
+        ));
+
+        if (ageValue) return getBooleanOptionLabel(ageValue);
+    }
+
+    const value = getBookingOptionValueByName(booking, (optionName) => (
+        optionName.includes("nino") ||
+        optionName.includes("kid") ||
+        optionName.includes("adapt")
+    ));
+    const normalizedValue = normalizeOptionText(value);
+
+    if (!value) return "";
+    if (["false", "no", "0"].includes(normalizedValue)) return "No";
+    return "Si";
+};
+
+const getBookingRoomsValue = (booking) => {
+    const isRoomsOptionValue = (value) => {
+        const normalizedValue = normalizeOptionText(value);
+
+        if (!normalizedValue || ["si", "no", "true", "false", "0", "1"].includes(normalizedValue)) return false;
+
+        return (
+            normalizedValue.includes("sala") ||
+            normalizedValue.includes("primera vez")
+        );
+    };
+
+    const optionWithRoomsText = getBookingOptions(booking).find(isRoomsOptionValue);
+
+    if (optionWithRoomsText) return optionWithRoomsText;
+
+    return getBookingOptionContainers(booking)
+        .map((option) => {
+            const optionName = getOptionTextValue(option?.name || option?.question || option?.label || option?.title || option?.id);
+            const value = getOptionAnswer(option);
+            const normalizedName = normalizeOptionText(optionName);
+            const normalizedValue = normalizeOptionText(value);
+
+            if (isRoomsOptionValue(value)) return value;
+            if (isRoomsOptionValue(optionName)) return optionName;
+            if ((normalizedName.includes("sala") || normalizedName.includes("room") || normalizedName.includes("juego")) && isRoomsOptionValue(normalizedValue)) return value;
+
+            return "";
+        })
+        .find(Boolean) || "";
+};
+
+const getBookingPhone = (booking) => {
+    const customer = booking?.customer || booking?.customerDetails || booking?.participants?.customer;
+    const customerPhoneNumbers = Array.isArray(customer?.phoneNumbers) ? customer.phoneNumbers : [];
+    const bookingPhoneNumbers = Array.isArray(booking?.phoneNumbers) ? booking.phoneNumbers : [];
+    const phoneCandidates = [
+        customer?.phone,
+        customer?.phoneNumber,
+        customer?.mobilePhone,
+        customer?.mobile,
+        ...customerPhoneNumbers.map((phoneNumber) => phoneNumber?.number || phoneNumber?.phoneNumber || phoneNumber?.value),
+        booking?.customerPhone,
+        booking?.phone,
+        booking?.phoneNumber,
+        booking?.mobilePhone,
+        ...bookingPhoneNumbers.map((phoneNumber) => phoneNumber?.number || phoneNumber?.phoneNumber || phoneNumber?.value),
+    ];
+
+    return phoneCandidates.find(Boolean) || "";
+};
+
+const getBookingFinalPrice = (booking) => {
+    const priceCandidates = [
+        booking?.price?.totalGross?.amount,
+        booking?.price?.totalNet?.amount,
+        booking?.price?.total?.amount,
+        booking?.totalGross?.amount,
+        booking?.totalNet?.amount,
+        booking?.total?.amount,
+        booking?.price?.amount,
+        booking?.totalPrice,
+        booking?.finalPrice,
+        booking?.amount,
+        booking?.total,
+        booking?.price,
+    ];
+    const price = priceCandidates.find((value) => (
+        value !== null &&
+        value !== undefined &&
+        value !== "" &&
+        typeof value !== "object"
+    ));
+
+    return getNumericFieldValue(price);
+};
+
+const formatBookingFinalPrice = (booking) => {
+    const price = getBookingFinalPrice(booking);
+
+    return price ? formatMoneyFieldValue(price) : "";
+};
+
 const normalizePromoValue = (value) => {
     if (value === false || value === null || value === undefined) return "";
     if (typeof value === "object") return "";
@@ -645,6 +785,7 @@ export const AdminComponent = () => {
     const [reservasSyncWarning, setReservasSyncWarning] = useState("");
     const [savingReservaId, setSavingReservaId] = useState("");
     const [activeReservaActionsId, setActiveReservaActionsId] = useState("");
+    const [copiedExcelReservaId, setCopiedExcelReservaId] = useState("");
 
     useEffect(() => {
         const unsubscribe = listenAuthState((currentUser) => {
@@ -947,11 +1088,9 @@ export const AdminComponent = () => {
 
     const reservasByCell = useMemo(() => {
         return bookeoBookings.reduce((acc, booking) => {
-            const productId = getBookingProductId(booking);
-            const timeKey = getSlotTimeKey(getBookingStartTime(booking));
-            if (!productId || !timeKey) return acc;
+            const cellKey = getBookingCellKey(booking);
+            if (!cellKey) return acc;
 
-            const cellKey = `${productId}-${timeKey}`;
             if (shouldPreferBookingForCell(acc[cellKey], booking)) {
                 acc[cellKey] = booking;
             }
@@ -961,6 +1100,32 @@ export const AdminComponent = () => {
     }, [bookeoBookings]);
 
     const visibleBookeoBookings = useMemo(() => Object.values(reservasByCell), [reservasByCell]);
+
+    const recoveredReservasByCell = useMemo(() => {
+        const canceledBookingsByCell = bookeoBookings.reduce((acc, booking) => {
+            if (!isBookingCanceled(booking)) return acc;
+
+            const cellKey = getBookingCellKey(booking);
+            if (!cellKey) return acc;
+
+            acc[cellKey] = [...(acc[cellKey] || []), booking];
+            return acc;
+        }, {});
+
+        return Object.entries(reservasByCell).reduce((acc, [cellKey, booking]) => {
+            if (isBookingCanceled(booking)) return acc;
+
+            const bookingCreatedAt = getBookingCreatedTimestamp(booking);
+            const hadCanceledBooking = (canceledBookingsByCell[cellKey] || []).some((canceledBooking) => {
+                const canceledCreatedAt = getBookingCreatedTimestamp(canceledBooking);
+
+                return !bookingCreatedAt || !canceledCreatedAt || canceledCreatedAt <= bookingCreatedAt;
+            });
+
+            if (hadCanceledBooking) acc[cellKey] = true;
+            return acc;
+        }, {});
+    }, [bookeoBookings, reservasByCell]);
 
     const reservasCountByCustomer = useMemo(() => {
         return visibleBookeoBookings.reduce((acc, booking) => {
@@ -1091,17 +1256,19 @@ export const AdminComponent = () => {
             const estado = getEffectiveReservaEstado(reservaStatuses, reservaId, booking);
             if (estado === "confirmado") acc.confirmadas += 1;
             if (estado === "cancelado") acc.canceladas += 1;
+            if (estado !== "cancelado" && recoveredReservasByCell[getBookingCellKey(booking)]) acc.recuperadas += 1;
             return acc;
-        }, { confirmadas: 0, canceladas: 0 });
-        const total = activeReservasBookings.length;
+        }, { confirmadas: 0, canceladas: 0, recuperadas: 0 });
+        const total = activeReservasBookings.length - summary.canceladas;
 
         return {
             total,
             confirmadas: summary.confirmadas,
             canceladas: summary.canceladas,
-            pendientes: total - summary.confirmadas - summary.canceladas,
+            recuperadas: summary.recuperadas,
+            pendientes: total - summary.confirmadas,
         };
-    }, [activeReservasBookings, reservaStatuses]);
+    }, [activeReservasBookings, recoveredReservasByCell, reservaStatuses]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -1413,6 +1580,171 @@ export const AdminComponent = () => {
         );
     };
 
+    const copyReservasExcelData = async (reservaId, values) => {
+        const text = values.map((value) => String(value ?? "")).join("\t");
+
+        try {
+            if (navigator?.clipboard?.writeText) {
+                await navigator.clipboard.writeText(text);
+            } else {
+                const textarea = document.createElement("textarea");
+                textarea.value = text;
+                textarea.setAttribute("readonly", "");
+                textarea.style.position = "fixed";
+                textarea.style.opacity = "0";
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textarea);
+            }
+
+            setCopiedExcelReservaId(reservaId);
+            window.setTimeout(() => {
+                setCopiedExcelReservaId((currentId) => currentId === reservaId ? "" : currentId);
+            }, 1200);
+        } catch {
+            setReservasError("No se pudieron copiar los datos de la reserva.");
+        }
+    };
+
+    const renderReservasExcelRow = (product, item, index) => {
+        const booking = item?.booking;
+        const timeKey = item?.timeKey || "";
+
+        if (!booking) {
+            return (
+                <tr className="adminReservasExcelRow--free" key={item?.key || `${getProductId(product)}-${index}`}>
+                    <td>{index + 1}</td>
+                    <td />
+                    <td />
+                    <td />
+                    <td>{timeKey}</td>
+                    <td />
+                    <td />
+                    <td />
+                    <td />
+                    <td />
+                    <td />
+                    <td />
+                    <td />
+                    <td />
+                    <td />
+                    <td />
+                </tr>
+            );
+        }
+
+        const reservaId = getBookingKey(booking);
+        const estado = getReservaEstado(reservaId, booking);
+        const customerName = getCustomerName(booking);
+        const reservasCount = getReservasCountForCustomer(booking);
+        const promotionInfo = getPromotionInfo(booking);
+        const phone = getBookingPhone(booking);
+        const promo = promotionInfo?.value || "";
+        const kids = getBookingKidsValue(booking, product);
+        const rooms = getBookingRoomsValue(booking);
+        const pax = getParticipantsCount(booking) || "";
+        const finalPrice = formatBookingFinalPrice(booking);
+        const copyValues = [
+            reservaId,
+            customerName,
+            phone,
+            promo,
+            kids,
+            rooms,
+            "",
+            "",
+            "",
+            pax,
+            finalPrice,
+        ];
+        const rowClassName = [
+            "adminReservasExcelRow--booked",
+            estado === "confirmado" ? "adminReservasExcelRow--confirmed" : "",
+            estado === "cancelado" ? "adminReservasExcelRow--cancelled" : "",
+            normalizeOptionText(customerName).includes("ev#") ? "adminReservasExcelRow--event" : "",
+        ].filter(Boolean).join(" ");
+
+        return (
+            <tr
+                className={rowClassName}
+                key={item.key}
+                role="button"
+                tabIndex={0}
+                onClick={() => copyReservasExcelData(reservaId, copyValues)}
+                onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        copyReservasExcelData(reservaId, copyValues);
+                    }
+                }}
+                title="Copiar datos desde # RES"
+            >
+                <td>
+                    <span className="adminReservasExcelIndex">
+                        {index + 1}
+                        {wasCreatedInLast24Hours(booking) && <NewBadgeIcon />}
+                        {reservasCount >= 2 && (
+                            <span className="adminReservasCustomerCount" title={`${reservasCount} reservas para este dia`}>
+                                {reservasCount}
+                            </span>
+                        )}
+                        {copiedExcelReservaId === reservaId && (
+                            <span className="adminReservasExcelCopied">Copiado</span>
+                        )}
+                    </span>
+                </td>
+                <td>{estado === "confirmado" ? "confirmada" : estado === "cancelado" ? "cancelada" : "pendiente"}</td>
+                <td />
+                <td>1</td>
+                <td>{timeKey}</td>
+                <td>{reservaId}</td>
+                <td>{customerName}</td>
+                <td>{phone}</td>
+                <td>{promo}</td>
+                <td>{kids}</td>
+                <td>{rooms}</td>
+                <td />
+                <td />
+                <td />
+                <td>{pax}</td>
+                <td>{finalPrice}</td>
+            </tr>
+        );
+    };
+
+    const renderReservasExcelTotalRow = (product, productItems) => {
+        const productId = getProductId(product);
+        const totals = productItems.reduce((acc, item) => {
+            if (!item?.booking) return acc;
+
+            acc.reservas += 1;
+            acc.price += getBookingFinalPrice(item.booking);
+            return acc;
+        }, { reservas: 0, price: 0 });
+
+        return (
+            <tr className="adminReservasExcelTotalRow" key={`${productId}-excel-total`}>
+                <td>TOTAL</td>
+                <td />
+                <td />
+                <td>{totals.reservas || ""}</td>
+                <td />
+                <td />
+                <td />
+                <td />
+                <td />
+                <td />
+                <td />
+                <td />
+                <td />
+                <td />
+                <td />
+                <td>{totals.price ? formatMoneyFieldValue(totals.price) : ""}</td>
+            </tr>
+        );
+    };
+
     if (isCheckingAuth) {
         return (
             <div id="adminComponentLogin">
@@ -1613,6 +1945,13 @@ export const AdminComponent = () => {
                                                 >
                                                     Lista
                                                 </button>
+                                                <button
+                                                    type="button"
+                                                    className={reservasViewMode === "excel" ? "active" : ""}
+                                                    onClick={() => setReservasViewMode("excel")}
+                                                >
+                                                    Excel
+                                                </button>
                                             </div>
                                         </div>
                                         <label className={`adminReservasSelectField adminReservasOrderField ${reservasViewMode !== "list" ? "adminReservasOrderField--hidden" : ""}`}>
@@ -1643,6 +1982,10 @@ export const AdminComponent = () => {
                                         <strong>{reservasSummary.pendientes}</strong>
                                     </div>
                                     <div>
+                                        <span>Recuperadas</span>
+                                        <strong>{reservasSummary.recuperadas}</strong>
+                                    </div>
+                                    <div>
                                         <span>Canceladas</span>
                                         <strong>{reservasSummary.canceladas}</strong>
                                     </div>
@@ -1660,6 +2003,9 @@ export const AdminComponent = () => {
                             )}
                             {!isLoadingReservas && !reservasError && reservasProducts.length > 0 && reservasViewMode === "list" && activeReservasBookings.length === 0 && (
                                 <p className="adminReservasStatus">No hay reservas para este dia en {activeReservasSection.title}.</p>
+                            )}
+                            {!isLoadingReservas && !reservasError && reservasProducts.length > 0 && reservasViewMode === "excel" && !hasActiveReservasItems && (
+                                <p className="adminReservasStatus">No hay turnos para este dia en {activeReservasSection.title}.</p>
                             )}
 
                             {reservasProducts.length > 0 && reservasViewMode === "grid" && hasActiveReservasItems && (
@@ -1838,6 +2184,52 @@ export const AdminComponent = () => {
                                                 {renderReservaActions(booking, reservaId)}
                                             </article>
                                             </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                            {reservasProducts.length > 0 && reservasViewMode === "excel" && hasActiveReservasItems && (
+                                <div className="adminReservasExcelView">
+                                    {activeReservasSection.products.map((product) => {
+                                        const productId = getProductId(product);
+                                        const productItems = reservasItemsByProduct[productId] || [];
+
+                                        return (
+                                            <section className="adminReservasExcelSection" key={`excel-${productId}`}>
+                                                <h2>{product.name || product.productCode || "Sala"}</h2>
+                                                {productItems.length > 0 ? (
+                                                    <div className="adminReservasExcelTableWrap">
+                                                        <table className="adminReservasExcelTable">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>#</th>
+                                                                    <th>STATUS</th>
+                                                                    <th>WAP</th>
+                                                                    <th>Q RES</th>
+                                                                    <th>HS</th>
+                                                                    <th># RES</th>
+                                                                    <th>NOMBRE</th>
+                                                                    <th>CELULAR</th>
+                                                                    <th>PROMO</th>
+                                                                    <th>NIÑOS</th>
+                                                                    <th>SALAS</th>
+                                                                    <th>AYUDA</th>
+                                                                    <th>OPERA</th>
+                                                                    <th>COBRA</th>
+                                                                    <th>PAX</th>
+                                                                    <th>$ Reserva</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {productItems.map((item, index) => renderReservasExcelRow(product, item, index))}
+                                                                {renderReservasExcelTotalRow(product, productItems)}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                ) : (
+                                                    <div className="adminReservasNoSlots">Sin turnos</div>
+                                                )}
+                                            </section>
                                         );
                                     })}
                                 </div>
