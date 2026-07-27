@@ -3764,6 +3764,7 @@ nav #navDivMobile {
   font-weight: 800;
 }
 #adminReservas .adminReservasHeader .adminReservasSelectField,
+#adminReservas .adminReservasHeader .adminReservasSearchField,
 #adminReservas .adminReservasHeader .adminReservasViewSwitch {
   display: flex;
   flex-direction: column;
@@ -3772,7 +3773,8 @@ nav #navDivMobile {
   font-size: 13px;
   font-weight: 800;
 }
-#adminReservas .adminReservasHeader .adminReservasSelectField select {
+#adminReservas .adminReservasHeader .adminReservasSelectField select,
+#adminReservas .adminReservasHeader .adminReservasSearchField input {
   min-height: 48px;
   min-width: 150px;
   padding: 0 40px 0 14px;
@@ -3784,6 +3786,11 @@ nav #navDivMobile {
   font-weight: 800;
   outline: none;
   cursor: pointer;
+}
+#adminReservas .adminReservasHeader .adminReservasSearchField input {
+  min-width: 220px;
+  padding-right: 14px;
+  cursor: text;
 }
 #adminReservas .adminReservasHeader .adminReservasOrderField {
   width: 150px;
@@ -4167,12 +4174,35 @@ nav #navDivMobile {
   flex-direction: column;
   gap: 10px;
 }
-.adminReservasExcelSection h2 {
+
+.adminReservasExcelSectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.adminReservasExcelSectionHeader h2 {
   color: #151515;
   font-family: "Vastago Grotesk", sans-serif;
   font-size: 22px;
   font-weight: 900;
   line-height: 1.1;
+}
+.adminReservasExcelSectionHeader button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background-color: #151515;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.adminReservasExcelSectionHeader button:disabled {
+  background-color: #d7ddda;
+  color: #68736f;
+  cursor: default;
 }
 
 .adminReservasExcelTableWrap {
@@ -4225,7 +4255,7 @@ nav #navDivMobile {
 }
 .adminReservasExcelTable th:nth-child(2),
 .adminReservasExcelTable td:nth-child(2) {
-  width: 86px;
+  width: 58px;
 }
 .adminReservasExcelTable th:nth-child(3),
 .adminReservasExcelTable td:nth-child(3),
@@ -4290,7 +4320,7 @@ nav #navDivMobile {
   }
   .adminReservasExcelTable th:nth-child(2),
   .adminReservasExcelTable td:nth-child(2) {
-    width: 76px;
+    width: 52px;
   }
   .adminReservasExcelTable th:nth-child(3),
   .adminReservasExcelTable td:nth-child(3),
@@ -4358,6 +4388,10 @@ nav #navDivMobile {
 
 .adminReservasExcelRow--free {
   background-color: #ffffff;
+}
+
+.adminReservasExcelRow--blocked {
+  background-color: #ff9869;
 }
 
 .adminReservasExcelRow--booked {
@@ -4790,10 +4824,12 @@ nav #navDivMobile {
     min-width: 0;
   }
   #adminReservas .adminReservasHeader .adminReservasSelectField,
+  #adminReservas .adminReservasHeader .adminReservasSearchField,
   #adminReservas .adminReservasHeader .adminReservasViewSwitch {
     flex: 1 1 220px;
   }
   #adminReservas .adminReservasHeader .adminReservasSelectField select,
+  #adminReservas .adminReservasHeader .adminReservasSearchField input,
   #adminReservas .adminReservasHeader .adminReservasViewSwitch > div {
     width: 100%;
   }
