@@ -1719,9 +1719,11 @@ export const AdminComponent = () => {
     };
 
     const copyAllReservasExcelData = (product, productItems) => {
-        const rows = productItems
-            .filter((item) => item?.booking)
-            .map((item) => getReservaExcelCopyValues(item.booking, product));
+        const rows = productItems.map((item) => (
+            item?.booking
+                ? getReservaExcelCopyValues(item.booking, product)
+                : Array(11).fill("")
+        ));
 
         if (rows.length === 0) return;
 
