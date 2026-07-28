@@ -201,6 +201,18 @@ const getSlotTimeKey = (time) => {
     return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 };
 
+const formatSlotTimeLabel = (time) => {
+    if (!time) return "";
+
+    const date = new Date(time);
+    const hours = date.getHours();
+    const hour12 = hours % 12 || 12;
+    const minutes = String(date.getMinutes()).padStart(2, "0");
+    const period = hours < 12 ? "a.m." : "p.m.";
+
+    return `${hour12}:${minutes} ${period}`;
+};
+
 const getSlotBusinessSortValue = (time) => {
     if (!time) return 0;
 
@@ -584,6 +596,12 @@ const formatBookingFinalPrice = (booking) => {
     return price ? formatMoneyFieldValue(price) : "";
 };
 
+const formatBookingFinalPriceForCopy = (booking) => {
+    const price = getBookingFinalPrice(booking);
+
+    return price ? String(price).replace(/[^\d-]/g, "") : "";
+};
+
 const normalizePromoValue = (value) => {
     if (value === false || value === null || value === undefined) return "";
     if (typeof value === "object") return "";
@@ -764,6 +782,23 @@ const getFirebaseErrorMessage = (error, fallbackMessage) => {
     return error?.message || fallbackMessage;
 };
 
+const getAdminGiftCardsFromApi = async (user) => {
+    const token = await user.getIdToken();
+    const response = await fetch("/api/admin/gift-cards", {
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+        cache: "no-store",
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data?.error || "No se pudieron cargar las gift cards.");
+    }
+
+    return getArrayPayload(data);
+};
+
 export const AdminComponent = () => {
     const [correo, setCorreo] = useState("");
     const [password, setPassword] = useState("");
@@ -802,6 +837,11 @@ export const AdminComponent = () => {
     const [activeReservaActionsId, setActiveReservaActionsId] = useState("");
     const [copiedExcelReservaId, setCopiedExcelReservaId] = useState("");
 
+    const userEmail = normalizeOptionText(user?.email || "");
+    const isAdminUser = userEmail.includes("@admin");
+    const isStaffUser = userEmail.includes("@staff");
+    const canSeePrecios = isAdminUser || !isStaffUser;
+
     useEffect(() => {
         const unsubscribe = listenAuthState((currentUser) => {
             setUser(currentUser);
@@ -810,6 +850,12 @@ export const AdminComponent = () => {
 
         return () => unsubscribe();
     }, []);
+
+    useEffect(() => {
+        if (!canSeePrecios && settings === "precios") {
+            setSettings("reservas");
+        }
+    }, [canSeePrecios, settings]);
 
     useEffect(() => {
         if (!user) {
@@ -842,6 +888,20 @@ export const AdminComponent = () => {
                 }
             } catch (firebaseError) {
                 if (isMounted) {
+                    if (firebaseError?.code === "permission-denied") {
+                        try {
+                            const docs = await getAdminGiftCardsFromApi(user);
+                            if (isMounted) {
+                                setGiftCards(docs);
+                                setGiftCardsError("");
+                            }
+                            return;
+                        } catch (apiError) {
+                            setGiftCardsError(apiError.message || "No tenes permisos para ver las gift cards.");
+                            return;
+                        }
+                    }
+
                     setGiftCardsError(getFirebaseErrorMessage(firebaseError, "No tenes permisos para ver las gift cards."));
                 }
             } finally {
@@ -852,6 +912,15 @@ export const AdminComponent = () => {
         };
 
         getGiftCards();
+
+        if (!canSeePrecios) {
+            setPrecios([]);
+            setPreciosError("");
+            setIsLoadingPrecios(false);
+            return () => {
+                isMounted = false;
+            };
+        }
 
         const getPrecios = async () => {
             try {
@@ -881,7 +950,7 @@ export const AdminComponent = () => {
         return () => {
             isMounted = false;
         };
-    }, [user]);
+    }, [canSeePrecios, user]);
 
     useEffect(() => {
         if (!user) return;
@@ -1229,6 +1298,7 @@ export const AdminComponent = () => {
                 product?.name,
                 product?.productCode,
                 item?.timeKey,
+                formatSlotTimeLabel(item?.slot?.startTime || getBookingStartTime(booking)),
                 item?.slot && isBlockedSlot(item.slot) ? "bloq bloqueado" : "libre",
             ].filter(Boolean).join(" "));
         }
@@ -1251,6 +1321,7 @@ export const AdminComponent = () => {
             getParticipantsCount(booking),
             formatBookingFinalPrice(booking),
             getSlotTimeKey(getBookingStartTime(booking)),
+            formatSlotTimeLabel(getBookingStartTime(booking)),
             product?.name,
             product?.productCode,
             ...getBookingOptions(booking),
@@ -1611,11 +1682,12 @@ export const AdminComponent = () => {
         const promotionInfo = booking ? getPromotionInfo(booking) : null;
         const bookingOptions = booking ? getBookingOptions(booking) : [];
         const isBlocked = !booking && isBlockedSlot(slot);
+        const timeLabel = formatSlotTimeLabel(slot?.startTime || getBookingStartTime(booking)) || timeKey;
 
         if (!booking) {
             return (
                 <div className={`adminReservasSlot ${isBlocked ? "adminReservasSlot--blocked" : "adminReservasSlot--free"}`} key={key}>
-                    <strong>{timeKey}</strong>
+                    <strong>{timeLabel}</strong>
                     {isBlocked ? (
                         <>
                             <p>Turno bloqueado</p>
@@ -1648,7 +1720,7 @@ export const AdminComponent = () => {
                 title="Click para cambiar estado"
             >
                 <span className="adminReservasSlotTop">
-                    <strong>{timeKey}</strong>
+                    <strong>{timeLabel}</strong>
                     {wasCreatedInLast24Hours(booking) && <NewBadgeIcon />}
                 </span>
                 <span className="adminReservasCustomer">{renderReservaCustomerName(booking)}</span>
@@ -1714,7 +1786,7 @@ export const AdminComponent = () => {
             "",
             "",
             getParticipantsCount(booking) || "",
-            formatBookingFinalPrice(booking),
+            formatBookingFinalPriceForCopy(booking),
         ];
     };
 
@@ -1743,6 +1815,7 @@ export const AdminComponent = () => {
     const renderReservasExcelRow = (product, item, index) => {
         const booking = item?.booking;
         const timeKey = item?.timeKey || "";
+        const timeLabel = formatSlotTimeLabel(item?.slot?.startTime || getBookingStartTime(booking)) || timeKey;
 
         if (!booking) {
             const isBlocked = isBlockedSlot(item?.slot);
@@ -1753,7 +1826,7 @@ export const AdminComponent = () => {
                     <td>{getReservasExcelStatusLabel({ isBlocked })}</td>
                     <td />
                     <td />
-                    <td>{timeKey}</td>
+                    <td>{timeLabel}</td>
                     <td />
                     <td />
                     <td />
@@ -1822,7 +1895,7 @@ export const AdminComponent = () => {
                 <td>{statusLabel}</td>
                 <td />
                 <td>{qReserva}</td>
-                <td>{timeKey}</td>
+                <td>{timeLabel}</td>
                 <td>{reservaId}</td>
                 <td>{customerName}</td>
                 <td>{phone}</td>
@@ -1905,12 +1978,14 @@ export const AdminComponent = () => {
                         >
                             Gift-Cards
                         </button>
-                        <button
-                            className={settings === "precios" ? "active" : ""}
-                            onClick={() => setSettings("precios")}
-                        >
-                            Precios
-                        </button>
+                        {canSeePrecios && (
+                            <button
+                                className={settings === "precios" ? "active" : ""}
+                                onClick={() => setSettings("precios")}
+                            >
+                                Precios
+                            </button>
+                        )}
                     </div>
                     <button onClick={logout}>
                         Cerrar sesion
@@ -1956,7 +2031,7 @@ export const AdminComponent = () => {
                 }
 
                 {
-                    settings === "precios" && (
+                    canSeePrecios && settings === "precios" && (
                         <div id="adminPrecios">
                             <h1>Precios</h1>
                             <p>Lista de precios registrados:</p>
@@ -2297,7 +2372,7 @@ export const AdminComponent = () => {
                                             >
                                                 <span className="adminReservasListTime">
                                                     <span>
-                                                        <strong>{getSlotTimeKey(getBookingStartTime(booking))}</strong>
+                                                        <strong>{formatSlotTimeLabel(getBookingStartTime(booking))}</strong>
                                                         {wasCreatedInLast24Hours(booking) && <NewBadgeIcon />}
                                                     </span>
                                                     <small>Creada: {formatDateTime(getCreatedAt(booking))}</small>
