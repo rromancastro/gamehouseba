@@ -7,6 +7,7 @@ export const generateMetadata = createGenerateMetadata("/recoleta/el-guardian-de
 export default async function ElGuardianDeLaNoche({ params }) {
     const { locale } = await params;
     const messages = (await import(`../../../../messages/${locale}.json`)).default;
+    const roomName = locale === "en" ? "The Guardian of the Shadows" : "El Guardian de la Noche";
     const productJsonLd = await buildRoomProductJsonLd({
         locale,
         roomKey: "guardian",
@@ -29,7 +30,7 @@ export default async function ElGuardianDeLaNoche({ params }) {
             dangerouslySetInnerHTML={{
                 __html: JSON.stringify(buildBreadcrumbListJsonLd(locale, [
                     { name: "Recoleta", path: "/recoleta" },
-                    { name: "El Guardian de la Noche", path: "/recoleta/el-guardian-de-la-noche" },
+                    { name: roomName, path: "/recoleta/el-guardian-de-la-noche" },
                 ])),
             }}
         />

@@ -1,5 +1,4 @@
-const locales = ["es", "en"];
-const defaultLocale = "es";
+import { defaultLocale, getLocalizedPathname, locales } from "./routes";
 
 const fallbackSiteUrl = "https://gamehouseba.com";
 const defaultOpenGraphImage = "/og-image.jpg";
@@ -78,7 +77,8 @@ const noIndexPaths = [
 ];
 
 const pathForLocale = (pathname, locale) => {
-    const normalizedPath = pathname === "/" ? "" : pathname;
+    const localizedPath = getLocalizedPathname(pathname, locale);
+    const normalizedPath = localizedPath === "/" ? "" : localizedPath;
     return `/${locale}${normalizedPath}`;
 };
 
@@ -89,30 +89,30 @@ export const absoluteUrl = (pathname = "/", locale = defaultLocale) => {
 export const seoConfig = {
     "/": {
         es: {
-            title: "Game House Buenos Aires | Salas de escape y juegos inmersivos",
-            description: "Viví una experiencia de escape room en Buenos Aires con salas inmersivas, desafíos para amigos, familia, cumpleaños y equipos de trabajo.",
+            title: "Escape Room en Buenos Aires | Game House (Recoleta y Palermo)",
+            description: "Viví el mejor escape room de Buenos Aires: 8 salas en Recoleta y Palermo, para amigos, cumpleaños y empresas. Reservá tu turno online en minutos.",
         },
         en: {
-            title: "Game House Buenos Aires | Escape rooms and immersive games",
-            description: "Play immersive escape rooms in Buenos Aires with unique challenges for friends, families, birthdays and corporate teams.",
+            title: "Escape Room in Buenos Aires | Game House (Recoleta & Palermo)",
+            description: "Experience the best escape rooms in Buenos Aires: 8 immersive rooms in Recoleta and Palermo. Perfect for friends, birthdays and corporate teams.",
         },
         image: "/logo-colorido.png",
     },
     "/recoleta": {
         es: {
-            title: "Escape room en Recoleta | Game House Buenos Aires",
-            description: "Reservá salas de escape en Recoleta: Operación Medellín, El Otro Lado, La Gran Estafa, Paraná Airlines, Infiltrados y más.",
+            title: "Escape Room en Recoleta, Buenos Aires | 6 Salas – Game House",
+            description: "Reservá tu escape room en Recoleta: Paraná Airlines, La Gran Estafa, Operación Medellín y más. 6 salas temáticas desde $27.000. Reservá online.",
         },
         en: {
-            title: "Escape room in Recoleta | Game House Buenos Aires",
-            description: "Book escape rooms in Recoleta, Buenos Aires: Operacion Medellin, El Otro Lado, La Gran Estafa, Parana Airlines and more.",
+            title: "Escape Room in Recoleta, Buenos Aires | Game House",
+            description: "Book an escape room in Recoleta: Parana Airlines, The Big Heist, Operation Medellin and more. 6 themed rooms from $27,000 ARS. Book online.",
         },
         image: "/recoleta/casa.png",
     },
     "/recoleta/operacion-medellin": {
         es: {
-            title: "Operación Medellín | Sala de escape en Recoleta",
-            description: "Jugá Operación Medellín en Game House Recoleta, una sala de escape inmersiva para equipos que buscan adrenalina y desafío.",
+            title: "Operación Medellín | Escape Room en Recoleta – Game House",
+            description: "Infiltrate en Operación Medellín: escape room de acción para 2 a 6 jugadores en Recoleta. 60 minutos, dificultad 7,5/10. Reservá tu sala.",
         },
         en: {
             title: "Operacion Medellin | Escape room in Recoleta",
@@ -122,19 +122,19 @@ export const seoConfig = {
     },
     "/recoleta/el-otro-lado": {
         es: {
-            title: "El Otro Lado | Sala de escape en Recoleta",
-            description: "Entrá en El Otro Lado, una experiencia de escape room en Recoleta con misterio, acertijos y ambientación inmersiva.",
+            title: "El Otro Lado | Escape Room en Recoleta – Game House",
+            description: "Cruzá al Otro Lado: escape room inmersivo para 2 a 8 jugadores en Recoleta. Ideal para grupos grandes. 60 min, dificultad 6/10.",
         },
         en: {
-            title: "El Otro Lado | Escape room in Recoleta",
-            description: "Step into El Otro Lado, an immersive escape room in Recoleta with mystery, puzzles and a cinematic setting.",
+            title: "The Other Side | Escape room in Recoleta",
+            description: "Step into The Other Side, an immersive escape room in Recoleta with mystery, puzzles and a cinematic setting.",
         },
         image: "/salas/el-otro-lado/1.avif",
     },
     "/recoleta/la-gran-estafa": {
         es: {
-            title: "La Gran Estafa | Sala de escape en Recoleta",
-            description: "Planificá La Gran Estafa en Game House Recoleta, una sala de escape ideal para jugar en equipo y resolver acertijos.",
+            title: "La Gran Estafa | Escape Room en Recoleta – Dificultad 8/10",
+            description: "Vas a robar o te van a robar. La Gran Estafa, sala de escape en Recoleta para 3 a 5 jugadores. 60 min, dificultad 8/10. Reservá ahora.",
         },
         en: {
             title: "La Gran Estafa | Escape room in Recoleta",
@@ -144,8 +144,8 @@ export const seoConfig = {
     },
     "/recoleta/infiltrados-en-la-casa-blanca": {
         es: {
-            title: "Infiltrados en la Casa Blanca | Escape room Recoleta",
-            description: "Jugá Infiltrados en la Casa Blanca, una sala de escape en Game House Recoleta para equipos atentos a cada detalle.",
+            title: "Infiltrados en la Casa Blanca | Escape Room en Recoleta",
+            description: "Misión de espionaje en la Casa Blanca. Escape room para 3 a 6 jugadores en Recoleta, 60 min, dificultad 7/10. Reservá tu turno online.",
         },
         en: {
             title: "Infiltrados en la Casa Blanca | Recoleta escape room",
@@ -155,8 +155,8 @@ export const seoConfig = {
     },
     "/recoleta/parana-airlines": {
         es: {
-            title: "Paraná Airlines | Sala de escape en Recoleta",
-            description: "Subite a Paraná Airlines en Game House Recoleta, una sala de escape inmersiva para vivir una misión con tu equipo.",
+            title: "Paraná Airlines | Escape Room en Recoleta – Dificultad 9/10",
+            description: "Subite a Paraná Airlines, la sala más desafiante de Game House Recoleta: 3 a 6 jugadores, 60 minutos, dificultad 9/10. Reservá tu turno.",
         },
         en: {
             title: "Parana Airlines | Escape room in Recoleta",
@@ -170,26 +170,26 @@ export const seoConfig = {
             description: "Descubrí El Guardián de la Noche, una sala de escape de Game House Recoleta con misterio, tensión y desafíos.",
         },
         en: {
-            title: "El Guardian de la Noche | Recoleta escape room",
-            description: "Discover El Guardian de la Noche, a Game House Recoleta escape room with mystery, tension and team challenges.",
+            title: "The Guardian of the Shadows | Escape Room in Recoleta – Difficulty 8.5/10",
+            description: "Face the Guardian of the Shadows: an escape room in Recoleta for 3 to 6 players, 60 minutes, difficulty 8.5/10. Book your experience now.",
         },
         image: "/salas/guardian/1.avif",
     },
     "/new-york": {
         es: {
-            title: "Escape room en Palermo | Game House New York",
-            description: "Conocé la sede New York de Game House en Palermo y viví una experiencia de escape room inmersiva en Buenos Aires.",
+            title: "Escape Room en Palermo (Sede New York) | Game House",
+            description: "Conocé la sede New York de Game House en Palermo: salas de escape inmersivas ambientadas en NY. 60 min de acción. Reservá tu turno.",
         },
         en: {
-            title: "Escape room in Palermo | Game House New York",
-            description: "Visit Game House New York in Palermo and play an immersive escape room experience in Buenos Aires.",
+            title: "Escape Room in Palermo (New York Venue) | Game House",
+            description: "Discover the New York venue of Game House in Palermo, Buenos Aires: immersive NY-themed escape rooms. Book your 60-minute adventure.",
         },
         image: "/newyork/header.png",
     },
     "/new-york/the-barber-shop": {
         es: {
-            title: "The Barber Shop | Sala de escape en Palermo",
-            description: "Reservá The Barber Shop en Game House New York, una sala de escape en Palermo con ambientación inmersiva.",
+            title: "The Barber Shop | Escape Room en Palermo – Game House",
+            description: "Un crimen sin resolver en una barbería de Nueva York. Escape room en Palermo para 3 a 8 jugadores, 60 min, dificultad 6/10.",
         },
         en: {
             title: "The Barber Shop | Escape room in Palermo",
@@ -199,8 +199,8 @@ export const seoConfig = {
     },
     "/reservar": {
         es: {
-            title: "Reservar escape room | Game House Buenos Aires",
-            description: "Consultá turnos disponibles y reservá tu sala de escape en Game House Buenos Aires.",
+            title: "Reservar Escape Room en Buenos Aires | Game House",
+            description: "Elegí sede (Recoleta o Palermo), fecha y cantidad de jugadores, y reservá tu escape room en Buenos Aires en menos de 1 minuto.",
         },
         en: {
             title: "Book an escape room | Game House Buenos Aires",
@@ -210,19 +210,19 @@ export const seoConfig = {
     },
     "/empresas": {
         es: {
-            title: "Team building para empresas | Game House Buenos Aires",
-            description: "Organizá eventos corporativos, team building y actividades para empresas con juegos inmersivos en Game House.",
+            title: "Team Building y Eventos Corporativos | Game House Buenos Aires",
+            description: "Escape rooms para empresas en Buenos Aires: team building, assessment center y eventos a medida. Más de 1000 empresas ya jugaron. Consultá.",
         },
         en: {
-            title: "Corporate team building | Game House Buenos Aires",
-            description: "Plan corporate events, team building and immersive activities for companies at Game House Buenos Aires.",
+            title: "Corporate Team Building & Events | Game House Buenos Aires",
+            description: "Escape room team building for companies in Buenos Aires: assessment center, offsites and custom events. Over 1,000 companies have played.",
         },
         image: "/empresas/textura.png",
     },
     "/cumpleanios": {
         es: {
-            title: "Cumpleaños en escape room | Game House Buenos Aires",
-            description: "Festejá cumpleaños para chicos, adolescentes o adultos con salas de escape y juegos inmersivos en Buenos Aires.",
+            title: "Cumpleaños en Escape Room Buenos Aires | Game House",
+            description: "Festejá un cumpleaños distinto: escape room + salón exclusivo + gastronomía en Buenos Aires. Packs Full, Smart y Play. Consultá disponibilidad.",
         },
         en: {
             title: "Birthday escape rooms | Game House Buenos Aires",
@@ -232,19 +232,19 @@ export const seoConfig = {
     },
     "/gift-card": {
         es: {
-            title: "Gift card de escape room | Game House Buenos Aires",
-            description: "Regalá una experiencia en Game House con gift cards para jugar salas de escape en Buenos Aires.",
+            title: "Gift Card Escape Room | Regalá una Experiencia – Game House",
+            description: "Regalá una experiencia inolvidable: gift cards digitales para jugar escape room en Buenos Aires. Comprá online y usala cuando quieras.",
         },
         en: {
-            title: "Escape room gift card | Game House Buenos Aires",
-            description: "Give a Game House experience with gift cards for escape rooms in Buenos Aires.",
+            title: "Escape Room Gift Card | Give an Experience – Game House",
+            description: "Give an unforgettable gift: digital gift cards to play escape rooms in Buenos Aires. Buy online, redeem anytime.",
         },
         image: "/gift-card/gift-card.png",
     },
     "/politicas-de-privacidad": {
         es: {
-            title: "Política de privacidad | Game House Buenos Aires",
-            description: "Conocé cómo Game House BA recopila, utiliza, conserva y protege los datos personales de sus usuarios.",
+            title: "Política de Privacidad | Game House Buenos Aires",
+            description: "Conocé cómo Game House BA recopila, utiliza y protege los datos personales de sus usuarios y clientes.",
         },
         en: {
             title: "Privacy policy | Game House Buenos Aires",
@@ -256,13 +256,13 @@ export const seoConfig = {
 
 const getPageConfig = (pathname) => seoConfig[pathname] || seoConfig["/"];
 
-const buildAlternates = (pathname) => {
+const buildAlternates = (pathname, locale = defaultLocale) => {
     const languages = Object.fromEntries(
         locales.map((locale) => [locale, absoluteUrl(pathname, locale)])
     );
 
     return {
-        canonical: absoluteUrl(pathname, defaultLocale),
+        canonical: absoluteUrl(pathname, locale),
         languages: {
             ...languages,
             "x-default": absoluteUrl(pathname, defaultLocale),
@@ -279,7 +279,7 @@ export const getPageMetadata = (pathname, locale = defaultLocale) => {
         metadataBase: new URL(getSiteUrl()),
         title: localized.title,
         description: localized.description,
-        alternates: buildAlternates(pathname),
+        alternates: buildAlternates(pathname, locale),
         openGraph: {
             title: localized.title,
             description: localized.description,
@@ -427,7 +427,8 @@ export const buildFaqPageJsonLd = (items = []) => ({
 });
 
 const schemaAbsoluteUrl = (pathname = "/", locale = defaultLocale) => {
-    const normalizedPath = pathname === "/" ? "" : pathname;
+    const localizedPath = getLocalizedPathname(pathname, locale);
+    const normalizedPath = localizedPath === "/" ? "" : localizedPath;
     return `${schemaSiteUrl}/${locale}${normalizedPath}`;
 };
 

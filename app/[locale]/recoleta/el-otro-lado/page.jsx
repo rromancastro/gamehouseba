@@ -7,6 +7,7 @@ export const generateMetadata = createGenerateMetadata("/recoleta/el-otro-lado")
 export default async function ElOtroLado({ params }) {
     const { locale } = await params;
     const messages = (await import(`../../../../messages/${locale}.json`)).default;
+    const roomName = locale === "en" ? "The Other Side" : "El Otro Lado";
     const productJsonLd = await buildRoomProductJsonLd({
         locale,
         roomKey: "elOtroLado",
@@ -29,7 +30,7 @@ export default async function ElOtroLado({ params }) {
             dangerouslySetInnerHTML={{
                 __html: JSON.stringify(buildBreadcrumbListJsonLd(locale, [
                     { name: "Recoleta", path: "/recoleta" },
-                    { name: "El Otro Lado", path: "/recoleta/el-otro-lado" },
+                    { name: roomName, path: "/recoleta/el-otro-lado" },
                 ])),
             }}
         />

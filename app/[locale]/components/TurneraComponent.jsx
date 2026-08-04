@@ -284,6 +284,7 @@ const salaAliases = {
     ],
     elOtroLado: [
         "el otro lado",
+        "the other side",
         "the upside down",
         "upside down",
         "stranger",
@@ -307,6 +308,8 @@ const salaAliases = {
         "guardian",
         "el guardian de la noche",
         "el guardián de la noche",
+        "the guardian of the shadows",
+        "guardian of the shadows",
         "the dark knight",
         "dark knight",
     ],
