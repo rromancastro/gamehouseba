@@ -41,10 +41,62 @@ const translatedEnglishRoutes = [
   },
 ];
 
+const legacyRedirects = [
+  {
+    source: "/parana-airlines",
+    destination: "/es/recoleta/parana-airlines",
+  },
+  {
+    source: "/operacion-medellin",
+    destination: "/es/recoleta/operacion-medellin",
+  },
+  {
+    source: "/el-otro-lado",
+    destination: "/es/recoleta/el-otro-lado",
+  },
+  {
+    source: "/la-gran-estafa",
+    destination: "/es/recoleta/la-gran-estafa",
+  },
+  {
+    source: "/infiltrados",
+    destination: "/es/recoleta/infiltrados-en-la-casa-blanca",
+  },
+  {
+    source: "/el-guardian-de-la-noche",
+    destination: "/es/recoleta/el-guardian-de-la-noche",
+  },
+  {
+    source: "/hall-escape",
+    destination: "/es/empresas",
+  },
+  {
+    source: "/streaming",
+    destination: "/es/empresas",
+  },
+  {
+    source: "/salas",
+    destination: "/es/recoleta",
+  },
+  {
+    source: "/reserva",
+    destination: "/es/reservar",
+  },
+  {
+    source: "/reservar",
+    destination: "/es/reservar",
+  },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async redirects() {
     return [
+      ...legacyRedirects.map(({ source, destination }) => ({
+        source,
+        destination,
+        permanent: true,
+      })),
       ...translatedEnglishRoutes.map(({ internalPath, localizedPath }) => ({
         source: `/en${internalPath}`,
         destination: `/en${localizedPath}`,

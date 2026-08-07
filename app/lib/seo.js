@@ -279,6 +279,11 @@ export const getPageMetadata = (pathname, locale = defaultLocale) => {
         metadataBase: new URL(getSiteUrl()),
         title: localized.title,
         description: localized.description,
+        icons: {
+            icon: "/favicon.ico",
+            shortcut: "/favicon.ico",
+            apple: "/logo-llave.png",
+        },
         alternates: buildAlternates(pathname, locale),
         openGraph: {
             title: localized.title,
