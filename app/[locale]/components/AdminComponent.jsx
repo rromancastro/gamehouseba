@@ -101,6 +101,20 @@ const getDayRange = (dateValue) => {
     };
 };
 
+const getFirestoreReservaStatusRange = (dateValue) => {
+    const startDate = getDateFromInputValue(dateValue);
+    const endDate = new Date(startDate);
+    endDate.setDate(startDate.getDate() + 1);
+    const startDay = getDateInputValue(startDate);
+    const endDay = getDateInputValue(endDate);
+    const hour = String(RESERVAS_BUSINESS_DAY_START_HOUR).padStart(2, "0");
+
+    return {
+        startTime: `${startDay}T${hour}:00:00-03:00`,
+        endTime: `${endDay}T${hour}:00:00-03:00`,
+    };
+};
+
 const getProductId = (product) => product?.productId || product?.id || product?.productCode;
 
 const RECOLETA_ROOM_ORDER = [
@@ -986,6 +1000,7 @@ export const AdminComponent = () => {
     useEffect(() => {
         if (!user) return;
 
+        const { startTime, endTime } = getFirestoreReservaStatusRange(reservasDate);
         const unsubscribe = listenDocuments(
             "reservas-admin-status",
             (statusDocs) => {
@@ -1003,11 +1018,17 @@ export const AdminComponent = () => {
                     firebaseError,
                     "Firestore no permite sincronizar estados entre dispositivos. Ajusta permisos para reservas-admin-status."
                 ));
+            },
+            {
+                where: [
+                    ["startTime", ">=", startTime],
+                    ["startTime", "<", endTime],
+                ],
             }
         );
 
         return () => unsubscribe();
-    }, [user]);
+    }, [reservasDate, user]);
 
     const reservasProducts = useMemo(() => (
         bookeoProducts

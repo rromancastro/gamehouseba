@@ -11,13 +11,31 @@ import {
     serverTimestamp,
     setDoc,
     updateDoc,
+    where,
 } from "firebase/firestore";
 import { db } from "./firebase.js";
 
+const getQueryConstraints = (options = {}) => {
+    const constraints = [];
+
+    if (Array.isArray(options.where)) {
+        options.where.forEach(([fieldPath, opStr, value]) => {
+            constraints.push(where(fieldPath, opStr, value));
+        });
+    }
+
+    if (options.orderBy) {
+        constraints.push(orderBy(options.orderBy, options.direction || "desc"));
+    }
+
+    return constraints;
+};
+
 export const getDocuments = async (collectionName, options = {}) => {
     const collectionRef = collection(db, collectionName);
-    const collectionQuery = options.orderBy
-        ? query(collectionRef, orderBy(options.orderBy, options.direction || "desc"))
+    const queryConstraints = getQueryConstraints(options);
+    const collectionQuery = queryConstraints.length
+        ? query(collectionRef, ...queryConstraints)
         : collectionRef;
 
     const snapshot = await getDocs(collectionQuery);
@@ -30,8 +48,9 @@ export const getDocuments = async (collectionName, options = {}) => {
 
 export const listenDocuments = (collectionName, callback, onError, options = {}) => {
     const collectionRef = collection(db, collectionName);
-    const collectionQuery = options.orderBy
-        ? query(collectionRef, orderBy(options.orderBy, options.direction || "desc"))
+    const queryConstraints = getQueryConstraints(options);
+    const collectionQuery = queryConstraints.length
+        ? query(collectionRef, ...queryConstraints)
         : collectionRef;
 
     return onSnapshot(collectionQuery, (snapshot) => {
