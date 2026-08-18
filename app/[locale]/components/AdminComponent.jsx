@@ -30,7 +30,8 @@ const precioFields = [
     ["precio", "Precio unitario"],
 ];
 
-const RESERVAS_REFRESH_INTERVAL = 15000;
+// El webhook invalida la cache al producirse cambios; este intervalo es solo respaldo.
+const RESERVAS_REFRESH_INTERVAL = 5 * 60 * 1000;
 
 const getArrayPayload = (payload) => {
     if (Array.isArray(payload)) return payload;

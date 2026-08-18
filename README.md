@@ -1,5 +1,17 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Bookeo webhooks
+
+Set `BOOKEO_WEBHOOK_URL` to the exact public URL registered with Bookeo, for example
+`https://example.com/api/bookeo-webhook`. The exact value is required to validate Bookeo's
+HMAC signature. After deploying, register booking and availability invalidation webhooks with:
+
+```bash
+npm run bookeo:register-webhooks
+```
+
+The command also requires `BOOKEO_API_KEY` and `BOOKEO_SECRET_KEY` in its environment.
+
 ## Getting Started
 
 First, run the development server:

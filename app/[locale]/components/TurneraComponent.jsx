@@ -40,18 +40,18 @@ const getPeopleCategoriesPayload = (payload) => {
     return getArrayPayload(payload);
 };
 
-const getDayRange = (date) => {
-    const start = new Date(date);
-    start.setHours(0, 0, 0, 0);
-
-    const end = new Date(date);
-    end.setDate(end.getDate() + 1);
+const getAvailabilityRange = (date) => {
+    const selected = getNormalizedDate(new Date(date));
+    const today = getNormalizedDate(new Date());
+    const daysFromToday = Math.max(0, Math.floor((selected - today) / 86_400_000));
+    const windowStartOffset = Math.floor(daysFromToday / 7) * 7;
+    const start = new Date(today);
+    start.setDate(start.getDate() + windowStartOffset);
+    const end = new Date(start);
+    end.setDate(end.getDate() + Math.min(7, BOOKING_WINDOW_DAYS + 1 - windowStartOffset));
     end.setHours(2, 0, 0, 0);
 
-    return {
-        startTime: start.toISOString(),
-        endTime: end.toISOString(),
-    };
+    return { startTime: start.toISOString(), endTime: end.toISOString() };
 };
 
 const getDateKey = (date) => {
@@ -1487,7 +1487,8 @@ export const TurneraComponent = () => {
                 return;
             }
 
-            const { startTime, endTime } = getDayRange(fechaSeleccionada);
+            // Consultar una ventana semanal evita una llamada nueva por cada día recorrido.
+            const { startTime, endTime } = getAvailabilityRange(fechaSeleccionada);
 
             try {
                 setIsLoadingSlots(true);
@@ -1497,7 +1498,7 @@ export const TurneraComponent = () => {
                     action: "slots",
                     startTime,
                     endTime,
-                    itemsPerPage: "100",
+                    itemsPerPage: "300",
                 });
                 const bookingsParams = new URLSearchParams({
                     action: "bookings",

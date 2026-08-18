@@ -1,16 +1,20 @@
+import { invalidateBookeoCache, readBookeoCache, writeBookeoCache } from "@/app/lib/bookeoCache";
+
 const BOOKEO_API_URL = "https://api.bookeo.com/v2";
 const bookeoGetCache = globalThis.__GAMEHOUSE_BOOKEO_GET_CACHE__ || new Map();
 globalThis.__GAMEHOUSE_BOOKEO_GET_CACHE__ = bookeoGetCache;
 
 const getBookeoCacheTtl = (action) => {
     if (["products", "peopleCategories", "customerFields", "apikeyinfo"].includes(action)) return 10 * 60 * 1000;
-    if (["slots", "bookings"].includes(action)) return 20 * 1000;
+    if (action === "slots") return 5 * 60 * 1000;
+    if (action === "bookings") return 30 * 60 * 1000;
     return 0;
 };
 
 const getBookeoStaleTtl = (action) => {
     if (["products", "peopleCategories", "customerFields", "apikeyinfo"].includes(action)) return 30 * 60 * 1000;
-    if (["slots", "bookings"].includes(action)) return 2 * 60 * 1000;
+    if (action === "slots") return 15 * 60 * 1000;
+    if (action === "bookings") return 60 * 60 * 1000;
     return 0;
 };
 
@@ -166,12 +170,25 @@ const bookeoFetch = async (path, { method = "GET", query, body, retries = 0 } = 
     };
 };
 
-const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0 } = {}) => {
+const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0, namespace = "settings" } = {}) => {
     if (!ttlMs) return bookeoFetch(path, { query, retries: 2 });
 
     const cacheKey = getBookeoCacheKey(path, query);
     const now = Date.now();
-    const cached = bookeoGetCache.get(cacheKey);
+    let cached = bookeoGetCache.get(cacheKey);
+
+    try {
+        const shared = await readBookeoCache(path, query, namespace);
+        if (shared) {
+            cached = shared;
+            bookeoGetCache.set(cacheKey, shared);
+        } else if (!cached?.promise) {
+            cached = null;
+            bookeoGetCache.delete(cacheKey);
+        }
+    } catch (error) {
+        console.warn("No se pudo leer la cache compartida de Bookeo.", error);
+    }
 
     if (cached?.result && cached.expiresAt > now) {
         return cached.result;
@@ -181,7 +198,7 @@ const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0 } = {}
         return cached.promise;
     }
 
-    const promise = bookeoFetch(path, { query, retries: 2 }).then((result) => {
+    const promise = bookeoFetch(path, { query, retries: 2 }).then(async (result) => {
         const currentCached = bookeoGetCache.get(cacheKey);
 
         if (result.ok) {
@@ -189,6 +206,9 @@ const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0 } = {}
                 result,
                 expiresAt: Date.now() + ttlMs,
                 staleUntil: Date.now() + staleTtlMs,
+            });
+            await writeBookeoCache(path, query, namespace, result, ttlMs, staleTtlMs).catch((error) => {
+                console.warn("No se pudo guardar la cache compartida de Bookeo.", error);
             });
             return result;
         }
@@ -318,6 +338,7 @@ export async function GET(req) {
             query: collectAllowedParams(requestUrl.searchParams, config.params),
             ttlMs: getBookeoCacheTtl(action),
             staleTtlMs: getBookeoStaleTtl(action),
+            namespace: action,
         }));
     } catch (error) {
         return jsonResponse({ error: error.message }, 500);
@@ -337,13 +358,13 @@ export async function POST(req) {
 
         const { action: _action, ...bookeoBody } = body;
 
-        return handleBookeoResult(
-            await bookeoFetch(config.path, {
+        const result = await bookeoFetch(config.path, {
                 method: "POST",
                 query: collectAllowedParams(requestUrl.searchParams, config.params),
                 body: bookeoBody,
-            })
-        );
+            });
+        if (result.ok && action === "booking") await invalidateBookeoCache();
+        return handleBookeoResult(result);
     } catch (error) {
         return jsonResponse({ error: error.message }, 500);
     }
@@ -362,8 +383,7 @@ export async function DELETE(req) {
                 return jsonResponse({ error: "bookingNumber es requerido." }, 400);
             }
 
-            return handleBookeoResult(
-                await bookeoFetch(`/bookings/${encodeURIComponent(bookingNumber)}`, {
+            const result = await bookeoFetch(`/bookings/${encodeURIComponent(bookingNumber)}`, {
                     method: "DELETE",
                     query: collectAllowedParams(requestUrl.searchParams, [
                         "notifyUsers",
@@ -372,8 +392,9 @@ export async function DELETE(req) {
                         "trackInCustomerHistory",
                         "reason",
                     ]),
-                })
-            );
+                });
+            if (result.ok) await invalidateBookeoCache();
+            return handleBookeoResult(result);
         }
 
         if (!holdId) {
