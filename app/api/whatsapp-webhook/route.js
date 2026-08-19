@@ -4,6 +4,7 @@ import {
     findConfirmationByMessageId,
     isTestBooking,
     recordBookingAnswer,
+    recordWhatsAppStatus,
 } from "@/app/lib/whatsappBookingConfirmation";
 
 const verifySignature = (rawBody, signature) => {
@@ -41,8 +42,12 @@ export async function POST(req) {
     }
 
     const payload = JSON.parse(rawBody);
+    const statuses = payload?.entry?.flatMap((entry) => entry?.changes || [])
+        .flatMap((change) => change?.value?.statuses || []) || [];
     const messages = payload?.entry?.flatMap((entry) => entry?.changes || [])
         .flatMap((change) => change?.value?.messages || []) || [];
+
+    await Promise.all(statuses.map(recordWhatsAppStatus));
 
     for (const message of messages) {
         const answer = getAnswer(message);

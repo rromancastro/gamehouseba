@@ -248,6 +248,26 @@ export const findConfirmationByMessageId = async (messageId) => {
     return snapshot.empty ? null : snapshot.docs[0];
 };
 
+export const recordWhatsAppStatus = async (status) => {
+    const messageId = status?.id;
+    if (!messageId) return;
+
+    const confirmation = await findConfirmationByMessageId(messageId);
+    if (!confirmation) return;
+
+    await confirmation.ref.set({
+        deliveryStatus: status?.status || "unknown",
+        deliveryUpdatedAt: Date.now(),
+        deliveryErrors: Array.isArray(status?.errors)
+            ? status.errors.map((error) => ({
+                code: error?.code || "",
+                title: error?.title || "",
+                message: error?.message || error?.error_data?.details || "",
+            }))
+            : [],
+    }, { merge: true });
+};
+
 export const recordBookingAnswer = async (document, booking, answer) => {
     const bookingNumber = getBookingNumber(booking);
 
