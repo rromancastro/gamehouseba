@@ -12,6 +12,41 @@ npm run bookeo:register-webhooks
 
 The command also requires `BOOKEO_API_KEY` and `BOOKEO_SECRET_KEY` in its environment.
 
+## WhatsApp booking confirmations (test mode, Hostinger VPS)
+
+The protected route currently only sends the approved WhatsApp template to Bookeo bookings
+whose customer name is exactly `PRUEBA WEB`. In test mode the booking date is deliberately
+ignored (future bookings are searched up to two years ahead).
+
+Configure these server-side environment variables:
+
+```text
+CRON_SECRET=
+WHATSAPP_ACCESS_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
+WHATSAPP_TEMPLATE_NAME=
+WHATSAPP_TEMPLATE_LANGUAGE=es_AR
+WHATSAPP_APP_SECRET=
+WHATSAPP_VERIFY_TOKEN=
+```
+
+Register `https://gamehouseba.com/api/whatsapp-webhook` as the Meta webhook URL, using
+`WHATSAPP_VERIFY_TOKEN` as its verification token, and subscribe it to the `messages` field.
+The template quick-reply button labels or payloads must contain `confirm` and `cancel`,
+respectively. Sent messages and answers are recorded in the Firestore collection
+`whatsapp-booking-confirmations`, preventing duplicate sends.
+
+On the Hostinger VPS, schedule the route with `crontab -e`. Replace the secret in the example
+with the same `CRON_SECRET` configured for the Next.js process:
+
+```cron
+*/30 * * * * curl --fail --silent --show-error --max-time 300 -H "Authorization: Bearer REPLACE_WITH_CRON_SECRET" https://gamehouseba.com/api/send-whatsapp-booking-confirmations >> /var/log/gamehouse-whatsapp-cron.log 2>&1
+```
+
+The application must be running and accessible through `https://gamehouseba.com`. The cron
+output is written to `/var/log/gamehouse-whatsapp-cron.log`; make sure the user that owns the
+crontab can write to that file, or change it to a writable path.
+
 ## Getting Started
 
 First, run the development server:
