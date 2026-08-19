@@ -56,7 +56,17 @@ export const getCustomerName = (booking) => {
     ].find(Boolean) || "";
 };
 
-export const isTestBooking = (booking) => getCustomerName(booking).trim().toLocaleUpperCase("es") === TEST_CUSTOMER_NAME;
+export const isTestBooking = (booking) => {
+    const customer = booking?.customer || booking?.customerDetails || booking?.participants?.customer;
+    const candidateNames = [
+        getCustomerName(booking),
+        customer?.firstName,
+    ];
+
+    return candidateNames.some(
+        (name) => String(name || "").trim().toLocaleUpperCase("es") === TEST_CUSTOMER_NAME,
+    );
+};
 
 const getPhone = (booking) => {
     const customer = booking?.customer || booking?.customerDetails || booking?.participants?.customer;
