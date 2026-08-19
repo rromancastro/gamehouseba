@@ -4,6 +4,9 @@ import { requestBookeo } from "@/app/lib/bookeoClient";
 
 const COLLECTION = "whatsapp-booking-confirmations";
 const TEST_CUSTOMER_NAME = "PRUEBA WEB";
+const DEFAULT_ROOM_WARNING = "Importante la sala no es apta para claustrofóbicos, embarazadas o menores de 14 años!! 🚨";
+const DEFAULT_FORM_LINK_1 = "https://forms.gle/SZxq324hVZ3KViFQ8";
+const DEFAULT_FORM_LINK_2 = "https://forms.gle/qjzhTzHP1G5eDi8o8";
 
 const valueFrom = (payload) => {
     if (Array.isArray(payload)) return payload;
@@ -17,6 +20,30 @@ export const getBookingNumber = (booking) => String(
 export const getBookingStartTime = (booking) => (
     booking?.startTime || booking?.event?.startTime || booking?.slot?.startTime || ""
 );
+
+const getBookingTime = (booking) => {
+    const startTime = getBookingStartTime(booking);
+    if (!startTime) return "Horario a confirmar";
+
+    const date = new Date(startTime);
+    if (Number.isNaN(date.getTime())) return String(startTime);
+
+    return new Intl.DateTimeFormat("es-AR", {
+        timeZone: process.env.WHATSAPP_TIME_ZONE || "America/Argentina/Buenos_Aires",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+    }).format(date);
+};
+
+const getRoomName = (booking) => [
+    booking?.productName,
+    booking?.product?.name,
+    booking?.product?.title,
+    booking?.event?.productName,
+    booking?.event?.product?.name,
+    booking?.slot?.productName,
+].find(Boolean) || "Sala a confirmar";
 
 export const getCustomerName = (booking) => {
     const customer = booking?.customer || booking?.customerDetails || booking?.participants?.customer;
@@ -118,6 +145,15 @@ export const sendConfirmationTemplate = async (booking) => {
     if (!phone) throw new Error(`La reserva ${bookingNumber} no tiene telefono.`);
 
     const { accessToken, phoneNumberId, templateName } = getWhatsAppConfig();
+    const customerName = getCustomerName(booking);
+    const templateParameters = [
+        customerName,
+        getBookingTime(booking),
+        getRoomName(booking),
+        process.env.WHATSAPP_ROOM_WARNING || DEFAULT_ROOM_WARNING,
+        process.env.WHATSAPP_FORM_LINK_1 || DEFAULT_FORM_LINK_1,
+        process.env.WHATSAPP_FORM_LINK_2 || DEFAULT_FORM_LINK_2,
+    ].map((text) => ({ type: "text", text: String(text) }));
     const response = await fetch(`https://graph.facebook.com/v23.0/${phoneNumberId}/messages`, {
         method: "POST",
         headers: {
@@ -131,6 +167,7 @@ export const sendConfirmationTemplate = async (booking) => {
             template: {
                 name: templateName,
                 language: { code: process.env.WHATSAPP_TEMPLATE_LANGUAGE || "es_AR" },
+                components: [{ type: "body", parameters: templateParameters }],
             },
         }),
         cache: "no-store",
@@ -141,7 +178,7 @@ export const sendConfirmationTemplate = async (booking) => {
     const messageId = payload?.messages?.[0]?.id;
     await getAdminDb().collection(COLLECTION).doc(bookingDocumentId(bookingNumber)).set({
         bookingNumber,
-        customerName: getCustomerName(booking),
+        customerName,
         startTime: getBookingStartTime(booking),
         phone,
         messageId: messageId || "",
