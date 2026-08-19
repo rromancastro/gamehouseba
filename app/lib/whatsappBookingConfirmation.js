@@ -111,6 +111,12 @@ export const fetchBooking = (bookingNumber) => requestBookeo(`/bookings/${encode
 });
 
 export const fetchTestBookings = async () => {
+    const testBookingNumber = String(process.env.WHATSAPP_TEST_BOOKING_NUMBER || "").trim();
+    if (testBookingNumber) {
+        const booking = await fetchBooking(testBookingNumber);
+        return isCanceled(booking) ? [] : [booking];
+    }
+
     const now = new Date();
     const end = new Date(now);
     end.setUTCFullYear(end.getUTCFullYear() + Number(process.env.WHATSAPP_TEST_LOOKAHEAD_YEARS || 2));
