@@ -105,25 +105,40 @@ export const fetchTestBookings = async () => {
     const end = new Date(now);
     end.setUTCFullYear(end.getUTCFullYear() + Number(process.env.WHATSAPP_TEST_LOOKAHEAD_YEARS || 2));
     const bookings = [];
-    let pageNavigationToken = "";
+    let windowStart = now;
 
-    do {
-        const payload = await requestBookeo("/bookings", {
-            query: {
-                startTime: now.toISOString(),
-                endTime: end.toISOString(),
-                includeCanceled: "false",
-                expandCustomer: "true",
-                expandParticipants: "true",
-                itemsPerPage: 100,
-                pageNavigationToken,
-            },
-        });
-        bookings.push(...valueFrom(payload));
-        pageNavigationToken = payload?.info?.nextPageNavigationToken || payload?.nextPageNavigationToken || "";
-    } while (pageNavigationToken);
+    while (windowStart < end) {
+        const windowEnd = new Date(Math.min(
+            windowStart.getTime() + 30 * 24 * 60 * 60 * 1000,
+            end.getTime(),
+        ));
+        let pageNavigationToken = "";
 
-    return bookings.filter((booking) => isTestBooking(booking) && !isCanceled(booking));
+        do {
+            const payload = await requestBookeo("/bookings", {
+                query: {
+                    startTime: windowStart.toISOString(),
+                    endTime: windowEnd.toISOString(),
+                    includeCanceled: "false",
+                    expandCustomer: "true",
+                    expandParticipants: "true",
+                    itemsPerPage: 100,
+                    pageNavigationToken,
+                },
+            });
+            bookings.push(...valueFrom(payload));
+            pageNavigationToken = payload?.info?.nextPageNavigationToken || payload?.nextPageNavigationToken || "";
+        } while (pageNavigationToken);
+
+        windowStart = windowEnd;
+    }
+
+    const uniqueBookings = new Map(
+        bookings.map((booking) => [getBookingNumber(booking), booking]),
+    );
+    uniqueBookings.delete("");
+
+    return [...uniqueBookings.values()].filter((booking) => isTestBooking(booking) && !isCanceled(booking));
 };
 
 const getWhatsAppConfig = () => {
