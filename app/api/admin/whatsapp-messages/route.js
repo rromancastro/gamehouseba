@@ -21,6 +21,25 @@ const getAuthorizedAdmin = async (req) => {
     }
 };
 
+const getCaseMessages = async ({ bookingNumber, phone }) => {
+    const normalizedBookingNumber = String(bookingNumber || "").trim();
+    const normalizedPhone = String(phone || "").replace(/\D/g, "");
+    if (!normalizedBookingNumber && !normalizedPhone) return null;
+
+    return getAdminDb().collection(COLLECTION)
+        .where(normalizedBookingNumber ? "bookingNumber" : "phone", "==", normalizedBookingNumber || normalizedPhone)
+        .get();
+};
+
+const commitInBatches = async (documents, applyOperation) => {
+    const db = getAdminDb();
+    for (let offset = 0; offset < documents.length; offset += 450) {
+        const batch = db.batch();
+        documents.slice(offset, offset + 450).forEach((document) => applyOperation(batch, document));
+        await batch.commit();
+    }
+};
+
 export async function GET(req) {
     const admin = await getAuthorizedAdmin(req);
     if (!admin) return Response.json({ error: "No autorizado." }, { status: 401 });
@@ -57,24 +76,41 @@ export async function PATCH(req) {
     if (!admin) return Response.json({ error: "No autorizado." }, { status: 401 });
 
     try {
-        const { id, reviewed } = await req.json();
-        if (!/^[a-f0-9]{64}$/.test(String(id || "")) || typeof reviewed !== "boolean") {
+        const body = await req.json();
+        if (typeof body.reviewed !== "boolean") {
             return Response.json({ error: "Datos invalidos." }, { status: 400 });
         }
+        const snapshot = await getCaseMessages(body);
+        if (!snapshot || snapshot.empty) return Response.json({ error: "Caso no encontrado." }, { status: 404 });
 
-        const ref = getAdminDb().collection(COLLECTION).doc(id);
-        const snapshot = await ref.get();
-        if (!snapshot.exists) return Response.json({ error: "Mensaje no encontrado." }, { status: 404 });
+        await commitInBatches(snapshot.docs, (batch, document) => {
+            batch.set(document.ref, {
+                reviewed: body.reviewed,
+                reviewedAt: body.reviewed ? Date.now() : null,
+                reviewedBy: body.reviewed ? admin.email || admin.uid : null,
+            }, { merge: true });
+        });
 
-        await ref.set({
-            reviewed,
-            reviewedAt: reviewed ? Date.now() : null,
-            reviewedBy: reviewed ? admin.email || admin.uid : null,
-        }, { merge: true });
-
-        return Response.json({ id, reviewed });
+        return Response.json({ updated: snapshot.size, reviewed: body.reviewed });
     } catch (error) {
         console.error("Error updating WhatsApp message", error);
         return Response.json({ error: "No se pudo actualizar el mensaje." }, { status: 500 });
+    }
+}
+
+export async function DELETE(req) {
+    const admin = await getAuthorizedAdmin(req);
+    if (!admin) return Response.json({ error: "No autorizado." }, { status: 401 });
+
+    try {
+        const body = await req.json();
+        const snapshot = await getCaseMessages(body);
+        if (!snapshot || snapshot.empty) return Response.json({ error: "Caso no encontrado." }, { status: 404 });
+        await commitInBatches(snapshot.docs, (batch, document) => batch.delete(document.ref));
+
+        return Response.json({ deleted: snapshot.size });
+    } catch (error) {
+        console.error("Error deleting WhatsApp messages", error);
+        return Response.json({ error: "No se pudo eliminar el caso." }, { status: 500 });
     }
 }

@@ -826,7 +826,7 @@ const getAdminWhatsAppMessages = async (user, cursor = "") => {
     return data;
 };
 
-const updateAdminWhatsAppMessage = async (user, id, reviewed) => {
+const updateAdminWhatsAppCase = async (user, whatsAppCase, reviewed) => {
     const token = await user.getIdToken();
     const response = await fetch("/api/admin/whatsapp-messages", {
         method: "PATCH",
@@ -834,10 +834,32 @@ const updateAdminWhatsAppMessage = async (user, id, reviewed) => {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({ id, reviewed }),
+        body: JSON.stringify({
+            bookingNumber: whatsAppCase.bookingNumber || "",
+            phone: whatsAppCase.phone || "",
+            reviewed,
+        }),
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data?.error || "No se pudo actualizar el mensaje.");
+    return data;
+};
+
+const deleteAdminWhatsAppCase = async (user, whatsAppCase) => {
+    const token = await user.getIdToken();
+    const response = await fetch("/api/admin/whatsapp-messages", {
+        method: "DELETE",
+        headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+            bookingNumber: whatsAppCase.bookingNumber || "",
+            phone: whatsAppCase.phone || "",
+        }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data?.error || "No se pudo eliminar el caso.");
     return data;
 };
 
@@ -849,6 +871,15 @@ const formatWhatsAppDate = (value) => {
         dateStyle: "short",
         timeStyle: "short",
     }).format(date);
+};
+
+const formatWhatsAppBookingStatus = (status) => {
+    const normalizedStatus = normalizeOptionText(status).trim();
+    if (normalizedStatus.includes("cancel")) return "Cancelada";
+    if (normalizedStatus.includes("confirm")) return "Confirmada";
+    if (normalizedStatus === "sent" || normalizedStatus.includes("pend")) return "Pendiente";
+    if (normalizedStatus === "error") return "Error de envio";
+    return status || "Sin identificar";
 };
 
 export const AdminComponent = () => {
@@ -878,12 +909,14 @@ export const AdminComponent = () => {
     const [isLoadingWhatsAppMessages, setIsLoadingWhatsAppMessages] = useState(false);
     const [whatsAppMessagesError, setWhatsAppMessagesError] = useState("");
     const [savingWhatsAppMessageId, setSavingWhatsAppMessageId] = useState("");
+    const [deletingWhatsAppCaseId, setDeletingWhatsAppCaseId] = useState("");
 
     const [reservasDate, setReservasDate] = useState(getDateInputValue());
     const [bookeoProducts, setBookeoProducts] = useState([]);
     const [bookeoSlots, setBookeoSlots] = useState([]);
     const [bookeoBookings, setBookeoBookings] = useState([]);
     const [reservaStatuses, setReservaStatuses] = useState({});
+    const [whatsAppConfirmationStatuses, setWhatsAppConfirmationStatuses] = useState({});
     const [showReservasCalendar, setShowReservasCalendar] = useState(false);
     const [reservasVenue, setReservasVenue] = useState("recoleta");
     const [reservasViewMode, setReservasViewMode] = useState("grid");
@@ -931,6 +964,7 @@ export const AdminComponent = () => {
             setBookeoSlots([]);
             setBookeoBookings([]);
             setReservaStatuses({});
+            setWhatsAppConfirmationStatuses({});
             setGiftCardsError("");
             setPreciosError("");
             setReservasError("");
@@ -1105,6 +1139,40 @@ export const AdminComponent = () => {
 
         return () => unsubscribe();
     }, [reservasDate, user]);
+
+    useEffect(() => {
+        if (!user || !isDevUser || settings !== "reservas" || !reservasDate) return;
+
+        let isMounted = true;
+        const loadConfirmationStatuses = async () => {
+            try {
+                const token = await user.getIdToken();
+                const { startTime, endTime } = getDayRange(reservasDate);
+                const params = new URLSearchParams({ startTime, endTime });
+                const response = await fetch(`/api/admin/whatsapp-confirmations?${params.toString()}`, {
+                    headers: { Authorization: `Bearer ${token}` },
+                    cache: "no-store",
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data?.error || "No se pudieron cargar los estados de WhatsApp.");
+                if (!isMounted) return;
+
+                setWhatsAppConfirmationStatuses((data.items || []).reduce((acc, item) => {
+                    if (item.bookingNumber) acc[String(item.bookingNumber)] = item;
+                    return acc;
+                }, {}));
+            } catch (statusError) {
+                if (isMounted) console.error("No se pudieron cargar los estados de WhatsApp.", statusError);
+            }
+        };
+
+        loadConfirmationStatuses();
+        const intervalId = window.setInterval(loadConfirmationStatuses, RESERVAS_REFRESH_INTERVAL);
+        return () => {
+            isMounted = false;
+            window.clearInterval(intervalId);
+        };
+    }, [isDevUser, reservasDate, settings, user]);
 
     const reservasProducts = useMemo(() => (
         bookeoProducts
@@ -1528,6 +1596,33 @@ export const AdminComponent = () => {
         };
     }, [activeReservasBookings, activeReservasProductIds, bookeoBookings, recoveredReservasByCell, reservaStatuses]);
 
+    const whatsAppCases = useMemo(() => {
+        const cases = new Map();
+        whatsAppMessages.forEach((message) => {
+            const caseId = message.bookingNumber
+                ? `booking-${message.bookingNumber}`
+                : `phone-${message.phone || message.id}`;
+            const currentCase = cases.get(caseId);
+            if (!currentCase) {
+                cases.set(caseId, { ...message, caseId, messages: [message] });
+                return;
+            }
+
+            currentCase.messages.push(message);
+            if (Number(message.receivedAt || 0) > Number(currentCase.receivedAt || 0)) {
+                Object.assign(currentCase, { ...message, caseId, messages: currentCase.messages });
+            }
+        });
+
+        return [...cases.values()].map((whatsAppCase) => ({
+            ...whatsAppCase,
+            reviewed: whatsAppCase.messages.every((message) => message.reviewed),
+            messages: whatsAppCase.messages.sort(
+                (a, b) => Number(a.receivedAt || 0) - Number(b.receivedAt || 0),
+            ),
+        }));
+    }, [whatsAppMessages]);
+
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -1564,19 +1659,39 @@ export const AdminComponent = () => {
         setHasLoadedWhatsAppMessages(false);
     };
 
-    const toggleWhatsAppMessageReviewed = async (message) => {
-        const reviewed = !message.reviewed;
+    const toggleWhatsAppCaseReviewed = async (whatsAppCase) => {
+        const reviewed = !whatsAppCase.reviewed;
+        const ids = whatsAppCase.messages.map((message) => message.id);
         try {
-            setSavingWhatsAppMessageId(message.id);
+            setSavingWhatsAppMessageId(whatsAppCase.caseId);
             setWhatsAppMessagesError("");
-            await updateAdminWhatsAppMessage(user, message.id, reviewed);
+            await updateAdminWhatsAppCase(user, whatsAppCase, reviewed);
             setWhatsAppMessages((currentMessages) => currentMessages.map((currentMessage) => (
-                currentMessage.id === message.id ? { ...currentMessage, reviewed } : currentMessage
+                ids.includes(currentMessage.id) ? { ...currentMessage, reviewed } : currentMessage
             )));
         } catch (updateError) {
             setWhatsAppMessagesError(updateError.message);
         } finally {
             setSavingWhatsAppMessageId("");
+        }
+    };
+
+    const deleteWhatsAppCase = async (whatsAppCase) => {
+        const shouldDelete = window.confirm("¿Eliminar este caso y todos sus mensajes? Esta accion no se puede deshacer.");
+        if (!shouldDelete) return;
+
+        const ids = whatsAppCase.messages.map((message) => message.id);
+        try {
+            setDeletingWhatsAppCaseId(whatsAppCase.caseId);
+            setWhatsAppMessagesError("");
+            await deleteAdminWhatsAppCase(user, whatsAppCase);
+            setWhatsAppMessages((currentMessages) => (
+                currentMessages.filter((message) => !ids.includes(message.id))
+            ));
+        } catch (deleteError) {
+            setWhatsAppMessagesError(deleteError.message);
+        } finally {
+            setDeletingWhatsAppCaseId("");
         }
     };
 
@@ -1747,6 +1862,71 @@ export const AdminComponent = () => {
         </span>
     );
 
+    const hasWhatsAppNoResponseAlert = (booking) => {
+        if (!isDevUser) return false;
+
+        const bookingNumber = String(booking?.bookingNumber || booking?.id || booking?.bookingId || "");
+        const automation = whatsAppConfirmationStatuses[bookingNumber];
+        const normalizedStatus = normalizeOptionText(automation?.status).trim();
+        if (!automation?.sentAt || normalizedStatus.includes("confirm") || normalizedStatus.includes("cancel")) {
+            return false;
+        }
+
+        return Date.now() - Number(automation.sentAt) >= 3 * 60 * 60 * 1000;
+    };
+
+    const renderWhatsAppAutomationStatus = (booking) => {
+        if (!isDevUser) return null;
+
+        const bookingNumber = String(booking?.bookingNumber || booking?.id || booking?.bookingId || "");
+        const automation = whatsAppConfirmationStatuses[bookingNumber];
+        if (!automation) {
+            return <span className="adminWhatsAppAutomation adminWhatsAppAutomation--not-sent">Mensaje no enviado.</span>;
+        }
+
+        const deliveryError = automation.deliveryErrors?.[0]?.message || automation.deliveryErrors?.[0]?.title || "";
+        if (automation.status === "error" || automation.status === "auto_cancel_error" || automation.deliveryStatus === "failed") {
+            return (
+                <span className="adminWhatsAppAutomation adminWhatsAppAutomation--error">
+                    Error en el envio: {automation.autoCancellationError || automation.lastError || deliveryError || "Error desconocido"}
+                </span>
+            );
+        }
+
+        if (automation.status === "auto_canceling") {
+            return <span className="adminWhatsAppAutomation adminWhatsAppAutomation--sending">Cancelando automaticamente...</span>;
+        }
+
+        if (automation.status === "sending") {
+            return <span className="adminWhatsAppAutomation adminWhatsAppAutomation--sending">Enviando mensaje...</span>;
+        }
+
+        if (!automation.sentAt) {
+            return <span className="adminWhatsAppAutomation adminWhatsAppAutomation--not-sent">Mensaje no enviado.</span>;
+        }
+
+        const sentTime = new Intl.DateTimeFormat("es-AR", {
+            timeZone: "America/Argentina/Buenos_Aires",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+        }).format(new Date(Number(automation.sentAt)));
+        const hasBeenWaitingForThreeHours = hasWhatsAppNoResponseAlert(booking);
+
+        return (
+            <span className="adminWhatsAppAutomationWrap">
+                <span className="adminWhatsAppAutomation adminWhatsAppAutomation--sent">
+                    Mensaje enviado ({sentTime}hs).
+                </span>
+                {hasBeenWaitingForThreeHours && (
+                    <span className="adminWhatsAppAutomation adminWhatsAppAutomation--warning">
+                        Sin respuesta, mensaje enviado hace mas de 3hs
+                    </span>
+                )}
+            </span>
+        );
+    };
+
     const renderReservaActions = (booking, reservaId) => {
         if (activeReservaActionsId !== reservaId) return null;
 
@@ -1842,7 +2022,7 @@ export const AdminComponent = () => {
             <article
                 role="button"
                 tabIndex={0}
-                className={`adminReservasSlot adminReservasSlot--booked ${estado === "confirmado" ? "adminReservasSlot--confirmed" : ""} ${estado === "cancelado" ? "adminReservasSlot--cancelled" : ""}`}
+                className={`adminReservasSlot adminReservasSlot--booked ${estado === "confirmado" ? "adminReservasSlot--confirmed" : ""} ${estado === "cancelado" ? "adminReservasSlot--cancelled" : ""} ${hasWhatsAppNoResponseAlert(booking) ? "adminReservasSlot--whatsapp-alert" : ""}`}
                 key={key}
                 aria-disabled={savingReservaId === reservaId}
                 onClick={() => openReservaActions(booking)}
@@ -1871,6 +2051,7 @@ export const AdminComponent = () => {
                     </span>
                 )}
                 <span>Creada: {formatDateTime(getCreatedAt(booking))}</span>
+                {renderWhatsAppAutomationStatus(booking)}
                 {renderReservaState(estado, reservaId)}
                 {renderReservaActions(booking, reservaId)}
             </article>
@@ -2183,7 +2364,7 @@ export const AdminComponent = () => {
                                 </div>
                                 <div>
                                     <span>
-                                        {whatsAppMessages.filter((message) => !message.reviewed).length} pendientes cargados
+                                        {whatsAppCases.filter((whatsAppCase) => !whatsAppCase.reviewed).length} casos pendientes
                                     </span>
                                     <button type="button" onClick={refreshWhatsAppMessages} disabled={isLoadingWhatsAppMessages}>
                                         Actualizar
@@ -2198,20 +2379,20 @@ export const AdminComponent = () => {
                             )}
 
                             <div className="adminWhatsAppList">
-                                {whatsAppMessages.map((message) => (
+                                {whatsAppCases.map((whatsAppCase) => (
                                     <article
-                                        key={message.id}
-                                        className={message.reviewed ? "reviewed" : "pending"}
+                                        key={whatsAppCase.caseId}
+                                        className={`${whatsAppCase.reviewed ? "reviewed" : "pending"} ${formatWhatsAppBookingStatus(whatsAppCase.bookingStatus || whatsAppCase.bookeoStatus) === "Cancelada" ? "cancelled" : ""}`}
                                     >
                                         <div className="adminWhatsAppMessageTop">
                                             <div>
                                                 <span className="adminWhatsAppReviewState">
-                                                    {message.reviewed ? "Revisado" : "Pendiente"}
+                                                    {whatsAppCase.reviewed ? "Revisado" : "Pendiente"}
                                                 </span>
-                                                <time>{formatWhatsAppDate(message.receivedAt)}</time>
+                                                <time>{whatsAppCase.messages.length} {whatsAppCase.messages.length === 1 ? "mensaje" : "mensajes"}</time>
                                             </div>
                                             <a
-                                                href={`https://wa.me/${message.phone}`}
+                                                href={`https://wa.me/${whatsAppCase.phone}`}
                                                 target="_blank"
                                                 rel="noreferrer"
                                             >
@@ -2219,27 +2400,47 @@ export const AdminComponent = () => {
                                             </a>
                                         </div>
 
-                                        <blockquote>{message.incomingText || "Mensaje sin texto"}</blockquote>
-
-                                        <div className="adminWhatsAppBookingInfo">
-                                            <p><span>Cliente</span><b>{message.customerName || "Sin identificar"}</b></p>
-                                            <p><span>Telefono</span><b>+{message.phone}</b></p>
-                                            <p><span>Reserva</span><b>{message.bookingNumber || "Sin vincular"}</b></p>
-                                            <p><span>Sala</span><b>{message.roomName || "Sin identificar"}</b></p>
-                                            <p><span>Horario</span><b>{message.startTime ? formatWhatsAppDate(new Date(message.startTime).getTime()) : "Sin identificar"}</b></p>
-                                            <p><span>Estado</span><b>{message.bookingStatus || message.bookeoStatus || "Sin identificar"}</b></p>
+                                        <div className="adminWhatsAppConversation">
+                                            {whatsAppCase.messages.map((message) => (
+                                                <blockquote key={message.id}>
+                                                    <time>{formatWhatsAppDate(message.receivedAt)}</time>
+                                                    <span>{message.incomingText || "Mensaje sin texto"}</span>
+                                                </blockquote>
+                                            ))}
                                         </div>
 
-                                        <button
-                                            type="button"
-                                            className="adminWhatsAppReviewButton"
-                                            disabled={savingWhatsAppMessageId === message.id}
-                                            onClick={() => toggleWhatsAppMessageReviewed(message)}
-                                        >
-                                            {savingWhatsAppMessageId === message.id
-                                                ? "Guardando..."
-                                                : message.reviewed ? "Marcar pendiente" : "Marcar revisado"}
-                                        </button>
+                                        <div className="adminWhatsAppBookingInfo">
+                                            <p><span>Cliente</span><b>{whatsAppCase.customerName || "Sin identificar"}</b></p>
+                                            <p><span>Telefono</span><b>+{whatsAppCase.phone}</b></p>
+                                            <p><span>Reserva</span><b>{whatsAppCase.bookingNumber || "Sin vincular"}</b></p>
+                                            <p><span>Sala</span><b>{whatsAppCase.roomName || "Sin identificar"}</b></p>
+                                            <p><span>Horario</span><b>{whatsAppCase.startTime ? formatWhatsAppDate(new Date(whatsAppCase.startTime).getTime()) : "Sin identificar"}</b></p>
+                                            <p>
+                                                <span>Estado</span>
+                                                <b>{formatWhatsAppBookingStatus(whatsAppCase.bookingStatus || whatsAppCase.bookeoStatus)}</b>
+                                            </p>
+                                        </div>
+
+                                        <div className="adminWhatsAppCaseActions">
+                                            <button
+                                                type="button"
+                                                className="adminWhatsAppReviewButton"
+                                                disabled={savingWhatsAppMessageId === whatsAppCase.caseId || deletingWhatsAppCaseId === whatsAppCase.caseId}
+                                                onClick={() => toggleWhatsAppCaseReviewed(whatsAppCase)}
+                                            >
+                                                {savingWhatsAppMessageId === whatsAppCase.caseId
+                                                    ? "Guardando..."
+                                                    : whatsAppCase.reviewed ? "Marcar pendiente" : "Marcar revisado"}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="adminWhatsAppDeleteButton"
+                                                disabled={deletingWhatsAppCaseId === whatsAppCase.caseId || savingWhatsAppMessageId === whatsAppCase.caseId}
+                                                onClick={() => deleteWhatsAppCase(whatsAppCase)}
+                                            >
+                                                {deletingWhatsAppCaseId === whatsAppCase.caseId ? "Eliminando..." : "Eliminar"}
+                                            </button>
+                                        </div>
                                     </article>
                                 ))}
                             </div>
@@ -2587,7 +2788,7 @@ export const AdminComponent = () => {
                                             <article
                                                 role="button"
                                                 tabIndex={0}
-                                                className={`adminReservasListItem ${estado === "confirmado" ? "adminReservasListItem--confirmed" : ""} ${estado === "cancelado" ? "adminReservasListItem--cancelled" : ""}`}
+                                                className={`adminReservasListItem ${estado === "confirmado" ? "adminReservasListItem--confirmed" : ""} ${estado === "cancelado" ? "adminReservasListItem--cancelled" : ""} ${hasWhatsAppNoResponseAlert(booking) ? "adminReservasListItem--whatsapp-alert" : ""}`}
                                                 aria-disabled={savingReservaId === reservaId}
                                                 onClick={() => openReservaActions(booking)}
                                                 onKeyDown={(event) => {
@@ -2621,6 +2822,7 @@ export const AdminComponent = () => {
                                                         </span>
                                                     )}
                                                 </span>
+                                                {renderWhatsAppAutomationStatus(booking)}
                                                 {renderReservaState(estado, reservaId)}
                                                 {renderReservaActions(booking, reservaId)}
                                             </article>
