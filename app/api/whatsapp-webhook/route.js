@@ -5,6 +5,7 @@ import {
     isTestBooking,
     recordBookingAnswer,
     recordWhatsAppStatus,
+    sendAutomatedReply,
 } from "@/app/lib/whatsappBookingConfirmation";
 
 const verifySignature = (rawBody, signature) => {
@@ -52,7 +53,11 @@ export async function POST(req) {
     for (const message of messages) {
         const answer = getAnswer(message);
         const contextMessageId = message?.context?.id;
-        if (!answer || !contextMessageId) continue;
+        if (!answer) {
+            await sendAutomatedReply(message);
+            continue;
+        }
+        if (!contextMessageId) continue;
 
         const confirmation = await findConfirmationByMessageId(contextMessageId);
         if (!confirmation || confirmation.data()?.status !== "sent") continue;

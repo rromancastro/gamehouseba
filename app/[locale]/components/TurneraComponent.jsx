@@ -41,14 +41,9 @@ const getPeopleCategoriesPayload = (payload) => {
 };
 
 const getAvailabilityRange = (date) => {
-    const selected = getNormalizedDate(new Date(date));
-    const today = getNormalizedDate(new Date());
-    const daysFromToday = Math.max(0, Math.floor((selected - today) / 86_400_000));
-    const windowStartOffset = Math.floor(daysFromToday / 7) * 7;
-    const start = new Date(today);
-    start.setDate(start.getDate() + windowStartOffset);
+    const start = getNormalizedDate(new Date(date));
     const end = new Date(start);
-    end.setDate(end.getDate() + Math.min(7, BOOKING_WINDOW_DAYS + 1 - windowStartOffset));
+    end.setDate(end.getDate() + 1);
     end.setHours(2, 0, 0, 0);
 
     return { startTime: start.toISOString(), endTime: end.toISOString() };
@@ -263,6 +258,41 @@ const getBookeoErrorMessage = (payload) => {
     }
 
     return payload?.message || payload?.error || "No se pudo crear la reserva en Bookeo.";
+};
+
+const fetchAllBookeoPages = async (params, signal) => {
+    const items = [];
+    const visitedTokens = new Set();
+    let pageNavigationToken = "";
+
+    do {
+        const pageParams = new URLSearchParams(params);
+
+        if (pageNavigationToken) {
+            pageParams.set("pageNavigationToken", pageNavigationToken);
+        }
+
+        const response = await fetch(`/api/bookeo?${pageParams.toString()}`, {
+            signal,
+            cache: "no-store",
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+            const error = new Error(getBookeoErrorMessage(data));
+            error.status = data?.status || response.status;
+            throw error;
+        }
+
+        items.push(...getArrayPayload(data));
+
+        const nextToken = data?.info?.nextPageNavigationToken || data?.nextPageNavigationToken || "";
+        pageNavigationToken = nextToken && !visitedTokens.has(nextToken) ? nextToken : "";
+
+        if (pageNavigationToken) visitedTokens.add(pageNavigationToken);
+    } while (pageNavigationToken);
+
+    return items;
 };
 
 const isBookeoRateLimitError = (error) => error?.status === 429 || String(error?.message || "").includes("429");
@@ -1487,7 +1517,8 @@ export const TurneraComponent = () => {
                 return;
             }
 
-            // Consultar una ventana semanal evita una llamada nueva por cada día recorrido.
+            // Consultar solo el día elegido evita que Bookeo trunque la disponibilidad
+            // al acumular los turnos de todas las salas durante una semana completa.
             const { startTime, endTime } = getAvailabilityRange(fechaSeleccionada);
 
             try {
@@ -1498,7 +1529,7 @@ export const TurneraComponent = () => {
                     action: "slots",
                     startTime,
                     endTime,
-                    itemsPerPage: "300",
+                    itemsPerPage: "100",
                 });
                 const bookingsParams = new URLSearchParams({
                     action: "bookings",
@@ -1508,37 +1539,21 @@ export const TurneraComponent = () => {
                     itemsPerPage: "100",
                 });
                 const [slotsResult, bookingsResult] = await Promise.allSettled([
-                    fetch(`/api/bookeo?${params.toString()}`, {
-                        signal: controller.signal,
-                        cache: "no-store",
-                    }),
-                    fetch(`/api/bookeo?${bookingsParams.toString()}`, {
-                        signal: controller.signal,
-                        cache: "no-store",
-                    }),
+                    fetchAllBookeoPages(params, controller.signal),
+                    fetchAllBookeoPages(bookingsParams, controller.signal),
                 ]);
 
                 if (slotsResult.status === "rejected") {
                     throw slotsResult.reason;
                 }
 
-                const response = slotsResult.value;
-                const data = await response.json();
-
                 let bookedSlots = [];
 
-                if (bookingsResult.status === "fulfilled" && bookingsResult.value.ok) {
-                    const bookingsData = await bookingsResult.value.json();
-                    bookedSlots = getBookedSlotsFromBookings(getArrayPayload(bookingsData), productIds);
+                if (bookingsResult.status === "fulfilled") {
+                    bookedSlots = getBookedSlotsFromBookings(bookingsResult.value, productIds);
                 }
 
-                if (!response.ok) {
-                    const slotsError = new Error(getBookeoErrorMessage(data));
-                    slotsError.status = data?.status || response.status;
-                    throw slotsError;
-                }
-
-                const availableSlots = getArrayPayload(data).filter((slot) => productIds.includes(slot?.productId));
+                const availableSlots = slotsResult.value.filter((slot) => productIds.includes(slot?.productId));
                 const mergedSlots = mergeSlotsWithBookedSlots(availableSlots, bookedSlots);
 
                 lastSuccessfulSlotsRef.current = mergedSlots;
