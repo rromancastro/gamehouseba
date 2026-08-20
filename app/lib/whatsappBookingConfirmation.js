@@ -244,6 +244,7 @@ export const sendConfirmationTemplate = async (booking) => {
         bookingNumber,
         customerName,
         startTime: getBookingStartTime(booking),
+        roomName: getRoomName(booking),
         phone,
         messageId: messageId || "",
         status: "sent",
@@ -282,6 +283,57 @@ const sendConfirmedTemplate = async (booking) => {
     });
 };
 
+const getIncomingMessageText = (message) => [
+    message?.text?.body,
+    message?.image?.caption,
+    message?.video?.caption,
+    message?.document?.caption,
+    message?.button?.text,
+    message?.interactive?.button_reply?.title,
+    message?.interactive?.list_reply?.title,
+].find(Boolean) || `[${message?.type || "mensaje"}]`;
+
+const findConfirmationForIncomingMessage = async (message, phone) => {
+    const contextMessageId = message?.context?.id;
+    if (contextMessageId) {
+        const confirmation = await findConfirmationByMessageId(contextMessageId);
+        if (confirmation) return confirmation;
+    }
+
+    const snapshot = await getAdminDb().collection(COLLECTION)
+        .where("phone", "==", phone)
+        .limit(10)
+        .get();
+    if (snapshot.empty) return null;
+
+    return snapshot.docs.sort(
+        (a, b) => Number(b.data()?.sentAt || 0) - Number(a.data()?.sentAt || 0),
+    )[0];
+};
+
+const getAutomatedReplyContext = async (message, phone) => {
+    const confirmation = await findConfirmationForIncomingMessage(message, phone);
+    if (!confirmation) return {};
+
+    const confirmationData = confirmation.data();
+    let booking = null;
+    try {
+        booking = await fetchBooking(confirmationData.bookingNumber);
+    } catch (error) {
+        console.error("No se pudo actualizar la reserva asociada al mensaje de WhatsApp.", error);
+    }
+
+    return {
+        confirmationDocumentId: confirmation.id,
+        bookingNumber: confirmationData.bookingNumber || "",
+        customerName: getCustomerName(booking) || confirmationData.customerName || "",
+        startTime: getBookingStartTime(booking) || confirmationData.startTime || "",
+        roomName: booking ? getRoomName(booking) : confirmationData.roomName || "",
+        bookingStatus: confirmationData.status || "sent",
+        bookeoStatus: String(booking?.status || booking?.state || booking?.bookingStatus || ""),
+    };
+};
+
 export const sendAutomatedReply = async (message) => {
     const incomingMessageId = String(message?.id || "");
     const phone = normalizePhone(message?.from);
@@ -304,12 +356,22 @@ export const sendAutomatedReply = async (message) => {
     if (!claimed) return false;
 
     try {
+        const reservationContext = await getAutomatedReplyContext(message, phone);
         const messageId = await sendWhatsAppTemplate({
             phone,
             templateName: AUTOMATED_REPLY_TEMPLATE_NAME,
             parameters: [],
         });
-        await ref.set({ messageId, status: "sent", sentAt: Date.now() }, { merge: true });
+        await ref.set({
+            ...reservationContext,
+            incomingText: getIncomingMessageText(message),
+            incomingType: message?.type || "unknown",
+            receivedAt: Number(message?.timestamp || 0) * 1000 || Date.now(),
+            messageId,
+            status: "sent",
+            sentAt: Date.now(),
+            reviewed: false,
+        }, { merge: true });
         return true;
     } catch (error) {
         await ref.delete();
@@ -365,6 +427,23 @@ export const recordWhatsAppStatus = async (status) => {
     }, { merge: true });
 };
 
+const updateAutomatedReplyBookingStatus = async (bookingNumber, bookingStatus) => {
+    const db = getAdminDb();
+    const snapshot = await db.collection(AUTOMATED_REPLY_COLLECTION)
+        .where("bookingNumber", "==", bookingNumber)
+        .get();
+    if (snapshot.empty) return;
+
+    const batch = db.batch();
+    snapshot.docs.forEach((replyDocument) => {
+        batch.set(replyDocument.ref, {
+            bookingStatus,
+            bookingStatusUpdatedAt: Date.now(),
+        }, { merge: true });
+    });
+    await batch.commit();
+};
+
 export const recordBookingAnswer = async (document, booking, answer) => {
     const bookingNumber = getBookingNumber(booking);
 
@@ -398,5 +477,6 @@ export const recordBookingAnswer = async (document, booking, answer) => {
             updatedAt: Date.now(),
         }, { merge: true }),
         document.ref.set({ status: answer, answeredAt: Date.now() }, { merge: true }),
+        updateAutomatedReplyBookingStatus(bookingNumber, answer),
     ]);
 };

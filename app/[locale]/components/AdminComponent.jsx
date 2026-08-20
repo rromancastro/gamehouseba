@@ -814,6 +814,43 @@ const getAdminGiftCardsFromApi = async (user) => {
     return getArrayPayload(data);
 };
 
+const getAdminWhatsAppMessages = async (user, cursor = "") => {
+    const token = await user.getIdToken();
+    const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
+    const response = await fetch(`/api/admin/whatsapp-messages${query}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data?.error || "No se pudieron cargar los mensajes.");
+    return data;
+};
+
+const updateAdminWhatsAppMessage = async (user, id, reviewed) => {
+    const token = await user.getIdToken();
+    const response = await fetch("/api/admin/whatsapp-messages", {
+        method: "PATCH",
+        headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ id, reviewed }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data?.error || "No se pudo actualizar el mensaje.");
+    return data;
+};
+
+const formatWhatsAppDate = (value) => {
+    const date = new Date(Number(value));
+    if (Number.isNaN(date.getTime())) return "Sin fecha";
+
+    return new Intl.DateTimeFormat("es-AR", {
+        dateStyle: "short",
+        timeStyle: "short",
+    }).format(date);
+};
+
 export const AdminComponent = () => {
     const [correo, setCorreo] = useState("");
     const [password, setPassword] = useState("");
@@ -835,6 +872,13 @@ export const AdminComponent = () => {
     const [savingPrecioId, setSavingPrecioId] = useState("");
     const [precioSuccess, setPrecioSuccess] = useState("");
 
+    const [whatsAppMessages, setWhatsAppMessages] = useState([]);
+    const [whatsAppCursor, setWhatsAppCursor] = useState("");
+    const [hasLoadedWhatsAppMessages, setHasLoadedWhatsAppMessages] = useState(false);
+    const [isLoadingWhatsAppMessages, setIsLoadingWhatsAppMessages] = useState(false);
+    const [whatsAppMessagesError, setWhatsAppMessagesError] = useState("");
+    const [savingWhatsAppMessageId, setSavingWhatsAppMessageId] = useState("");
+
     const [reservasDate, setReservasDate] = useState(getDateInputValue());
     const [bookeoProducts, setBookeoProducts] = useState([]);
     const [bookeoSlots, setBookeoSlots] = useState([]);
@@ -855,6 +899,7 @@ export const AdminComponent = () => {
     const userEmail = normalizeOptionText(user?.email || "");
     const isAdminUser = userEmail.includes("@admin");
     const isStaffUser = userEmail.includes("@staff");
+    const isDevUser = userEmail.includes("@dev");
     const canSeePrecios = isAdminUser || !isStaffUser;
 
     useEffect(() => {
@@ -870,12 +915,18 @@ export const AdminComponent = () => {
         if (!canSeePrecios && settings === "precios") {
             setSettings("reservas");
         }
-    }, [canSeePrecios, settings]);
+        if (!isDevUser && settings === "whatsapp") {
+            setSettings("reservas");
+        }
+    }, [canSeePrecios, isDevUser, settings]);
 
     useEffect(() => {
         if (!user) {
             setGiftCards([]);
             setPrecios([]);
+            setWhatsAppMessages([]);
+            setWhatsAppCursor("");
+            setHasLoadedWhatsAppMessages(false);
             setBookeoProducts([]);
             setBookeoSlots([]);
             setBookeoBookings([]);
@@ -966,6 +1017,30 @@ export const AdminComponent = () => {
             isMounted = false;
         };
     }, [canSeePrecios, user]);
+
+    useEffect(() => {
+        if (!user || !isDevUser || settings !== "whatsapp" || hasLoadedWhatsAppMessages) return;
+
+        let isMounted = true;
+        const loadMessages = async () => {
+            try {
+                setIsLoadingWhatsAppMessages(true);
+                setWhatsAppMessagesError("");
+                const data = await getAdminWhatsAppMessages(user);
+                if (!isMounted) return;
+                setWhatsAppMessages(data.items || []);
+                setWhatsAppCursor(data.nextCursor || "");
+                setHasLoadedWhatsAppMessages(true);
+            } catch (loadError) {
+                if (isMounted) setWhatsAppMessagesError(loadError.message);
+            } finally {
+                if (isMounted) setIsLoadingWhatsAppMessages(false);
+            }
+        };
+
+        loadMessages();
+        return () => { isMounted = false; };
+    }, [hasLoadedWhatsAppMessages, isDevUser, settings, user]);
 
     useEffect(() => {
         if (!user) return;
@@ -1464,6 +1539,44 @@ export const AdminComponent = () => {
             setError(getFirebaseErrorMessage(firebaseError, "No se pudo iniciar sesion."));
         } finally {
             setIsLoading(false);
+        }
+    };
+
+    const loadMoreWhatsAppMessages = async () => {
+        if (!user || !whatsAppCursor || isLoadingWhatsAppMessages) return;
+
+        try {
+            setIsLoadingWhatsAppMessages(true);
+            setWhatsAppMessagesError("");
+            const data = await getAdminWhatsAppMessages(user, whatsAppCursor);
+            setWhatsAppMessages((currentMessages) => [...currentMessages, ...(data.items || [])]);
+            setWhatsAppCursor(data.nextCursor || "");
+        } catch (loadError) {
+            setWhatsAppMessagesError(loadError.message);
+        } finally {
+            setIsLoadingWhatsAppMessages(false);
+        }
+    };
+
+    const refreshWhatsAppMessages = () => {
+        setWhatsAppMessages([]);
+        setWhatsAppCursor("");
+        setHasLoadedWhatsAppMessages(false);
+    };
+
+    const toggleWhatsAppMessageReviewed = async (message) => {
+        const reviewed = !message.reviewed;
+        try {
+            setSavingWhatsAppMessageId(message.id);
+            setWhatsAppMessagesError("");
+            await updateAdminWhatsAppMessage(user, message.id, reviewed);
+            setWhatsAppMessages((currentMessages) => currentMessages.map((currentMessage) => (
+                currentMessage.id === message.id ? { ...currentMessage, reviewed } : currentMessage
+            )));
+        } catch (updateError) {
+            setWhatsAppMessagesError(updateError.message);
+        } finally {
+            setSavingWhatsAppMessageId("");
         }
     };
 
@@ -2000,6 +2113,14 @@ export const AdminComponent = () => {
                         >
                             Gift-Cards
                         </button>
+                        {isDevUser && (
+                            <button
+                                className={settings === "whatsapp" ? "active" : ""}
+                                onClick={() => setSettings("whatsapp")}
+                            >
+                                WhatsApp
+                            </button>
+                        )}
                         {canSeePrecios && (
                             <button
                                 className={settings === "precios" ? "active" : ""}
@@ -2048,6 +2169,91 @@ export const AdminComponent = () => {
                                     </article>
                                 ))}
                             </div>
+                        </div>
+                    )
+                }
+
+                {
+                    isDevUser && settings === "whatsapp" && (
+                        <div id="adminWhatsAppMessages">
+                            <header className="adminWhatsAppHeader">
+                                <div>
+                                    <h1>Mensajes de WhatsApp</h1>
+                                    <p>Personas que escribieron al bot en lugar de usar los botones.</p>
+                                </div>
+                                <div>
+                                    <span>
+                                        {whatsAppMessages.filter((message) => !message.reviewed).length} pendientes cargados
+                                    </span>
+                                    <button type="button" onClick={refreshWhatsAppMessages} disabled={isLoadingWhatsAppMessages}>
+                                        Actualizar
+                                    </button>
+                                </div>
+                            </header>
+
+                            {isLoadingWhatsAppMessages && whatsAppMessages.length === 0 && <p>Cargando mensajes...</p>}
+                            {whatsAppMessagesError && <span className="adminWhatsAppError">{whatsAppMessagesError}</span>}
+                            {!isLoadingWhatsAppMessages && hasLoadedWhatsAppMessages && whatsAppMessages.length === 0 && (
+                                <p>No hay mensajes para revisar.</p>
+                            )}
+
+                            <div className="adminWhatsAppList">
+                                {whatsAppMessages.map((message) => (
+                                    <article
+                                        key={message.id}
+                                        className={message.reviewed ? "reviewed" : "pending"}
+                                    >
+                                        <div className="adminWhatsAppMessageTop">
+                                            <div>
+                                                <span className="adminWhatsAppReviewState">
+                                                    {message.reviewed ? "Revisado" : "Pendiente"}
+                                                </span>
+                                                <time>{formatWhatsAppDate(message.receivedAt)}</time>
+                                            </div>
+                                            <a
+                                                href={`https://wa.me/${message.phone}`}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                            >
+                                                <FaWhatsapp /> Contactar
+                                            </a>
+                                        </div>
+
+                                        <blockquote>{message.incomingText || "Mensaje sin texto"}</blockquote>
+
+                                        <div className="adminWhatsAppBookingInfo">
+                                            <p><span>Cliente</span><b>{message.customerName || "Sin identificar"}</b></p>
+                                            <p><span>Telefono</span><b>+{message.phone}</b></p>
+                                            <p><span>Reserva</span><b>{message.bookingNumber || "Sin vincular"}</b></p>
+                                            <p><span>Sala</span><b>{message.roomName || "Sin identificar"}</b></p>
+                                            <p><span>Horario</span><b>{message.startTime ? formatWhatsAppDate(new Date(message.startTime).getTime()) : "Sin identificar"}</b></p>
+                                            <p><span>Estado</span><b>{message.bookingStatus || message.bookeoStatus || "Sin identificar"}</b></p>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            className="adminWhatsAppReviewButton"
+                                            disabled={savingWhatsAppMessageId === message.id}
+                                            onClick={() => toggleWhatsAppMessageReviewed(message)}
+                                        >
+                                            {savingWhatsAppMessageId === message.id
+                                                ? "Guardando..."
+                                                : message.reviewed ? "Marcar pendiente" : "Marcar revisado"}
+                                        </button>
+                                    </article>
+                                ))}
+                            </div>
+
+                            {whatsAppCursor && (
+                                <button
+                                    type="button"
+                                    className="adminWhatsAppLoadMore"
+                                    disabled={isLoadingWhatsAppMessages}
+                                    onClick={loadMoreWhatsAppMessages}
+                                >
+                                    {isLoadingWhatsAppMessages ? "Cargando..." : "Cargar mas mensajes"}
+                                </button>
+                            )}
                         </div>
                     )
                 }
