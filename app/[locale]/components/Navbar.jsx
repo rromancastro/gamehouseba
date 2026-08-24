@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 import { useLocale } from "next-intl";
 import Image from "next/image"
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { PopUpComponent } from ".";
 import { getInternalPathname, localizeHref, switchLocaleHref } from "@/app/lib/routes";
@@ -12,8 +12,6 @@ export const Navbar = () => {
     const t = useTranslations('navbar');
     const locale = useLocale();
     const pathname = usePathname();
-    const router = useRouter();
-
     const nextLocale = locale === 'es' ? 'en' : 'es';
     const languageButtonLabel = locale;
     const basePath = pathname.replace(/^\/(es|en)(?=\/|$)/, '') || '/';
@@ -21,10 +19,6 @@ export const Navbar = () => {
     const localizedPath = switchLocaleHref(pathname, locale, nextLocale);
     const withLocale = (path) => localizeHref(path, locale);
     const isActive = (path) => internalPath === path || internalPath.startsWith(`${path}/`);
-
-    const handleLanguageChange = () => {
-        router.push(localizedPath);
-    };
 
     //drop
     const [dropPath, setDropPath] = useState(null);
@@ -57,19 +51,9 @@ export const Navbar = () => {
 
         <div>
             <Link className="button-g" href={withLocale('/reservar')}>{t('button')}</Link>
-            <p
-                onClick={handleLanguageChange}
-                onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        handleLanguageChange();
-                    }
-                }}
-                role="button"
-                tabIndex={0}
-            >
+            <Link className="languageSwitcher" href={localizedPath} hrefLang={nextLocale}>
                 {languageButtonLabel}
-            </p>
+            </Link>
         </div>
 
         <div id="navDivMobile">
@@ -106,19 +90,9 @@ export const Navbar = () => {
                 <Link style={{ color: isActive('/cumpleanios') ? '#C6EF4C' : null, textDecoration: isActive('/cumpleanios') ? 'underline 2px' : 'none', textUnderlineOffset: isActive('/cumpleanios') ? '4px' : '0px', transform: isActive('/cumpleanios') ? 'translateY(-2px)' : '0' }} href={withLocale('/cumpleanios')}>{t('link3')}</Link>
                 <Link style={{ color: isActive('/gift-card') ? '#C6EF4C' : null, textDecoration: isActive('/gift-card') ? 'underline 2px' : 'none', textUnderlineOffset: isActive('/gift-card') ? '4px' : '0px', transform: isActive('/gift-card') ? 'translateY(-2px)' : '0' }} href={withLocale('/gift-card')}>{t('link4')}</Link>
                 <Link className="button-g" href={withLocale('/reservar')}>{t('button')}</Link>
-                <p
-                    onClick={handleLanguageChange}
-                    onKeyDown={(event) => {
-                        if (event.key === 'Enter' || event.key === ' ') {
-                            event.preventDefault();
-                            handleLanguageChange();
-                        }
-                    }}
-                    role="button"
-                    tabIndex={0}
-                >
+                <Link className="languageSwitcher" href={localizedPath} hrefLang={nextLocale}>
                     {languageButtonLabel}
-                </p>
+                </Link>
             </article>
         </div>
         <PopUpComponent />

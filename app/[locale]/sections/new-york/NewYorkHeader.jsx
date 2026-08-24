@@ -18,7 +18,6 @@ export const NewYorkHeader = () => {
 
     return <section id="newYorkHeader">
         <h1>{t('title')}</h1>
-        <h2>{t('subtitle').split('\n')[0]} <br /> {t('subtitle').split('\n')[1]}</h2>
         <p>{t('description')}</p>
         <LinkComponent href={'/reservar?sala=theBarberShop'} className="button-g">{t('button')}</LinkComponent>
 

@@ -8,10 +8,8 @@
 
     h1 {
         font-size: 64px;
-    }
-
-    h2 {
-        font-size: 64px;
+        width: 40%;
+        z-index: 10;
         margin-bottom: 16px;
     }
 
@@ -55,11 +53,6 @@
         h1 {
             font-size: 56px !important;
         }
-
-        h2 {
-            font-size: 56px !important;
-        }
-
         p {
             font-size: 16px;
         }
@@ -80,14 +73,10 @@
 
         h1 {
             font-size: 36px !important;
+            width: 100%;
+            max-width: 460px;
+        text-align: center;
         }
-
-        h2 {
-            font-size: 36px !important;
-            margin-bottom: 16px;
-            text-align: center;
-        }
-
         p {
             display: flex;
             align-items: center;
@@ -109,7 +98,7 @@
         video {
             position: absolute;
             width: calc(100% - 64px) !important;
-            top: 330px;
+            top: 360px;
             height: calc(50vw - 64px) !important;
             right: 0;
             border-radius: 24px 0 0 24px;
@@ -118,7 +107,7 @@
 
     #recoletaHeader>div {
         position: absolute;
-        top: 300px;
+        top: 330px;
         right: 0;
         width: calc(100% - 32px);
         height: 50vw;

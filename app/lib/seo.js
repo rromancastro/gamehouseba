@@ -90,11 +90,11 @@ export const seoConfig = {
     "/": {
         es: {
             title: "Escape Room en Buenos Aires | Game House (Recoleta y Palermo)",
-            description: "Viví el mejor escape room de Buenos Aires: 8 salas en Recoleta y Palermo, para amigos, cumpleaños y empresas. Reservá tu turno online en minutos.",
+            description: "Viví el mejor escape room de Buenos Aires: 7 salas en Recoleta y Palermo, para amigos, cumpleaños y empresas. Reservá tu turno online en minutos.",
         },
         en: {
             title: "Escape Room in Buenos Aires | Game House (Recoleta & Palermo)",
-            description: "Experience the best escape rooms in Buenos Aires: 8 immersive rooms in Recoleta and Palermo. Perfect for friends, birthdays and corporate teams.",
+            description: "Experience the best escape rooms in Buenos Aires: 7 immersive rooms in Recoleta and Palermo. Perfect for friends, birthdays and corporate teams.",
         },
         image: "/logo-colorido.png",
     },
@@ -385,16 +385,42 @@ export const buildLocalBusinessJsonLd = (locale = defaultLocale) => {
 export const buildOrganizationJsonLd = () => ({
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": "https://www.gamehouseba.com/#organization",
     name: "Game House Buenos Aires",
     url: "https://www.gamehouseba.com/",
     logo: "https://www.gamehouseba.com/logo.png",
     email: "hola@gamehouseba.com",
+    telephone: "+54-9-11-6499-0581",
+    address: [
+        {
+            "@type": "PostalAddress",
+            streetAddress: "Paraná 1022",
+            addressLocality: "Buenos Aires",
+            addressRegion: "CABA",
+            postalCode: "C1018",
+            addressCountry: "AR",
+        },
+        {
+            "@type": "PostalAddress",
+            streetAddress: "Av. Santa Fe 4569",
+            addressLocality: "Buenos Aires",
+            addressRegion: "CABA",
+            addressCountry: "AR",
+        },
+    ],
     sameAs: [
         "https://www.instagram.com/gamehouseba/",
         "https://www.facebook.com/gamehouseba/",
         "https://www.youtube.com/@gamehouseba",
         "https://www.tiktok.com/@gamehouseba",
     ],
+    aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: 4.8,
+        reviewCount: 3200,
+        bestRating: 5,
+        worstRating: 1,
+    },
     contactPoint: {
         "@type": "ContactPoint",
         telephone: "+54-9-11-6499-0581",

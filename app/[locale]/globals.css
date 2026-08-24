@@ -88,12 +88,13 @@ nav div:nth-child(3) {
   align-items: center;
   gap: 24px;
 }
-nav div:nth-child(3) a {
+nav div:nth-child(3) .button-g {
   min-width: 200px;
 }
-nav div:nth-child(3) p {
+nav div:nth-child(3) .languageSwitcher {
   height: 40px;
   width: 40px;
+  min-width: 40px;
   border-radius: 8px;
   background-color: #9B3FAA;
   display: flex;
@@ -140,7 +141,7 @@ nav #navDivMobile {
 #navDrop article .button-g {
   width: 140px;
 }
-#navDrop article p {
+#navDrop article .languageSwitcher {
   height: 32px;
   width: 32px;
   border-radius: 8px;
@@ -161,10 +162,10 @@ nav #navDivMobile {
   nav div a {
     font-size: 16px;
   }
-  nav div:nth-child(3) a {
+  nav div:nth-child(3) .button-g {
     min-width: 140px;
   }
-  nav div:nth-child(3) p {
+  nav div:nth-child(3) .languageSwitcher {
     font-size: 16px;
   }
   nav #whatsapp svg {
@@ -398,16 +399,10 @@ nav #navDivMobile {
   }
   #footer article:nth-child(3) div {
     gap: 16px;
-    transform: translateX(-30px);
+    grid-column: 1/3;
   }
   #footer article:nth-child(3) div div {
     transform: translateX(0);
-  }
-  #footer article:nth-child(3) div:nth-child(1) {
-    justify-self: end;
-  }
-  #footer article:nth-child(3) div:nth-child(2) {
-    justify-self: start;
   }
   #footer article:nth-child(3) p {
     font-size: 14px;
@@ -6948,7 +6943,7 @@ nav #navDivMobile {
   color: #0A001A;
   font-size: 64px;
   text-align: center;
-  width: 700px;
+  max-width: 800px;
 }
 #cumpleaniosHeader div p {
   color: #0A001A;
@@ -7011,7 +7006,7 @@ nav #navDivMobile {
   }
   #cumpleaniosHeader article {
     height: 50vw;
-    top: 330px;
+    top: 390px;
   }
   #cumpleaniosHeader > div {
     padding-top: 120px;
@@ -7783,9 +7778,8 @@ nav #navDivMobile {
 }
 #recoletaHeader h1 {
   font-size: 64px;
-}
-#recoletaHeader h2 {
-  font-size: 64px;
+  width: 40%;
+  z-index: 10;
   margin-bottom: 16px;
 }
 #recoletaHeader p {
@@ -7821,9 +7815,6 @@ nav #navDivMobile {
   #recoletaHeader h1 {
     font-size: 56px !important;
   }
-  #recoletaHeader h2 {
-    font-size: 56px !important;
-  }
   #recoletaHeader p {
     font-size: 16px;
   }
@@ -7841,10 +7832,8 @@ nav #navDivMobile {
   }
   #recoletaHeader h1 {
     font-size: 36px !important;
-  }
-  #recoletaHeader h2 {
-    font-size: 36px !important;
-    margin-bottom: 16px;
+    width: 100%;
+    max-width: 460px;
     text-align: center;
   }
   #recoletaHeader p {
@@ -7865,14 +7854,14 @@ nav #navDivMobile {
   #recoletaHeader video {
     position: absolute;
     width: calc(100% - 64px) !important;
-    top: 330px;
+    top: 360px;
     height: calc(50vw - 64px) !important;
     right: 0;
     border-radius: 24px 0 0 24px;
   }
   #recoletaHeader > div {
     position: absolute;
-    top: 300px;
+    top: 330px;
     right: 0;
     width: calc(100% - 32px);
     height: 50vw;
@@ -8389,10 +8378,9 @@ nav #navDivMobile {
 }
 #newYorkHeader h1 {
   font-size: 64px;
-}
-#newYorkHeader h2 {
-  font-size: 64px;
   margin-bottom: 16px;
+  width: 40%;
+  z-index: 10;
 }
 #newYorkHeader p {
   display: flex;
@@ -8428,9 +8416,6 @@ nav #navDivMobile {
   #newYorkHeader h1 {
     font-size: 56px !important;
   }
-  #newYorkHeader h2 {
-    font-size: 56px !important;
-  }
   #newYorkHeader p {
     font-size: 16px;
   }
@@ -8448,10 +8433,8 @@ nav #navDivMobile {
   }
   #newYorkHeader h1 {
     font-size: 36px !important;
-  }
-  #newYorkHeader h2 {
-    font-size: 36px !important;
-    margin-bottom: 16px;
+    width: 100%;
+    max-width: 460px;
     text-align: center;
   }
   #newYorkHeader p {
@@ -8472,14 +8455,14 @@ nav #navDivMobile {
   #newYorkHeader video {
     position: absolute;
     width: calc(100% - 64px) !important;
-    top: 330px;
+    top: 360px;
     height: calc(50vw - 64px) !important;
     right: 0;
     border-radius: 24px 0 0 24px;
   }
   #newYorkHeader > div {
     position: absolute;
-    top: 300px;
+    top: 330px;
     right: 0;
     width: calc(100% - 32px);
     height: 50vw;
@@ -9289,3 +9272,5 @@ button {
   background-color: #00E1A6 !important;
   color: #000;
 }
+
+/*# sourceMappingURL=globals.css.map */

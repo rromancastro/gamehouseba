@@ -225,18 +225,10 @@
 
                 div {
                     gap: 16px;
-                    transform: translateX(-30px);
+                    grid-column: 1/3;
 
                     div {
                         transform: translateX(0);
-                    }
-
-                    &:nth-child(1) {
-                        justify-self: end;
-                    }
-
-                    &:nth-child(2) {
-                        justify-self: start;
                     }
                 }
 

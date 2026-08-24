@@ -454,8 +454,7 @@
   "recoleta": {
     "header": {
       "rating": "4.8 (+3.200 google reviews)",
-      "title": "RECOLETA",
-      "subtitle": "nuestra sede\noriginal.",
+      "title": "Escape Room en Recoleta — Nuestra Sede Original",
       "description": "Las mejores salas de Buenos Aires",
       "button": "Ver turnos disponibles"
     },
@@ -485,8 +484,7 @@
   },
   "newYork": {
     "header": {
-      "title": "Nueva YORK",
-      "subtitle": "llegó a\npalermo.",
+      "title": "Escape Room en Palermo — Nueva York Llegó a Buenos Aires",
       "description": "No es un juego, es una ciudad",
       "button": "Ver turnos disponibles",
       "imageAlt": "header"
@@ -525,7 +523,7 @@
     "visit": {
       "siteTitle": "SEDE palermo",
       "address": "Av. Santa Fe 4569.\nEsquina Godoy Cruz.\nCABA (C1018)",
-      "contact": "Teléfono: 011 2463-516",
+      "contact": "Teléfono: 011 5145 0354",
       "rooms": "1 experiencia temática",
       "parking": "Godoy Cruz 2747, C1425\nGodoy Cruz 2750, C1425",
       "location": "En Palermo, zona pacifico con acceso a todos los medios de transporte:",
@@ -539,8 +537,8 @@
   },
   "cumpleanios": {
     "header": {
-      "title": "cumpleaños en game house",
-      "subtitle": "Escape rooms inmersivos + salón exclusivo + gastronomía",
+      "title": "Cumpleaños en Escape Room Buenos Aires",
+      "subtitle": "Para chicos, preadolescentes y adolescentes desde los 9 años",
       "button": "Reservá tu fecha"
     },
     "eventDynamics": {

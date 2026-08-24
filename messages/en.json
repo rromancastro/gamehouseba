@@ -454,8 +454,7 @@
   "recoleta": {
     "header": {
       "rating": "4.8 (+3.200 google reviews)",
-      "title": "RECOLETA",
-      "subtitle": "our original\nvenue.",
+      "title": "Escape Room in Recoleta — Our Original Location",
       "description": "The best scape rooms in Buenos Aires",
       "button": "See available bookings"
     },
@@ -485,8 +484,7 @@
   },
   "newYork": {
     "header": {
-      "title": "Nueva YORK",
-      "subtitle": "now in\npalermo.",
+      "title": "Escape Room in Palermo — New York Has Arrived in Buenos Aires",
       "description": "This is not just a game. A whole another city awaits",
       "button": "See avaliable bookings",
       "imageAlt": "header"
@@ -525,7 +523,7 @@
     "visit": {
       "siteTitle": "SEDE palermo",
       "address": "Av. Santa Fe 4569.\nEsquina Godoy Cruz.\nCABA (C1018)",
-      "contact": "Phone: 011 2463-516",
+      "contact": "Phone: 011 5145 0354",
       "rooms": "1 tematic experience",
       "parking": "Godoy Cruz 2747, C1425\nGodoy Cruz 2750, C1425",
       "location": "In Palermo, a well-connected neightborhood with access to all major transportation:",
@@ -539,8 +537,8 @@
   },
   "cumpleanios": {
     "header": {
-      "title": "Birthdays at Game House",
-      "subtitle": "Inmersive escape rooms + exclusive lounge + gastronomy",
+      "title": "Birthday Parties at an Escape Room Buenos Aires",
+      "subtitle": "For kids, preteens, and teenagers ages 9 and up",
       "button": "Book your date"
     },
     "eventDynamics": {

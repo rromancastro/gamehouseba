@@ -22,7 +22,6 @@ export const RecoletaHeader = () => {
     return <section id="recoletaHeader">
         <p><MdStarRate />{t('rating')}</p>
         <h1>{t('title')}</h1>
-        <h2>{t('subtitle').split('\n')[0]} <br /> {t('subtitle').split('\n')[1]}</h2>
         <p>{t('description')}</p>
         <LinkComponent href={`/reservar?sede=recoleta`} className="button-g">{t('button')}</LinkComponent>
 

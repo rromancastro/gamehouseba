@@ -47,6 +47,10 @@ const legacyRedirects = [
     destination: "/es/recoleta/parana-airlines",
   },
   {
+    source: "/parana-air",
+    destination: "/es/recoleta/parana-airlines",
+  },
+  {
     source: "/operacion-medellin",
     destination: "/es/recoleta/operacion-medellin",
   },
@@ -67,6 +71,30 @@ const legacyRedirects = [
     destination: "/es/recoleta/el-guardian-de-la-noche",
   },
   {
+    source: "/la-estafa",
+    destination: "/es/recoleta/la-gran-estafa",
+  },
+  {
+    source: "/el-narco-mas-buscado",
+    destination: "/es/recoleta/operacion-medellin",
+  },
+  {
+    source: "/cumples",
+    destination: "/es/cumpleanios",
+  },
+  {
+    source: "/ ",
+    destination: "/es",
+  },
+  {
+    source: "/info",
+    destination: "/es",
+  },
+  {
+    source: "/eventos",
+    destination: "/es/empresas",
+  },
+  {
     source: "/hall-escape",
     destination: "/es/empresas",
   },
@@ -85,6 +113,14 @@ const legacyRedirects = [
   {
     source: "/reservar",
     destination: "/es/reservar",
+  },
+  {
+    source: "/reservas",
+    destination: "/es/reservar",
+  },
+  {
+    source: "/escapateconextranos",
+    destination: "/es",
   },
 ];
 
