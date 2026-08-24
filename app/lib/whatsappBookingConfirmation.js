@@ -98,22 +98,31 @@ const normalizeRoomName = (roomName) => String(roomName || "")
     .trim()
     .toLocaleUpperCase("es");
 
+const ROOM_NAME_ALIASES = {
+    INFILTRADOS: "INFILTRADOS EN LA CASA BLANCA",
+};
+
+const getCanonicalRoomName = (booking) => {
+    const normalizedRoomName = normalizeRoomName(getRoomName(booking));
+    return ROOM_NAME_ALIASES[normalizedRoomName] || normalizedRoomName;
+};
+
 const getWhatsAppRoomName = (booking) => {
     const roomName = getRoomName(booking);
-    const normalizedRoomName = normalizeRoomName(roomName);
-    const emoji = ROOM_EMOJIS[normalizedRoomName];
+    const canonicalRoomName = getCanonicalRoomName(booking);
+    const emoji = ROOM_EMOJIS[canonicalRoomName];
 
-    return emoji ? `${roomName.replace(/[.\s]+$/g, "").trim()}. ${emoji}` : roomName;
+    return emoji ? `${canonicalRoomName}. ${emoji}` : roomName;
 };
 
 const getMinorFormLink = (booking) => (
-    MINOR_FORM_LINKS[normalizeRoomName(getRoomName(booking))] ||
+    MINOR_FORM_LINKS[getCanonicalRoomName(booking)] ||
     process.env.WHATSAPP_FORM_LINK_1 ||
     DEFAULT_FORM_LINK_1
 );
 
 const getRoomWarning = (booking) => (
-    normalizeRoomName(getRoomName(booking)) === "LA GRAN ESTAFA"
+    getCanonicalRoomName(booking) === "LA GRAN ESTAFA"
         ? process.env.WHATSAPP_ROOM_WARNING || DEFAULT_ROOM_WARNING
         : "\u200B"
 );
