@@ -41,14 +41,9 @@ const getPeopleCategoriesPayload = (payload) => {
 };
 
 const getAvailabilityRange = (date) => {
-    const selected = getNormalizedDate(new Date(date));
-    const today = getNormalizedDate(new Date());
-    const daysFromToday = Math.max(0, Math.floor((selected - today) / 86_400_000));
-    const windowStartOffset = Math.floor(daysFromToday / 7) * 7;
-    const start = new Date(today);
-    start.setDate(start.getDate() + windowStartOffset);
+    const start = getNormalizedDate(new Date(date));
     const end = new Date(start);
-    end.setDate(end.getDate() + Math.min(7, BOOKING_WINDOW_DAYS + 1 - windowStartOffset));
+    end.setDate(end.getDate() + 1);
     end.setHours(2, 0, 0, 0);
 
     return { startTime: start.toISOString(), endTime: end.toISOString() };
@@ -1522,8 +1517,8 @@ export const TurneraComponent = () => {
                 return;
             }
 
-            // Una ventana semanal evita una consulta distinta por cada día. La
-            // paginación carga todos los resultados sin truncar la disponibilidad.
+            // Consultar solo el día elegido evita que Bookeo trunque la disponibilidad
+            // al acumular los turnos de todas las salas durante una semana completa.
             const { startTime, endTime } = getAvailabilityRange(fechaSeleccionada);
 
             try {
