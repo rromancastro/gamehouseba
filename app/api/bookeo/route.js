@@ -177,6 +177,16 @@ const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0, names
     const now = Date.now();
     let cached = bookeoGetCache.get(cacheKey);
 
+    // Avoid two Firestore reads on every request while this process already has
+    // a fresh value. Cross-process invalidations are picked up after the TTL.
+    if (cached?.result && cached.expiresAt > now) {
+        return cached.result;
+    }
+
+    if (cached?.promise) {
+        return cached.promise;
+    }
+
     try {
         const shared = await readBookeoCache(path, query, namespace);
         if (shared) {
@@ -190,7 +200,7 @@ const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0, names
         console.warn("No se pudo leer la cache compartida de Bookeo.", error);
     }
 
-    if (cached?.result && cached.expiresAt > now) {
+    if (cached?.result && cached.expiresAt > Date.now()) {
         return cached.result;
     }
 

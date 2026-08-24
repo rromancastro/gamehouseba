@@ -43,6 +43,7 @@ export const invalidateBookeoCache = async (namespaces = ["bookings", "slots"]) 
         update[`${namespace}InvalidatedAt`] = now;
     });
     await getAdminDb().doc(META_DOCUMENT).set(update, { merge: true });
+    globalThis.__GAMEHOUSE_BOOKEO_GET_CACHE__?.clear();
 };
 
 export const markBookeoWebhookProcessed = async (messageId) => {
