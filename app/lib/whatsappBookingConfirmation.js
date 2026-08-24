@@ -45,6 +45,25 @@ const getBookingTime = (booking) => {
     }).format(date);
 };
 
+const getBookingDate = (booking) => {
+    const startTime = getBookingStartTime(booking);
+    if (!startTime) return "Fecha a confirmar";
+
+    const date = new Date(startTime);
+    if (Number.isNaN(date.getTime())) return String(startTime);
+
+    const dateParts = new Intl.DateTimeFormat("es-AR", {
+        timeZone: process.env.WHATSAPP_TIME_ZONE || "America/Argentina/Buenos_Aires",
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+    }).formatToParts(date);
+    const part = (type) => dateParts.find((datePart) => datePart.type === type)?.value || "";
+    const capitalize = (value) => value.charAt(0).toLocaleUpperCase("es-AR") + value.slice(1);
+
+    return `${capitalize(part("weekday"))} ${part("day")} de ${capitalize(part("month"))}`;
+};
+
 const getRoomName = (booking) => [
     booking?.productName,
     booking?.product?.name,
@@ -54,23 +73,60 @@ const getRoomName = (booking) => [
     booking?.slot?.productName,
 ].find(Boolean) || "Sala a confirmar";
 
+const ROOM_EMOJIS = {
+    "INFILTRADOS EN LA CASA BLANCA": "👮🏽‍♀️",
+    "EL OTRO LADO": "👾",
+    "OPERACION MEDELLIN": "🔫",
+    "GUARDIAN DE LA NOCHE": "🦇",
+    "PARANA AIRLINES": "🛩️",
+    "LA GRAN ESTAFA": "💎",
+};
+
+const MINOR_FORM_LINKS = {
+    "INFILTRADOS EN LA CASA BLANCA": "https://forms.gle/Uyunf6dVkvDsyQuA9",
+    "EL OTRO LADO": "https://forms.gle/7MzTCy2KCyvpFVya7",
+    "OPERACION MEDELLIN": "https://forms.gle/9Y78MMVouEQcz43q9",
+    "GUARDIAN DE LA NOCHE": "https://forms.gle/PUwc2p8Z5LAqSL7H9",
+    "PARANA AIRLINES": "https://forms.gle/9Ptr43teqwnZMURU6",
+    "LA GRAN ESTAFA": "https://forms.gle/SZxq324hVZ3KViFQ8",
+};
+
+const normalizeRoomName = (roomName) => String(roomName || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[.\s]+$/g, "")
+    .trim()
+    .toLocaleUpperCase("es");
+
+const getWhatsAppRoomName = (booking) => {
+    const roomName = getRoomName(booking);
+    const normalizedRoomName = normalizeRoomName(roomName);
+    const emoji = ROOM_EMOJIS[normalizedRoomName];
+
+    return emoji ? `${roomName.replace(/[.\s]+$/g, "").trim()}. ${emoji}` : roomName;
+};
+
+const getMinorFormLink = (booking) => (
+    MINOR_FORM_LINKS[normalizeRoomName(getRoomName(booking))] ||
+    process.env.WHATSAPP_FORM_LINK_1 ||
+    DEFAULT_FORM_LINK_1
+);
+
+const getRoomWarning = (booking) => (
+    normalizeRoomName(getRoomName(booking)) === "LA GRAN ESTAFA"
+        ? process.env.WHATSAPP_ROOM_WARNING || DEFAULT_ROOM_WARNING
+        : "\u200B"
+);
+
 const isBarberRoom = (booking) => (
     getRoomName(booking).trim().toLocaleLowerCase("es") === BARBER_ROOM_NAME
 );
 
-const getBookingCreatedTime = (booking) => (
-    booking?.createdTime || booking?.creationTime || booking?.createdAt || booking?.dateCreated ||
-    booking?.creationDate || booking?.created || ""
-);
-
 const isEligibleForNoResponseCancellation = (booking, sentAt = Date.now()) => {
     const startAt = new Date(getBookingStartTime(booking)).getTime();
-    const createdAt = new Date(getBookingCreatedTime(booking)).getTime();
     const fourHours = 4 * 60 * 60 * 1000;
-    const sixHours = 6 * 60 * 60 * 1000;
 
-    return Number.isFinite(startAt) && Number.isFinite(createdAt) &&
-        startAt - createdAt > sixHours && startAt - sentAt > fourHours;
+    return Number.isFinite(startAt) && startAt - sentAt > fourHours;
 };
 
 export const getCustomerName = (booking) => {
@@ -245,13 +301,14 @@ export const sendConfirmationTemplate = async (booking) => {
         phone,
         templateName,
         parameters: barberRoom
-            ? [customerName, getBookingTime(booking)]
+            ? [customerName, getBookingDate(booking), getBookingTime(booking)]
             : [
                 customerName,
+                getBookingDate(booking),
                 getBookingTime(booking),
-                getRoomName(booking),
-                process.env.WHATSAPP_ROOM_WARNING || DEFAULT_ROOM_WARNING,
-                process.env.WHATSAPP_FORM_LINK_1 || DEFAULT_FORM_LINK_1,
+                getWhatsAppRoomName(booking),
+                getRoomWarning(booking),
+                getMinorFormLink(booking),
                 process.env.WHATSAPP_FORM_LINK_2 || DEFAULT_FORM_LINK_2,
             ],
     });
@@ -280,7 +337,12 @@ const sendCancellationTemplate = async (booking) => {
     return sendWhatsAppTemplate({
         phone,
         templateName: CANCELLATION_TEMPLATE_NAME,
-        parameters: [getCustomerName(booking), getBookingTime(booking), getRoomName(booking)],
+        parameters: [
+            getCustomerName(booking),
+            getBookingDate(booking),
+            getBookingTime(booking),
+            getWhatsAppRoomName(booking),
+        ],
     });
 };
 
@@ -294,8 +356,9 @@ const sendConfirmedTemplate = async (booking) => {
         templateName: CONFIRMED_TEMPLATE_NAME,
         parameters: [
             getCustomerName(booking),
+            getBookingDate(booking),
             getBookingTime(booking),
-            getRoomName(booking),
+            getWhatsAppRoomName(booking),
             isBarberRoom(booking) ? BARBER_LOCATION_LINK : DEFAULT_LOCATION_LINK,
         ],
     });
@@ -309,7 +372,7 @@ const sendNoResponseCancellationTemplate = async (booking) => {
     return sendWhatsAppTemplate({
         phone,
         templateName: NO_RESPONSE_CANCELLATION_TEMPLATE_NAME,
-        parameters: [getCustomerName(booking), getBookingTime(booking), getRoomName(booking)],
+        parameters: [getCustomerName(booking), getBookingTime(booking), getWhatsAppRoomName(booking)],
     });
 };
 
