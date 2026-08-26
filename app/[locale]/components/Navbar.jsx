@@ -50,7 +50,7 @@ export const Navbar = () => {
         </div>
 
         <div>
-            <Link className="button-g" target="_blank" href={'https://bookeo.com/gamehouseba?type=3150EPU34C183399888E9'}>{t('button')}</Link>
+            <Link className="button-g" target="_blank" href={'https://bookeo.com/gamehouseba?category=3150RY34JK19C2FD1737C'}>{t('button')}</Link>
             {//<Link className="button-g" href={withLocale('/reservar')}>{t('button')}</Link>
             }
             <Link className="languageSwitcher" href={localizedPath} hrefLang={nextLocale}>
@@ -59,7 +59,7 @@ export const Navbar = () => {
         </div>
 
         <div id="navDivMobile">
-            <Link className="button-g" target="_blank" href={'https://bookeo.com/gamehouseba?type=3150EPU34C183399888E9'}>{t('button')}</Link>
+            <Link className="button-g" target="_blank" href={'https://bookeo.com/gamehouseba?category=3150RY34JK19C2FD1737C'}>{t('button')}</Link>
             {//<Link className="button-g" href={withLocale('/reservar')}>{t('button')}</Link>
             }
             <button onClick={() => setDrop(!drop)}>
