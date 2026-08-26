@@ -911,7 +911,6 @@
       "termsTitle": "Terms and Conditions",
       "terms": [
         "Remember that the reservation value does not include VAT, when paying with credit.",
-        "The reservation will be canceled if the slot is not confirmed 4 hours before the agreed time via WhatsApp.",
         "We look forward to seeing you!"
       ]
     },
@@ -948,11 +947,7 @@
           "question": "Can I change or cancel my reservation?",
           "answerLine1": "Yes. You can cancel your reservation up to 24 hours before the game without any issues.",
           "answerLine2": "We don't require a deposit to book, but we ask for consideration: since this is a live experience, that slot will be reserved exclusively for you. If you don't cancel in advance, we will lose the opportunity to offer it to other players.",
-          "answerLine3": "You can also reschedule your slot in advance.",
-          "important": {
-            "bold": "Important:",
-            "text": "if you don't confirm your slot at least 4 hours in advance, the reservation will be canceled automatically."
-          }
+          "answerLine3": "You can also reschedule your slot in advance."
         },
         {
           "question": "What if we get stuck during the game?",

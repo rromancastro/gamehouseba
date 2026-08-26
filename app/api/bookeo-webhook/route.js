@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { invalidateBookeoCache, markBookeoWebhookProcessed } from "@/app/lib/bookeoCache";
+import { processBookeoWebhookMessage } from "@/app/lib/bookeoBookingSnapshots";
 
 export const runtime = "nodejs";
 
@@ -29,10 +29,13 @@ export async function POST(req) {
     }
 
     const messageId = req.headers.get("x-bookeo-messageid");
-    if (!(await markBookeoWebhookProcessed(messageId))) {
-        return Response.json({ received: true, duplicate: true });
+    let message = null;
+    try {
+        message = rawBody ? JSON.parse(rawBody) : null;
+    } catch {
+        return Response.json({ error: "Contenido del webhook invalido." }, { status: 400 });
     }
 
-    await invalidateBookeoCache();
-    return Response.json({ received: true });
+    const processed = await processBookeoWebhookMessage(message, messageId);
+    return Response.json({ received: true, duplicate: !processed });
 }

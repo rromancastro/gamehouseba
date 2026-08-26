@@ -55,8 +55,6 @@ export const PreguntasTurneraComponent = () => {
                     {items[1].answerLine2}
                     <br /> <br />
                     {items[1].answerLine3}
-                    <br /> <br />
-                    <b>{items[1].important.bold}</b> {items[1].important.text}
                 </p>
             </article>
             <article>

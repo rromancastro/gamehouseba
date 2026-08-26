@@ -140,7 +140,10 @@ export const LaGranEstafaComponent = () => {
         <section id="salaComponentLastSection">
             <h3>{shared('ctaTitle').split('\n')[0]} {!isMobile &&<br />} {shared('ctaTitle').split('\n')[1]} {!isMobile &&<br />}{shared('ctaTitle').split('\n')[2]}</h3>
             <p>{shared('ctaSubtitle')}</p>
-            <LinkComponent href={'/reservar?sala=laGranEstafa'} className="button-g">{shared('button')}</LinkComponent>
+            
+            <Link className="button-g" target="_blank" href={'https://bookeo.com/gamehouseba?type=31507C9633190748B6B36'}>{shared('button')}</Link>
+            {//<LinkComponent href={'/reservar?sala=laGranEstafa'} className="button-g">{shared('button')}</LinkComponent>
+            }
         </section>
 
         <section id="homeFourthSection">

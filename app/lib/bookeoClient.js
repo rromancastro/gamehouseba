@@ -1,4 +1,6 @@
 const BOOKEO_API_URL = "https://api.bookeo.com/v2";
+const bookeoThrottleState = globalThis.__GAMEHOUSE_BOOKEO_THROTTLE__ || { blockedUntil: 0 };
+globalThis.__GAMEHOUSE_BOOKEO_THROTTLE__ = bookeoThrottleState;
 
 const getCredentials = () => {
     const apiKey = process.env.BOOKEO_API_KEY;
@@ -12,6 +14,13 @@ const getCredentials = () => {
 };
 
 export const requestBookeo = async (path, { method = "GET", query, body } = {}) => {
+    if (bookeoThrottleState.blockedUntil > Date.now()) {
+        const error = new Error("Bookeo solicito detener temporalmente las consultas.");
+        error.status = 429;
+        error.retryAfter = Math.ceil((bookeoThrottleState.blockedUntil - Date.now()) / 1000);
+        throw error;
+    }
+
     const { apiKey, secretKey } = getCredentials();
     const url = new URL(`${BOOKEO_API_URL}${path}`);
 
@@ -46,9 +55,13 @@ export const requestBookeo = async (path, { method = "GET", query, body } = {}) 
         const error = new Error(data?.message || data?.error || `Bookeo respondio con estado ${response.status}.`);
         error.status = response.status;
         error.details = data;
+        if (response.status === 429) {
+            const retryAfter = Math.max(Number(response.headers.get("retry-after")) || 60, 1);
+            bookeoThrottleState.blockedUntil = Date.now() + retryAfter * 1000;
+            error.retryAfter = retryAfter;
+        }
         throw error;
     }
 
     return data;
 };
-

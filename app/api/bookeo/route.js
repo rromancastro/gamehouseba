@@ -1,8 +1,17 @@
-import { invalidateBookeoCache, readBookeoCache, writeBookeoCache } from "@/app/lib/bookeoCache";
+import {
+    claimBookeoCacheRefresh,
+    invalidateBookeoCache,
+    readBookeoCache,
+    releaseBookeoCacheRefresh,
+    writeBookeoCache,
+} from "@/app/lib/bookeoCache";
+import { saveBookeoBookingSnapshot } from "@/app/lib/bookeoBookingSnapshots";
 
 const BOOKEO_API_URL = "https://api.bookeo.com/v2";
 const bookeoGetCache = globalThis.__GAMEHOUSE_BOOKEO_GET_CACHE__ || new Map();
 globalThis.__GAMEHOUSE_BOOKEO_GET_CACHE__ = bookeoGetCache;
+const bookeoThrottleState = globalThis.__GAMEHOUSE_BOOKEO_THROTTLE__ || { blockedUntil: 0 };
+globalThis.__GAMEHOUSE_BOOKEO_THROTTLE__ = bookeoThrottleState;
 
 const getBookeoCacheTtl = (action) => {
     if (["products", "peopleCategories", "customerFields", "apikeyinfo"].includes(action)) return 10 * 60 * 1000;
@@ -88,13 +97,24 @@ const getRetryDelay = (response, attempt) => {
 };
 
 const shouldRetryBookeoResponse = (response) => (
-    response?.status === 429 ||
     response?.status === 502 ||
     response?.status === 503 ||
     response?.status === 504
 );
 
 const bookeoFetch = async (path, { method = "GET", query, body, retries = 0 } = {}) => {
+    if (bookeoThrottleState.blockedUntil > Date.now()) {
+        return {
+            ok: false,
+            status: 429,
+            payload: {
+                error: "BOOKEO_THROTTLED",
+                status: 429,
+                retryAfter: Math.ceil((bookeoThrottleState.blockedUntil - Date.now()) / 1000),
+            },
+        };
+    }
+
     const { apiKey, secretKey } = getBookeoConfig();
     const url = new URL(`${BOOKEO_API_URL}${path}`);
 
@@ -152,6 +172,10 @@ const bookeoFetch = async (path, { method = "GET", query, body, retries = 0 } = 
     const location = response.headers.get("location");
 
     if (!response.ok) {
+        if (response.status === 429) {
+            const retryAfter = Math.max(Number(response.headers.get("retry-after")) || 60, 1);
+            bookeoThrottleState.blockedUntil = Date.now() + retryAfter * 1000;
+        }
         return {
             ok: false,
             status: response.status,
@@ -208,6 +232,33 @@ const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0, names
         return cached.promise;
     }
 
+    let ownsSharedRefresh = true;
+    try {
+        ownsSharedRefresh = await claimBookeoCacheRefresh(path, query);
+    } catch (error) {
+        console.warn("No se pudo coordinar la actualizacion compartida de Bookeo.", error);
+    }
+
+    if (!ownsSharedRefresh) {
+        if (cached?.result && cached.staleUntil > Date.now()) return cached.result;
+
+        // Otra instancia de PM2 ya esta actualizando esta misma consulta.
+        for (let attempt = 0; attempt < 10; attempt += 1) {
+            await wait(250);
+            const shared = await readBookeoCache(path, query, namespace).catch(() => null);
+            if (shared?.result && shared.expiresAt > Date.now()) {
+                bookeoGetCache.set(cacheKey, shared);
+                return shared.result;
+            }
+        }
+
+        return {
+            ok: false,
+            status: 503,
+            payload: { error: "BOOKEO_CACHE_REFRESH_IN_PROGRESS", status: 503 },
+        };
+    }
+
     const promise = bookeoFetch(path, { query, retries: 2 }).then(async (result) => {
         const currentCached = bookeoGetCache.get(cacheKey);
 
@@ -229,7 +280,8 @@ const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0, names
 
         bookeoGetCache.delete(cacheKey);
         return result;
-    }).finally(() => {
+    }).finally(async () => {
+        await releaseBookeoCacheRefresh(path, query).catch(() => {});
         const latestCached = bookeoGetCache.get(cacheKey);
 
         if (latestCached?.promise === promise) {
@@ -251,6 +303,39 @@ const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0, names
 
 const handleBookeoResult = (result) => {
     return jsonResponse(result.payload, result.status);
+};
+
+const sanitizeOccupiedBookingsResult = (result) => {
+    if (!result.ok) return result;
+
+    const payload = result.payload || {};
+    const bookings = Array.isArray(payload) ? payload : (
+        Array.isArray(payload.data) ? payload.data :
+            Array.isArray(payload.items) ? payload.items : []
+    );
+    const sanitizedBookings = bookings.map((booking) => ({
+        productId:
+            booking?.productId ||
+            booking?.product?.productId ||
+            booking?.event?.productId ||
+            booking?.slot?.productId ||
+            "",
+        startTime:
+            booking?.startTime ||
+            booking?.event?.startTime ||
+            booking?.slot?.startTime ||
+            "",
+    })).filter((booking) => booking.productId && booking.startTime);
+
+    return {
+        ...result,
+        payload: Array.isArray(payload)
+            ? sanitizedBookings
+            : {
+                ...payload,
+                ...(Array.isArray(payload.data) ? { data: sanitizedBookings } : { items: sanitizedBookings }),
+            },
+    };
 };
 
 const getActionConfig = {
@@ -338,6 +423,25 @@ export async function GET(req) {
             return handleBookeoResult(await bookeoFetch(`/holds/${encodeURIComponent(holdId)}`));
         }
 
+        if (action === "occupiedSlots") {
+            const query = collectAllowedParams(requestUrl.searchParams, [
+                "startTime",
+                "endTime",
+                "itemsPerPage",
+                "pageNavigationToken",
+                "pageNumber",
+            ]);
+            query.includeCanceled = "false";
+
+            const result = await cachedBookeoFetch("/bookings", {
+                query,
+                ttlMs: getBookeoCacheTtl("bookings"),
+                staleTtlMs: getBookeoStaleTtl("bookings"),
+                namespace: "bookings",
+            });
+            return handleBookeoResult(sanitizeOccupiedBookingsResult(result));
+        }
+
         const config = getActionConfig[action];
 
         if (!config) {
@@ -373,7 +477,14 @@ export async function POST(req) {
                 query: collectAllowedParams(requestUrl.searchParams, config.params),
                 body: bookeoBody,
             });
-        if (result.ok && action === "booking") await invalidateBookeoCache();
+        if (result.ok && action === "booking") {
+            await Promise.all([
+                invalidateBookeoCache(),
+                saveBookeoBookingSnapshot(result.payload).catch((error) => {
+                    console.warn("No se pudo guardar el snapshot de la nueva reserva.", error);
+                }),
+            ]);
+        }
         return handleBookeoResult(result);
     } catch (error) {
         return jsonResponse({ error: error.message }, 500);

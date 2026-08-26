@@ -40,10 +40,11 @@ const getPeopleCategoriesPayload = (payload) => {
     return getArrayPayload(payload);
 };
 
-const getAvailabilityRange = (date) => {
-    const start = getNormalizedDate(new Date(date));
+const getBookingWindowAvailabilityRange = () => {
+    const start = getNormalizedDate(new Date());
     const end = new Date(start);
-    end.setDate(end.getDate() + 1);
+    // Incluye hoy, el ultimo dia permitido y sus turnos de trasnoche.
+    end.setDate(end.getDate() + BOOKING_WINDOW_DAYS + 1);
     end.setHours(2, 0, 0, 0);
 
     return { startTime: start.toISOString(), endTime: end.toISOString() };
@@ -181,38 +182,7 @@ const getProductId = (product) => product?.productId || product?.id || product?.
 
 const getSlotKey = (slot) => slot?.eventId || slot?.slotId || `${slot?.productId}-${slot?.startTime}`;
 
-const getBookingProductId = (booking) =>
-    booking?.productId ||
-    booking?.product?.productId ||
-    booking?.product?.id ||
-    booking?.event?.productId ||
-    booking?.slot?.productId;
-
-const getBookingStartTime = (booking) =>
-    booking?.startTime ||
-    booking?.event?.startTime ||
-    booking?.slot?.startTime;
-
-const getBookedSlotsFromBookings = (bookings = [], productIds = []) => {
-    return bookings
-        .map((booking) => {
-            const productId = getBookingProductId(booking);
-            const startTime = getBookingStartTime(booking);
-
-            if (!productId || !startTime || !productIds.includes(productId)) return null;
-
-            return {
-                ...booking,
-                productId,
-                startTime,
-                numSeatsAvailable: 0,
-                slotId: `booked-${booking?.bookingNumber || booking?.id || productId}-${startTime}`,
-            };
-        })
-        .filter(Boolean);
-};
-
-const mergeSlotsWithBookedSlots = (slots = [], bookedSlots = []) => {
+const mergeSlotsWithOccupiedSlots = (slots = [], occupiedSlots = []) => {
     const slotsByTime = new Map();
 
     slots.forEach((slot) => {
@@ -220,12 +190,16 @@ const mergeSlotsWithBookedSlots = (slots = [], bookedSlots = []) => {
         slotsByTime.set(`${slot.productId}-${slot.startTime}`, slot);
     });
 
-    bookedSlots.forEach((slot) => {
+    occupiedSlots.forEach((slot) => {
         if (!slot?.productId || !slot?.startTime) return;
         const key = `${slot.productId}-${slot.startTime}`;
 
         if (!slotsByTime.has(key)) {
-            slotsByTime.set(key, slot);
+            slotsByTime.set(key, {
+                ...slot,
+                numSeatsAvailable: 0,
+                slotId: `occupied-${key}`,
+            });
         }
     });
 
@@ -1502,13 +1476,6 @@ export const TurneraComponent = () => {
         const controller = new AbortController();
 
         const getSlots = async () => {
-            if (estaFueraDelRangoReserva(fechaSeleccionada)) {
-                setBookeoSlots([]);
-                setIsLoadingSlots(false);
-                mostrarErrorFechaReserva();
-                return;
-            }
-
             const productIds = productIdsToFetchKey ? productIdsToFetchKey.split("|") : [];
 
             if (productIds.length === 0) {
@@ -1519,7 +1486,7 @@ export const TurneraComponent = () => {
 
             // Consultar solo el día elegido evita que Bookeo trunque la disponibilidad
             // al acumular los turnos de todas las salas durante una semana completa.
-            const { startTime, endTime } = getAvailabilityRange(fechaSeleccionada);
+            const { startTime, endTime } = getBookingWindowAvailabilityRange();
 
             try {
                 setIsLoadingSlots(true);
@@ -1529,32 +1496,21 @@ export const TurneraComponent = () => {
                     action: "slots",
                     startTime,
                     endTime,
-                    itemsPerPage: "100",
+                    itemsPerPage: "300",
                 });
-                const bookingsParams = new URLSearchParams({
-                    action: "bookings",
+                const occupiedParams = new URLSearchParams({
+                    action: "occupiedSlots",
                     startTime,
                     endTime,
-                    includeCanceled: "false",
                     itemsPerPage: "100",
                 });
-                const [slotsResult, bookingsResult] = await Promise.allSettled([
+                const [slots, occupiedSlots] = await Promise.all([
                     fetchAllBookeoPages(params, controller.signal),
-                    fetchAllBookeoPages(bookingsParams, controller.signal),
+                    fetchAllBookeoPages(occupiedParams, controller.signal),
                 ]);
-
-                if (slotsResult.status === "rejected") {
-                    throw slotsResult.reason;
-                }
-
-                let bookedSlots = [];
-
-                if (bookingsResult.status === "fulfilled") {
-                    bookedSlots = getBookedSlotsFromBookings(bookingsResult.value, productIds);
-                }
-
-                const availableSlots = slotsResult.value.filter((slot) => productIds.includes(slot?.productId));
-                const mergedSlots = mergeSlotsWithBookedSlots(availableSlots, bookedSlots);
+                const availableSlots = slots.filter((slot) => productIds.includes(slot?.productId));
+                const relevantOccupiedSlots = occupiedSlots.filter((slot) => productIds.includes(slot?.productId));
+                const mergedSlots = mergeSlotsWithOccupiedSlots(availableSlots, relevantOccupiedSlots);
 
                 lastSuccessfulSlotsRef.current = mergedSlots;
                 setBookeoSlots(mergedSlots);
@@ -1575,7 +1531,7 @@ export const TurneraComponent = () => {
         getSlots();
 
         return () => controller.abort();
-    }, [estaFueraDelRangoReserva, fechaSeleccionada, mostrarErrorFechaReserva, productIdsToFetchKey]);
+    }, [productIdsToFetchKey]);
 
     useEffect(() => {
         if (step !== 1) return;

@@ -911,7 +911,6 @@
       "termsTitle": "Términos y Condiciones",
       "terms": [
         "Recordar que el valor de la reserva no incluye IVA, Al abonar con crédito.",
-        "La reserva será dada de baja si el turno no es confirmado 4 horas antes del horario pactado via Whatsapp.",
         "Los esperamos!"
       ]
     },
@@ -948,11 +947,7 @@
           "question": "¿Puedo cambiar o cancelar mi reserva?",
           "answerLine1": "Sí. Podés cancelar tu reserva hasta 24 horas antes del juego sin ningún problema.",
           "answerLine2": "No solicitamos seña para reservar, pero te pedimos consideración: al ser una experiencia en vivo, ese turno queda bloqueado exclusivamente para vos. Si no cancelás con anticipación, perdemos la posibilidad de ofrecerlo a otros jugadores.",
-          "answerLine3": "También podés reprogramar tu turno con anticipación.",
-          "important": {
-            "bold": "Importante:",
-            "text": "si no confirmás tu turno al menos 4 horas antes, la reserva será cancelada automáticamente."
-          }
+          "answerLine3": "También podés reprogramar tu turno con anticipación."
         },
         {
           "question": "¿Que pasa si me quedo trabado durante el juego?",

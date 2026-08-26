@@ -10,6 +10,7 @@ import { useIsMobile } from "../../helpers/useIsMobile";
 import { useTranslatedSalas } from "../../helpers/useTranslatedSalas";
 import { LinkComponent } from "../../components/LinkComponent";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 export const OperacionMedellinComponent = () => {
     const salas = useTranslatedSalas();
@@ -139,7 +140,10 @@ export const OperacionMedellinComponent = () => {
         <section id="salaComponentLastSection">
             <h3>{shared('ctaTitle').split('\n')[0]} {!isMobile &&<br />} {shared('ctaTitle').split('\n')[1]} {!isMobile &&<br />}{shared('ctaTitle').split('\n')[2]}</h3>
             <p>{shared('ctaSubtitle')}</p>
-            <LinkComponent href={'/reservar?sala=operacionMedellin'} className="button-g">{shared('button')}</LinkComponent>
+            
+            <Link className="button-g" target="_blank" href={'https://bookeo.com/gamehouseba?type=3150WHRLR91833CBD8804'}>{shared('button')}</Link>
+            {//<LinkComponent href={'/reservar?sala=operacionMedellin'} className="button-g">{shared('button')}</LinkComponent>
+            }
         </section>
 
         <section id="homeFourthSection">

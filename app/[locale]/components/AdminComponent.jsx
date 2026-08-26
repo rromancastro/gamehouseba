@@ -2,7 +2,7 @@
 
 import { listenAuthState, loginWithEmail, logout } from "@/app/lib/auth";
 import { deleteDocument, getDocuments, listenDocuments, setDocument, updateDocument } from "@/app/lib/firestore";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Calendar from "react-calendar";
 import { FaWhatsapp } from "react-icons/fa";
 
@@ -30,7 +30,7 @@ const precioFields = [
     ["precio", "Precio unitario"],
 ];
 
-// El webhook invalida la cache al producirse cambios; este intervalo es solo respaldo.
+// Solo los estados internos de WhatsApp se actualizan periodicamente desde Firestore.
 const RESERVAS_REFRESH_INTERVAL = 5 * 60 * 1000;
 
 const getArrayPayload = (payload) => {
@@ -928,6 +928,8 @@ export const AdminComponent = () => {
     const [savingReservaId, setSavingReservaId] = useState("");
     const [activeReservaActionsId, setActiveReservaActionsId] = useState("");
     const [copiedExcelReservaId, setCopiedExcelReservaId] = useState("");
+    const [bookeoSyncChangeCount, setBookeoSyncChangeCount] = useState(0);
+    const lastBookeoSyncRevisionRef = useRef(null);
 
     const userEmail = normalizeOptionText(user?.email || "");
     const isAdminUser = userEmail.includes("@admin");
@@ -1141,6 +1143,67 @@ export const AdminComponent = () => {
     }, [reservasDate, user]);
 
     useEffect(() => {
+        if (!user || settings !== "reservas") return;
+
+        let isMounted = true;
+        const controller = new AbortController();
+        let reconnectTimer = null;
+
+        const connectBookeoSync = async () => {
+            try {
+                const token = await user.getIdToken();
+                const response = await fetch("/api/admin/bookeo-sync", {
+                    headers: { Authorization: `Bearer ${token}` },
+                    signal: controller.signal,
+                    cache: "no-store",
+                });
+                if (!response.ok || !response.body) throw new Error("No se pudo abrir la sincronizacion de Bookeo.");
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = "";
+
+                while (isMounted) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    buffer += decoder.decode(value, { stream: true });
+                    const events = buffer.split("\n\n");
+                    buffer = events.pop() || "";
+
+                    events.forEach((event) => {
+                        const dataLine = event.split("\n").find((line) => line.startsWith("data: "));
+                        if (!dataLine) return;
+
+                        const { revision } = JSON.parse(dataLine.slice(6));
+                        const normalizedRevision = Number(revision || 0);
+                        if (lastBookeoSyncRevisionRef.current === null) {
+                            lastBookeoSyncRevisionRef.current = normalizedRevision;
+                        } else if (normalizedRevision !== lastBookeoSyncRevisionRef.current) {
+                            lastBookeoSyncRevisionRef.current = normalizedRevision;
+                            setBookeoSyncChangeCount((count) => count + 1);
+                        }
+                    });
+                }
+
+                if (isMounted) reconnectTimer = window.setTimeout(connectBookeoSync, 3_000);
+            } catch (syncError) {
+                if (isMounted && syncError.name !== "AbortError") {
+                    console.warn("Se interrumpio la sincronizacion de Bookeo; se reconectara.", syncError);
+                    reconnectTimer = window.setTimeout(connectBookeoSync, 3_000);
+                }
+            }
+        };
+
+        connectBookeoSync();
+
+        return () => {
+            isMounted = false;
+            controller.abort();
+            if (reconnectTimer) window.clearTimeout(reconnectTimer);
+        };
+    }, [settings, user]);
+
+    useEffect(() => {
         if (!user || !isDevUser || settings !== "reservas" || !reservasDate) return;
 
         let isMounted = true;
@@ -1255,8 +1318,7 @@ export const AdminComponent = () => {
                     action: "slots",
                     startTime,
                     endTime,
-                    itemsPerPage: "100",
-                    mode: "all",
+                    itemsPerPage: "300",
                 });
                 const bookingsParams = new URLSearchParams({
                     action: "bookings",
@@ -1268,36 +1330,18 @@ export const AdminComponent = () => {
                     itemsPerPage: "100",
                 });
 
-                const fetchSlots = async () => {
-                    const response = await fetch(`/api/bookeo?${slotsParams.toString()}`, {
+                const [slotsResponse, bookingsResponse] = await Promise.all([
+                    fetch(`/api/bookeo?${slotsParams.toString()}`, {
                         signal: controller.signal,
                         cache: "no-store",
-                    });
-                    const data = await response.json();
-
-                    if (response.ok || response.status !== 400) {
-                        return { response, data };
-                    }
-
-                    slotsParams.delete("mode");
-                    const fallbackResponse = await fetch(`/api/bookeo?${slotsParams.toString()}`, {
-                        signal: controller.signal,
-                        cache: "no-store",
-                    });
-                    const fallbackData = await fallbackResponse.json();
-
-                    return { response: fallbackResponse, data: fallbackData };
-                };
-
-                const [slotsResult, bookingsResponse] = await Promise.all([
-                    fetchSlots(),
+                    }),
                     fetch(`/api/bookeo?${bookingsParams.toString()}`, {
                         signal: controller.signal,
                         cache: "no-store",
                     }),
                 ]);
+                const slotsData = await slotsResponse.json();
                 const bookingsData = await bookingsResponse.json();
-                const { response: slotsResponse, data: slotsData } = slotsResult;
 
                 if (!slotsResponse.ok) {
                     throw new Error(getBookeoErrorMessage(slotsData, "No se pudieron cargar los turnos de Bookeo."));
@@ -1323,17 +1367,14 @@ export const AdminComponent = () => {
             }
         };
 
+        // Los webhooks invalidan la cache; no se consulta Bookeo periodicamente.
         getReservas();
-        const intervalId = window.setInterval(() => {
-            getReservas({ silent: true });
-        }, RESERVAS_REFRESH_INTERVAL);
 
         return () => {
             isMounted = false;
-            window.clearInterval(intervalId);
             controllers.forEach((controller) => controller.abort());
         };
-    }, [productIdsToFetchKey, reservasDate, user]);
+    }, [bookeoSyncChangeCount, productIdsToFetchKey, reservasDate, user]);
 
     const reservasByCell = useMemo(() => {
         return bookeoBookings.reduce((acc, booking) => {

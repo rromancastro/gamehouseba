@@ -1,5 +1,4 @@
 import {
-    cancelUnansweredBookings,
     claimConfirmation,
     fetchTestBookings,
     getBookingNumber,
@@ -21,7 +20,6 @@ export async function GET(req) {
             deleted: 0,
             error: error?.message || String(error),
         }));
-        const autoCancellations = await cancelUnansweredBookings();
         const bookings = await fetchTestBookings();
         const results = [];
 
@@ -42,7 +40,6 @@ export async function GET(req) {
             matched: bookings.length,
             processed: results.length,
             results,
-            autoCancellations,
             reservasAdminStatusCleanup,
         });
     } catch (error) {

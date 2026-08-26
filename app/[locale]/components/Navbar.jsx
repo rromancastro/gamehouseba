@@ -99,6 +99,5 @@ export const Navbar = () => {
                 </Link>
             </article>
         </div>
-        <PopUpComponent />
     </>
 }

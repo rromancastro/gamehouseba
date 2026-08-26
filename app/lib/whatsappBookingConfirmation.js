@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { getAdminDb } from "@/app/lib/firebaseAdmin";
 import { requestBookeo } from "@/app/lib/bookeoClient";
+import { getBookeoBookingSnapshot } from "@/app/lib/bookeoBookingSnapshots";
 
 const COLLECTION = "whatsapp-booking-confirmations";
 const AUTOMATED_REPLY_COLLECTION = "whatsapp-automated-replies";
@@ -10,17 +11,11 @@ const DEFAULT_FORM_LINK_1 = "https://forms.gle/SZxq324hVZ3KViFQ8";
 const DEFAULT_FORM_LINK_2 = "https://forms.gle/qjzhTzHP1G5eDi8o8";
 const CANCELLATION_TEMPLATE_NAME = "reserva_cancelada_por_cliente_es";
 const CONFIRMED_TEMPLATE_NAME = "reserva_confirmada_por_cliente_es";
-const NO_RESPONSE_CANCELLATION_TEMPLATE_NAME = "reserva_cancelada_sin_respuesta_es";
 const BARBER_CONFIRMATION_TEMPLATE_NAME = "reserva_confirmacion_24h_barber_es";
 const AUTOMATED_REPLY_TEMPLATE_NAME = "respuesta_chat_automatizado_es";
 const BARBER_ROOM_NAME = "the barber shop";
 const BARBER_LOCATION_LINK = "https://maps.app.goo.gl/8MA7WPeMzU2bS8ov6";
 const DEFAULT_LOCATION_LINK = "https://goo.gl/maps/4mjr4kjqUz8dpVaj8";
-
-const valueFrom = (payload) => {
-    if (Array.isArray(payload)) return payload;
-    return payload?.data || payload?.items || payload?.bookings || payload?.results || [];
-};
 
 export const getBookingNumber = (booking) => String(
     booking?.bookingNumber || booking?.id || booking?.bookingId || ""
@@ -131,13 +126,6 @@ const isBarberRoom = (booking) => (
     getRoomName(booking).trim().toLocaleLowerCase("es") === BARBER_ROOM_NAME
 );
 
-const isEligibleForNoResponseCancellation = (booking, sentAt = Date.now()) => {
-    const startAt = new Date(getBookingStartTime(booking)).getTime();
-    const fourHours = 4 * 60 * 60 * 1000;
-
-    return Number.isFinite(startAt) && startAt - sentAt > fourHours;
-};
-
 export const getCustomerName = (booking) => {
     const customer = booking?.customer || booking?.customerDetails || booking?.participants?.customer;
     return [
@@ -199,55 +187,20 @@ const isCanceled = (booking) => {
     return Boolean(booking?.canceled || booking?.cancelled || status.includes("cancel"));
 };
 
-export const fetchBooking = (bookingNumber) => requestBookeo(`/bookings/${encodeURIComponent(bookingNumber)}`, {
-    query: { expandCustomer: "true", expandParticipants: "true" },
-});
+export const fetchBooking = async (bookingNumber) => {
+    const booking = await getBookeoBookingSnapshot(bookingNumber);
+    if (!booking) throw new Error(`No existe un snapshot para la reserva ${bookingNumber}.`);
+    return booking;
+};
 
 export const fetchTestBookings = async () => {
     const testBookingNumber = String(process.env.WHATSAPP_TEST_BOOKING_NUMBER || "").trim();
-    if (testBookingNumber) {
-        const booking = await fetchBooking(testBookingNumber);
-        return isCanceled(booking) ? [] : [booking];
+    if (!testBookingNumber) {
+        return [];
     }
 
-    const now = new Date();
-    const end = new Date(now);
-    end.setUTCFullYear(end.getUTCFullYear() + Number(process.env.WHATSAPP_TEST_LOOKAHEAD_YEARS || 2));
-    const bookings = [];
-    let windowStart = now;
-
-    while (windowStart < end) {
-        const windowEnd = new Date(Math.min(
-            windowStart.getTime() + 30 * 24 * 60 * 60 * 1000,
-            end.getTime(),
-        ));
-        let pageNavigationToken = "";
-
-        do {
-            const payload = await requestBookeo("/bookings", {
-                query: {
-                    startTime: windowStart.toISOString(),
-                    endTime: windowEnd.toISOString(),
-                    includeCanceled: "false",
-                    expandCustomer: "true",
-                    expandParticipants: "true",
-                    itemsPerPage: 100,
-                    pageNavigationToken,
-                },
-            });
-            bookings.push(...valueFrom(payload));
-            pageNavigationToken = payload?.info?.nextPageNavigationToken || payload?.nextPageNavigationToken || "";
-        } while (pageNavigationToken);
-
-        windowStart = windowEnd;
-    }
-
-    const uniqueBookings = new Map(
-        bookings.map((booking) => [getBookingNumber(booking), booking]),
-    );
-    uniqueBookings.delete("");
-
-    return [...uniqueBookings.values()].filter((booking) => isTestBooking(booking) && !isCanceled(booking));
+    const booking = await getBookeoBookingSnapshot(testBookingNumber);
+    return !booking || isCanceled(booking) ? [] : [booking];
 };
 
 const getWhatsAppConfig = () => {
@@ -332,7 +285,6 @@ export const sendConfirmationTemplate = async (booking) => {
         messageId: messageId || "",
         status: "sent",
         sentAt,
-        autoCancellationEligible: isEligibleForNoResponseCancellation(booking, sentAt),
     }, { merge: true });
 
     return { bookingNumber, messageId };
@@ -370,18 +322,6 @@ const sendConfirmedTemplate = async (booking) => {
             getWhatsAppRoomName(booking),
             isBarberRoom(booking) ? BARBER_LOCATION_LINK : DEFAULT_LOCATION_LINK,
         ],
-    });
-};
-
-const sendNoResponseCancellationTemplate = async (booking) => {
-    const bookingNumber = getBookingNumber(booking);
-    const phone = normalizePhone(getPhone(booking));
-    if (!phone) throw new Error(`La reserva ${bookingNumber} no tiene telefono.`);
-
-    return sendWhatsAppTemplate({
-        phone,
-        templateName: NO_RESPONSE_CANCELLATION_TEMPLATE_NAME,
-        parameters: [getCustomerName(booking), getBookingTime(booking), getWhatsAppRoomName(booking)],
     });
 };
 
@@ -551,98 +491,6 @@ const updateAutomatedReplyBookingStatus = async (bookingNumber, bookingStatus) =
         }, { merge: true });
     });
     await batch.commit();
-};
-
-export const cancelUnansweredBookings = async (now = Date.now()) => {
-    const db = getAdminDb();
-    const deadline = now + 4 * 60 * 60 * 1000;
-    const snapshot = await db.collection(COLLECTION)
-        .where("status", "in", ["sent", "auto_cancel_error"])
-        .get();
-    const results = [];
-
-    for (const confirmationDocument of snapshot.docs) {
-        const confirmation = confirmationDocument.data();
-        if (!confirmation.autoCancellationEligible) continue;
-
-        const startAt = new Date(confirmation.startTime).getTime();
-        if (!Number.isFinite(startAt) || startAt > deadline) continue;
-        if (startAt <= now) {
-            await confirmationDocument.ref.set({ status: "expired", expiredAt: now }, { merge: true });
-            continue;
-        }
-
-        const claimed = await db.runTransaction(async (transaction) => {
-            const currentSnapshot = await transaction.get(confirmationDocument.ref);
-            const current = currentSnapshot.data();
-            if (!currentSnapshot.exists || !["sent", "auto_cancel_error"].includes(current?.status)) return false;
-
-            transaction.set(confirmationDocument.ref, {
-                status: "auto_canceling",
-                autoCancellationClaimedAt: Date.now(),
-                autoCancellationError: "",
-            }, { merge: true });
-            return true;
-        });
-        if (!claimed) continue;
-
-        const bookingNumber = confirmation.bookingNumber;
-        try {
-            const booking = await fetchBooking(bookingNumber);
-            const bookeoWasCanceledByAutomation = Boolean(confirmation.bookeoCanceledAt);
-
-            if (isCanceled(booking) && !bookeoWasCanceledByAutomation) {
-                await Promise.all([
-                    confirmationDocument.ref.set({ status: "cancelado", answeredAt: Date.now() }, { merge: true }),
-                    updateAutomatedReplyBookingStatus(bookingNumber, "cancelado"),
-                ]);
-                results.push({ bookingNumber, canceled: false, alreadyCanceled: true });
-                continue;
-            }
-
-            if (!bookeoWasCanceledByAutomation) {
-                await requestBookeo(`/bookings/${encodeURIComponent(bookingNumber)}`, {
-                    method: "DELETE",
-                    query: {
-                        notifyUsers: "true",
-                        notifyCustomer: "true",
-                        trackInCustomerHistory: "true",
-                        reason: "Cancelada automaticamente por falta de confirmacion",
-                    },
-                });
-                await confirmationDocument.ref.set({ bookeoCanceledAt: Date.now() }, { merge: true });
-            }
-
-            const autoCancellationMessageId = await sendNoResponseCancellationTemplate(booking);
-            await Promise.all([
-                db.collection("reservas-admin-status").doc(bookingNumber).set({
-                    estado: "cancelado",
-                    bookingNumber,
-                    productId: booking?.productId || booking?.product?.productId || booking?.product?.id || "",
-                    startTime: getBookingStartTime(booking),
-                    source: "whatsapp-auto-cancellation",
-                    updatedAt: Date.now(),
-                }, { merge: true }),
-                confirmationDocument.ref.set({
-                    status: "auto_cancelled",
-                    autoCancelledAt: Date.now(),
-                    autoCancellationMessageId,
-                    autoCancellationError: "",
-                }, { merge: true }),
-                updateAutomatedReplyBookingStatus(bookingNumber, "auto_cancelled"),
-            ]);
-            results.push({ bookingNumber, canceled: true, messageId: autoCancellationMessageId });
-        } catch (error) {
-            await confirmationDocument.ref.set({
-                status: "auto_cancel_error",
-                autoCancellationError: error?.message || String(error),
-                autoCancellationErrorAt: Date.now(),
-            }, { merge: true });
-            results.push({ bookingNumber, canceled: false, error: error?.message || String(error) });
-        }
-    }
-
-    return results;
 };
 
 export const recordBookingAnswer = async (document, booking, answer) => {

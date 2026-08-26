@@ -33,18 +33,46 @@ export const writeBookeoCache = async (path, query, namespace, result, ttlMs, st
         createdAt: now,
         expiresAt: now + ttlMs,
         staleUntil: now + staleTtlMs,
+        refreshLeaseUntil: 0,
     });
 };
 
+export const claimBookeoCacheRefresh = async (path, query, leaseMs = 15_000) => {
+    const ref = getAdminDb().collection(CACHE_COLLECTION).doc(cacheId(path, query));
+
+    return getAdminDb().runTransaction(async (transaction) => {
+        const snapshot = await transaction.get(ref);
+        const refreshLeaseUntil = Number(snapshot.data()?.refreshLeaseUntil || 0);
+
+        if (refreshLeaseUntil > Date.now()) return false;
+
+        transaction.set(ref, { refreshLeaseUntil: Date.now() + leaseMs }, { merge: true });
+        return true;
+    });
+};
+
+export const releaseBookeoCacheRefresh = async (path, query) => {
+    await getAdminDb().collection(CACHE_COLLECTION).doc(cacheId(path, query)).set({
+        refreshLeaseUntil: 0,
+    }, { merge: true });
+};
+
 export const invalidateBookeoCache = async (namespaces = ["bookings", "slots"]) => {
-    const update = {};
     const now = Date.now();
+    const update = { revision: now };
     namespaces.forEach((namespace) => {
         update[`${namespace}InvalidatedAt`] = now;
     });
     await getAdminDb().doc(META_DOCUMENT).set(update, { merge: true });
     globalThis.__GAMEHOUSE_BOOKEO_GET_CACHE__?.clear();
 };
+
+export const listenBookeoCacheRevision = (onRevision, onError) => (
+    getAdminDb().doc(META_DOCUMENT).onSnapshot(
+        (snapshot) => onRevision(Number(snapshot.data()?.revision || 0)),
+        onError,
+    )
+);
 
 export const markBookeoWebhookProcessed = async (messageId) => {
     const ref = getAdminDb().doc(META_DOCUMENT);
