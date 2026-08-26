@@ -5,8 +5,9 @@ import { NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
 import Script from "next/script";
 import { buildLocalBusinessJsonLd, buildOrganizationJsonLd, getPageMetadata } from "../lib/seo";
+import { getLocaleMessages, supportedLocales } from "../lib/localeMessages";
 
-const locales = ["es", "en"];
+const locales = supportedLocales;
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,12 +40,7 @@ export default async function RootLayout({ children, params }) {
     notFound();
   }
 
-  let messages;
-  try {
-    messages = (await import(`../../messages/${locale}.json`)).default;
-  } catch (error) {
-    notFound();
-  }
+  const messages = getLocaleMessages(locale);
 
   return (
     <html lang={locale}>

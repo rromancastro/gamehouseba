@@ -1,12 +1,13 @@
 import { FooterMini, Navbar} from "@/app/[locale]/components";
 import { buildBreadcrumbListJsonLd, buildRoomProductJsonLd, createGenerateMetadata } from "@/app/lib/seo";
+import { getLocaleMessages } from "@/app/lib/localeMessages";
 import { ElGuardianDeLaNocheComponent } from "@/app/[locale]/sections/salas/ElGuardianDeLaNocheComponent";
 
 export const generateMetadata = createGenerateMetadata("/recoleta/el-guardian-de-la-noche");
 
 export default async function ElGuardianDeLaNoche({ params }) {
     const { locale } = await params;
-    const messages = (await import(`../../../../messages/${locale}.json`)).default;
+    const messages = getLocaleMessages(locale);
     const roomName = locale === "en" ? "The Guardian of the Shadows" : "El Guardian de la Noche";
     const productJsonLd = await buildRoomProductJsonLd({
         locale,

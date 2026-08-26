@@ -1,12 +1,13 @@
 import { FooterMini, Navbar } from "@/app/[locale]/components";
 import { buildBreadcrumbListJsonLd, buildRoomProductJsonLd, createGenerateMetadata } from "@/app/lib/seo";
+import { getLocaleMessages } from "@/app/lib/localeMessages";
 import { TheBarberShopComponent } from "@/app/[locale]/sections/salas/TheBarberShopComponent";
 
 export const generateMetadata = createGenerateMetadata("/new-york/the-barber-shop");
 
 export default async function TheBarberShop({ params }) {
     const { locale } = await params;
-    const messages = (await import(`../../../../messages/${locale}.json`)).default;
+    const messages = getLocaleMessages(locale);
     const productJsonLd = await buildRoomProductJsonLd({
         locale,
         roomKey: "theBarberShop",

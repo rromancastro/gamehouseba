@@ -1,12 +1,13 @@
 import { Footer, Navbar, Textura } from "./components";
 import { buildFaqPageJsonLd, buildPalermoLocalBusinessJsonLd, buildRecoletaLocalBusinessJsonLd, createGenerateMetadata } from "@/app/lib/seo";
+import { getLocaleMessages } from "@/app/lib/localeMessages";
 import { HomeEigthSection, HomeFifthSection, HomeFourthSection, HomeHeader, HomeSecondSection, HomeSeventhSection, HomeSixthSection, HomeThirdSection } from "./sections";
 
 export const generateMetadata = createGenerateMetadata("/");
 
 export default async function Home({ params }) {
   const { locale } = await params;
-  const messages = (await import(`../../messages/${locale}.json`)).default;
+  const messages = getLocaleMessages(locale);
   const faqItems = messages.home.eighthSection.items;
 
   return (<>

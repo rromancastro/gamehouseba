@@ -1,12 +1,13 @@
 import { FooterMini, Navbar} from "@/app/[locale]/components";
 import { buildBreadcrumbListJsonLd, buildRoomProductJsonLd, createGenerateMetadata } from "@/app/lib/seo";
+import { getLocaleMessages } from "@/app/lib/localeMessages";
 import { InfiltradosComponent } from "@/app/[locale]/sections/salas/InfiltradosComponent";
 
 export const generateMetadata = createGenerateMetadata("/recoleta/infiltrados-en-la-casa-blanca");
 
 export default async function Infiltrados({ params }) {
     const { locale } = await params;
-    const messages = (await import(`../../../../messages/${locale}.json`)).default;
+    const messages = getLocaleMessages(locale);
     const productJsonLd = await buildRoomProductJsonLd({
         locale,
         roomKey: "infiltrados",

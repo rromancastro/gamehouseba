@@ -1,12 +1,13 @@
 import { FooterMini, Navbar} from "@/app/[locale]/components";
 import { buildBreadcrumbListJsonLd, buildRoomProductJsonLd, createGenerateMetadata } from "@/app/lib/seo";
+import { getLocaleMessages } from "@/app/lib/localeMessages";
 import { ElOtroLadoComponent } from "@/app/[locale]/sections/salas/ElOtroLadoComponent";
 
 export const generateMetadata = createGenerateMetadata("/recoleta/el-otro-lado");
 
 export default async function ElOtroLado({ params }) {
     const { locale } = await params;
-    const messages = (await import(`../../../../messages/${locale}.json`)).default;
+    const messages = getLocaleMessages(locale);
     const roomName = locale === "en" ? "The Other Side" : "El Otro Lado";
     const productJsonLd = await buildRoomProductJsonLd({
         locale,

@@ -1,12 +1,13 @@
 import { FooterMini, Navbar} from "@/app/[locale]/components";
 import { buildBreadcrumbListJsonLd, buildRoomProductJsonLd, createGenerateMetadata } from "@/app/lib/seo";
+import { getLocaleMessages } from "@/app/lib/localeMessages";
 import { ParanaAirlinesComponent } from "@/app/[locale]/sections/salas/ParanaAirlinesComponent";
 
 export const generateMetadata = createGenerateMetadata("/recoleta/parana-airlines");
 
 export default async function ParanaAirlines({ params }) {
     const { locale } = await params;
-    const messages = (await import(`../../../../messages/${locale}.json`)).default;
+    const messages = getLocaleMessages(locale);
     const productJsonLd = await buildRoomProductJsonLd({
         locale,
         roomKey: "paranaAirlines",
