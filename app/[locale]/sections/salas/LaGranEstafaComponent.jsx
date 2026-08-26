@@ -10,6 +10,7 @@ import { useIsMobile } from "../../helpers/useIsMobile";
 import { useTranslatedSalas } from "../../helpers/useTranslatedSalas";
 import { LinkComponent } from "../../components/LinkComponent";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 export const LaGranEstafaComponent = () => {
     const salas = useTranslatedSalas();
