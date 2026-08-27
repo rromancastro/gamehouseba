@@ -107,7 +107,7 @@ export const saveBookeoWebhookBookingSnapshot = async (message) => {
     });
 };
 
-export const processBookeoWebhookMessage = async (message, messageId) => {
+export const processBookeoWebhookMessage = async (message, messageId, { previousMessageLost = false } = {}) => {
     const db = getAdminDb();
     const metaRef = db.doc(CACHE_META_DOCUMENT);
     const bookingSnapshot = message?.item?.bookingNumber
@@ -135,6 +135,7 @@ export const processBookeoWebhookMessage = async (message, messageId) => {
             revision: now,
             lastWebhookMessageId: messageId,
             lastWebhookAt: now,
+            ...(previousMessageLost ? { webhookGapDetectedAt: now } : {}),
         }, { merge: true });
         return true;
     });

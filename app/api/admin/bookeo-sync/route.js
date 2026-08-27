@@ -1,24 +1,11 @@
-import { getAdminAuth } from "@/app/lib/firebaseAdmin";
 import { listenBookeoCacheRevision } from "@/app/lib/bookeoCache";
+import { authenticateBookeoAdmin } from "@/app/lib/bookeoRouteSecurity";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const authenticate = async (req) => {
-    const authHeader = req.headers.get("authorization") || "";
-    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
-    if (!token) return false;
-
-    try {
-        await getAdminAuth().verifyIdToken(token);
-        return true;
-    } catch {
-        return false;
-    }
-};
-
 export async function GET(req) {
-    if (!await authenticate(req)) {
+    if (!await authenticateBookeoAdmin(req)) {
         return Response.json({ error: "No autorizado." }, { status: 401 });
     }
 

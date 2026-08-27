@@ -29,6 +29,7 @@ export async function POST(req) {
     }
 
     const messageId = req.headers.get("x-bookeo-messageid");
+    const previousMessageLost = req.headers.get("x-bookeo-previousmessagelost") === "true";
     let message = null;
     try {
         message = rawBody ? JSON.parse(rawBody) : null;
@@ -36,6 +37,14 @@ export async function POST(req) {
         return Response.json({ error: "Contenido del webhook invalido." }, { status: 400 });
     }
 
-    const processed = await processBookeoWebhookMessage(message, messageId);
-    return Response.json({ received: true, duplicate: !processed });
+    try {
+        const processed = await processBookeoWebhookMessage(message, messageId, { previousMessageLost });
+        if (previousMessageLost) {
+            console.warn("Bookeo informo que se perdio un webhook anterior; la cache completa fue invalidada.");
+        }
+        return Response.json({ received: true, duplicate: !processed, previousMessageLost });
+    } catch (error) {
+        console.error("No se pudo procesar el webhook de Bookeo.", error);
+        return Response.json({ error: "No se pudo procesar el webhook." }, { status: 503 });
+    }
 }

@@ -1,17 +1,26 @@
 import {
     claimBookeoCacheRefresh,
+    ensureBookeoCacheRevisionListener,
     invalidateBookeoCache,
     readBookeoCache,
     releaseBookeoCacheRefresh,
     writeBookeoCache,
 } from "@/app/lib/bookeoCache";
 import { saveBookeoBookingSnapshot } from "@/app/lib/bookeoBookingSnapshots";
+import { logBookeoApiCall } from "@/app/lib/bookeoApiLogger";
+import {
+    authenticateBookeoAdmin,
+    checkBookeoRateLimit,
+    checkSharedBookeoRateLimit,
+    rateLimitResponse,
+} from "@/app/lib/bookeoRouteSecurity";
 
 const BOOKEO_API_URL = "https://api.bookeo.com/v2";
 const bookeoGetCache = globalThis.__GAMEHOUSE_BOOKEO_GET_CACHE__ || new Map();
 globalThis.__GAMEHOUSE_BOOKEO_GET_CACHE__ = bookeoGetCache;
 const bookeoThrottleState = globalThis.__GAMEHOUSE_BOOKEO_THROTTLE__ || { blockedUntil: 0 };
 globalThis.__GAMEHOUSE_BOOKEO_THROTTLE__ = bookeoThrottleState;
+const PUBLIC_BOOKING_WINDOW_DAYS = 15;
 
 const getBookeoCacheTtl = (action) => {
     if (["products", "peopleCategories", "customerFields", "apikeyinfo"].includes(action)) return 10 * 60 * 1000;
@@ -72,6 +81,54 @@ const collectAllowedParams = (source, allowedParams) => {
     return Object.fromEntries(url.searchParams);
 };
 
+const getPublicBookingRange = () => {
+    const argentinaNow = new Date(Date.now() - 3 * 60 * 60 * 1000);
+    const year = argentinaNow.getUTCFullYear();
+    const month = argentinaNow.getUTCMonth();
+    const day = argentinaNow.getUTCDate();
+
+    return {
+        startTime: new Date(Date.UTC(year, month, day, 3)).toISOString(),
+        endTime: new Date(Date.UTC(year, month, day + PUBLIC_BOOKING_WINDOW_DAYS + 1, 5)).toISOString(),
+    };
+};
+
+const isReasonablePayload = (body) => (
+    Boolean(body) &&
+    typeof body === "object" &&
+    !Array.isArray(body) &&
+    JSON.stringify(body).length <= 30_000
+);
+
+const isValidBookeoId = (value) => /^[A-Za-z0-9_-]{6,200}$/.test(String(value || ""));
+const isSafeString = (value, maxLength = 200) => typeof value === "string" && value.length > 0 && value.length <= maxLength;
+const hasValidParticipants = (body) => (
+    Array.isArray(body?.participants?.numbers) &&
+    body.participants.numbers.length > 0 &&
+    body.participants.numbers.length <= 10 &&
+    body.participants.numbers.every((participant) => (
+        isSafeString(participant?.peopleCategoryId, 200) &&
+        Number.isInteger(Number(participant?.number)) &&
+        Number(participant.number) > 0 &&
+        Number(participant.number) <= 50
+    ))
+);
+
+const isValidPublicBookingPayload = (body) => (
+    isSafeString(body?.productId) &&
+    (isSafeString(body?.eventId, 500) || !Number.isNaN(Date.parse(body?.startTime))) &&
+    isSafeString(body?.customer?.firstName, 100) &&
+    isSafeString(body?.customer?.lastName, 100) &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(body?.customer?.emailAddress || "")) &&
+    hasValidParticipants(body)
+);
+
+const isValidPublicHoldPayload = (body) => (
+    isSafeString(body?.productId) &&
+    (isSafeString(body?.eventId, 500) || !Number.isNaN(Date.parse(body?.startTime))) &&
+    hasValidParticipants(body)
+);
+
 const parseBookeoResponse = async (response) => {
     const text = await response.text();
 
@@ -130,6 +187,7 @@ const bookeoFetch = async (path, { method = "GET", query, body, retries = 0 } = 
     let fetchError;
 
     for (let attempt = 0; attempt <= retries; attempt += 1) {
+        const startedAt = Date.now();
         try {
             response = await fetch(url, {
                 method,
@@ -142,8 +200,27 @@ const bookeoFetch = async (path, { method = "GET", query, body, retries = 0 } = 
                 cache: "no-store",
             });
             fetchError = null;
+            logBookeoApiCall({
+                source: "bookeoRoute",
+                method,
+                path,
+                query,
+                attempt: attempt + 1,
+                status: response.status,
+                durationMs: Date.now() - startedAt,
+                retryAfter: response.headers.get("retry-after"),
+            });
         } catch (error) {
             fetchError = error;
+            logBookeoApiCall({
+                source: "bookeoRoute",
+                method,
+                path,
+                query,
+                attempt: attempt + 1,
+                durationMs: Date.now() - startedAt,
+                error: error?.message || "Network error",
+            });
 
             if (attempt === retries) break;
 
@@ -196,6 +273,8 @@ const bookeoFetch = async (path, { method = "GET", query, body, retries = 0 } = 
 
 const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0, namespace = "settings" } = {}) => {
     if (!ttlMs) return bookeoFetch(path, { query, retries: 2 });
+
+    ensureBookeoCacheRevisionListener();
 
     const cacheKey = getBookeoCacheKey(path, query);
     const now = Date.now();
@@ -301,6 +380,55 @@ const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0, names
     return promise;
 };
 
+const getPayloadItems = (payload) => {
+    if (Array.isArray(payload)) return payload;
+    if (Array.isArray(payload?.data)) return payload.data;
+    if (Array.isArray(payload?.items)) return payload.items;
+    return [];
+};
+
+const aggregateBookeoPages = async (path, { query, ttlMs, staleTtlMs, namespace }) => {
+    const firstResult = await cachedBookeoFetch(path, { query, ttlMs, staleTtlMs, namespace });
+    if (!firstResult.ok) return firstResult;
+
+    const firstPayload = firstResult.payload || {};
+    const pageNavigationToken = firstPayload?.info?.pageNavigationToken || firstPayload?.pageNavigationToken || "";
+    const totalPages = Math.min(Math.max(Number(firstPayload?.info?.totalPages || firstPayload?.totalPages || 1), 1), 50);
+    const items = [...getPayloadItems(firstPayload)];
+
+    if (pageNavigationToken) {
+        for (let pageNumber = 2; pageNumber <= totalPages; pageNumber += 1) {
+            const pageResult = await cachedBookeoFetch(path, {
+                query: { pageNavigationToken, pageNumber: String(pageNumber) },
+                ttlMs,
+                staleTtlMs,
+                namespace,
+            });
+            if (!pageResult.ok) return pageResult;
+            items.push(...getPayloadItems(pageResult.payload));
+        }
+    }
+
+    const normalizedInfo = {
+        ...(firstPayload.info || {}),
+        totalItems: items.length,
+        totalPages: 1,
+        currentPage: 1,
+    };
+    delete normalizedInfo.pageNavigationToken;
+
+    return {
+        ...firstResult,
+        payload: Array.isArray(firstPayload)
+            ? items
+            : {
+                ...firstPayload,
+                ...(Array.isArray(firstPayload.data) ? { data: items } : { items }),
+                info: normalizedInfo,
+            },
+    };
+};
+
 const handleBookeoResult = (result) => {
     return jsonResponse(result.payload, result.status);
 };
@@ -388,7 +516,7 @@ const postActionConfig = {
     },
     booking: {
         path: "/bookings",
-        params: ["previousHoldId", "notifyUsers", "notifyCustomer", "sendCustomerReminders", "sendCustomerThankyou", "mode"],
+        params: ["previousHoldId", "notifyUsers", "notifyCustomer"],
     },
 };
 
@@ -396,11 +524,42 @@ export async function GET(req) {
     try {
         const requestUrl = new URL(req.url);
         const action = requestUrl.searchParams.get("action") || "apikeyinfo";
+        const admin = await authenticateBookeoAdmin(req);
+
+        if (action === "publicSlots" || action === "publicOccupiedSlots") {
+            const rateLimit = checkBookeoRateLimit(req, "public-availability", { limit: 10, windowMs: 60_000 });
+            if (!rateLimit.allowed) return rateLimitResponse(rateLimit.retryAfter);
+
+            const occupied = action === "publicOccupiedSlots";
+            const query = { ...getPublicBookingRange(), itemsPerPage: "100" };
+            if (occupied) query.includeCanceled = "false";
+            const result = await aggregateBookeoPages(occupied ? "/bookings" : "/availability/slots", {
+                query,
+                ttlMs: getBookeoCacheTtl(occupied ? "bookings" : "slots"),
+                staleTtlMs: getBookeoStaleTtl(occupied ? "bookings" : "slots"),
+                namespace: occupied ? "bookings" : "slots",
+            });
+            return handleBookeoResult(occupied ? sanitizeOccupiedBookingsResult(result) : result);
+        }
+
+        if (action === "products" || action === "peopleCategories") {
+            const rateLimit = checkBookeoRateLimit(req, "public-settings", { limit: 30, windowMs: 60_000 });
+            if (!rateLimit.allowed) return rateLimitResponse(rateLimit.retryAfter);
+            const config = getActionConfig[action];
+            return handleBookeoResult(await cachedBookeoFetch(config.path, {
+                query: action === "products" ? { itemsPerPage: "100" } : {},
+                ttlMs: getBookeoCacheTtl(action),
+                staleTtlMs: getBookeoStaleTtl(action),
+                namespace: action,
+            }));
+        }
+
+        if (!admin) return jsonResponse({ error: "No autorizado." }, 401);
 
         if (action === "booking") {
             const bookingNumber = requestUrl.searchParams.get("bookingNumber");
 
-            if (!bookingNumber) {
+            if (!isValidBookeoId(bookingNumber)) {
                 return jsonResponse({ error: "bookingNumber es requerido." }, 400);
             }
 
@@ -416,7 +575,7 @@ export async function GET(req) {
         if (action === "hold") {
             const holdId = requestUrl.searchParams.get("holdId");
 
-            if (!holdId) {
+            if (!isValidBookeoId(holdId)) {
                 return jsonResponse({ error: "holdId es requerido." }, 400);
             }
 
@@ -462,7 +621,13 @@ export async function GET(req) {
 export async function POST(req) {
     try {
         const requestUrl = new URL(req.url);
-        const body = await req.json();
+        let body;
+        try {
+            body = await req.json();
+        } catch {
+            return jsonResponse({ error: "Contenido JSON invalido." }, 400);
+        }
+        if (!isReasonablePayload(body)) return jsonResponse({ error: "Solicitud invalida." }, 400);
         const action = body.action || requestUrl.searchParams.get("action");
         const config = postActionConfig[action];
 
@@ -471,6 +636,25 @@ export async function POST(req) {
         }
 
         const { action: _action, ...bookeoBody } = body;
+
+        if (action === "matchingSlots" && !await authenticateBookeoAdmin(req)) {
+            return jsonResponse({ error: "No autorizado." }, 401);
+        }
+
+        if (action === "booking" && !isValidPublicBookingPayload(bookeoBody)) {
+            return jsonResponse({ error: "Datos de reserva invalidos." }, 400);
+        }
+        if (action === "hold" && !isValidPublicHoldPayload(bookeoBody)) {
+            return jsonResponse({ error: "Datos de retencion invalidos." }, 400);
+        }
+
+        if (action === "hold" || action === "booking") {
+            const rateLimit = await checkSharedBookeoRateLimit(req, `public-${action}`, {
+                limit: action === "booking" ? 5 : 12,
+                windowMs: action === "booking" ? 10 * 60_000 : 5 * 60_000,
+            });
+            if (!rateLimit.allowed) return rateLimitResponse(rateLimit.retryAfter);
+        }
 
         const result = await bookeoFetch(config.path, {
                 method: "POST",
@@ -498,9 +682,10 @@ export async function DELETE(req) {
         const holdId = requestUrl.searchParams.get("holdId");
 
         if (action === "booking") {
+            if (!await authenticateBookeoAdmin(req)) return jsonResponse({ error: "No autorizado." }, 401);
             const bookingNumber = requestUrl.searchParams.get("bookingNumber");
 
-            if (!bookingNumber) {
+            if (!isValidBookeoId(bookingNumber)) {
                 return jsonResponse({ error: "bookingNumber es requerido." }, 400);
             }
 
@@ -518,9 +703,12 @@ export async function DELETE(req) {
             return handleBookeoResult(result);
         }
 
-        if (!holdId) {
+        if (!isValidBookeoId(holdId)) {
             return jsonResponse({ error: "holdId es requerido." }, 400);
         }
+
+        const rateLimit = await checkSharedBookeoRateLimit(req, "public-hold-delete", { limit: 20, windowMs: 5 * 60_000 });
+        if (!rateLimit.allowed) return rateLimitResponse(rateLimit.retryAfter);
 
         return handleBookeoResult(
             await bookeoFetch(`/holds/${encodeURIComponent(holdId)}`, {

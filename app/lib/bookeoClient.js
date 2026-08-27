@@ -1,3 +1,5 @@
+import { logBookeoApiCall } from "@/app/lib/bookeoApiLogger";
+
 const BOOKEO_API_URL = "https://api.bookeo.com/v2";
 const bookeoThrottleState = globalThis.__GAMEHOUSE_BOOKEO_THROTTLE__ || { blockedUntil: 0 };
 globalThis.__GAMEHOUSE_BOOKEO_THROTTLE__ = bookeoThrottleState;
@@ -30,16 +32,40 @@ export const requestBookeo = async (path, { method = "GET", query, body } = {}) 
         }
     });
 
-    const response = await fetch(url, {
-        method,
-        headers: {
-            "Content-Type": "application/json",
-            "X-Bookeo-apiKey": apiKey,
-            "X-Bookeo-secretKey": secretKey,
-        },
-        body: body ? JSON.stringify(body) : undefined,
-        cache: "no-store",
-    });
+    const startedAt = Date.now();
+    let response;
+
+    try {
+        response = await fetch(url, {
+            method,
+            headers: {
+                "Content-Type": "application/json",
+                "X-Bookeo-apiKey": apiKey,
+                "X-Bookeo-secretKey": secretKey,
+            },
+            body: body ? JSON.stringify(body) : undefined,
+            cache: "no-store",
+        });
+        logBookeoApiCall({
+            source: "bookeoClient",
+            method,
+            path,
+            query,
+            status: response.status,
+            durationMs: Date.now() - startedAt,
+            retryAfter: response.headers.get("retry-after"),
+        });
+    } catch (error) {
+        logBookeoApiCall({
+            source: "bookeoClient",
+            method,
+            path,
+            query,
+            durationMs: Date.now() - startedAt,
+            error: error?.message || "Network error",
+        });
+        throw error;
+    }
     const text = await response.text();
     let data = null;
 

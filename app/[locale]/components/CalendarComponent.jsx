@@ -1,7 +1,7 @@
 import Calendar from "react-calendar";
 import { useLocale } from "next-intl";
 
-export const CalendarComponent = ({fechaDeEntrega, setFechaDeEntrega, setShowCalendar, onInvalidDate}) => {
+export const CalendarComponent = ({fechaDeEntrega, setFechaDeEntrega, setShowCalendar, onInvalidDate, maxDate}) => {
     const locale = useLocale();
     const calendarLocale = locale === "en" ? "en-US" : "es-AR";
     const calendarType = locale === "en" ? "gregory" : "iso8601";
@@ -29,6 +29,7 @@ export const CalendarComponent = ({fechaDeEntrega, setFechaDeEntrega, setShowCal
                 formatShortWeekday={formatearDiaCorto}
                 locale={calendarLocale}
                 minDate={new Date()}
+                maxDate={maxDate}
                 next2Label={null}
                 onChange={(value) => {
                     if (onInvalidDate?.(value)) return;

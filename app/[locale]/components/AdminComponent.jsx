@@ -53,6 +53,37 @@ const getBookeoErrorMessage = (payload, fallbackMessage) => {
     return fallbackMessage;
 };
 
+const fetchAllAdminBookeoPages = async (params, token, signal) => {
+    const items = [];
+    let pageNavigationToken = "";
+    let totalPages = 1;
+
+    for (let pageNumber = 1; pageNumber <= totalPages; pageNumber += 1) {
+        const pageParams = new URLSearchParams(params);
+        if (pageNumber > 1 && pageNavigationToken) {
+            pageParams.set("pageNavigationToken", pageNavigationToken);
+            pageParams.set("pageNumber", String(pageNumber));
+        }
+
+        const response = await fetch(`/api/bookeo?${pageParams.toString()}`, {
+            headers: { Authorization: `Bearer ${token}` },
+            signal,
+            cache: "no-store",
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(getBookeoErrorMessage(data, "No se pudo consultar Bookeo."));
+
+        items.push(...getArrayPayload(data));
+        if (pageNumber === 1) {
+            pageNavigationToken = data?.info?.pageNavigationToken || data?.pageNavigationToken || "";
+            totalPages = Math.max(Number(data?.info?.totalPages || data?.totalPages || 1), 1);
+            if (!pageNavigationToken) totalPages = 1;
+        }
+    }
+
+    return items;
+};
+
 const getDateInputValue = (date = new Date()) => {
     const parsedDate = new Date(date);
 
@@ -1318,7 +1349,7 @@ export const AdminComponent = () => {
                     action: "slots",
                     startTime,
                     endTime,
-                    itemsPerPage: "300",
+                    itemsPerPage: "100",
                 });
                 const bookingsParams = new URLSearchParams({
                     action: "bookings",
@@ -1330,31 +1361,16 @@ export const AdminComponent = () => {
                     itemsPerPage: "100",
                 });
 
-                const [slotsResponse, bookingsResponse] = await Promise.all([
-                    fetch(`/api/bookeo?${slotsParams.toString()}`, {
-                        signal: controller.signal,
-                        cache: "no-store",
-                    }),
-                    fetch(`/api/bookeo?${bookingsParams.toString()}`, {
-                        signal: controller.signal,
-                        cache: "no-store",
-                    }),
+                const token = await user.getIdToken();
+                const [slotsData, bookingsData] = await Promise.all([
+                    fetchAllAdminBookeoPages(slotsParams, token, controller.signal),
+                    fetchAllAdminBookeoPages(bookingsParams, token, controller.signal),
                 ]);
-                const slotsData = await slotsResponse.json();
-                const bookingsData = await bookingsResponse.json();
-
-                if (!slotsResponse.ok) {
-                    throw new Error(getBookeoErrorMessage(slotsData, "No se pudieron cargar los turnos de Bookeo."));
-                }
-
-                if (!bookingsResponse.ok) {
-                    throw new Error(getBookeoErrorMessage(bookingsData, "No se pudieron cargar las reservas de Bookeo."));
-                }
 
                 if (!isMounted) return;
 
-                setBookeoSlots(getArrayPayload(slotsData).filter((slot) => productIds.includes(slot?.productId)));
-                setBookeoBookings(getArrayPayload(bookingsData).filter((booking) => productIds.includes(getBookingProductId(booking))));
+                setBookeoSlots(slotsData.filter((slot) => productIds.includes(slot?.productId)));
+                setBookeoBookings(bookingsData.filter((booking) => productIds.includes(getBookingProductId(booking))));
             } catch (firebaseError) {
                 if (isMounted && firebaseError.name !== "AbortError") {
                     if (silent) return;
@@ -1540,22 +1556,20 @@ export const AdminComponent = () => {
         return getReservasSearchText(item?.booking, product, item).includes(normalizedReservasSearchQuery);
     };
 
-    const filteredReservasItemsByProduct = useMemo(() => {
-        return activeReservasSection.products.reduce((acc, product) => {
+    const filteredReservasItemsByProduct = activeReservasSection.products.reduce((acc, product) => {
             const productId = getProductId(product);
             const productItems = reservasItemsByProduct[productId] || [];
 
             acc[productId] = productItems.filter((item) => doesReservasItemMatchSearch(product, item));
             return acc;
         }, {});
-    }, [activeReservasSection, normalizedReservasSearchQuery, reservasItemsByProduct, reservaStatuses]);
 
-    const filteredActiveReservasBookings = useMemo(() => (
+    const filteredActiveReservasBookings = (
         activeReservasBookings.filter((booking) => {
             const product = reservasProductById[getBookingProductId(booking)];
             return doesReservasItemMatchSearch(product, { booking, timeKey: getSlotTimeKey(getBookingStartTime(booking)) });
         })
-    ), [activeReservasBookings, normalizedReservasSearchQuery, reservaStatuses, reservasProductById]);
+    );
 
     const hasFilteredReservasItems = useMemo(() => (
         activeReservasSection.products.some((product) => (
@@ -1844,8 +1858,10 @@ export const AdminComponent = () => {
                     trackInCustomerHistory: "true",
                     reason: "Cancelada desde el panel admin",
                 });
+                const token = await user.getIdToken();
                 const response = await fetch(`/api/bookeo?${cancelParams.toString()}`, {
                     method: "DELETE",
+                    headers: { Authorization: `Bearer ${token}` },
                     cache: "no-store",
                 });
                 const responseText = await response.text();

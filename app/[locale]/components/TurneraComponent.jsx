@@ -40,16 +40,6 @@ const getPeopleCategoriesPayload = (payload) => {
     return getArrayPayload(payload);
 };
 
-const getBookingWindowAvailabilityRange = () => {
-    const start = getNormalizedDate(new Date());
-    const end = new Date(start);
-    // Incluye hoy, el ultimo dia permitido y sus turnos de trasnoche.
-    end.setDate(end.getDate() + BOOKING_WINDOW_DAYS + 1);
-    end.setHours(2, 0, 0, 0);
-
-    return { startTime: start.toISOString(), endTime: end.toISOString() };
-};
-
 const getDateKey = (date) => {
     const parsedDate = new Date(date);
 
@@ -236,14 +226,15 @@ const getBookeoErrorMessage = (payload) => {
 
 const fetchAllBookeoPages = async (params, signal) => {
     const items = [];
-    const visitedTokens = new Set();
     let pageNavigationToken = "";
+    let totalPages = 1;
 
-    do {
+    for (let pageNumber = 1; pageNumber <= totalPages; pageNumber += 1) {
         const pageParams = new URLSearchParams(params);
 
-        if (pageNavigationToken) {
+        if (pageNumber > 1 && pageNavigationToken) {
             pageParams.set("pageNavigationToken", pageNavigationToken);
+            pageParams.set("pageNumber", String(pageNumber));
         }
 
         const response = await fetch(`/api/bookeo?${pageParams.toString()}`, {
@@ -259,12 +250,12 @@ const fetchAllBookeoPages = async (params, signal) => {
         }
 
         items.push(...getArrayPayload(data));
-
-        const nextToken = data?.info?.nextPageNavigationToken || data?.nextPageNavigationToken || "";
-        pageNavigationToken = nextToken && !visitedTokens.has(nextToken) ? nextToken : "";
-
-        if (pageNavigationToken) visitedTokens.add(pageNavigationToken);
-    } while (pageNavigationToken);
+        if (pageNumber === 1) {
+            pageNavigationToken = data?.info?.pageNavigationToken || data?.pageNavigationToken || "";
+            totalPages = Math.max(Number(data?.info?.totalPages || data?.totalPages || 1), 1);
+            if (!pageNavigationToken) totalPages = 1;
+        }
+    }
 
     return items;
 };
@@ -1107,9 +1098,11 @@ export const TurneraComponent = () => {
     const [isApplyingDiscount, setIsApplyingDiscount] = useState(false);
     const [bookeoError, setBookeoError] = useState("");
     const [bookingDateError, setBookingDateError] = useState("");
+    const [availabilityRefreshVersion, setAvailabilityRefreshVersion] = useState(0);
     const cardsContainerRef = useRef(null);
     const choiceOptionsRef = useRef(null);
     const lastSuccessfulSlotsRef = useRef([]);
+    const lastAvailabilityRefreshAtRef = useRef(0);
     const [discountMessage, setDiscountMessage] = useState("");
     const [createdBooking, setCreatedBooking] = useState(null);
     const [nombreApellido, setNombreApellido] = useState('');
@@ -1484,26 +1477,12 @@ export const TurneraComponent = () => {
                 return;
             }
 
-            // Consultar solo el día elegido evita que Bookeo trunque la disponibilidad
-            // al acumular los turnos de todas las salas durante una semana completa.
-            const { startTime, endTime } = getBookingWindowAvailabilityRange();
-
             try {
                 setIsLoadingSlots(true);
                 setBookeoError("");
 
-                const params = new URLSearchParams({
-                    action: "slots",
-                    startTime,
-                    endTime,
-                    itemsPerPage: "300",
-                });
-                const occupiedParams = new URLSearchParams({
-                    action: "occupiedSlots",
-                    startTime,
-                    endTime,
-                    itemsPerPage: "100",
-                });
+                const params = new URLSearchParams({ action: "publicSlots" });
+                const occupiedParams = new URLSearchParams({ action: "publicOccupiedSlots" });
                 const [slots, occupiedSlots] = await Promise.all([
                     fetchAllBookeoPages(params, controller.signal),
                     fetchAllBookeoPages(occupiedParams, controller.signal),
@@ -1513,6 +1492,7 @@ export const TurneraComponent = () => {
                 const mergedSlots = mergeSlotsWithOccupiedSlots(availableSlots, relevantOccupiedSlots);
 
                 lastSuccessfulSlotsRef.current = mergedSlots;
+                lastAvailabilityRefreshAtRef.current = Date.now();
                 setBookeoSlots(mergedSlots);
             } catch (error) {
                 if (error.name !== "AbortError") {
@@ -1531,7 +1511,22 @@ export const TurneraComponent = () => {
         getSlots();
 
         return () => controller.abort();
-    }, [productIdsToFetchKey]);
+    }, [availabilityRefreshVersion, productIdsToFetchKey]);
+
+    useEffect(() => {
+        const refreshWhenReturning = () => {
+            if (document.visibilityState === "hidden") return;
+            if (Date.now() - lastAvailabilityRefreshAtRef.current < 60_000) return;
+            setAvailabilityRefreshVersion((version) => version + 1);
+        };
+
+        window.addEventListener("focus", refreshWhenReturning);
+        document.addEventListener("visibilitychange", refreshWhenReturning);
+        return () => {
+            window.removeEventListener("focus", refreshWhenReturning);
+            document.removeEventListener("visibilitychange", refreshWhenReturning);
+        };
+    }, []);
 
     useEffect(() => {
         if (step !== 1) return;
@@ -1805,6 +1800,7 @@ export const TurneraComponent = () => {
             setStep(3);
         } catch (error) {
             setBookeoError(error.message || "No se pudo crear la reserva en Bookeo.");
+            setAvailabilityRefreshVersion((version) => version + 1);
         } finally {
             setIsCreatingBooking(false);
         }
@@ -1895,7 +1891,7 @@ export const TurneraComponent = () => {
                                 <path fillRule="evenodd" clipRule="evenodd" d="M22.3333 15.3334C22.5985 15.3334 22.8529 15.4387 23.0404 15.6263C23.2279 15.8138 23.3333 16.0682 23.3333 16.3334V17.3507C24.216 17.3334 25.188 17.3334 26.2573 17.3334H31.7413C32.812 17.3334 33.784 17.3334 34.6666 17.3507V16.3334C34.6666 16.0682 34.772 15.8138 34.9595 15.6263C35.1471 15.4387 35.4014 15.3334 35.6666 15.3334C35.9319 15.3334 36.1862 15.4387 36.3737 15.6263C36.5613 15.8138 36.6666 16.0682 36.6666 16.3334V17.436C37.0133 17.4627 37.3417 17.4965 37.652 17.5374C39.2146 17.748 40.48 18.1907 41.4786 19.188C42.476 20.1867 42.9186 21.452 43.1293 23.0147C43.3333 24.5347 43.3333 26.4747 43.3333 28.9254V31.7414C43.3333 34.192 43.3333 36.1334 43.1293 37.652C42.9186 39.2147 42.476 40.48 41.4786 41.4787C40.48 42.476 39.2146 42.9187 37.652 43.1294C36.132 43.3334 34.192 43.3334 31.7413 43.3334H26.26C23.8093 43.3334 21.868 43.3334 20.3493 43.1294C18.7866 42.9187 17.5213 42.476 16.5226 41.4787C15.5253 40.48 15.0826 39.2147 14.872 37.652C14.668 36.132 14.668 34.192 14.668 31.7414V28.9254C14.668 26.4747 14.668 24.5334 14.872 23.0147C15.0826 21.452 15.5253 20.1867 16.5226 19.188C17.5213 18.1907 18.7866 17.748 20.3493 17.5374C20.6604 17.4965 20.9889 17.4627 21.3346 17.436V16.3334C21.3346 16.0684 21.4398 15.8142 21.6271 15.6267C21.8143 15.4392 22.0683 15.3337 22.3333 15.3334ZM20.6133 19.52C19.2733 19.7 18.5 20.0387 17.936 20.6027C17.372 21.1667 17.0333 21.94 16.8533 23.28C16.8231 23.5067 16.7973 23.7463 16.776 23.9987H41.224C41.2026 23.7463 41.1769 23.5063 41.1466 23.2787C40.9666 21.9387 40.628 21.1654 40.064 20.6014C39.5 20.0374 38.7266 19.6987 37.3853 19.5187C36.016 19.3347 34.2093 19.332 31.6666 19.332H26.3333C23.7906 19.332 21.9853 19.336 20.6133 19.52ZM16.6666 29C16.6666 27.8614 16.6666 26.8707 16.684 26H41.316C41.3333 26.8707 41.3333 27.8614 41.3333 29V31.6667C41.3333 34.2094 41.3306 36.016 41.1466 37.3867C40.9666 38.7267 40.628 39.5 40.064 40.064C39.5 40.628 38.7266 40.9667 37.3853 41.1467C36.016 41.3307 34.2093 41.3334 31.6666 41.3334H26.3333C23.7906 41.3334 21.9853 41.3307 20.6133 41.1467C19.2733 40.9667 18.5 40.628 17.936 40.064C17.372 39.5 17.0333 38.7267 16.8533 37.3854C16.6693 36.016 16.6666 34.2094 16.6666 31.6667V29Z" fill="#0A001A" />
                             </svg>
                             </h2>
-                            {showCalendar && <CalendarComponent fechaDeEntrega={fechaSeleccionada} setFechaDeEntrega={setFechaSeleccionada} setShowCalendar={setShowCalendar} onInvalidDate={validarFechaReserva} />}
+                            {showCalendar && <CalendarComponent fechaDeEntrega={fechaSeleccionada} setFechaDeEntrega={setFechaSeleccionada} setShowCalendar={setShowCalendar} onInvalidDate={validarFechaReserva} maxDate={fechaMaximaReserva} />}
                             <button onClick={diaSiguiente}>{header.nextDay} <svg width="8" height="15" viewBox="0 0 8 15" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M7.39743e-07 1.18871L1.1898 2.34835e-05L7.67036 6.47834C7.77483 6.58214 7.85773 6.70558 7.9143 6.84155C7.97088 6.97752 8 7.12334 8 7.27061C8 7.41788 7.97088 7.56369 7.9143 7.69966C7.85773 7.83563 7.77483 7.95907 7.67036 8.06287L1.18981 14.5446L0.00112285 13.3559L6.08359 7.27229L7.39743e-07 1.18871Z" fill="#0A001A" />
                             </svg>
@@ -2023,7 +2019,7 @@ export const TurneraComponent = () => {
                                 <button onClick={() => setShowCalendar(!showCalendar)}>
                                     {selectedDateLabel}
                                 </button>
-                                {showCalendar && <CalendarComponent fechaDeEntrega={fechaSeleccionada} setFechaDeEntrega={setFechaSeleccionada} setShowCalendar={setShowCalendar} onInvalidDate={validarFechaReserva} />}
+                                {showCalendar && <CalendarComponent fechaDeEntrega={fechaSeleccionada} setFechaDeEntrega={setFechaSeleccionada} setShowCalendar={setShowCalendar} onInvalidDate={validarFechaReserva} maxDate={fechaMaximaReserva} />}
                                 {showHorarios && <div id="horariosContainer">
                                     {selectedProductSlots.map((slot) => {
                                         const isAvailable = slot.numSeatsAvailable === undefined || slot.numSeatsAvailable > 0;

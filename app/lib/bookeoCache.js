@@ -3,6 +3,11 @@ import { getAdminDb } from "@/app/lib/firebaseAdmin";
 
 const CACHE_COLLECTION = "bookeo-api-cache";
 const META_DOCUMENT = "bookeo-api-cache-meta/state";
+const revisionListenerState = globalThis.__GAMEHOUSE_BOOKEO_REVISION_LISTENER__ || {
+    initialized: false,
+    revision: null,
+};
+globalThis.__GAMEHOUSE_BOOKEO_REVISION_LISTENER__ = revisionListenerState;
 
 const cacheId = (path, query) => createHash("sha256")
     .update(`${path}?${Object.keys(query || {}).sort().map((key) => `${key}=${query[key]}`).join("&")}`)
@@ -73,6 +78,25 @@ export const listenBookeoCacheRevision = (onRevision, onError) => (
         onError,
     )
 );
+
+export const ensureBookeoCacheRevisionListener = () => {
+    if (revisionListenerState.initialized) return;
+    revisionListenerState.initialized = true;
+
+    revisionListenerState.unsubscribe = listenBookeoCacheRevision(
+        (revision) => {
+            if (revisionListenerState.revision !== null && revision !== revisionListenerState.revision) {
+                globalThis.__GAMEHOUSE_BOOKEO_GET_CACHE__?.clear();
+            }
+            revisionListenerState.revision = revision;
+        },
+        (error) => {
+            revisionListenerState.initialized = false;
+            revisionListenerState.unsubscribe = null;
+            console.error("Se interrumpio la invalidacion compartida de la cache de Bookeo.", error);
+        },
+    );
+};
 
 export const markBookeoWebhookProcessed = async (messageId) => {
     const ref = getAdminDb().doc(META_DOCUMENT);
