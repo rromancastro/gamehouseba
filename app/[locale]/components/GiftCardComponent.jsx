@@ -7,7 +7,7 @@ import { CalendarComponent } from ".";
 import { RxCross1 } from "react-icons/rx";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { getDocuments } from "@/app/lib/firestore";
+import { fetchPublicPrices } from "@/app/lib/publicPricesClient";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_REGEX = /^[a-zA-Z\u00C0-\u00FF\s]{3,}$/;
@@ -65,7 +65,7 @@ export const GiftCardComponent = () => {
 
         const getPrecios = async () => {
             try {
-                const docs = await getDocuments("precios");
+                const docs = await fetchPublicPrices();
 
                 if (isMounted) {
                     setPrecios(docs);

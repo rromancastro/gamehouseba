@@ -1,6 +1,6 @@
 "use client";
 
-import { getDocuments } from "@/app/lib/firestore";
+import { fetchPublicPrices } from "@/app/lib/publicPricesClient";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
@@ -29,7 +29,7 @@ export const RecoletaThirdSection = () => {
 
         const getPrecios = async () => {
             try {
-                const docs = await getDocuments("precios");
+                const docs = await fetchPublicPrices();
 
                 if (isMounted) {
                     setPrecios(docs);

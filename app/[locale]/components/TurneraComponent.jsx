@@ -12,7 +12,7 @@ import { useIsMobile } from "../helpers/useIsMobile";
 import { LinkComponent } from "./LinkComponent";
 import { useLocale, useTranslations } from "next-intl";
 import { useTranslatedSalas } from "../helpers/useTranslatedSalas";
-import { getDocuments } from "@/app/lib/firestore";
+import { fetchPublicPrices } from "@/app/lib/publicPricesClient";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_REGEX = /^[a-zA-Z\u00C0-\u00FF\s]{3,}$/;
@@ -1442,7 +1442,7 @@ export const TurneraComponent = () => {
                 setIsLoadingPrices(true);
                 setBookeoError("");
 
-                const docs = await getDocuments("precios");
+                const docs = await fetchPublicPrices();
 
                 if (isMounted) {
                     setPrecios(docs);

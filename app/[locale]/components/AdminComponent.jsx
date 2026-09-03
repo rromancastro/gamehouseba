@@ -1349,7 +1349,7 @@ export const AdminComponent = () => {
                     action: "slots",
                     startTime,
                     endTime,
-                    itemsPerPage: "100",
+                    itemsPerPage: "300",
                 });
                 const bookingsParams = new URLSearchParams({
                     action: "bookings",

@@ -14,6 +14,7 @@ import {
     checkSharedBookeoRateLimit,
     rateLimitResponse,
 } from "@/app/lib/bookeoRouteSecurity";
+import { after } from "next/server";
 
 const BOOKEO_API_URL = "https://api.bookeo.com/v2";
 const bookeoGetCache = globalThis.__GAMEHOUSE_BOOKEO_GET_CACHE__ || new Map();
@@ -286,6 +287,10 @@ const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0, names
         return cached.result;
     }
 
+    if (cached?.promise && cached?.result && cached.staleUntil > now) {
+        return cached.result;
+    }
+
     if (cached?.promise) {
         return cached.promise;
     }
@@ -304,6 +309,10 @@ const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0, names
     }
 
     if (cached?.result && cached.expiresAt > Date.now()) {
+        return cached.result;
+    }
+
+    if (cached?.promise && cached?.result && cached.staleUntil > Date.now()) {
         return cached.result;
     }
 
@@ -376,6 +385,15 @@ const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0, names
         ...(cached || {}),
         promise,
     });
+
+    if (cached?.result && cached.staleUntil > Date.now()) {
+        // Keep the request fast while Next.js keeps the refresh alive after
+        // sending the stale-but-usable response to the visitor.
+        after(async () => {
+            await promise;
+        });
+        return cached.result;
+    }
 
     return promise;
 };
@@ -531,7 +549,7 @@ export async function GET(req) {
             if (!rateLimit.allowed) return rateLimitResponse(rateLimit.retryAfter);
 
             const occupied = action === "publicOccupiedSlots";
-            const query = { ...getPublicBookingRange(), itemsPerPage: "100" };
+            const query = { ...getPublicBookingRange(), itemsPerPage: occupied ? "100" : "300" };
             if (occupied) query.includeCanceled = "false";
             const result = await aggregateBookeoPages(occupied ? "/bookings" : "/availability/slots", {
                 query,

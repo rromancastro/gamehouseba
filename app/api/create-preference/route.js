@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto";
 import { MercadoPagoConfig, Preference } from "mercadopago";
-import { getDocuments } from "@/app/lib/firestore";
+import { getCachedPublicPrices } from "@/app/lib/publicPrices";
 
 const GIFT_CARD_PLAYER_OPTIONS = new Set([3, 4, 5, 6]);
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -57,7 +57,7 @@ const isPublicSiteUrl = (siteUrl) => {
 };
 
 const getAllowedGiftCardOptions = async () => {
-    const docs = await getDocuments("precios");
+    const docs = await getCachedPublicPrices();
     const allowedOptions = docs.reduce((options, precio) => {
         const cantidad = getPriceAmount(precio.cantidad);
         const precioUnitario = getPriceAmount(precio.precio);
