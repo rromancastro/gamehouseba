@@ -966,6 +966,7 @@ export const AdminComponent = () => {
     const isAdminUser = userEmail.includes("@admin");
     const isStaffUser = userEmail.includes("@staff");
     const isDevUser = userEmail.includes("@dev");
+    const canSeeWhatsApp = isAdminUser || isStaffUser || isDevUser;
     const canSeePrecios = isAdminUser || !isStaffUser;
 
     useEffect(() => {
@@ -981,10 +982,10 @@ export const AdminComponent = () => {
         if (!canSeePrecios && settings === "precios") {
             setSettings("reservas");
         }
-        if (!isDevUser && settings === "whatsapp") {
+        if (!canSeeWhatsApp && settings === "whatsapp") {
             setSettings("reservas");
         }
-    }, [canSeePrecios, isDevUser, settings]);
+    }, [canSeePrecios, canSeeWhatsApp, settings]);
 
     useEffect(() => {
         if (!user) {
@@ -1086,7 +1087,7 @@ export const AdminComponent = () => {
     }, [canSeePrecios, user]);
 
     useEffect(() => {
-        if (!user || !isDevUser || settings !== "whatsapp" || hasLoadedWhatsAppMessages) return;
+        if (!user || !canSeeWhatsApp || settings !== "whatsapp" || hasLoadedWhatsAppMessages) return;
 
         let isMounted = true;
         const loadMessages = async () => {
@@ -1107,7 +1108,7 @@ export const AdminComponent = () => {
 
         loadMessages();
         return () => { isMounted = false; };
-    }, [hasLoadedWhatsAppMessages, isDevUser, settings, user]);
+    }, [canSeeWhatsApp, hasLoadedWhatsAppMessages, settings, user]);
 
     useEffect(() => {
         if (!user) return;
@@ -1235,7 +1236,7 @@ export const AdminComponent = () => {
     }, [settings, user]);
 
     useEffect(() => {
-        if (!user || !isDevUser || settings !== "reservas" || !reservasDate) return;
+        if (!user || !canSeeWhatsApp || settings !== "reservas" || !reservasDate) return;
 
         let isMounted = true;
         const loadConfirmationStatuses = async () => {
@@ -1266,7 +1267,7 @@ export const AdminComponent = () => {
             isMounted = false;
             window.clearInterval(intervalId);
         };
-    }, [isDevUser, reservasDate, settings, user]);
+    }, [canSeeWhatsApp, reservasDate, settings, user]);
 
     const reservasProducts = useMemo(() => (
         bookeoProducts
@@ -1920,7 +1921,7 @@ export const AdminComponent = () => {
     );
 
     const hasWhatsAppNoResponseAlert = (booking) => {
-        if (!isDevUser) return false;
+        if (!canSeeWhatsApp) return false;
 
         const bookingNumber = String(booking?.bookingNumber || booking?.id || booking?.bookingId || "");
         const automation = whatsAppConfirmationStatuses[bookingNumber];
@@ -1933,7 +1934,7 @@ export const AdminComponent = () => {
     };
 
     const renderWhatsAppAutomationStatus = (booking) => {
-        if (!isDevUser) return null;
+        if (!canSeeWhatsApp) return null;
 
         const bookingNumber = String(booking?.bookingNumber || booking?.id || booking?.bookingId || "");
         const automation = whatsAppConfirmationStatuses[bookingNumber];
@@ -2351,7 +2352,7 @@ export const AdminComponent = () => {
                         >
                             Gift-Cards
                         </button>
-                        {isDevUser && (
+                        {canSeeWhatsApp && (
                             <button
                                 className={settings === "whatsapp" ? "active" : ""}
                                 onClick={() => setSettings("whatsapp")}
@@ -2412,7 +2413,7 @@ export const AdminComponent = () => {
                 }
 
                 {
-                    isDevUser && settings === "whatsapp" && (
+                    canSeeWhatsApp && settings === "whatsapp" && (
                         <div id="adminWhatsAppMessages">
                             <header className="adminWhatsAppHeader">
                                 <div>

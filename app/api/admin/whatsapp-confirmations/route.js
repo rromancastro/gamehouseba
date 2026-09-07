@@ -1,20 +1,21 @@
 import { getAdminAuth, getAdminDb } from "@/app/lib/firebaseAdmin";
 
-const authenticateDev = async (req) => {
+const authenticatePanelUser = async (req) => {
     const authHeader = req.headers.get("authorization") || "";
     const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
     if (!token) return false;
 
     try {
         const decodedToken = await getAdminAuth().verifyIdToken(token);
-        return String(decodedToken.email || "").trim().toLowerCase().includes("@dev");
+        const email = String(decodedToken.email || "").trim().toLowerCase();
+        return email.includes("@admin") || email.includes("@staff") || email.includes("@dev");
     } catch {
         return false;
     }
 };
 
 export async function GET(req) {
-    if (!await authenticateDev(req)) {
+    if (!await authenticatePanelUser(req)) {
         return Response.json({ error: "No autorizado." }, { status: 401 });
     }
 

@@ -1,10 +1,12 @@
 import {
     claimConfirmation,
-    fetchTestBookings,
+    fetchUpcomingTargetRoomBookings,
     getBookingNumber,
+    isWhatsAppAutomationEnabled,
     recordConfirmationError,
     sendConfirmationTemplate,
 } from "@/app/lib/whatsappBookingConfirmation";
+import { cleanupExpiredBookeoCache } from "@/app/lib/bookeoCache";
 import { cleanupOldReservasAdminStatuses } from "@/app/lib/reservasAdminStatusCleanup";
 
 const isAuthorized = (req) => {
@@ -14,13 +16,24 @@ const isAuthorized = (req) => {
 
 export async function GET(req) {
     if (!isAuthorized(req)) return Response.json({ error: "No autorizado." }, { status: 401 });
+    if (!isWhatsAppAutomationEnabled()) {
+        return Response.json({
+            enabled: false,
+            processed: 0,
+            message: "La automatizacion de WhatsApp esta desactivada.",
+        });
+    }
 
     try {
         const reservasAdminStatusCleanup = await cleanupOldReservasAdminStatuses().catch((error) => ({
             deleted: 0,
             error: error?.message || String(error),
         }));
-        const bookings = await fetchTestBookings();
+        const bookeoCacheCleanup = await cleanupExpiredBookeoCache().catch((error) => ({
+            deleted: 0,
+            error: error?.message || String(error),
+        }));
+        const bookings = await fetchUpcomingTargetRoomBookings();
         const results = [];
 
         for (const booking of bookings) {
@@ -36,11 +49,16 @@ export async function GET(req) {
         }
 
         return Response.json({
-            testMode: true,
+            enabled: true,
+            testMode: false,
+            room: "EL GUARDIAN DE LA NOCHE",
+            windowHours: 24,
+            automaticCancellation: false,
             matched: bookings.length,
             processed: results.length,
             results,
             reservasAdminStatusCleanup,
+            bookeoCacheCleanup,
         });
     } catch (error) {
         return Response.json({ error: error.message }, { status: 500 });

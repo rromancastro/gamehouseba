@@ -1,11 +1,13 @@
 import { createHash } from "node:crypto";
 import { getAdminDb } from "@/app/lib/firebaseAdmin";
 import { requestBookeo } from "@/app/lib/bookeoClient";
-import { getBookeoBookingSnapshot } from "@/app/lib/bookeoBookingSnapshots";
+import { getBookeoBookingSnapshot, saveBookeoBookingSnapshot } from "@/app/lib/bookeoBookingSnapshots";
 
 const COLLECTION = "whatsapp-booking-confirmations";
 const AUTOMATED_REPLY_COLLECTION = "whatsapp-automated-replies";
-const TEST_CUSTOMER_NAME = "PRUEBA WEB";
+const TARGET_ROOM_NAME = "GUARDIAN DE LA NOCHE";
+const TARGET_ROOM_PRODUCT_ID = "3150A39FNR1833C8593F1";
+const CONFIRMATION_WINDOW_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_ROOM_WARNING = "Importante la sala no es apta para claustrofóbicos, embarazadas o menores de 14 años!! 🚨";
 const DEFAULT_FORM_LINK_1 = "https://forms.gle/SZxq324hVZ3KViFQ8";
 const DEFAULT_FORM_LINK_2 = "https://forms.gle/qjzhTzHP1G5eDi8o8";
@@ -16,6 +18,15 @@ const AUTOMATED_REPLY_TEMPLATE_NAME = "respuesta_chat_automatizado_es";
 const BARBER_ROOM_NAME = "the barber shop";
 const BARBER_LOCATION_LINK = "https://maps.app.goo.gl/8MA7WPeMzU2bS8ov6";
 const DEFAULT_LOCATION_LINK = "https://goo.gl/maps/4mjr4kjqUz8dpVaj8";
+
+export const isWhatsAppAutomationEnabled = () => (
+    String(process.env.WHATSAPP_AUTOMATION_ENABLED || "").trim().toLowerCase() === "true"
+);
+
+const valueFrom = (payload) => {
+    if (Array.isArray(payload)) return payload;
+    return payload?.data || payload?.items || payload?.bookings || payload?.results || [];
+};
 
 export const getBookingNumber = (booking) => String(
     booking?.bookingNumber || booking?.id || booking?.bookingId || ""
@@ -68,6 +79,15 @@ const getRoomName = (booking) => [
     booking?.slot?.productName,
 ].find(Boolean) || "Sala a confirmar";
 
+const getBookingProductId = (booking) => String(
+    booking?.productId ||
+    booking?.product?.productId ||
+    booking?.product?.id ||
+    booking?.event?.productId ||
+    booking?.slot?.productId ||
+    ""
+).trim();
+
 const ROOM_EMOJIS = {
     "INFILTRADOS EN LA CASA BLANCA": "👮🏽‍♀️",
     "EL OTRO LADO": "👾",
@@ -95,6 +115,7 @@ const normalizeRoomName = (roomName) => String(roomName || "")
 
 const ROOM_NAME_ALIASES = {
     INFILTRADOS: "INFILTRADOS EN LA CASA BLANCA",
+    "EL GUARDIAN DE LA NOCHE": TARGET_ROOM_NAME,
 };
 
 const getCanonicalRoomName = (booking) => {
@@ -137,17 +158,9 @@ export const getCustomerName = (booking) => {
     ].find(Boolean) || "";
 };
 
-export const isTestBooking = (booking) => {
-    const customer = booking?.customer || booking?.customerDetails || booking?.participants?.customer;
-    const candidateNames = [
-        getCustomerName(booking),
-        customer?.firstName,
-    ];
-
-    return candidateNames.some(
-        (name) => String(name || "").trim().toLocaleUpperCase("es") === TEST_CUSTOMER_NAME,
-    );
-};
+export const isTargetRoomBooking = (booking) => (
+    getBookingProductId(booking) === TARGET_ROOM_PRODUCT_ID
+);
 
 const getPhone = (booking) => {
     const customer = booking?.customer || booking?.customerDetails || booking?.participants?.customer;
@@ -193,14 +206,41 @@ export const fetchBooking = async (bookingNumber) => {
     return booking;
 };
 
-export const fetchTestBookings = async () => {
-    const testBookingNumber = String(process.env.WHATSAPP_TEST_BOOKING_NUMBER || "").trim();
-    if (!testBookingNumber) {
-        return [];
+export const fetchUpcomingTargetRoomBookings = async (now = new Date()) => {
+    const end = new Date(now.getTime() + CONFIRMATION_WINDOW_MS);
+    const query = {
+        startTime: now.toISOString(),
+        endTime: end.toISOString(),
+        includeCanceled: "false",
+        expandCustomer: "true",
+        expandParticipants: "true",
+        itemsPerPage: 100,
+    };
+    const firstPayload = await requestBookeo("/bookings", { query });
+    const bookings = [...valueFrom(firstPayload)];
+    const pageNavigationToken = firstPayload?.info?.pageNavigationToken || firstPayload?.pageNavigationToken || "";
+    const totalPages = Math.min(Math.max(Number(firstPayload?.info?.totalPages || firstPayload?.totalPages || 1), 1), 50);
+
+    if (pageNavigationToken) {
+        for (let pageNumber = 2; pageNumber <= totalPages; pageNumber += 1) {
+            const payload = await requestBookeo("/bookings", {
+                query: { pageNavigationToken, pageNumber },
+            });
+            bookings.push(...valueFrom(payload));
+        }
     }
 
-    const booking = await getBookeoBookingSnapshot(testBookingNumber);
-    return !booking || isCanceled(booking) ? [] : [booking];
+    const uniqueBookings = new Map(
+        bookings.map((booking) => [getBookingNumber(booking), booking]),
+    );
+    uniqueBookings.delete("");
+
+    const matchedBookings = [...uniqueBookings.values()].filter(
+        (booking) => isTargetRoomBooking(booking) && !isCanceled(booking),
+    );
+    await Promise.all(matchedBookings.map((booking) => saveBookeoBookingSnapshot(booking)));
+
+    return matchedBookings;
 };
 
 const getWhatsAppConfig = () => {

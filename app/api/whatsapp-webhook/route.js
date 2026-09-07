@@ -2,7 +2,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import {
     fetchBooking,
     findConfirmationByMessageId,
-    isTestBooking,
+    isTargetRoomBooking,
+    isWhatsAppAutomationEnabled,
     recordBookingAnswer,
     recordWhatsAppStatus,
     sendAutomatedReply,
@@ -50,6 +51,10 @@ export async function POST(req) {
 
     await Promise.all(statuses.map(recordWhatsAppStatus));
 
+    if (!isWhatsAppAutomationEnabled()) {
+        return Response.json({ received: true, automationEnabled: false });
+    }
+
     for (const message of messages) {
         const answer = getAnswer(message);
         const contextMessageId = message?.context?.id;
@@ -63,11 +68,11 @@ export async function POST(req) {
         if (!confirmation || confirmation.data()?.status !== "sent") continue;
 
         const booking = await fetchBooking(confirmation.data().bookingNumber);
-        if (!isTestBooking(booking)) continue;
+        if (!isTargetRoomBooking(booking)) continue;
 
         await recordBookingAnswer(confirmation, booking, answer);
     }
 
-    return Response.json({ received: true });
+    return Response.json({ received: true, automationEnabled: true });
 }
 

@@ -12,16 +12,18 @@ npm run bookeo:register-webhooks
 
 The command also requires `BOOKEO_API_KEY` and `BOOKEO_SECRET_KEY` in its environment.
 
-## WhatsApp booking confirmations (test mode, Hostinger VPS)
+## WhatsApp booking confirmations (Hostinger VPS)
 
-The protected route currently only sends the approved WhatsApp template to Bookeo bookings
-whose customer name is exactly `PRUEBA WEB`. In test mode the booking date is deliberately
-ignored (future bookings are searched up to two years ahead).
+The protected route sends the approved WhatsApp template only to active Bookeo bookings for
+`EL GUARDIAN DE LA NOCHE` (matched by its stable Bookeo product ID) whose start time is within the next 24 hours. A customer can confirm
+or cancel using the template buttons. There is no automatic cancellation when a customer does
+not answer.
 
 Configure these server-side environment variables:
 
 ```text
 CRON_SECRET=
+WHATSAPP_AUTOMATION_ENABLED=false
 WHATSAPP_ACCESS_TOKEN=
 WHATSAPP_PHONE_NUMBER_ID=
 WHATSAPP_TEMPLATE_NAME=
@@ -29,6 +31,10 @@ WHATSAPP_TEMPLATE_LANGUAGE=es_AR
 WHATSAPP_APP_SECRET=
 WHATSAPP_VERIFY_TOKEN=
 ```
+
+Set `WHATSAPP_AUTOMATION_ENABLED=true` to enable sends and customer-response actions. Any
+other value, or an undefined variable, disables the automation without disabling Meta webhook
+verification or delivery-status recording. Restart the Next.js process after changing the value.
 
 Register `https://gamehouseba.com/api/whatsapp-webhook` as the Meta webhook URL, using
 `WHATSAPP_VERIFY_TOKEN` as its verification token, and subscribe it to the `messages` field.

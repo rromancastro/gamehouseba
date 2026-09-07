@@ -3,19 +3,21 @@ import { getAdminAuth, getAdminDb } from "@/app/lib/firebaseAdmin";
 const COLLECTION = "whatsapp-automated-replies";
 const PAGE_SIZE = 30;
 
-const authenticateAdmin = async (req) => {
+const authenticatePanelUser = async (req) => {
     const authHeader = req.headers.get("authorization") || "";
     const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
     if (!token) return null;
 
     const decodedToken = await getAdminAuth().verifyIdToken(token);
     const email = String(decodedToken.email || "").trim().toLowerCase();
-    return email.includes("@dev") ? decodedToken : null;
+    return email.includes("@admin") || email.includes("@staff") || email.includes("@dev")
+        ? decodedToken
+        : null;
 };
 
 const getAuthorizedAdmin = async (req) => {
     try {
-        return await authenticateAdmin(req);
+        return await authenticatePanelUser(req);
     } catch {
         return null;
     }

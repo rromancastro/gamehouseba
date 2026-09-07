@@ -3,6 +3,7 @@ import { getAdminDb } from "@/app/lib/firebaseAdmin";
 
 const CACHE_COLLECTION = "bookeo-api-cache";
 const META_DOCUMENT = "bookeo-api-cache-meta/state";
+const CLEANUP_BATCH_SIZE = 450;
 const revisionListenerState = globalThis.__GAMEHOUSE_BOOKEO_REVISION_LISTENER__ || {
     initialized: false,
     revision: null,
@@ -40,6 +41,22 @@ export const writeBookeoCache = async (path, query, namespace, result, ttlMs, st
         staleUntil: now + staleTtlMs,
         refreshLeaseUntil: 0,
     });
+};
+
+export const cleanupExpiredBookeoCache = async (now = Date.now()) => {
+    const db = getAdminDb();
+    const snapshot = await db.collection(CACHE_COLLECTION)
+        .where("staleUntil", "<", now)
+        .limit(CLEANUP_BATCH_SIZE)
+        .get();
+
+    if (snapshot.empty) return { deleted: 0, cutoff: now };
+
+    const batch = db.batch();
+    snapshot.docs.forEach((document) => batch.delete(document.ref));
+    await batch.commit();
+
+    return { deleted: snapshot.size, cutoff: now };
 };
 
 export const claimBookeoCacheRefresh = async (path, query, leaseMs = 15_000) => {
