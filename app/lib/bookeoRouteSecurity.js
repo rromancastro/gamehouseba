@@ -21,7 +21,9 @@ export const authenticateBookeoAdmin = async (req) => {
     try {
         const decodedToken = await getAdminAuth().verifyIdToken(token);
         const email = String(decodedToken.email || "").trim().toLowerCase();
-        return email.includes("@admin") || email.includes("@dev") ? decodedToken : null;
+        return email.includes("@admin") || email.includes("@staff") || email.includes("@dev")
+            ? decodedToken
+            : null;
     } catch {
         return null;
     }
