@@ -1,5 +1,8 @@
 import { getAdminAuth, getAdminDb } from "@/app/lib/firebaseAdmin";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
 const authenticatePanelUser = async (req) => {
     const authHeader = req.headers.get("authorization") || "";
     const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
@@ -27,11 +30,10 @@ export async function GET(req) {
             return Response.json({ error: "Rango de fechas invalido." }, { status: 400 });
         }
 
-        const snapshot = await getAdminDb().collection("whatsapp-booking-confirmations")
+        const query = getAdminDb().collection("whatsapp-booking-confirmations")
             .where("startTime", ">=", startTime)
-            .where("startTime", "<", endTime)
-            .get();
-        const items = snapshot.docs.map((document) => {
+            .where("startTime", "<", endTime);
+        const getItems = (snapshot) => snapshot.docs.map((document) => {
             const data = document.data();
             return {
                 bookingNumber: data.bookingNumber || "",
@@ -45,7 +47,58 @@ export async function GET(req) {
             };
         });
 
-        return Response.json({ items });
+        if (url.searchParams.get("stream") !== "true") {
+            return Response.json({ items: getItems(await query.get()) });
+        }
+
+        const encoder = new TextEncoder();
+        let unsubscribe;
+        let heartbeat;
+        let closed = false;
+        let close;
+        const stream = new ReadableStream({
+            start(controller) {
+                close = () => {
+                    if (closed) return;
+                    closed = true;
+                    clearInterval(heartbeat);
+                    unsubscribe?.();
+                    req.signal.removeEventListener("abort", close);
+                    controller.close();
+                };
+                req.signal.addEventListener("abort", close, { once: true });
+                if (req.signal.aborted) {
+                    close();
+                    return;
+                }
+                unsubscribe = query.onSnapshot((snapshot) => {
+                    if (!closed) controller.enqueue(encoder.encode(
+                        `data: ${JSON.stringify({ items: getItems(snapshot) })}\n\n`,
+                    ));
+                }, (error) => {
+                    console.error("Error streaming WhatsApp confirmation statuses", error);
+                    close();
+                });
+                // Keeps proxies from closing an idle connection; no Firestore reads.
+                heartbeat = setInterval(() => {
+                    if (!closed) controller.enqueue(encoder.encode(": keep-alive\n\n"));
+                }, 25_000);
+            },
+            cancel() {
+                closed = true;
+                clearInterval(heartbeat);
+                unsubscribe?.();
+                req.signal.removeEventListener("abort", close);
+            },
+        });
+        return new Response(stream, {
+            headers: {
+                "Content-Type": "text/event-stream; charset=utf-8",
+                "Cache-Control": "no-cache, no-transform",
+                Connection: "keep-alive",
+                "X-Accel-Buffering": "no",
+            },
+        });
     } catch (error) {
         console.error("Error loading WhatsApp confirmation statuses", error);
         return Response.json({ error: "No se pudieron cargar los estados de WhatsApp." }, { status: 500 });

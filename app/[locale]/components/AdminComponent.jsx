@@ -30,9 +30,6 @@ const precioFields = [
     ["precio", "Precio unitario"],
 ];
 
-// Solo los estados internos de WhatsApp se actualizan periodicamente desde Firestore.
-const RESERVAS_REFRESH_INTERVAL = 5 * 60 * 1000;
-
 const getArrayPayload = (payload) => {
     if (Array.isArray(payload)) return payload;
     if (Array.isArray(payload?.data)) return payload.data;
@@ -1239,33 +1236,60 @@ export const AdminComponent = () => {
         if (!user || !canSeeWhatsApp || settings !== "reservas" || !reservasDate) return;
 
         let isMounted = true;
+        const controller = new AbortController();
+        let reconnectTimer;
+        let reconnectDelay = 3_000;
         const loadConfirmationStatuses = async () => {
+            let reader;
             try {
                 const token = await user.getIdToken();
                 const { startTime, endTime } = getDayRange(reservasDate);
-                const params = new URLSearchParams({ startTime, endTime });
+                const params = new URLSearchParams({ startTime, endTime, stream: "true" });
                 const response = await fetch(`/api/admin/whatsapp-confirmations?${params.toString()}`, {
                     headers: { Authorization: `Bearer ${token}` },
+                    signal: controller.signal,
                     cache: "no-store",
                 });
-                const data = await response.json();
-                if (!response.ok) throw new Error(data?.error || "No se pudieron cargar los estados de WhatsApp.");
-                if (!isMounted) return;
-
-                setWhatsAppConfirmationStatuses((data.items || []).reduce((acc, item) => {
-                    if (item.bookingNumber) acc[String(item.bookingNumber)] = item;
-                    return acc;
-                }, {}));
+                if (!response.ok || !response.body) throw new Error("No se pudieron cargar los estados de WhatsApp.");
+                reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = "";
+                while (isMounted) {
+                    const { done, value } = await reader.read();
+                    if (done || !isMounted) break;
+                    buffer += decoder.decode(value, { stream: true });
+                    const events = buffer.split("\n\n");
+                    buffer = events.pop() || "";
+                    events.forEach((event) => {
+                        const dataLine = event.split("\n").find((line) => line.startsWith("data: "));
+                        if (!dataLine) return;
+                        const data = JSON.parse(dataLine.slice(6));
+                        reconnectDelay = 3_000;
+                        setWhatsAppConfirmationStatuses((data.items || []).reduce((acc, item) => {
+                            if (item.bookingNumber) acc[String(item.bookingNumber)] = item;
+                            return acc;
+                        }, {}));
+                    });
+                }
             } catch (statusError) {
-                if (isMounted) console.error("No se pudieron cargar los estados de WhatsApp.", statusError);
+                if (isMounted && statusError.name !== "AbortError") {
+                    console.error("No se pudieron cargar los estados de WhatsApp.", statusError);
+                }
+            } finally {
+                await reader?.cancel().catch(() => {});
+                if (isMounted) {
+                    reconnectTimer = window.setTimeout(loadConfirmationStatuses, reconnectDelay);
+                    reconnectDelay = Math.min(reconnectDelay * 2, 60_000);
+                }
             }
         };
 
+        setWhatsAppConfirmationStatuses({});
         loadConfirmationStatuses();
-        const intervalId = window.setInterval(loadConfirmationStatuses, RESERVAS_REFRESH_INTERVAL);
         return () => {
             isMounted = false;
-            window.clearInterval(intervalId);
+            controller.abort();
+            window.clearTimeout(reconnectTimer);
         };
     }, [canSeeWhatsApp, reservasDate, settings, user]);
 

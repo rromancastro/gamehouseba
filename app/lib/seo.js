@@ -412,7 +412,6 @@ export const buildOrganizationJsonLd = () => ({
         "https://www.instagram.com/gamehouseba/",
         "https://www.facebook.com/gamehouseba/",
         "https://www.youtube.com/@gamehouseba",
-        "https://www.tiktok.com/@gamehouseba",
     ],
     aggregateRating: {
         "@type": "AggregateRating",
