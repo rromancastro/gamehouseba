@@ -3,7 +3,7 @@ import { Star } from "../../components"
 import Link from "next/link"
 import { useEffect, useState } from "react";
 import { useIsMobile } from "../../helpers/useIsMobile";
-import { IoIosArrowDown } from "react-icons/io";
+import { FaqItem } from "../../components/FaqItem";
 import { LinkComponent } from "../../components/LinkComponent";
 import { useTranslations } from "next-intl";
 
@@ -12,7 +12,7 @@ export const HomeEigthSection = () => {
     const intro = t.raw('intro');
     const items = t.raw('items');
 
-    const [dropdown, setDropdown] = useState(0);
+
 
     const isMobile = useIsMobile(1252);
 
@@ -42,33 +42,19 @@ export const HomeEigthSection = () => {
             <h3>{t('title')}</h3>
             <p>{intro.textStart} <b>{intro.boldOne}</b> {intro.textMiddle} <b>{intro.boldTwo}</b></p>
 
-            <article>
-                <p>{items[0].question} <IoIosArrowDown color="#C6EF4C" /></p>
-                <p>
+            <FaqItem question={items[0].question}>
                     {items[0].answerLine1} <br /> {items[0].answerLine2}
-                </p>
-            </article>
-            <article>
-                <p>{items[1].question} <IoIosArrowDown color="#C6EF4C" /></p>
-                <p>
+                </FaqItem>
+            <FaqItem question={items[1].question}>
                     {items[1].answerLine1} <br />{items[1].answerLine2}
-                </p>
-            </article>
-            <article>
-                <p>{items[2].question} <IoIosArrowDown color="#C6EF4C" /></p>
-                <p>
+                </FaqItem>
+            <FaqItem question={items[2].question}>
                     {items[2].answerLine1} <br />{items[2].answerLine2}
-                </p>
-            </article>
-            <article>
-                <p>{items[3].question} <IoIosArrowDown color="#C6EF4C" /></p>
-                <p>
+                </FaqItem>
+            <FaqItem question={items[3].question}>
                     {items[3].answerLine1} <br />{items[3].answerLine2}
-                </p>
-            </article>
-            <article>
-                <p>{items[4].question} <IoIosArrowDown color="#C6EF4C" /></p>
-                <p>
+                </FaqItem>
+            <FaqItem question={items[4].question}>
                     {items[4].answerLine1} <br /> {items[4].answerLine2}
                     <LinkComponent href={'/recoleta#recoletaThirdSetion'}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M12 5C5.693 5 2.633 10.683 2.09 11.808C2.06098 11.8678 2.0459 11.9335 2.0459 12C2.0459 12.0665 2.06098 12.1322 2.09 12.192C2.632 13.317 5.692 19 12 19C18.308 19 21.367 13.317 21.91 12.192C21.939 12.1322 21.9541 12.0665 21.9541 12C21.9541 11.9335 21.939 11.8678 21.91 11.808C21.368 10.683 18.308 5 12 5Z" stroke="#C6EF4C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -76,14 +62,10 @@ export const HomeEigthSection = () => {
                     </svg>
                     {items[4].link}
                     </LinkComponent>
-                </p>
-            </article>
-            <article id="dudaWhatsapp">
-                <p>{items[5].question} </p>
-                <p>
+                </FaqItem>
+            <FaqItem id="dudaWhatsapp" showArrow={false} question={items[5].question}>
                     {items[5].answer}
-                </p>
-            </article>
+                </FaqItem>
 
             <Link target="_blank" href={'https://wa.me/5491164990581?text=Hola!'}>{t('button')}</Link>
         </div>

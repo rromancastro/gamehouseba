@@ -18,6 +18,7 @@ export const HomeThirdSection = () => {
                 <h3>{t('text4')}</h3>
                 <h2>{t('text3')}</h2>
                 <h3>{t('text2')}</h3>
+                <LinkComponent href={'/new-york'} className="button-g">{t('button')}</LinkComponent>
             </div>
         </LinkComponent>
     </section>

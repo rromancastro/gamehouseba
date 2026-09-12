@@ -3,7 +3,7 @@ import { Star } from ".";
 import Link from "next/link"
 import { useEffect, useState } from "react";
 import { useIsMobile } from "../helpers/useIsMobile";
-import { IoIosArrowDown } from "react-icons/io";
+import { FaqItem } from "./FaqItem";
 import { useTranslations } from "next-intl";
 
 export const PreguntasTurneraComponent = () => {
@@ -11,7 +11,7 @@ export const PreguntasTurneraComponent = () => {
     const intro = t.raw('intro');
     const items = t.raw('items');
 
-    const [dropdown, setDropdown] = useState(0);
+
 
     const isMobile = useIsMobile(1252);
 
@@ -41,40 +41,25 @@ export const PreguntasTurneraComponent = () => {
             <h3>{t('title')}</h3>
             <p>{intro.textStart} <b>{intro.boldOne}</b> {intro.textMiddle} <b>{intro.boldTwo}</b></p>
 
-            <article>
-                <p>{items[0].question} <IoIosArrowDown color="#C6EF4C" /></p>
-                <p>
+            <FaqItem question={items[0].question}>
                     {items[0].answer}
-                </p>
-            </article>
-            <article>
-                <p>{items[1].question} <IoIosArrowDown color="#C6EF4C" /></p>
-                <p>
+                </FaqItem>
+            <FaqItem question={items[1].question}>
                     {items[1].answerLine1}
                     <br /> <br />
                     {items[1].answerLine2}
                     <br /> <br />
                     {items[1].answerLine3}
-                </p>
-            </article>
-            <article>
-                <p>{items[2].question} <IoIosArrowDown color="#C6EF4C" /></p>
-                <p>
+                </FaqItem>
+            <FaqItem question={items[2].question}>
                     {items[2].answer}
-                </p>
-            </article>
-            <article>
-                <p>{items[3].question} <IoIosArrowDown color="#C6EF4C" /></p>
-                <p>
+                </FaqItem>
+            <FaqItem question={items[3].question}>
                     {items[3].answer}
-                </p>
-            </article>
-            <article id="dudaWhatsapp">
-                <p>{items[4].question} </p>
-                <p>
+                </FaqItem>
+            <FaqItem id="dudaWhatsapp" showArrow={false} question={items[4].question}>
                     {items[4].answer}
-                </p>
-            </article>
+                </FaqItem>
 
             <Link href={'https://wa.me/5491164990581?text=Hola!'}>{t('button')}</Link>
         </div>

@@ -168,13 +168,16 @@
 
             #dudaWhatsapp {
                 height: 50px;
+                max-width: 350px;
+                width: 100%;
             }
 
             >a {
                 height: 40px;
                 font-size: 16px;
                 padding: 0 16px;
-                width: 350px;
+                max-width: 350px;
+                width: 100%;
             }
         }
 

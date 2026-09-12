@@ -306,13 +306,14 @@
   "home": {
     "header": {
       "eyebrow": "Escape Rooms",
-      "title": "the thrill is guaranteed. escaping isn't",
-      "subtitle": "Step into Buenos Aires' most intense 60-Minutes Adventure.",
+      "title": "BUENOS AIRES\n MOST POPULAR\n ESCAPE ROOMS.",
+      "subtitle": "The thrill is guaranteed. Escaping isn't.",
       "button": "See avaliable bookings",
       "p": "*Limited spots avaliable, Book in advance.",
       "imageAlt": "header"
     },
     "secondSection": {
+      "description": "Looking for things to do in Buenos Aires? Experience Game House: 7 escape rooms and immersive experiences in Palermo and Recoleta, perfect for friends, couples, families, birthdays, and corporate groups. 60 minutes, one story, and you in the starring role. Over 200,000 players and 3,000+ 5-star reviews on Google.",
       "card1": "5-Star Reviews",
       "card2": "Venues",
       "card3": "Rooms",
@@ -320,6 +321,7 @@
       "imageAlt": "secondSection card"
     },
     "thirdSection": {
+      "button": "Explore the Venue",
       "text1": "a city",
       "text2": "in buenos aires",
       "text3": "NEW YORK",
@@ -419,11 +421,11 @@
           "link": "See pricing"
         },
         {
-          "question": "Ready to secure your booking",
-          "answer": "Message us on WhatsApp and we'll reply right away."
+          "question": "Do you have any other questions?",
+          "answer": "Get more answers to your questions by clicking here!"
         }
       ],
-      "button": "BOOK NOW"
+      "button": "See more"
     }
   },
   "sedes": {

@@ -196,8 +196,13 @@ const normalizePhone = (rawPhone) => {
 const bookingDocumentId = (bookingNumber) => createHash("sha256").update(bookingNumber).digest("hex");
 
 const isCanceled = (booking) => {
-    const status = String(booking?.status || booking?.state || booking?.bookingStatus || "").toLowerCase();
-    return Boolean(booking?.canceled || booking?.cancelled || status.includes("cancel"));
+    const statuses = [booking?.status, booking?.state, booking?.bookingStatus, booking?.cancellationStatus];
+    return Boolean(
+        booking?.canceled || booking?.cancelled ||
+        booking?.canceledTime || booking?.cancelledTime ||
+        booking?.cancellationTime || booking?.cancellationDate ||
+        statuses.some((status) => String(status || "").toLowerCase().includes("cancel"))
+    );
 };
 
 export const fetchBooking = async (bookingNumber) => {
@@ -288,8 +293,29 @@ const sendWhatsAppTemplate = async ({ phone, templateName, parameters }) => {
 
 export const sendConfirmationTemplate = async (booking) => {
     const bookingNumber = getBookingNumber(booking);
-    const phone = normalizePhone(getPhone(booking));
     if (!bookingNumber) throw new Error("La reserva no tiene numero de Bookeo.");
+
+    const skipCanceledBooking = async () => {
+        await getAdminDb().collection(COLLECTION).doc(bookingDocumentId(bookingNumber)).set({
+            bookingNumber,
+            status: "cancelado",
+            skippedAt: Date.now(),
+        }, { merge: true });
+        return { bookingNumber, sent: false, reason: "booking_canceled" };
+    };
+
+    if (isCanceled(booking)) return skipCanceledBooking();
+
+    const currentBooking = await requestBookeo(`/bookings/${encodeURIComponent(bookingNumber)}`);
+    if (!currentBooking || getBookingNumber(currentBooking) !== bookingNumber) {
+        throw new Error(`No se pudo verificar el estado actual de la reserva ${bookingNumber}.`);
+    }
+    const adminStatus = await getAdminDb().collection("reservas-admin-status").doc(bookingNumber).get();
+    if (isCanceled(currentBooking) || adminStatus.data()?.estado === "cancelado") {
+        return skipCanceledBooking();
+    }
+
+    const phone = normalizePhone(getPhone(booking));
     if (!phone) throw new Error(`La reserva ${bookingNumber} no tiene telefono.`);
 
     const customerName = getCustomerName(booking);
@@ -327,7 +353,7 @@ export const sendConfirmationTemplate = async (booking) => {
         sentAt,
     }, { merge: true });
 
-    return { bookingNumber, messageId };
+    return { bookingNumber, messageId, sent: true };
 };
 
 const sendCancellationTemplate = async (booking) => {

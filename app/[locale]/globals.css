@@ -5278,11 +5278,6 @@ nav #navDivMobile {
   background-color: #0A001A;
   overflow: clip;
 }
-#homeHeader h1 {
-  font-size: 64px;
-  opacity: 0;
-  position: absolute;
-}
 #homeHeader .homeHeader__sticky {
   height: 100vh;
   position: sticky;
@@ -5328,14 +5323,10 @@ nav #navDivMobile {
   padding: 64px;
   will-change: transform, opacity;
 }
-#homeHeader .homeHeaderImageContainer {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-#homeHeader .homeHeaderImageContainer p {
-  font-size: 24px;
-  font-weight: 600;
+#homeHeader .homeHeader__content h1 {
+  font-size: 80px;
+  width: 100%;
+  max-width: 717px;
 }
 #homeHeader .homeHeader__mask {
   position: absolute;
@@ -5360,14 +5351,15 @@ nav #navDivMobile {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 10px;
+  gap: 24px;
   height: 255px;
+  padding-bottom: 48px;
   width: max-content;
 }
 #homeHeader .homeHeader__copy p:first-child {
   font-size: 40px;
   font-weight: 700;
-  width: 400px;
+  width: 440px;
 }
 #homeHeader .homeHeader__copy p:last-child {
   font-size: 12px;
@@ -5382,6 +5374,7 @@ nav #navDivMobile {
     opacity: 1;
     position: relative;
     text-align: center;
+    max-width: 320px !important;
   }
   #homeHeader .homeHeader__content {
     display: flex;
@@ -5400,10 +5393,11 @@ nav #navDivMobile {
     gap: 24px;
     height: auto;
     margin-bottom: 0;
+    padding-bottom: 0;
   }
   #homeHeader .homeHeader__copy p:first-child {
     font-size: 20px;
-    width: 330px;
+    max-width: 260px;
     text-align: center;
     align-self: center;
   }
@@ -5451,9 +5445,27 @@ nav #navDivMobile {
   transition: 0.5s ease-in-out;
 }
 
+#homeSecondSectionCardText {
+  border: 1px solid #FFFFFF;
+  border-radius: 24px;
+  height: 152px;
+}
+#homeSecondSectionCardText p {
+  font-size: 20px !important;
+  color: #FFFFFF !important;
+  padding: 24px 22px;
+  line-height: 1.3;
+  transition: 0.7s ease-in-out;
+}
+
+#homeSecondSectionCardTextMobile {
+  display: none !important;
+  position: absolute;
+}
+
 #homeSecondSectionCard1 {
   overflow: hidden;
-  height: 424px;
+  height: 614px;
   width: 320px;
   border-radius: 24px;
   padding: 40px;
@@ -5515,6 +5527,23 @@ nav #navDivMobile {
     justify-content: center;
     align-items: center;
   }
+  #homeSecondSectionCardTextMobile {
+    display: flex !important;
+    border: 1px solid #FFFFFF;
+    border-radius: 24px;
+    height: fit-content;
+    padding: 16px;
+    transition: 0.7s ease-in-out;
+    position: relative;
+  }
+  #homeSecondSectionCardTextMobile p {
+    font-size: 16px !important;
+    max-width: 326px;
+    text-align: center;
+    line-height: 1.3;
+    transition: 0.7s ease-in-out;
+    color: #FFFFFF !important;
+  }
   #homeSecondSectionCard1 {
     height: 148px;
     width: 358px;
@@ -5545,7 +5574,7 @@ nav #navDivMobile {
   padding: 64px;
 }
 #homeThirdSection div {
-  padding: 128px;
+  padding: 120px 128px;
   width: 100%;
   overflow: hidden;
   display: flex;
@@ -5572,6 +5601,10 @@ nav #navDivMobile {
   font-size: 96px;
   color: #C6EF4C;
 }
+#homeThirdSection a {
+  width: 400px;
+  margin-top: 16px;
+}
 
 @media (max-width: 1252px) {
   #homeThirdSection {
@@ -5592,6 +5625,10 @@ nav #navDivMobile {
   #homeThirdSection h2 {
     font-size: 40px;
     color: #C6EF4C;
+  }
+  #homeThirdSection a {
+    width: 100%;
+    max-width: 350px;
   }
 }
 #homeFourthSection {
@@ -6125,12 +6162,15 @@ nav #navDivMobile {
   }
   #homeEigthSection div #dudaWhatsapp {
     height: 50px;
+    max-width: 350px;
+    width: 100%;
   }
   #homeEigthSection div > a {
     height: 40px;
     font-size: 16px;
     padding: 0 16px;
-    width: 350px;
+    max-width: 350px;
+    width: 100%;
   }
   #homeEigthSection div > p {
     font-size: 14px;

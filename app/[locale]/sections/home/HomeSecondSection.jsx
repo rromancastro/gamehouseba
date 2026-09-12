@@ -12,7 +12,7 @@ export const HomeSecondSection = () => {
 
 
     const { ref, inView } = useInView({
-        threshold: 1,
+        threshold: isMobile ? 0.7 : 1,
         triggerOnce: true,
     });
 
@@ -38,6 +38,9 @@ export const HomeSecondSection = () => {
     }, [inView])
 
     return <section ref={ref} id="homeSecondSection">
+            <article style={{  maxHeight:  animStep >= 1 ? '600px' : '100px'  }} id="homeSecondSectionCardTextMobile">
+                <p style={{ opacity: animStep >= 2 ? '1' : 0 }}>{t('description')}</p>
+            </article>
         <article id="homeSecondSectionCard1">
             {   !isMobile ? 
                 <Image src="/home/secondSection/card1.png" alt={t('imageAlt')} width={235} height={288} />
@@ -95,6 +98,11 @@ export const HomeSecondSection = () => {
         </article>
 
         {!isMobile ? <div style={{ width: inView ? '800px' : '430px' }}>
+
+            <article id="homeSecondSectionCardText">
+                <p style={{ opacity: animStep >= 2 ? '1' : 0 }}>{t('description')}</p>
+            </article>
+            
             <article style={{ width: inView ? '560px' : '200px' }} id="homeSecondSectionCard2">
                 <h3 style={{ opacity: animStep >= 1 ? '1' : 0 }}>+3000</h3>
                 <p style={{ opacity: animStep >= 1 ? '1' : 0 }}>{t('card1')}</p>
@@ -117,6 +125,7 @@ export const HomeSecondSection = () => {
         </div>
             :
         <div style={{ width: inView ? '800px' : '430px' }}>
+
             <article style={{ width: inView ? '222px' : '120px' }} id="homeSecondSectionCard2">
                 <h3 style={{ opacity: animStep >= 1 ? '1' : 0 }}>+3000K</h3>
                 <p style={{ opacity: animStep >= 1 ? '1' : 0 }}>{t('card1')}</p>

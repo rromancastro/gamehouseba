@@ -72,7 +72,7 @@ export const HomeHeader = () => {
                         end: "bottom bottom",
                         scrub: 1,
                     },
-                    })
+                })
                     .to(contentElement, {
                         opacity: 0,
                         y: desktop ? -96 : -64,
@@ -162,23 +162,13 @@ export const HomeHeader = () => {
                 </video>
 
                 <div className="homeHeader__content" ref={contentRef}>
-                    
-                    <div className="homeHeaderImageContainer">
-                        <p>Salas de Escape</p>
-                        {
-                            pathname === "/en" ?
-                            <Image id="homeHeaderImg" src="/home/headerTextEn.png" alt={t('imageAlt')} width={2000} height={2000} quality={100} priority />
-                            :
-                            <Image id="homeHeaderImg" src="/home/headerText.png" alt={t('imageAlt')} width={2000} height={2000} quality={100} priority />
-                        }
-                    </div>
-                <h1>
-                    {t('title').split('\n')[0]}
-                    <br /> 
-                    {t('title').split('\n')[1]} 
-                    <br />
-                    {t('title').split('\n')[2]}
-                </h1>
+                    <h1>
+                        {t('title').split('\n')[0]}
+                        <br />
+                        {t('title').split('\n')[1]}
+                        <br />
+                        {t('title').split('\n')[2]}
+                    </h1>
                     <div className="homeHeader__copy">
                         <p>{t('subtitle')}</p>
                         <LinkComponent className="button-g" href={"/reservar"}>{t('button')}</LinkComponent>

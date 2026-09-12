@@ -306,13 +306,14 @@
   "home": {
     "header": {
       "eyebrow": "Salas de Escape",
-      "title": "DIVERSIÓN\nGARANTIZADA.\nESCAPAR NO.",
-      "subtitle": "Viví los 60 minutos más intensos de Buenos Aires.",
+      "title": "LAS SALAS DE\nESCAPE MÁS\nELEGIDAS DE BUENOS AIRES.",
+      "subtitle": "Diversión garantizada. Escapar no.",
       "button": "Ver turnos disponibles",
       "p": "*Cupos limitados, reserva con tiempo.",
       "imageAlt": "header"
     },
     "secondSection": {
+      "description": "¿Buscás qué hacer en Buenos Aires? Viví Game House: 7 salas de escape y experiencias inmersivas en Palermo y Recoleta, ideales para amigos, parejas, familias, cumpleaños y empresas. 60 minutos, una historia y vos como protagonista. Más de 200.000 jugadores y +3.000 reseñas de 5 estrellas en Google.",
       "card1": "Reviews 5 estrellas",
       "card2": "Sedes",
       "card3": "Salas",
@@ -320,6 +321,7 @@
       "imageAlt": "secondSection card"
     },
     "thirdSection": {
+      "button": "Descubrir Sede",
       "text1": "una ciudad",
       "text2": "en buenos aires",
       "text3": "NUEVA YORK",
@@ -420,10 +422,10 @@
         },
         {
           "question": "¿Tenés otra duda?",
-          "answer": "Escribinos por WhatsApp y te respondemos al instante."
+          "answer": "Más respuesta a tu preguntas haciendo click! "
         }
       ],
-      "button": "Contactanos"
+      "button": "Ver más"
     }
   },
   "sedes": {

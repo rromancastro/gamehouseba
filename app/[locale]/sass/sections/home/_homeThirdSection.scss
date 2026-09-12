@@ -4,7 +4,7 @@
     padding: 64px;
 
     div {
-        padding: 128px;
+        padding: 120px 128px;
         width: 100%;
         overflow: hidden;
         display: flex;
@@ -21,10 +21,10 @@
         transition: .5s ease-in-out;
         opacity: 0.6;
 
-            width: 100%;
-            object-fit: cover;
-            height: 100%;
-            filter: brightness(.6);
+        width: 100%;
+        object-fit: cover;
+        height: 100%;
+        filter: brightness(.6);
     }
 
     h3 {
@@ -34,6 +34,11 @@
     h2 {
         font-size: 96px;
         color: #C6EF4C;
+    }
+
+    a {
+        width: 400px;
+        margin-top: 16px;
     }
 }
 
@@ -49,6 +54,7 @@
 
         h3 {
             font-size: 16px !important;
+
             &:last-child {
                 width: 316px;
                 text-align: center;
@@ -58,6 +64,11 @@
         h2 {
             font-size: 40px;
             color: #C6EF4C;
+        }
+
+        a {
+            width: 100%;
+            max-width: 350px;
         }
     }
 }

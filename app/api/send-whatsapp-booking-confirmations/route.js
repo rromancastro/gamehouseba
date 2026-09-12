@@ -41,7 +41,7 @@ export async function GET(req) {
             if (!bookingNumber || !await claimConfirmation(booking)) continue;
 
             try {
-                results.push({ ...(await sendConfirmationTemplate(booking)), sent: true });
+                results.push(await sendConfirmationTemplate(booking));
             } catch (error) {
                 await recordConfirmationError(bookingNumber, error);
                 results.push({ bookingNumber, sent: false, error: error.message });
