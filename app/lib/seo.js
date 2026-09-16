@@ -54,6 +54,7 @@ export const getSiteUrl = () => {
 export const routePaths = [
     "/",
     "/salas",
+    "/faq",
     "/recoleta",
     "/recoleta/operacion-medellin",
     "/recoleta/el-otro-lado",
@@ -88,6 +89,17 @@ export const absoluteUrl = (pathname = "/", locale = defaultLocale) => {
 };
 
 export const seoConfig = {
+    "/faq": {
+        es: {
+            title: "Preguntas frecuentes sobre salas de escape | Game House",
+            description: "Resolvé tus dudas sobre las salas de escape de Game House Buenos Aires: edades, cantidad de jugadores, reservas, pagos y cómo funciona la experiencia.",
+        },
+        en: {
+            title: "Escape Room FAQ | Game House Buenos Aires",
+            description: "Find answers to common questions about Game House Buenos Aires escape rooms: ages, group sizes, bookings, payments and what to expect during your game.",
+        },
+        image: "/logo-colorido.png",
+    },
     "/salas": {
         es: {
             title: "Salas de Escape en Buenos Aires | Game House",

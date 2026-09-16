@@ -2,6 +2,10 @@ export const locales = ["es", "en"];
 export const defaultLocale = "es";
 
 export const localizedPathnames = {
+    "/faq": {
+        es: "/faq",
+        en: "/faq",
+    },
     "/salas": {
         es: "/salas",
         en: "/escape-rooms",

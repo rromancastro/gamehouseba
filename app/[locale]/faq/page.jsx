@@ -1,9 +1,22 @@
 import { FooterMini, Navbar } from "../components";
 import { FaqHeader } from "../sections";
 import { FaqSecondSection } from "../sections/faq/FaqSecondSection";
+import { buildFaqPageJsonLd, createGenerateMetadata } from "@/app/lib/seo";
+import { getLocaleMessages } from "@/app/lib/localeMessages";
 
-export default function FAQPage() {
+export const generateMetadata = createGenerateMetadata("/faq");
+
+export default async function FAQPage({ params }) {
+    const { locale } = await params;
+    const messages = getLocaleMessages(locale);
+
     return <>
+        <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+                __html: JSON.stringify(buildFaqPageJsonLd(messages.faqPage.questions.items)).replace(/</g, "\\u003c"),
+            }}
+        />
         <Navbar />
         <FaqHeader />
         <FaqSecondSection />
