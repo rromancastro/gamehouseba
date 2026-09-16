@@ -306,7 +306,7 @@ export const getPageMetadata = (pathname, locale = defaultLocale) => {
         icons: {
             icon: "/favicon.ico",
             shortcut: "/favicon.ico",
-            apple: "/logo-llave.png",
+            apple: "/favicon.ico",
         },
         alternates: buildAlternates(pathname, locale),
         openGraph: {
