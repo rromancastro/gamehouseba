@@ -4,6 +4,10 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.js");
 
 const translatedEnglishRoutes = [
   {
+    internalPath: "/salas",
+    localizedPath: "/escape-rooms",
+  },
+  {
     internalPath: "/recoleta/operacion-medellin",
     localizedPath: "/recoleta/operation-medellin",
   },
@@ -103,10 +107,6 @@ const legacyRedirects = [
     destination: "/es/empresas",
   },
   {
-    source: "/salas",
-    destination: "/es/recoleta",
-  },
-  {
     source: "/reserva",
     destination: "/es/reservar",
   },
@@ -146,11 +146,6 @@ const nextConfig = {
       {
         source: "/:locale/salas/new-york/:path*",
         destination: "/:locale/new-york/:path*",
-        permanent: true,
-      },
-      {
-        source: "/:locale/salas",
-        destination: "/:locale/recoleta",
         permanent: true,
       },
     ];

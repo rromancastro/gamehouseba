@@ -20,7 +20,9 @@
     }
 }
 
-#recoletaFifthSectionCardsContainer {
+#recoletaFifthSectionCardsContainer,
+#salasPageSecondSection > div,
+#newYorkFifthSectionCardsContainer {
     width: 100%;
     display: flex;
     gap: 80px;
@@ -123,7 +125,9 @@
         gap: 40px;
     }
 
-    #recoletaFifthSectionCardsContainer {
+    #recoletaFifthSectionCardsContainer,
+    #salasPageSecondSection > div,
+    #newYorkFifthSectionCardsContainer {
         padding: 0;
         gap: 32px;
         flex-wrap: wrap;

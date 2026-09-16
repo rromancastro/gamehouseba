@@ -2,7 +2,7 @@
 
 import { FooterMini, Navbar } from "../components";
 import { useIsMobile } from "../helpers/useIsMobile";
-import { CumpleaniosEighthSection, CumpleaniosFifthSection, CumpleaniosFourthSection, CumpleaniosHeader, CumpleaniosSecondSection, CumpleaniosSixthSection, CumpleaniosThirdSection } from "../sections";
+import { CumpleaniosEighthSection, CumpleaniosFifthSection, CumpleaniosFourthSection, CumpleaniosHeader, CumpleaniosNinthSection, CumpleaniosSecondSection, CumpleaniosSixthSection, CumpleaniosThirdSection } from "../sections";
 
 export default function CumpleaniosPageClient() {
     const isMobile = useIsMobile(769);
@@ -11,6 +11,7 @@ export default function CumpleaniosPageClient() {
         <Navbar />
         {!isMobile ? <>
             <CumpleaniosHeader />
+            <CumpleaniosNinthSection />
             <CumpleaniosSecondSection />
             <CumpleaniosThirdSection />
             <CumpleaniosFourthSection />
@@ -19,6 +20,7 @@ export default function CumpleaniosPageClient() {
             <CumpleaniosEighthSection />
         </> : <>
             <CumpleaniosHeader />
+            <CumpleaniosNinthSection />
             <CumpleaniosFifthSection />
             <CumpleaniosSixthSection />
             <CumpleaniosSecondSection />

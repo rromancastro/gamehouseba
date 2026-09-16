@@ -29,6 +29,7 @@
 @use "./sections/empresas/empresasSixthSection";
 @use "./sections/empresas/empresasSeventhSection";
 @use "./sections/empresas/empresasEighthSection";
+@use "./sections/empresas/empresasNinthSection";
 @use "./sections/cumpleanios/cumpleaniosHeader";
 @use "./sections/cumpleanios/cumpleaniosSecondSection";
 @use "./sections/cumpleanios/cumpleaniosThirdSection";
@@ -37,6 +38,9 @@
 @use "./sections/cumpleanios/cumpleaniosSixthSection";
 @use "./sections/cumpleanios/cumpleaniosSeventhSection";
 @use "./sections/cumpleanios/cumpleaniosEighthSection";
+@use "./sections/cumpleanios/cumpleaniosNinthSection";
+@use "./sections/salas/salasPageHeader";
+@use "./sections/salas/salasPageSecondSection";
 @use "./sections/gift-card/giftCardHeader";
 @use "./sections/privacy-policy/privacyPolicy";
 
@@ -46,12 +50,17 @@
 @use "./sections/recoleta/recoletaThirdSection";
 @use "./sections/recoleta/recoletaFifthSection";
 @use "./sections/recoleta/recoletaSixthSection";
+@use "./sections/recoleta/recoletaSeventhSection";
+@use "./sections/recoleta/recoletaEigthSection";
 @use "./sections/new-york/newYorkHeader";
 @use "./sections/new-york/newYorkSecondSection";
 @use "./sections/new-york/newYorkThirdSection";
 @use "./sections/new-york/newYorkFourthSection";
 @use "./sections/new-york/newYorkFifthSection";
 @use "./sections/new-york/newYorkSixthSection";
+
+@use "./sections/faq/faqHeader";
+@use "./sections/faq/faqSecondSection";
 
 
 
@@ -173,7 +182,7 @@ h1, h2, h3 {
     align-items: center;
     justify-content: center;
     font-size: 16px;
-    font-weight: 500;
+    font-weight: 600;
     &:hover {
         background-color: #FFB9F4;
         color: #000;
@@ -190,7 +199,7 @@ h1, h2, h3 {
     align-items: center;
     justify-content: center;
     font-size: 16px;
-    font-weight: 500;
+    font-weight: 600;
 }
 
 body {

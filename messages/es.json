@@ -1,4 +1,85 @@
 {
+  "faqPage": {
+    "header": {
+      "title": "Respondemos todas tus preguntas",
+      "description": "Te dejamos algunas de las preguntas frecuentes y sus respuestas. Si no te resuelven, podés escribirnos por WhatsApp y te respondemos al instante.",
+      "button": "Contactanos por WhatsApp",
+      "whatsappMessage": "Hola!"
+    },
+    "questions": {
+      "items": [
+        {
+          "question": "¿Hace falta experiencia?",
+          "answer": "No. No necesitás experiencia previa. Solo ganas de jugar, pensar y trabajar en equipo."
+        },
+        {
+          "question": "¿Se puede salir antes?",
+          "answer": "Sí. Podés salir en cualquier momento si lo necesitás. Igual, la mayoría quiere quedarse hasta el final"
+        },
+        {
+          "question": "¿Edad mínima?",
+          "answer": "Recomendamos a partir de los 9 años. Los menores deben venir acompañados por un adulto."
+        },
+        {
+          "question": "¿Qué pasa si llegamos tarde?",
+          "answer": "Te recomendamos llegar 10 minutos antes. Si llegás tarde, el tiempo de juego puede reducirse para no afectar a otros turnos."
+        },
+        {
+          "question": "¿Cuál es el precio?",
+          "answer": "El precio varía según la cantidad de jugadores. Podés ver los valores actualizados al seleccionar tu turno."
+        },
+        {
+          "question": "¿Cuántas personas pueden jugar?",
+          "answer": "Depende de la sala: entre 2 y 8 jugadores. Cada sala tiene su capacidad ideal, la vas a ver al elegir tu turno."
+        },
+        {
+          "question": "¿Podemos pedir ayuda si nos trabamos?",
+          "answer": "Sí. Tu Game Master te va a estar mirando en todo momento y te puede dar pistas para seguir avanzando. La idea es que la pasen bien, no que se frustren."
+        },
+        {
+          "question": "¿Se puede salir antes?",
+          "answer": "Sí. Podés salir en cualquier momento si lo necesitás. Igual, la mayoría quiere quedarse hasta el final"
+        },
+        {
+          "question": "¿Qué pasa si no logramos escapar?",
+          "answer": "Nada grave, a los 60 minutos la puerta se abre igual y salís tranquilo. Muchos equipos vuelven después a probar otra sala."
+        },
+        {
+          "question": "¿Se puede entrar con el celular?",
+          "answer": "No, se guarda en un locker antes de entrar. Es parte de la experiencia: 60 minutos totalmente desconectado."
+        },
+        {
+          "question": "¿Cómo se paga?",
+          "answer": "Confirmás tu turno sin seña online y pagás en el local el día que jugás."
+        },
+        {
+          "question": "¿Puedo reprogramar mi turno?",
+          "answer": "Sí, escribinos por WhatsApp con anticipación y te ayudamos a mover la fecha."
+        },
+        {
+          "question": "¿Las salas dan miedo?",
+          "answer": "Depende de cuál elijas. Tenemos desde salas de misión y estrategia hasta otras con más tensión y suspenso, el nivel de dificultad y el tipo de experiencia están detallados en cada sala."
+        },
+        {
+          "question": "¿Puedo ir por un cumpleaños o evento de empresa?",
+          "answer": "El precio varía según la cantidad de jugadores. Podés ver los valores actualizados al seleccionar tu turno."
+        }
+      ],
+      "otherQuestion": "¿Tenés otra duda?",
+      "button": "Contactanos por WhatsApp",
+      "whatsappMessage": "Hola!"
+    }
+  },
+  "salasPage": {
+    "breadcrumb": "Salas de escape",
+    "header": {
+      "title": "LA EXPERIENCIA QUE TODOS QUIEREN VIVIR EN BUENOS AIRES",
+      "subtitle": "Y después volver a jugar.",
+      "button": "Reservar",
+      "whatsappMessage": "¡Hola! Quiero reservar una sala de escape."
+    },
+    "roomsTitle": "LAS MEJORES salas no esperan"
+  },
   "common": {
     "buttons": {
       "availableSlots": "Ver turnos disponibles",
@@ -263,10 +344,12 @@
     "recommendedRooms": "OTRAS SALAS\nRECOMENDADAS"
   },
   "navbar": {
-    "link1": "Salas",
+    "link1": "Sedes",
     "link2": "Empresas",
     "link3": "Cumpleaños",
     "link4": "Gift Card",
+    "link5": "Salas",
+    "link6": "FAQ",
     "button": "Reservar",
     "desktopRooms": {
       "recoleta": "Recoleta",
@@ -454,6 +537,25 @@
     }
   },
   "recoleta": {
+    "seventhSection": {
+      "title": "Game House recoleta",
+      "description": "A metros del Cementerio de la Recoleta y del Museo de Bellas Artes, nuestra sede original reúne 6 salas de escape temáticas en pleno corazón del barrio. Fácil de llegar en auto, colectivo o subte, con estacionamiento a pocos metros, es la sala de escape en Recoleta elegida por miles de grupos, familias y empresas de toda la ciudad.",
+      "imageAlt": "Game House Recoleta"
+    },
+    "eighthSection": {
+      "title": "Como reservar",
+      "description": "Fácil y rápido, entra a nuestro sistema de reservas y elegí la sala y el horario que quieras.",
+      "steps": [
+        "Elegí sede y sala",
+        "Seleccioná fecha y horario",
+        "Indicá jugadores",
+        "Confirmá sin seña (pagás en el local)",
+        "Recibís info por mail + WhatsApp previo",
+        "Venís y jugás"
+      ],
+      "button": "Ver turnos disponibles",
+      "note": "\r\n                    Reservás en 1 minuto\r\n                "
+    },
     "header": {
       "rating": "4.8 (+3.200 google reviews)",
       "title": "Escape Room en Recoleta — Nuestra Sede Original",
@@ -485,6 +587,11 @@
     }
   },
   "newYork": {
+    "seventhSection": {
+      "title": "Game House Palermo",
+      "description": "Nuestra sede más nueva trae a Palermo una experiencia inmersiva única: una réplica de calle neoyorquina que esconde The Barber Shop, la primera sala de escape con temática de barbería de Buenos Aires. Ubicada en Av. Santa Fe y Godoy Cruz, con acceso directo por Subte D y Tren San Martín, es la sala de escape en Palermo ideal para quienes ya conocen Recoleta y buscan algo distinto.",
+      "imageAlt": "Game House Recoleta"
+    },
     "header": {
       "title": "Escape Room en Palermo — Nueva York Llegó a Buenos Aires",
       "description": "No es un juego, es una ciudad",
@@ -672,6 +779,32 @@
     },
     "selectedRooms": {
       "title": "las salas más\nelegídas"
+    },
+    "ninthSection": {
+      "title": "Nada de inflables ni animadores genéricos.",
+      "description": "Tu hijo y sus amigos van a vivir 60 minutos de misión real, resolviendo enigmas en equipo dentro de una sala completamente ambientada, el tipo de cumpleaños del que la banda sigue hablando semanas después.",
+      "questionsTitle": "¿Preguntas?",
+      "questionsIntro": "Te dejamos algunas <b>preguntas frecuentes</b> y sus <b>respuestas.</b>",
+      "questions": [
+      {
+        "question": "¿A partir de qué edad se puede festejar?",
+        "answer": "Recomendamos desde los 9 años. Los más chicos pueden participar acompañados por un adulto."
+      },
+      {
+        "question": "¿Cuántos invitados podemos llevar?",
+        "answer": "Depende de la cantidad de salas que reserves — cada sala admite entre 2 y 8 jugadores, y podés combinar varias salas en simultáneo para grupos más grandes."
+      },
+      {
+        "question": "¿Podemos traer nuestra propia torta?",
+        "answer": "Sí, la guardamos en heladera hasta el momento del festejo."
+      },
+      {
+        "question": "¿Cuál es la diferencia entre Full, Smart y Play?",
+        "answer": "Full incluye comida, Smart la traés vos, y Play es solo el juego sin salón — elegís según cuánto festejo alrededor del juego quieras armar."
+      }
+    ],
+    "otherQuestion": "¿Tenés otra duda?",
+      "button": "Contactános por whatsapp"
     }
   },
   "empresas": {
@@ -797,6 +930,19 @@
       "text1": "Sumá Game House a tus propuestas y ofrecé algo que realmente se recuerde.",
       "button": "Coordinemos tu próximo evento",
       "text2": "Nos encargamos de todo para que tu propuesta destaque."
+    },
+    "ninthSection": {
+      "title": "el team building tradicional ya lo probaron todos.",
+      "description": "Una sala de escape pone a tu equipo bajo presión real: 60 minutos, un objetivo compartido y decisiones que hay que tomar rápido y en conjunto. No es una dinámica más, es la forma más efectiva de ver cómo se comunica, lidera y resuelve problemas tu equipo cuando de verdad importa. Por eso más de 1000 empresas en Buenos Aires, de Naranja a YPF, de Rappi a Banco Ciudad, ya vivieron la experiencia Game House.",
+      "reasonsTitle": "por qué elegir game house",
+      "reasons": [
+        "Comunicación bajo presión real, no simulada",
+        "Liderazgo que emerge naturalmente, sin roles asignados de antemano",
+        "Resultados medibles: ranking final entre equipos",
+        "Espacio 100% exclusivo, sin compartir con otros grupos",
+        "Devolución de indicadores clave (en la modalidad Assessment Center)"
+      ],
+      "button": "Ver turnos disponibles"
     }
   },
   "giftCard": {
@@ -1097,6 +1243,10 @@
   },
   "rooms": {
     "shared": {
+      "clockAlt": "Reloj",
+      "playerCount": "Cantidad de jugadores: {players} personas",
+      "ageLabel": "Edad:",
+      "experienceLabel": "Experiencia:",
       "playersTitle": "JUGADORES",
       "playersDefault": [
         "Desde 9 años (acompañados)",
@@ -1160,8 +1310,8 @@
     "paranaAirlines": {
       "title": "paraná\nairlines",
       "hook": "¿Podés tomar el\ncontrol antes del impacto final?",
-      "description": "El despegue marcó el inicio del fin. No hay piloto. No hay tripulación. El avión está fuera de control.",
-      "boldStory": "Tienen 60 minutos para resolver acertijos, tomar decisiones bajo presión y cumplir la misión.",
+      "description": "El despegue marcó el inicio del fin. No hay piloto, no hay tripulación, y el avión está fuera de control. Tu equipo tiene 60 minutos para tomar el mando, resolver los acertijos a bordo y evitar que la misión termine en desastre. Es la sala más desafiante de nuestra sede en Recoleta pensada para grupos que ya jugaron otras salas de escape y buscan algo que realmente los ponga a prueba.",
+      "boldStory": "Tienen 60 minutos para resolver acertijos, recuperar el control del avión y evitar el impacto.",
       "players": "3 a 6",
       "difficulty": {
         "label": "Dificultad:",
@@ -1174,8 +1324,8 @@
     "operacionMedellin": {
       "title": "OPERACIÓN\nMEDELLÍN",
       "hook": "¿Tenés lo necesario para infiltrarte en el cartel más peligroso?",
-      "description": "La DEA tiene información clave. Un cartel sigue operativo. Infiltrense y desmantelen la red criminal más grande de la historia.",
-      "boldStory": "Tienen 60 minutos para resolver acertijos, tomar decisiones bajo presión y cumplir la misión. ",
+      "description": "Una misión de infiltración que no da segundas oportunidades. Tu equipo entra a un territorio controlado por otros, con información parcial y el reloj corriendo en contra. Cada decisión puede sacarlos con vida o dejarlos atrapados adentro. Una de las salas de escape más elegidas de Game House Recoleta para grupos que buscan tensión real y trabajo en equipo bajo presión.",
+      "boldStory": "Tienen 60 minutos para resolver acertijos, tomar decisiones bajo presión y capturar al narco más buscado.",
       "players": "2 a 6",
       "difficulty": {
         "label": "Dificultad:",
@@ -1189,8 +1339,8 @@
     "elOtroLado": {
       "title": "EL\nOTRO LADO",
       "hook": "¿Te animás a cruzar al otro lado… y volver?",
-      "description": "Entraron buscando respuestas. Despertaron algo que no debían. En el pueblo empezaron a pasar cosas extrañas. Ahora El Otro Lado ya no piensa soltarlos.",
-      "boldStory": "Tienen 60 minutos para resolver acertijos, tomar decisiones bajo presión y cumplir la misión.",
+      "description": "Algo cruzó al otro lado y ahora la realidad no funciona como debería. Tu equipo entra a un espacio donde las reglas cambian y cada objeto esconde una pista hacia un mundo paralelo. Con capacidad para hasta 8 jugadores, es una de las salas de escape más elegidas de Game House Recoleta para grupos grandes, cumpleaños y salidas familiares dinámica, visual, y con un final que sorprende incluso a los más jugados.",
+      "boldStory": "Tienen 60 minutos para resolver acertijos y encontrar el camino de regreso antes de quedar atrapados en El Otro Lado.",
       "players": "2 a 8",
       "difficulty": {
         "label": "Dificultad:",
@@ -1203,8 +1353,8 @@
     "laGranEstafa": {
       "title": "la gran\nestafa",
       "hook": "¿Podras escapar antes de ser aplastado?",
-      "description": "Un equipo de estafadores maestros. Una fábrica abandonada. Una bóveda secreta. El objetivo: La Gema Original.",
-      "boldStory": "Tienen 60 minutos para resolver acertijos, tomar decisiones bajo presión y cumplir la misión.",
+      "description": "El objetivo es robar una bóveda escondida en una fábrica abandonada, atravesar tres puertas de dificultad creciente y salir con la gema antes de que sea tarde. Tu equipo tiene 60 minutos para pensar como ladrones profesionales. De las salas más desafiantes de nuestra sede en Recoleta, ideal para grupos de hasta 5 jugadores que ya se animaron a otras salas de escape.",
+      "boldStory": "Tienen 60 minutos para resolver acertijos, encontrar la Gema Original y escapar antes de ser aplastados.",
       "players": "3 a 5",
       "age": "Desde 14",
       "difficulty": {
@@ -1219,8 +1369,8 @@
     "infiltrados": {
       "title": "infiltrados",
       "hook": "¿Podés escapar antes de que la CIA\ndescubra quién sos realmente?",
-      "description": "Turistas por fuera. Sospechosos por dentro. La CIA los atrapó y los encerró en la Casa Blanca. Una misión. Un error.",
-      "boldStory": "Tienen 60 minutos para resolver acertijos, tomar decisiones bajo presión y cumplir la misión.",
+      "description": "Se filtró información sensible y tu equipo tiene que entrar, resolverlo y salir sin dejar rastro. Una sala de espionaje y estrategia donde la comunicación del grupo importa tanto como la lógica. Para 3 a 6 jugadores — perfecta para quienes buscan una sala de escape en Recoleta con ritmo de thriller político.",
+      "boldStory": "Tienen 60 minutos para resolver acertijos y escapar de la Casa Blanca antes de que la CIA descubra quiénes son realmente.",
       "players": "3 a 6",
       "difficulty": {
         "label": "Dificultad:",
@@ -1233,8 +1383,8 @@
     "guardian": {
       "title": "el guardián\nde la noche",
       "hook": "¿Vas a salvar la\nmansión… o caer en la oscuridad?",
-      "description": "La fiesta de gala fue solo el comienzo. Un villano tomó la mansión y todo quedó a oscuras. El Guardián necesita tu ayuda.",
-      "boldStory": "Tienen 60 minutos para resolver acertijos, tomar decisiones bajo presión y cumplir la misión.",
+      "description": "Algo custodia ese lugar desde hace años, y esta noche les toca a ustedes descubrir qué es. Un ambiente cargado de tensión donde cada sonido cuenta y cada decisión puede acercarlos a la salida o alejarlos de ella. Ideal para equipos con experiencia que buscan una sala de escape más intensa en Buenos Aires.",
+      "boldStory": "Tienen 60 minutos para resolver acertijos, ayudar al Guardián y salvar la mansión de la oscuridad.",
       "players": "3 a 6",
       "difficulty": {
         "label": "Dificultad:",
@@ -1249,8 +1399,8 @@
       "title": "the\nbarber shop",
       "headerSubtitle": "No entras a una sala, entras a una ciudad.",
       "hook": "¿Te animás a descubrir lo que se esconde detrás de la barbería?",
-      "description": "En la histórica barbería de Nueva York, hace un año ocurrió un crimen que nunca pudo probarse. Louie, apareció muerto, y aunque todo apuntaba a Frankie, el barbero, nadie pudo incriminarlo. Vennie, mejor amigo de Louie, necesita ayuda para descubrir la verdad y encontrar el arma que podría finalmente hacer justicia.",
-      "boldStory": "Tienen 60 minutos para resolver acertijos, tomar decisiones bajo presión y cumplir la misión.",
+      "description": "The Barber Shop es una sala de escape en Palermo, Buenos Aires, donde no entrás a una sala: entrás a una ciudad. Recorré una Nueva York recreada hasta descubrir una barbería clandestina donde comienza el verdadero misterio. Una experiencia inmersiva de Game House Palermo, para grupos de 3 a 8 jugadores, con enigmas, ambientación y una historia que te hace sentir dentro de una película. Si buscás un escape room en Palermo diferente, The Barber Shop te espera.",
+      "boldStory": "Tienen 60 minutos para resolver acertijos, descubrir la verdad sobre la muerte de Louie y encontrar el arma del crimen.",
       "players": "3 a 8",
       "location": "Palermo",
       "difficulty": {

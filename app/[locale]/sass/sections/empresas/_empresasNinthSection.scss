@@ -1,0 +1,117 @@
+#empresasNinthSection {
+    display: flex;
+    align-items: stretch;
+    padding: 64px;
+    gap: 64px;
+    
+    article {
+        width: 100%;
+        height: auto;
+        min-height: 562px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 80px 40px 32px 40px;
+        border-radius: 24px;
+        overflow: hidden;
+
+        &:nth-child(1) {
+            gap: 40px;
+            h2 {
+                color: #0A001A;
+                font-size: 48px;
+                text-align: center;
+                max-width: 560px;
+            }
+            p {
+                color: #0A001A;
+                font-size: 16px;
+                max-width: 560px;
+                line-height: 1.2;
+            }
+        }
+
+        &:nth-child(2) {
+            gap: 24px;
+            background-color: #FF9869;
+            h2 {
+                color: #0A001A;
+                font-size: 48px;
+                text-align: center;
+                max-width: 560px;
+                margin-bottom: 16px;
+            }
+            p {
+                color: #0A001A;
+                font-size: 16px;
+                width: 100%;
+                max-width: 400px;
+                line-height: 1.2;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                span {
+                    color: #0084FA;
+                    font-size: 24px;
+                    font-family: "Vastago Grotesk";
+                    font-weight: 700;
+                }
+            }
+            a {
+                margin-top: 16px;
+                width: 100%;
+                max-width: 400px;
+                &:hover {
+                    background-color: #00E1A6 !important;
+                }
+            }
+        }
+    }
+}
+
+@media (max-width: 1252px) {
+    #empresasNinthSection {
+        gap: 16px;
+    }
+}
+
+@media (max-width: 768px) {
+    #empresasNinthSection {
+        flex-direction: column;
+        padding: 32px;
+        gap: 16px;
+
+        article {
+            min-height: fit-content;
+
+            &:nth-child(1) {
+                gap: 32px;
+                padding: 32px 24px 40px 24px;
+                h2 {
+                    font-size: 36px;
+                }
+                p {
+                    font-size: 14px;
+                }
+            }
+
+            &:nth-child(2) {
+                gap: 16px;
+                padding: 24px;
+                h2 {
+                    font-size: 36px;
+                    max-width: 320px;
+                    margin-bottom: 8px;
+                }
+                p {
+                    font-size: 14px;
+                    max-width: 310px;
+                }
+                a {
+                    margin-top: 8px;
+                }
+            }
+        }
+    }
+}

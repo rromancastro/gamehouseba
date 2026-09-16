@@ -53,6 +53,26 @@ The application must be running and accessible through `https://gamehouseba.com`
 output is written to `/var/log/gamehouse-whatsapp-cron.log`; make sure the user that owns the
 crontab can write to that file, or change it to a writable path.
 
+## Bookeo cache cleanup
+
+The existing WhatsApp cron now cleans expired Bookeo cache even when WhatsApp sends
+are disabled. Each execution processes up to 20 batches of 450 documents. Subsequent
+executions continue any backlog. Refreshed documents and active refresh leases are skipped.
+
+For a separate cache-only schedule, use `/api/cleanup-bookeo-cache` with the same
+`Authorization: Bearer CRON_SECRET` header. This endpoint never sends WhatsApp messages.
+Do not schedule both routes solely for cache cleanup.
+
+To inspect and then drain expired cache using local Firebase Admin credentials:
+
+```bash
+node scripts/cleanup-bookeo-cache.mjs
+node scripts/cleanup-bookeo-cache.mjs --delete
+```
+
+Only documents with an expired numeric `staleUntil` are selected. Documents without
+that field require separate inspection; this cleanup does not scan the entire collection.
+
 ## Getting Started
 
 First, run the development server:

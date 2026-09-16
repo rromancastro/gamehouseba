@@ -16,20 +16,21 @@ const isAuthorized = (req) => {
 
 export async function GET(req) {
     if (!isAuthorized(req)) return Response.json({ error: "No autorizado." }, { status: 401 });
+    const bookeoCacheCleanup = await cleanupExpiredBookeoCache().catch((error) => ({
+        deleted: 0,
+        error: error?.message || String(error),
+    }));
     if (!isWhatsAppAutomationEnabled()) {
         return Response.json({
             enabled: false,
             processed: 0,
+            bookeoCacheCleanup,
             message: "La automatizacion de WhatsApp esta desactivada.",
         });
     }
 
     try {
         const reservasAdminStatusCleanup = await cleanupOldReservasAdminStatuses().catch((error) => ({
-            deleted: 0,
-            error: error?.message || String(error),
-        }));
-        const bookeoCacheCleanup = await cleanupExpiredBookeoCache().catch((error) => ({
             deleted: 0,
             error: error?.message || String(error),
         }));

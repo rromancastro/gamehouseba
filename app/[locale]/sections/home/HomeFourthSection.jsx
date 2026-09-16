@@ -27,7 +27,6 @@ export const HomeFourthSection = () => {
                     <p>
                         <span>{rooms[1].players} <FaUsers /></span>
                         <span>{rooms[1].time} <TbClock /></span>
-                        <span>{cards('difficultyLabel')} <b>{rooms[1].difficulty}</b></span>
                     </p>
                     <LinkComponent href={'/new-york/the-barber-shop'}>{buttons('roomInfo')}</LinkComponent>
                 </div>
@@ -40,7 +39,6 @@ export const HomeFourthSection = () => {
                     <p>
                         <span>{rooms[0].players} <FaUsers /></span>
                         <span>{rooms[0].time} <TbClock /></span>
-                        <span>{cards('difficultyLabel')} <b>{rooms[0].difficulty}</b></span>
                     </p>
                     <LinkComponent href={'/recoleta/parana-airlines'}>{buttons('roomInfo')}</LinkComponent>
                 </div>
@@ -53,7 +51,6 @@ export const HomeFourthSection = () => {
                     <p>
                         <span>{rooms[2].players} <FaUsers /></span>
                         <span>{rooms[2].time} <TbClock /></span>
-                        <span>{cards('difficultyLabel')} <b>{rooms[2].difficulty}</b></span>
                     </p>
                     <LinkComponent href={'/recoleta/el-otro-lado'}>{buttons('roomInfo')}</LinkComponent>
                 </div>

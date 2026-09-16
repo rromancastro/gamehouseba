@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { Fragment } from "react"
 import { LinkComponent } from "../../components/LinkComponent"
 import { useTranslations } from "next-intl"
 
@@ -22,6 +23,10 @@ export const NewYorkSixthSection = () => {
                         {t('address').split('\n')[2]}
                         <span>{common('labels.contact')}</span>
                         {t('contact')}
+                        <span>{common('labels.hours')}</span>
+                        {hours.map((hour, index) => <Fragment key={hour}>
+                            {hour}{index < hours.length - 1 && <br />}
+                        </Fragment>)}
                         <span>{common('labels.rooms')}</span>
                         {t('rooms')}
                     </p>

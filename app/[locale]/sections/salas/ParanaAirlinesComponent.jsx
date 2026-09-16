@@ -59,7 +59,6 @@ export const ParanaAirlinesComponent = () => {
                 <p>
                     <span>{t('players').replace('De ', '')} <FaUsers size={24} /></span>
                     <span>{shared('time')} <TbClock size={24} /></span>
-                    <span>{cards('difficultyLabel')} <b>{t('difficulty.score')}</b></span>
                 </p>
                 <p>{shared('location')} <PiMapPinFill /></p>
             </div>
@@ -69,27 +68,73 @@ export const ParanaAirlinesComponent = () => {
         </section>
 
         <section id="salaComponentSecondSection">
-            <div id="salaComponentSecondSectionText">
-                <div>
-                    <h3>{t('hook').split('\n')[0]} <br /> {t('hook').split('\n')[1]}</h3>
-                    <p>{t('description')}</p>
-                </div>
-                <div>
-                    <Image src='/cumpleanios/reloj.png' alt='reloj' width={300} height={300} />
-                    <p><b>{t('boldStory')}</b></p>
-                </div>
+            <div>
+                <h2>{t('hook')}</h2>
+                <p>{t('description')}</p>
             </div>
-            <div id="salaComponentSecondSectionCards">
-                <article style={{backgroundColor: '#FFB9F4'}}>
-                    <h3>{shared('playersTitle')}</h3>
-                    <ul>
-                        <li>{t('players')}</li>
-                        {playersDefault.map((item) => <li key={item}>{item}</li>)}
-                    </ul>
+
+            <div>
+                <article>
+                    <Image src='/cumpleanios/reloj.png' alt={shared('clockAlt')} width={300} height={300} />
+
+                    <p>{t('boldStory')}</p>
                 </article>
-                <article style={{backgroundColor: '#C6EF4C'}}>
-                    <p>{t('difficulty.label')} <b>{t('difficulty.bold')} <span>{t('difficulty.score')}</span></b></p>
-                    <p><b>{t('difficultyNote')}</b></p>
+                <article>
+                    <h3>{shared('playersTitle')}</h3>
+                    <p>
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8 16C12.4183 16 16 12.4183 16 8.00001C16 3.58173 12.4183 0 8 0C3.58172 0 0 3.58173 0 8.00001C0 12.4183 3.58172 16 8 16Z" fill="url(#room-info-bullet-1)" />
+                            <defs>
+                                <radialGradient id="room-info-bullet-1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(6 5) rotate(50.7106) scale(7.10634)">
+                                    <stop stopColor="#FFB9F4" />
+                                    <stop offset="1" stopColor="#0084FA" />
+                                </radialGradient>
+                            </defs>
+                        </svg>
+                        {shared('playerCount', { players: t('players') })}
+                    </p>
+                    <p>
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8 16C12.4183 16 16 12.4183 16 8.00001C16 3.58173 12.4183 0 8 0C3.58172 0 0 3.58173 0 8.00001C0 12.4183 3.58172 16 8 16Z" fill="url(#room-info-bullet-2)" />
+                            <defs>
+                                <radialGradient id="room-info-bullet-2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(6 5) rotate(50.7106) scale(7.10634)">
+                                    <stop stopColor="#FFB9F4" />
+                                    <stop offset="1" stopColor="#0084FA" />
+                                </radialGradient>
+                            </defs>
+                        </svg>
+                        {shared('ageLabel')} {t.has('age') ? t('age') : playersDefault[0]}
+                    </p>
+                    <p>
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8 16C12.4183 16 16 12.4183 16 8.00001C16 3.58173 12.4183 0 8 0C3.58172 0 0 3.58173 0 8.00001C0 12.4183 3.58172 16 8 16Z" fill="url(#room-info-bullet-3)" />
+                            <defs>
+                                <radialGradient id="room-info-bullet-3" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(6 5) rotate(50.7106) scale(7.10634)">
+                                    <stop stopColor="#FFB9F4" />
+                                    <stop offset="1" stopColor="#0084FA" />
+                                </radialGradient>
+                            </defs>
+                        </svg>
+                        {shared('experienceLabel')} {playersDefault[2]}
+                    </p>
+                    <p>
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8 16C12.4183 16 16 12.4183 16 8.00001C16 3.58173 12.4183 0 8 0C3.58172 0 0 3.58173 0 8.00001C0 12.4183 3.58172 16 8 16Z" fill="url(#room-info-bullet-4)" />
+                            <defs>
+                                <radialGradient id="room-info-bullet-4" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(6 5) rotate(50.7106) scale(7.10634)">
+                                    <stop stopColor="#FFB9F4" />
+                                    <stop offset="1" stopColor="#0084FA" />
+                                </radialGradient>
+                            </defs>
+                        </svg>
+                        {playersDefault[1]}
+                    </p>
+                    {t.has('warning') && <span>
+                        <svg aria-hidden="true" width="12" height="31" viewBox="0 0 12 31" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M2.69474 20.7961L2.48421 19.4804C2.06316 16.7218 1.68421 13.7933 1.38947 10.6951C1.05263 7.59695 0.926316 4.0319 0.926316 0H11.0737C11.0737 4.0319 10.9053 7.59695 10.6105 10.6527C10.2737 13.7085 9.93684 16.6369 9.51579 19.438L9.30526 20.7961H2.69474ZM1.43158 29.6663C0.463158 29.0297 0 27.9687 0 26.4408C0 23.6821 1.97895 22.2816 5.97895 22.2816C9.97895 22.2816 12 23.6821 12 26.4408C12 27.9687 11.4947 29.0297 10.5263 29.6663C9.51579 30.3029 8 30.6 5.97895 30.6C3.87368 30.6 2.35789 30.3029 1.43158 29.6663Z" fill="#FFC107" />
+                        </svg>
+                        {t('warning')}
+                    </span>}
                 </article>
             </div>
         </section>

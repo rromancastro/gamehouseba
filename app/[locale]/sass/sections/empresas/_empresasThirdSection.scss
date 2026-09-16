@@ -28,6 +28,10 @@
             flex-shrink: 0;
         }
     }
+
+    .empresas-galery {
+        display: none;
+    }
 }
 
 @keyframes empresasCarouselLoop {
@@ -48,6 +52,24 @@
         }
         .empresas-carousel {
             margin: 32px 0;
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    #empresasThirdSection {
+        .empresas-carousel {
+            display: none;
+        }
+
+        .empresas-galery {
+            padding: 0 16px;
+            display: flex;
+            flex-wrap: wrap;    
+        justify-content: center;
+        align-items: center;
+        row-gap: 32px;
+        column-gap: 40px;
         }
     }
 }

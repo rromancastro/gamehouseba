@@ -9,7 +9,7 @@ export const HomeThirdSection = () => {
     const [hover, setHover] = useState(false);
     
     return <section onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} id="homeThirdSection">
-        <LinkComponent href={'/new-york'}>
+        <article href={'/new-york'}>
             <div>
                 <video style={{ transform: hover ? 'scale(1.1)' : 'scale(1)' }} autoPlay muted loop playsInline>
                     <source src="/newyork/newyork.mp4" type="video/mp4" />
@@ -20,6 +20,6 @@ export const HomeThirdSection = () => {
                 <h3>{t('text2')}</h3>
                 <LinkComponent href={'/new-york'} className="button-g">{t('button')}</LinkComponent>
             </div>
-        </LinkComponent>
+        </article>
     </section>
 }

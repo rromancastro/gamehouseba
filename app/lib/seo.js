@@ -53,6 +53,7 @@ export const getSiteUrl = () => {
 
 export const routePaths = [
     "/",
+    "/salas",
     "/recoleta",
     "/recoleta/operacion-medellin",
     "/recoleta/el-otro-lado",
@@ -87,6 +88,17 @@ export const absoluteUrl = (pathname = "/", locale = defaultLocale) => {
 };
 
 export const seoConfig = {
+    "/salas": {
+        es: {
+            title: "Salas de Escape en Buenos Aires | Game House",
+            description: "Descubrí nuestras 7 salas de escape en Recoleta y Palermo. Compará temáticas, cantidad de jugadores y duración. Elegí tu experiencia y reservá en Game House.",
+        },
+        en: {
+            title: "Escape Rooms in Buenos Aires | Game House",
+            description: "Explore our 7 escape rooms in Recoleta and Palermo, Buenos Aires. Compare themes, group sizes and duration. Choose your experience and book at Game House.",
+        },
+        image: "/logo-colorido.png",
+    },
     "/": {
         es: {
             title: "Escape Room en Buenos Aires | Game House (Recoleta y Palermo)",

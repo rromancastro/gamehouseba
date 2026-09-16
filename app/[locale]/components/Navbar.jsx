@@ -44,9 +44,11 @@ export const Navbar = () => {
                     </Link>
                 </div>}
             </div>
+            <Link className="navLink" style={{ color: isActive('/salas') ? '#C6EF4C' : null, textDecoration: isActive('/salas') ? 'underline 2px' : 'none', textUnderlineOffset: isActive('/empresas') ? '4px' : '0px', transform: isActive('/salas') ? 'translateY(-2px)' : '0' }} href={withLocale('/salas')}>{t('link5')}</Link>
             <Link className="navLink" style={{ color: isActive('/empresas') ? '#C6EF4C' : null, textDecoration: isActive('/empresas') ? 'underline 2px' : 'none', textUnderlineOffset: isActive('/empresas') ? '4px' : '0px', transform: isActive('/empresas') ? 'translateY(-2px)' : '0' }} href={withLocale('/empresas')}>{t('link2')}</Link>
             <Link className="navLink" style={{ color: isActive('/cumpleanios') ? '#C6EF4C' : null, textDecoration: isActive('/cumpleanios') ? 'underline 2px' : 'none', textUnderlineOffset: isActive('/cumpleanios') ? '4px' : '0px', transform: isActive('/cumpleanios') ? 'translateY(-2px)' : '0' }} href={withLocale('/cumpleanios')}>{t('link3')}</Link>
             <Link className="navLink" style={{ color: isActive('/gift-card') ? '#C6EF4C' : null, textDecoration: isActive('/gift-card') ? 'underline 2px' : 'none', textUnderlineOffset: isActive('/gift-card') ? '4px' : '0px', transform: isActive('/gift-card') ? 'translateY(-2px)' : '0' }} href={withLocale('/gift-card')}>{t('link4')}</Link>
+            <Link className="navLink" style={{ color: isActive('/faq') ? '#C6EF4C' : null, textDecoration: isActive('/faq') ? 'underline 2px' : 'none', textUnderlineOffset: isActive('/faq') ? '4px' : '0px', transform: isActive('/faq') ? 'translateY(-2px)' : '0' }} href={withLocale('/faq')}>{t('link6')}</Link>
         </div>
 
         <div>

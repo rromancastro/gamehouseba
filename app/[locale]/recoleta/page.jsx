@@ -1,6 +1,6 @@
 import { FooterMini, Navbar, ReviewsCarousel } from "@/app/[locale]/components";
 import { buildBreadcrumbListJsonLd, buildRecoletaLocalBusinessJsonLd, createGenerateMetadata } from "@/app/lib/seo";
-import { RecoletaFifthSection, RecoletaFourthSection, RecoletaHeader, RecoletaSecondSection, RecoletaSixthSection, RecoletaThirdSection } from "@/app/[locale]/sections";
+import { RecoletaEigthSection, RecoletaFifthSection, RecoletaFourthSection, RecoletaHeader, RecoletaSecondSection, RecoletaSeventhSection, RecoletaSixthSection, RecoletaThirdSection } from "@/app/[locale]/sections";
 
 export const generateMetadata = createGenerateMetadata("/recoleta");
 
@@ -24,9 +24,10 @@ export default async function Recoleta({ params }) {
         />
         <Navbar />
         <RecoletaHeader />
+        <RecoletaSeventhSection />
         <RecoletaSecondSection />
         <RecoletaThirdSection />
-        <RecoletaFourthSection />
+        <RecoletaEigthSection />
         <RecoletaFifthSection />
         <ReviewsCarousel />
         <RecoletaSixthSection />

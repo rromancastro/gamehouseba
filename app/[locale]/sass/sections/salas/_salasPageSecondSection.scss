@@ -1,0 +1,63 @@
+#salasPageSecondSection {
+    width: 100%;
+    padding: 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 128px;
+    padding-top: 128px;
+
+    h2 {
+        font-size: 64px;
+        text-align: center;
+        max-width: 836px;
+    }
+
+    > div > article {
+        position: relative;
+
+        > .salaCardSite {
+            position: absolute;
+            top: 286px;
+            left: 24px;
+            width: calc(100% - 48px);
+            height: 66px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 6px;
+            padding-bottom: 16px;
+            color: #fff;
+            font-size: 14px;
+            background: linear-gradient(0deg, #0A001A 0%, rgba(49, 0, 128, 0) 100%);
+            border-radius: 0 0 24px 24px;
+            z-index: 2;
+
+            svg {
+                position: static;
+                z-index: auto;
+                width: 22px;
+                height: 26px;
+            }
+        }
+    }
+}
+
+@media (max-width: 1252px) {
+    #salasPageSecondSection > div > article > .salaCardSite {
+        top: 190px;
+        left: 16px;
+        width: calc(100% - 32px);
+    }
+}
+
+@media (max-width: 768px) {
+    #salasPageSecondSection {
+        padding: 32px 16px;
+        gap: 40px;
+
+        h2 {
+            font-size: 36px;
+        }
+    }
+}

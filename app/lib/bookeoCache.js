@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { getAdminDb } from "@/app/lib/firebaseAdmin";
+import { getAdminDb } from "./firebaseAdmin.js";
 
 const CACHE_COLLECTION = "bookeo-api-cache";
 const META_DOCUMENT = "bookeo-api-cache-meta/state";
@@ -43,20 +43,44 @@ export const writeBookeoCache = async (path, query, namespace, result, ttlMs, st
     });
 };
 
-export const cleanupExpiredBookeoCache = async (now = Date.now()) => {
+export const cleanupExpiredBookeoCache = async (now = Date.now(), { maxBatches = 20 } = {}) => {
     const db = getAdminDb();
-    const snapshot = await db.collection(CACHE_COLLECTION)
+    const query = db.collection(CACHE_COLLECTION)
         .where("staleUntil", "<", now)
-        .limit(CLEANUP_BATCH_SIZE)
-        .get();
-
-    if (snapshot.empty) return { deleted: 0, cutoff: now };
-
-    const batch = db.batch();
-    snapshot.docs.forEach((document) => batch.delete(document.ref));
-    await batch.commit();
-
-    return { deleted: snapshot.size, cutoff: now };
+        .orderBy("staleUntil")
+        .limit(CLEANUP_BATCH_SIZE);
+    let deleted = 0;
+    let skipped = 0;
+    let cursor;
+    for (let page = 0; page < maxBatches; page += 1) {
+        const snapshot = await (cursor ? query.startAfter(cursor) : query).get();
+        if (snapshot.empty) return { deleted, skipped, cutoff: now, hasMore: false };
+        const writer = db.bulkWriter();
+        const results = snapshot.docs.map((document) => {
+            // Do not delete a cache entry refreshed or claimed since the query.
+            if (Number(document.data().refreshLeaseUntil || 0) > now) {
+                skipped += 1;
+                return Promise.resolve();
+            }
+            return writer.delete(document.ref, { lastUpdateTime: document.updateTime })
+                .then(() => { deleted += 1; })
+                .catch((error) => {
+                    if (error.code === 9 || error.code === 5) {
+                        skipped += 1;
+                        return;
+                    }
+                    throw error;
+                });
+        });
+        const pendingResults = Promise.allSettled(results);
+        await writer.close();
+        const settled = await pendingResults;
+        const failed = settled.find((result) => result.status === "rejected");
+        if (failed) throw failed.reason;
+        cursor = snapshot.docs.at(-1);
+        if (snapshot.size < CLEANUP_BATCH_SIZE) return { deleted, skipped, cutoff: now, hasMore: false };
+    }
+    return { deleted, skipped, cutoff: now, hasMore: true };
 };
 
 export const claimBookeoCacheRefresh = async (path, query, leaseMs = 15_000) => {

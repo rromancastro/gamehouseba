@@ -1,0 +1,157 @@
+#faqHeader {
+    height: 140vh;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+
+    >div {
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+        width: 100%;
+        height: 100vh;
+        border-radius: 0 0 80px 80px;
+
+        h1 {
+            color: #0A001A;
+            font-size: 64px;
+            text-align: center;
+            max-width: 790px;
+        }
+
+        p {
+            color: #0A001A;
+            font-weight: 500;
+            max-width: 589px;
+            text-align: center;
+        }
+
+        a {
+            width: 400px;
+            font-weight: 600;
+        }
+    }
+
+    article {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(180deg, #5A189A 0%, #461475 100%);
+        width: 80%;
+        height: 600px;
+        position: absolute;
+        overflow: hidden;
+        bottom: 0;
+        border-radius: 40px;
+        padding: 16px;
+
+        div {
+            &:nth-child(2) {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 16px;
+                
+                h2 {
+                    font-size: 48px;
+                }
+                p {
+                    font-size: 16px;
+                    color: #fff;
+                    font-weight: 300;
+                    text-align: center;
+                    b {
+                        font-weight: 700;
+                    }
+                }
+            }
+        }
+
+        #faqHeaderClock {
+            width: 80%;
+            height: auto;
+            max-height: calc(100% - 100px);
+            transition: transform 1.5s ease-in-out;
+        }
+    }
+}
+
+@media (max-width: 1252px) {
+    #faqHeader {
+        padding: 0 !important;
+        height: 150vh;
+        >div {
+            gap: 16px;
+            height: 100vh;
+
+            h1 {
+                font-size: 36px;
+                width: 358px;
+            }
+
+            p {
+                font-size: 14px;
+                margin-bottom: 16px;
+            }
+
+            a {
+                width: 350px;
+                font-size: 16px;
+            }
+        }
+
+        article {
+            width: 95%;
+            border-radius: 40px;
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    #faqHeader {
+        height: fit-content;
+        margin-bottom: 450px;
+        p {
+            max-width: 358px;
+            text-align: center;
+        }
+        .texturaContainer {
+            transform: scale(2);
+        }
+        >div {
+            height: fit-content;
+        }
+        >article {
+            height: fit-content;
+            height: 520px;
+            top: 390px;
+            display: flex;
+            flex-direction: column;
+            
+            div {
+                &:nth-child(2) {
+                    gap: 16px;
+                    h2 {
+                        font-size: 32px;
+                    }
+                    p {
+                        font-size: 12px;
+                    }
+                }
+            }
+
+            #faqHeaderClock {
+                width: 100%;
+                max-height: 300px;
+            }
+        }
+    }
+    #faqHeader>div {
+        padding-top: 120px;
+        padding-bottom: 120px;
+    }
+}

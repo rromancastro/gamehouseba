@@ -1,4 +1,85 @@
 {
+  "faqPage": {
+    "header": {
+      "title": "All your questions answered",
+      "description": "Here are some frequently asked questions and their answers. If you still need help, message us on WhatsApp and we will get back to you right away.",
+      "button": "Contact us",
+      "whatsappMessage": "Hi!"
+    },
+    "questions": {
+      "items": [
+        {
+          "question": "Do I need any experience?",
+          "answer": "No. You do not need any previous experience. Just come ready to play, think and work as a team."
+        },
+        {
+          "question": "Can I leave early?",
+          "answer": "Yes. You can leave at any time if you need to. Most players want to stay until the end, though!"
+        },
+        {
+          "question": "What is the minimum age?",
+          "answer": "We recommend ages 9 and up. Children must be accompanied by an adult."
+        },
+        {
+          "question": "What happens if we arrive late?",
+          "answer": "We recommend arriving 10 minutes early. If you arrive late, your playing time may be reduced to avoid delaying other bookings."
+        },
+        {
+          "question": "How much does it cost?",
+          "answer": "The price depends on the number of players. You can see the current prices when selecting your time slot."
+        },
+        {
+          "question": "How many people can play?",
+          "answer": "It depends on the room: between 2 and 8 players. Each room has its own group size, which you can check when choosing your time slot."
+        },
+        {
+          "question": "Can we ask for help if we get stuck?",
+          "answer": "Yes. Your Game Master will be watching throughout the game and can give you hints to help you move forward. The idea is to have fun, not get frustrated."
+        },
+        {
+          "question": "Can I leave early?",
+          "answer": "Yes. You can leave at any time if you need to. Most players want to stay until the end, though!"
+        },
+        {
+          "question": "What happens if we do not escape?",
+          "answer": "No worries! After 60 minutes, the door opens anyway and you can leave. Many teams come back to try another room."
+        },
+        {
+          "question": "Can I bring my phone into the room?",
+          "answer": "No, you leave it in a locker before entering. It is part of the experience: 60 minutes completely unplugged."
+        },
+        {
+          "question": "How do we pay?",
+          "answer": "You confirm your booking online without a deposit and pay at the venue on the day you play."
+        },
+        {
+          "question": "Can I reschedule my booking?",
+          "answer": "Yes. Message us on WhatsApp in advance and we will help you change the date."
+        },
+        {
+          "question": "Are the rooms scary?",
+          "answer": "It depends on which room you choose. We have mission and strategy rooms as well as more tense and suspenseful experiences. Each room lists its difficulty level and type of experience."
+        },
+        {
+          "question": "Can I come for a birthday or corporate event?",
+          "answer": "The price depends on the number of players. You can see the current prices when selecting your time slot."
+        }
+      ],
+      "otherQuestion": "Still have a question?",
+      "button": "Contact us on WhatsApp",
+      "whatsappMessage": "Hi!"
+    }
+  },
+  "salasPage": {
+    "breadcrumb": "Escape rooms",
+    "header": {
+      "title": "THE EXPERIENCE EVERYONE WANTS TO TRY IN BUENOS AIRES",
+      "subtitle": "And then come back for more.",
+      "button": "Book now",
+      "whatsappMessage": "Hi! I'd like to book an escape room."
+    },
+    "roomsTitle": "THE BEST rooms won't wait"
+  },
   "common": {
     "buttons": {
       "availableSlots": "See avaliable bookings",
@@ -263,10 +344,12 @@
     "recommendedRooms": "OTRAS SALAS\nRECOMENDADAS"
   },
   "navbar": {
-    "link1": "Experiences",
+    "link1": "Venues",
     "link2": "Corporate Events",
     "link3": "Birthdays",
     "link4": "Gift Card",
+    "link5": "Experiences",
+    "link6": "FAQ",
     "button": "Book Now",
     "desktopRooms": {
       "recoleta": "Recoleta",
@@ -454,6 +537,25 @@
     }
   },
   "recoleta": {
+    "seventhSection": {
+      "title": "Game House recoleta",
+      "description": "Just steps from Recoleta Cemetery and the National Museum of Fine Arts, our original venue brings together 6 themed escape rooms in the heart of the neighborhood. Easy to reach by car, bus or subway, with parking nearby, it is the Recoleta escape room chosen by thousands of groups, families and companies from across the city.",
+      "imageAlt": "Game House Recoleta"
+    },
+    "eighthSection": {
+      "title": "How to book",
+      "description": "Quick and easy: go to our booking system and choose your room and time slot.",
+      "steps": [
+        "Choose your venue and room",
+        "Select a date and time",
+        "Enter the number of players",
+        "Confirm without a deposit (pay at the venue)",
+        "Get the details by email and a WhatsApp message before your visit",
+        "Show up and play"
+      ],
+      "button": "See available time slots",
+      "note": "Book in 1 minute"
+    },
     "header": {
       "rating": "4.8 (+3.200 google reviews)",
       "title": "Escape Room in Recoleta — Our Original Location",
@@ -485,6 +587,11 @@
     }
   },
   "newYork": {
+    "seventhSection": {
+      "title": "Game House Palermo",
+      "description": "Our newest location brings a unique immersive experience to Palermo: a recreated New York street hiding The Barber Shop, Buenos Aires’ first barber shop-themed escape room. Located at Av. Santa Fe and Godoy Cruz, with direct access via Subway Line D and the San Martín train, it’s the ideal escape room in Palermo for those who already know our Recoleta location and are looking for something different.",
+      "imageAlt": "Game House Recoleta"
+    },
     "header": {
       "title": "Escape Room in Palermo — New York Has Arrived in Buenos Aires",
       "description": "This is not just a game. A whole another city awaits",
@@ -672,6 +779,32 @@
     },
     "selectedRooms": {
       "title": "las salas más\nelegídas"
+    },
+    "ninthSection": {
+      "title": "No bounce houses or generic entertainers.",
+      "description": "Your child and their friends will spend 60 minutes on a real mission, solving puzzles together inside a fully themed room. It's the kind of birthday party they'll still be talking about weeks later.",
+      "questionsTitle": "Questions?",
+      "questionsIntro": "Here are some <b>frequently asked questions</b> and their <b>answers.</b>",
+      "questions": [
+      {
+        "question": "What is the minimum age for a birthday party?",
+        "answer": "We recommend ages 9 and up. Younger children can participate when accompanied by an adult."
+      },
+      {
+        "question": "How many guests can we bring?",
+        "answer": "It depends on how many rooms you book — each room accommodates between 2 and 8 players, and you can book several rooms at the same time for larger groups."
+      },
+      {
+        "question": "Can we bring our own cake?",
+        "answer": "Yes, we keep it in the fridge until it is time to celebrate."
+      },
+      {
+        "question": "What is the difference between Full, Smart and Play?",
+        "answer": "Full includes food, with Smart you bring your own, and Play is just the game without a party room — choose based on how much celebration you want to plan around the game."
+      }
+    ],
+    "otherQuestion": "Have another question?",
+      "button": "Contact us on WhatsApp"
     }
   },
   "empresas": {
@@ -797,6 +930,19 @@
       "text1": "Add Game House to your proposals and offer something that really sticks in your mind.",
       "button": "We'll coordinate your next event",
       "text2": "We'll do everything to make your proposal stand out."
+    },
+    "ninthSection": {
+      "title": "Everyone has tried traditional team building.",
+      "description": "An escape room puts your team under real pressure: 60 minutes, a shared goal, and decisions that have to be made quickly together. It's more than just another team activity. It's the most effective way to see how your team communicates, leads, and solves problems when it really matters. That's why more than 1,000 companies in Buenos Aires, from Naranja to YPF and from Rappi to Banco Ciudad, have already experienced Game House.",
+      "reasonsTitle": "why choose game house",
+      "reasons": [
+        "Communication under real pressure, not a simulation",
+        "Leadership that emerges naturally, without assigned roles",
+        "Measurable results: a final ranking of the teams",
+        "A 100% private space, with no other groups",
+        "Feedback on key indicators (with the Assessment Center option)"
+      ],
+      "button": "See available time slots"
     }
   },
   "giftCard": {
@@ -1097,6 +1243,10 @@
   },
   "rooms": {
     "shared": {
+      "clockAlt": "Clock",
+      "playerCount": "Number of players: {players} people",
+      "ageLabel": "Age:",
+      "experienceLabel": "Experience:",
       "playersTitle": "PLAYERS",
       "playersDefault": [
         "Ages 9+ (with adult supervision)",
@@ -1160,8 +1310,8 @@
     "paranaAirlines": {
       "title": "paraná\nairlines",
       "hook": "Can you take control before the plane crashes?",
-      "description": "The takeoff marked the beginning of the end. There’s no pilot. No co-pilot. No crew. The plane is out of control.",
-      "boldStory": "You have 60 minutes to solve the puzzles, make high-pressure decisions, and escape before it's too late.",
+      "description": "Takeoff marked the beginning of the end. There’s no pilot, no crew, and the plane is out of control. Your team has 60 minutes to take command, solve the puzzles on board, and prevent the mission from ending in disaster. It’s the most challenging room at our Recoleta location, designed for groups who have already played other escape rooms and are looking for something that will truly put their skills to the test.",
+      "boldStory": "You have 60 minutes to solve puzzles, regain control of the plane, and prevent a crash.",
       "players": "3 to 6",
       "difficulty": {
         "label": "Difficulty:",
@@ -1174,8 +1324,8 @@
     "operacionMedellin": {
       "title": "OPERAtion\nMEDELLiN",
       "hook": "DO YOU HAVE WHAT IT TAKES TO INFILTRATE THE MOST DANGEROUS CARTEL?",
-      "description": "The DEA has intel that could take them down. The cartel is still operational. Infiltrate and dismantle the world’s most powerful criminal network.",
-      "boldStory": "You have 60 minutes to solve the puzzles, make high-pressure decisions, and escape before it's too late.",
+      "description": "An infiltration mission with no second chances. Your team enters territory controlled by others, with limited information and the clock working against you. Every decision could get you out alive—or leave you trapped inside. One of the most popular escape rooms at Game House Recoleta for groups looking for real tension and teamwork under pressure.",
+      "boldStory": "You have 60 minutes to solve puzzles, make decisions under pressure, and capture the most wanted drug lord.",
       "players": "2 to 6",
       "difficulty": {
         "label": "Difficulty:",
@@ -1189,8 +1339,8 @@
     "elOtroLado": {
       "title": "The\nOther Side",
       "hook": "Ready to cross to The Other Side… and Return?",
-      "description": "They went looking for answers. They woke up something they shouldn't have. In this town, strange things started happening. Now the Upside down will not let you go.",
-      "boldStory": "You have 60 minutes to solve the puzzles, make high-pressure decisions, and escape before it's too late.",
+      "description": "Something crossed over to the other side, and now reality no longer works the way it should. Your team enters a space where the rules keep changing and every object hides a clue leading to a parallel world. With room for up to 8 players, it’s one of the most popular escape rooms at Game House Recoleta for large groups, birthdays, and family outings. Dynamic, visually striking, and featuring an ending that surprises even the most experienced players.",
+      "boldStory": "You have 60 minutes to solve puzzles and find your way back before you become trapped on The Other Side.",
       "players": "2 to 8",
       "difficulty": {
         "label": "Difficulty:",
@@ -1203,8 +1353,8 @@
     "laGranEstafa": {
       "title": "The big\nheist",
       "hook": "CAN YOU PULL OFF THE PERFECT HEIST WITHOUT LEAVING A TRACE?",
-      "description": "An elite crew of master thieves. An abandoned factory. A hidden vault. Your objective: The most valuable Gem.",
-      "boldStory": "You have 60 minutes to solve the puzzles, make high-pressure decisions, and escape before it's too late.",
+      "description": "The goal is to break into a hidden vault inside an abandoned factory, make your way through three doors of increasing difficulty, and escape with the gem before it’s too late. Your team has 60 minutes to think like professional thieves. One of the most challenging rooms at our Recoleta location, ideal for groups of up to 5 players who have already taken on other escape rooms.",
+      "boldStory": "You have 60 minutes to solve puzzles, find the Original Gem, and escape before you are crushed.",
       "players": "3 to 5",
       "age": "Ages 14+",
       "difficulty": {
@@ -1219,8 +1369,8 @@
     "infiltrados": {
       "title": "Infiltration",
       "hook": "CAN YOU ESCAPE BEFORE THE CIA DISCOVERS WHO YOU REALLY ARE?",
-      "description": "Tourists on the outside. Suspects on the inside. The agency has trapped you in the White House. One mission. One mistake.",
-      "boldStory": "You have 60 minutes to solve the puzzles, make high-pressure decisions, and escape before it's too late.",
+      "description": "Sensitive information has been leaked, and your team has to get in, solve the situation, and get out without leaving a trace. A spy-and-strategy escape room where team communication matters just as much as logic.Designed for 3 to 6 players—perfect for anyone looking for an escape room in Recoleta with the pace and tension of a political thriller.",
+      "boldStory": "You have 60 minutes to solve puzzles and escape the White House before the CIA discovers who you really are.",
       "players": "3 to 6",
       "difficulty": {
         "label": "Difficulty:",
@@ -1233,8 +1383,8 @@
     "guardian": {
       "title": "The guardian\nof the shadows",
       "hook": "WILL YOU SAVE THE MANSION… OR GET LOST IN THE DARK?",
-      "description": "The gala party was just the beginning. A villain took over the mansion and plunged everything into darkness. The guardian of the shadows needs your help.",
-      "boldStory": "You have 60 minutes to solve the puzzles, make high-pressure decisions, and escape before it's too late.",
+      "description": "Something has been guarding that place for years, and tonight it’s up to you to discover what it is. A tension-filled environment where every sound matters and every decision can bring you closer to the exit—or pull you farther away. Ideal for experienced teams looking for a more intense escape room experience in Buenos Aires.",
+      "boldStory": "You have 60 minutes to solve puzzles, help the Guardian, and save the mansion from darkness.",
       "players": "3 to 6",
       "difficulty": {
         "label": "Difficulty:",
@@ -1249,8 +1399,8 @@
       "title": "the\nbarber shop",
       "headerSubtitle": "You are not entering a room, you are entering a city.",
       "hook": "ARE YOU READY TO DISCOVER WHAT HIDES BEHIND THE BARBERSHOP?",
-      "description": "In the historic barbershop in New York, a crime occurred a year ago that could never be proven. Louie was found dead, and although everything pointed to Frankie, the barber, no one could frame him. Vennie, Louie's best friend, needs help uncovering the truth and finding the weapon that could finally do justice.",
-      "boldStory": "You have 60 minutes to solve the puzzles, make high-pressure decisions, and escape before it's too late.",
+      "description": "The Barber Shop is an escape room in Palermo, Buenos Aires, where you don’t just enter a room—you enter an entire city. Explore a recreated New York until you uncover a hidden barbershop where the real mystery begins. An immersive experience at Game House Palermo for groups of 3 to 8 players, featuring puzzles, detailed set design, and a story that makes you feel like you’ve stepped into a movie. If you’re looking for a different kind of escape room in Palermo, The Barber Shop is waiting for you.",
+      "boldStory": "You have 60 minutes to solve puzzles, uncover the truth about Louie’s death, and find the murder weapon.",
       "players": "3 to 8",
       "location": "Palermo",
       "difficulty": {

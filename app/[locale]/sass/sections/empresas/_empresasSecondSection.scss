@@ -85,3 +85,11 @@
         }
     }
 }
+
+@media (max-width: 768px) {
+    #empresasSecondSection {
+        div {
+            display: none;
+        }
+    }
+}
