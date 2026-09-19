@@ -46,7 +46,7 @@ async function setup(mode = "success") {
     const sourceModule = new SourceTextModule(await readFile(new URL("../app/lib/whatsappBookingConfirmation.js", import.meta.url), "utf8"), { context });
     await sourceModule.link(async (name) => {
         const values = name === "node:crypto" ? crypto : name.endsWith("firebaseAdmin") ? { getAdminDb: () => db }
-            : name.endsWith("bookeoClient") ? { requestBookeo: async () => ({ bookingNumber: "123", startTime: "2026-09-19T12:00:00Z", customer: { phone: "5491155555555" }, cancelled: mode === "cancelled" }) }
+            : name.endsWith("bookeoClient") ? { requestBookeo: async () => ({ bookingNumber: "123", startTime: "2026-09-19T12:00:00Z", customer: { phone: "5491155555555", fullName: mode === "event" ? "Cliente EV#123" : "Cliente" }, cancelled: mode === "cancelled" }) }
                 : { getBookeoBookingSnapshot: async () => null, saveBookeoBookingSnapshot: async () => {} };
         return new SyntheticModule(Object.keys(values), function () {
             for (const [key, value] of Object.entries(values)) this.setExport(key, value);
@@ -66,6 +66,25 @@ test("sends the approved image template and blocks duplicate concurrent submissi
     assert.equal(body.template.language.code, "es_AR");
     assert.equal(body.template.components[0].parameters[0].image.id, "media-1");
     assert.equal(body.to, "5491155555555");
+});
+
+test("EV# bookings skip confirmation without database operations and still permit photos", async () => {
+    const { api, records, calls, photo } = await setup("event");
+    const booking = { bookingNumber: "123", customer: { fullName: "Cliente ev#123" } };
+    assert.equal(await api.claimConfirmation(booking), false);
+    assert.equal((await api.sendConfirmationTemplate(booking)).reason, "event_booking");
+    assert.equal(records.size, 0);
+    assert.equal(calls.length, 0);
+    assert.equal(api.isConfirmationExcluded({ customerName: "Cliente regular" }), false);
+    assert.equal((await api.sendBookingPhoto("123", photo)).sentAt > 0, true);
+    assert.equal(calls.length, 2);
+});
+
+test("confirmation checks the current Bookeo name before sending", async () => {
+    const { api, calls } = await setup("event");
+    const result = await api.sendConfirmationTemplate({ bookingNumber: "123", customerName: "Nombre anterior" });
+    assert.equal(result.reason, "event_booking");
+    assert.equal(calls.length, 0);
 });
 
 test("validates image contents and cancelled reservations before uploading", async () => {

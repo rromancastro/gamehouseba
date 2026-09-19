@@ -58,8 +58,17 @@ export default function BookingPhotoButton({ user, bookingNumber, customerName, 
             const response = await fetch("/api/admin/whatsapp-photos", {
                 method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form,
             });
-            const payload = await response.json();
+            if (response.status === 413) {
+                throw new Error("El servidor rechazó la foto por su tamaño (HTTP 413). Hay que aumentar el límite de subida del deploy; mientras tanto, probá con una foto de menos de 1 MB.");
+            }
+            const payload = await response.json().catch(() => null);
+            if (!payload || typeof payload !== "object") {
+                throw new Error(`El servidor devolvió una respuesta inesperada (HTTP ${response.status}). Revisá el estado de la reserva antes de volver a enviar.`);
+            }
             if (!response.ok) throw new Error(payload.error || "No se pudo enviar la foto.");
+            if (payload.status !== "sent" || !payload.messageId) {
+                throw new Error("No se pudo confirmar el envío. Revisá el estado de la reserva antes de volver a enviar.");
+            }
             onSent(payload);
             setPhoto(null);
         } catch (sendError) {

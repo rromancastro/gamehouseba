@@ -2008,6 +2008,7 @@ export const AdminComponent = () => {
     );
 
     const hasWhatsAppNoResponseAlert = (booking) => {
+        if (String(getCustomerName(booking)).toUpperCase().includes("EV#")) return false;
         if (!canSeeWhatsApp) return false;
 
         const bookingNumber = String(booking?.bookingNumber || booking?.id || booking?.bookingId || "");
@@ -2021,6 +2022,7 @@ export const AdminComponent = () => {
     };
 
     const renderWhatsAppAutomationStatus = (booking) => {
+        if (String(getCustomerName(booking)).toUpperCase().includes("EV#")) return null;
         if (!canSeeWhatsApp) return null;
 
         const bookingNumber = String(booking?.bookingNumber || booking?.id || booking?.bookingId || "");

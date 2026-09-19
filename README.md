@@ -64,6 +64,11 @@ This manual action is independent of `WHATSAPP_AUTOMATION_ENABLED`.
 Photos are uploaded directly to Meta by the server; no public image bucket is required.
 The VPS reverse proxy must allow multipart request bodies of at least 6 MB (for Nginx,
 check `client_max_body_size`) and allow enough time for media upload and message submission.
+If production returns an HTML `413 Request Entity Too Large` page, add or update
+`client_max_body_size 6m;` inside the existing HTTPS `server` block for `gamehouseba.com`.
+Check that the matching `location` does not override it with a smaller limit. Validate with
+`sudo nginx -t`, then reload with `sudo systemctl reload nginx` only if validation succeeds.
+This is a VPS configuration change; deploying Next.js alone does not apply it.
 The existing signed webhook updates delivery status in `whatsapp-booking-photos`.
 Photo records do not change booking confirmations or reservation status.
 

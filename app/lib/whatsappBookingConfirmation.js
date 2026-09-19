@@ -162,6 +162,8 @@ export const isTargetRoomBooking = (booking) => (
     getBookingProductId(booking) === TARGET_ROOM_PRODUCT_ID
 );
 
+export const isConfirmationExcluded = (booking) => String(getCustomerName(booking)).toUpperCase().includes("EV#");
+
 const getPhone = (booking) => {
     const customer = booking?.customer || booking?.customerDetails || booking?.participants?.customer;
     const phoneNumbers = [
@@ -390,6 +392,7 @@ const sendWhatsAppTemplate = async ({ phone, templateName, parameters }) => {
 export const sendConfirmationTemplate = async (booking) => {
     const bookingNumber = getBookingNumber(booking);
     if (!bookingNumber) throw new Error("La reserva no tiene numero de Bookeo.");
+    if (isConfirmationExcluded(booking)) return { bookingNumber, sent: false, reason: "event_booking" };
 
     const skipCanceledBooking = async () => {
         await getAdminDb().collection(COLLECTION).doc(bookingDocumentId(bookingNumber)).set({
@@ -405,6 +408,12 @@ export const sendConfirmationTemplate = async (booking) => {
     const currentBooking = await requestBookeo(`/bookings/${encodeURIComponent(bookingNumber)}`);
     if (!currentBooking || getBookingNumber(currentBooking) !== bookingNumber) {
         throw new Error(`No se pudo verificar el estado actual de la reserva ${bookingNumber}.`);
+    }
+    if (isConfirmationExcluded(currentBooking)) {
+        await getAdminDb().collection(COLLECTION).doc(bookingDocumentId(bookingNumber)).set({
+            bookingNumber, status: "excluded", skippedAt: Date.now(),
+        }, { merge: true });
+        return { bookingNumber, sent: false, reason: "event_booking" };
     }
     const adminStatus = await getAdminDb().collection("reservas-admin-status").doc(bookingNumber).get();
     if (isCanceled(currentBooking) || adminStatus.data()?.estado === "cancelado") {
@@ -584,6 +593,7 @@ export const sendAutomatedReply = async (message) => {
 };
 
 export const claimConfirmation = async (booking) => {
+    if (isConfirmationExcluded(booking)) return false;
     const bookingNumber = getBookingNumber(booking);
     const ref = getAdminDb().collection(COLLECTION).doc(bookingDocumentId(bookingNumber));
 
