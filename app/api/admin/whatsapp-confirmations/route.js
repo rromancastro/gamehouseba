@@ -30,7 +30,8 @@ export async function GET(req) {
             return Response.json({ error: "Rango de fechas invalido." }, { status: 400 });
         }
 
-        const query = getAdminDb().collection("whatsapp-booking-confirmations")
+        const query = getAdminDb().collection(url.searchParams.get("kind") === "photos"
+            ? "whatsapp-booking-photos" : "whatsapp-booking-confirmations")
             .where("startTime", ">=", startTime)
             .where("startTime", "<", endTime);
         const getItems = (snapshot) => snapshot.docs.map((document) => {

@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { getAdminDb } from "@/app/lib/firebaseAdmin";
 import { requestBookeo } from "@/app/lib/bookeoClient";
 import { getBookeoBookingSnapshot, saveBookeoBookingSnapshot } from "@/app/lib/bookeoBookingSnapshots";
@@ -246,6 +246,102 @@ export const fetchUpcomingTargetRoomBookings = async (now = new Date()) => {
     await Promise.all(matchedBookings.map((booking) => saveBookeoBookingSnapshot(booking)));
 
     return matchedBookings;
+};
+
+const photoError = (message, status = 400) => Object.assign(new Error(message), { status });
+
+export const sendBookingPhoto = async (bookingNumber, photo) => {
+    if (!photo || typeof photo.arrayBuffer !== "function" || !["image/jpeg", "image/png"].includes(photo.type)
+        || !photo.size || photo.size > 5 * 1024 * 1024) {
+        throw photoError("Elegí una foto JPG o PNG de hasta 5 MB.");
+    }
+    const bytes = Buffer.from(await photo.arrayBuffer());
+    const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    const isPng = bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    if ((photo.type === "image/jpeg" && !isJpeg) || (photo.type === "image/png" && !isPng)) {
+        throw photoError("El archivo no es una foto JPG o PNG válida.");
+    }
+    const { accessToken, phoneNumberId } = getWhatsAppConfig();
+    const booking = await requestBookeo(`/bookings/${encodeURIComponent(bookingNumber)}`, {
+        query: { expandCustomer: "true" },
+    });
+    if (!booking || getBookingNumber(booking) !== bookingNumber) throw photoError("No se pudo verificar la reserva.");
+    const db = getAdminDb();
+    const adminStatus = await db.collection("reservas-admin-status").doc(bookingNumber).get();
+    if (isCanceled(booking) || adminStatus.data()?.estado === "cancelado") throw photoError("La reserva está cancelada.");
+    const phone = normalizePhone(getPhone(booking));
+    if (!/^\d{8,15}$/.test(phone)) throw photoError("La reserva no tiene un teléfono válido.");
+    const ref = db.collection("whatsapp-booking-photos").doc(bookingDocumentId(bookingNumber));
+    const attemptId = randomUUID();
+    await db.runTransaction(async (transaction) => {
+        const previous = (await transaction.get(ref)).data();
+        if (previous && previous.status !== "error" && previous.deliveryStatus !== "failed") {
+            throw photoError("Esta reserva ya tiene una foto enviada o un envío pendiente de verificar.", 409);
+        }
+        transaction.set(ref, {
+            bookingNumber, phone, startTime: getBookingStartTime(booking), attemptId,
+            status: "sending", claimedAt: Date.now(), messageId: "", deliveryStatus: "", lastError: "",
+        });
+    });
+    let messageRequestStarted = false;
+    let definitelyRejected = false;
+    try {
+        const form = new FormData();
+        form.set("messaging_product", "whatsapp");
+        form.set("file", new Blob([bytes], { type: photo.type }), photo.type === "image/png" ? "foto.png" : "foto.jpg");
+        const baseUrl = `https://graph.facebook.com/v23.0/${phoneNumberId}`;
+        const upload = await fetch(`${baseUrl}/media`, {
+            method: "POST", headers: { Authorization: `Bearer ${accessToken}` }, body: form,
+            signal: AbortSignal.timeout(60_000),
+        });
+        const media = await upload.json();
+        if (!upload.ok || !media.id) {
+            console.error("WhatsApp photo upload rejected", {
+                status: upload.status,
+                code: media.error?.code,
+                subcode: media.error?.error_subcode,
+                traceId: media.error?.fbtrace_id,
+            });
+            const reason = media.error?.message || "Respuesta inválida de Meta";
+            const code = media.error?.code ? ` (código ${media.error.code})` : "";
+            throw new Error(`Meta rechazó la subida de la foto${code}: ${reason}. No se envió el mensaje.`);
+        }
+        await ref.set({ mediaId: media.id }, { merge: true });
+        messageRequestStarted = true;
+        const response = await fetch(`${baseUrl}/messages`, {
+            method: "POST", headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+            body: JSON.stringify({
+                messaging_product: "whatsapp", to: phone, type: "template", biz_opaque_callback_data: attemptId,
+                template: {
+                    name: "foto_post_visita", language: { code: "es_AR" },
+                    components: [{ type: "header", parameters: [{ type: "image", image: { id: media.id } }] }],
+                },
+            }),
+            signal: AbortSignal.timeout(60_000),
+        });
+        const payload = await response.json();
+        definitelyRejected = !response.ok && Boolean(payload.error) && response.status < 500;
+        if (!response.ok || !payload.messages?.[0]?.id) throw new Error(payload.error?.message || "No se pudo confirmar el envío.");
+        const result = { bookingNumber, status: "sent", messageId: payload.messages[0].id, sentAt: Date.now() };
+        await db.runTransaction(async (transaction) => {
+            if ((await transaction.get(ref)).data()?.attemptId === attemptId) {
+                transaction.set(ref, result, { merge: true });
+            }
+        });
+        return result;
+    } catch (error) {
+        const uncertain = messageRequestStarted && !definitelyRejected;
+        const lastError = uncertain
+            ? "No se pudo confirmar el envío. Verificá la conversación antes de intentar otro envío."
+            : error.message;
+        await db.runTransaction(async (transaction) => {
+            const current = (await transaction.get(ref)).data();
+            if (current?.attemptId === attemptId && current.status === "sending") {
+                transaction.set(ref, { status: uncertain ? "unknown" : "error", lastError }, { merge: true });
+            }
+        });
+        throw photoError(lastError, 502);
+    }
 };
 
 const getWhatsAppConfig = () => {
@@ -525,6 +621,28 @@ export const findConfirmationByMessageId = async (messageId) => {
 export const recordWhatsAppStatus = async (status) => {
     const messageId = status?.id;
     if (!messageId) return;
+
+    const photos = await getAdminDb().collection("whatsapp-booking-photos")
+        .where(status.biz_opaque_callback_data ? "attemptId" : "messageId", "==",
+            status.biz_opaque_callback_data || messageId).limit(1).get();
+    if (!photos.empty) {
+        const ref = photos.docs[0].ref;
+        await getAdminDb().runTransaction(async (transaction) => {
+            const current = (await transaction.get(ref)).data();
+            if (status.biz_opaque_callback_data ? current?.attemptId !== status.biz_opaque_callback_data : current?.messageId !== messageId) return;
+            const ranks = { sent: 1, failed: 2, delivered: 3, read: 4 };
+            if (!ranks[status.status] || (ranks[current?.deliveryStatus] || 0) > ranks[status.status]) return;
+            transaction.set(ref, {
+                deliveryStatus: status.status,
+                status: "sent",
+                messageId,
+                deliveryUpdatedAt: Date.now(),
+                lastError: status.status === "failed"
+                    ? (status.errors?.[0]?.error_data?.details || status.errors?.[0]?.title || "WhatsApp no pudo entregar la foto.") : "",
+            }, { merge: true });
+        });
+        return;
+    }
 
     const confirmation = await findConfirmationByMessageId(messageId);
     if (!confirmation) return;

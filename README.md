@@ -53,6 +53,32 @@ The application must be running and accessible through `https://gamehouseba.com`
 output is written to `/var/log/gamehouse-whatsapp-cron.log`; make sure the user that owns the
 crontab can write to that file, or change it to a writable path.
 
+## Reservation photos via WhatsApp
+
+Admin, staff and dev panel users can select a JPG/PNG (up to 5 MB) using the reservation's
+`+` button, preview it, and explicitly send it. The server uses the existing WhatsApp token
+and phone-number ID with the approved `foto_post_visita` template in `es_AR`: image header,
+fixed body, no body variables. The preview text must match that approved template.
+This manual action is independent of `WHATSAPP_AUTOMATION_ENABLED`.
+
+Photos are uploaded directly to Meta by the server; no public image bucket is required.
+The VPS reverse proxy must allow multipart request bodies of at least 6 MB (for Nginx,
+check `client_max_body_size`) and allow enough time for media upload and message submission.
+The existing signed webhook updates delivery status in `whatsapp-booking-photos`.
+Photo records do not change booking confirmations or reservation status.
+
+One successful photo send is allowed per reservation. Explicit upload/API failures and
+confirmed delivery failures permit retry. Ambiguous network failures stay locked as
+`unknown`; a matching delivery webhook can reconcile them. If no webhook arrives, an
+operator must verify the WhatsApp conversation before manually recovering the record.
+Do not clear `sending` or `unknown` records without checking whether the message was sent.
+
+Offline regression tests (no real messages):
+
+```bash
+node --experimental-vm-modules --test scripts/test-booking-photos.mjs
+```
+
 ## Bookeo cache cleanup
 
 The existing WhatsApp cron now cleans expired Bookeo cache even when WhatsApp sends

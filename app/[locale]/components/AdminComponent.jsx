@@ -4,6 +4,7 @@ import { listenAuthState, loginWithEmail, logout } from "@/app/lib/auth";
 import { deleteDocument, getDocuments, listenDocuments, setDocument, updateDocument } from "@/app/lib/firestore";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Calendar from "react-calendar";
+import BookingPhotoButton from "./BookingPhotoButton";
 import { FaWhatsapp } from "react-icons/fa";
 
 const giftCardFields = [
@@ -945,6 +946,7 @@ export const AdminComponent = () => {
     const [bookeoBookings, setBookeoBookings] = useState([]);
     const [reservaStatuses, setReservaStatuses] = useState({});
     const [whatsAppConfirmationStatuses, setWhatsAppConfirmationStatuses] = useState({});
+    const [bookingPhotoStatuses, setBookingPhotoStatuses] = useState({});
     const [showReservasCalendar, setShowReservasCalendar] = useState(false);
     const [reservasVenue, setReservasVenue] = useState("recoleta");
     const [reservasViewMode, setReservasViewMode] = useState("grid");
@@ -1285,6 +1287,67 @@ export const AdminComponent = () => {
         };
 
         setWhatsAppConfirmationStatuses({});
+        loadConfirmationStatuses();
+        return () => {
+            isMounted = false;
+            controller.abort();
+            window.clearTimeout(reconnectTimer);
+        };
+    }, [canSeeWhatsApp, reservasDate, settings, user]);
+
+    useEffect(() => {
+        if (!user || !canSeeWhatsApp || settings !== "reservas" || !reservasDate) return;
+
+        let isMounted = true;
+        const controller = new AbortController();
+        let reconnectTimer;
+        let reconnectDelay = 3_000;
+        const loadConfirmationStatuses = async () => {
+            let reader;
+            try {
+                const token = await user.getIdToken();
+                const { startTime, endTime } = getDayRange(reservasDate);
+                const params = new URLSearchParams({ startTime, endTime, stream: "true", kind: "photos" });
+                const response = await fetch(`/api/admin/whatsapp-confirmations?${params.toString()}`, {
+                    headers: { Authorization: `Bearer ${token}` },
+                    signal: controller.signal,
+                    cache: "no-store",
+                });
+                if (!response.ok || !response.body) throw new Error("No se pudieron cargar los estados de WhatsApp.");
+                reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = "";
+                while (isMounted) {
+                    const { done, value } = await reader.read();
+                    if (done || !isMounted) break;
+                    buffer += decoder.decode(value, { stream: true });
+                    const events = buffer.split("\n\n");
+                    buffer = events.pop() || "";
+                    events.forEach((event) => {
+                        const dataLine = event.split("\n").find((line) => line.startsWith("data: "));
+                        if (!dataLine) return;
+                        const data = JSON.parse(dataLine.slice(6));
+                        reconnectDelay = 3_000;
+                        setBookingPhotoStatuses((data.items || []).reduce((acc, item) => {
+                            if (item.bookingNumber) acc[String(item.bookingNumber)] = item;
+                            return acc;
+                        }, {}));
+                    });
+                }
+            } catch (statusError) {
+                if (isMounted && statusError.name !== "AbortError") {
+                    console.error("No se pudieron cargar los estados de WhatsApp.", statusError);
+                }
+            } finally {
+                await reader?.cancel().catch(() => {});
+                if (isMounted) {
+                    reconnectTimer = window.setTimeout(loadConfirmationStatuses, reconnectDelay);
+                    reconnectDelay = Math.min(reconnectDelay * 2, 60_000);
+                }
+            }
+        };
+
+        setBookingPhotoStatuses({});
         loadConfirmationStatuses();
         return () => {
             isMounted = false;
@@ -2009,6 +2072,19 @@ export const AdminComponent = () => {
         );
     };
 
+    const renderBookingPhoto = (booking) => {
+        if (!canSeeWhatsApp) return null;
+        const bookingNumber = getBookingKey(booking);
+        return <BookingPhotoButton
+            user={user} bookingNumber={bookingNumber} customerName={getCustomerName(booking)}
+            phone={getBookingPhone(booking)} cancelled={getReservaEstado(bookingNumber, booking) === "cancelado"}
+            status={bookingPhotoStatuses[bookingNumber]}
+            onSent={(result) => setBookingPhotoStatuses((previous) => ({
+                ...previous, [bookingNumber]: { ...previous[bookingNumber], ...result },
+            }))}
+        />;
+    };
+
     const renderReservaActions = (booking, reservaId) => {
         if (activeReservaActionsId !== reservaId) return null;
 
@@ -2136,6 +2212,7 @@ export const AdminComponent = () => {
                 {renderWhatsAppAutomationStatus(booking)}
                 {renderReservaState(estado, reservaId)}
                 {renderReservaActions(booking, reservaId)}
+                {renderBookingPhoto(booking)}
             </article>
         );
     };
@@ -2834,6 +2911,7 @@ export const AdminComponent = () => {
                                                                             <span>Creada: {formatDateTime(getCreatedAt(booking))}</span>
                                                                             {renderReservaState(estado, reservaId)}
                                                                             {renderReservaActions(booking, reservaId)}
+                                                                            {renderBookingPhoto(booking)}
                                                                         </article>
                                                                     );
                                                                 })}
@@ -2907,6 +2985,7 @@ export const AdminComponent = () => {
                                                 {renderWhatsAppAutomationStatus(booking)}
                                                 {renderReservaState(estado, reservaId)}
                                                 {renderReservaActions(booking, reservaId)}
+                                                {renderBookingPhoto(booking)}
                                             </article>
                                             </div>
                                         );
