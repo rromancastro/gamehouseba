@@ -45,6 +45,11 @@ async function setup(mode = "success") {
     });
     const sourceModule = new SourceTextModule(await readFile(new URL("../app/lib/whatsappBookingConfirmation.js", import.meta.url), "utf8"), { context });
     await sourceModule.link(async (name) => {
+        if (["./whatsappBookingMatch", "./bookingPhotoMessage"].includes(name)) {
+            const dependency = new SourceTextModule(await readFile(new URL(`../app/lib/${name.slice(2)}.js`, import.meta.url), "utf8"), { context });
+            await dependency.link(() => { throw new Error("Unexpected dependency"); });
+            return dependency;
+        }
         const values = name === "node:crypto" ? crypto : name.endsWith("firebaseAdmin") ? { getAdminDb: () => db }
             : name.endsWith("bookeoClient") ? { requestBookeo: async () => ({ bookingNumber: "123", startTime: "2026-09-19T12:00:00Z", customer: { phone: "5491155555555", fullName: mode === "event" ? "Cliente EV#123" : "Cliente" }, cancelled: mode === "cancelled" }) }
                 : { getBookeoBookingSnapshot: async () => null, saveBookeoBookingSnapshot: async () => {} };
@@ -85,6 +90,31 @@ test("confirmation checks the current Bookeo name before sending", async () => {
     const result = await api.sendConfirmationTemplate({ bookingNumber: "123", customerName: "Nombre anterior" });
     assert.equal(result.reason, "event_booking");
     assert.equal(calls.length, 0);
+});
+
+test("confirmed and cancelled admin bookings cannot claim a confirmation", async () => {
+    for (const estado of ["confirmado", "cancelado"]) {
+        const { api, records, calls } = await setup();
+        records.set("reservas-admin-status/123", { estado });
+        assert.equal(await api.claimConfirmation({ bookingNumber: "123" }), false);
+        assert.equal(records.size, 1);
+        assert.equal(calls.length, 0);
+    }
+    const { api } = await setup();
+    assert.equal(await api.claimConfirmation({ bookingNumber: "123" }), true);
+});
+
+test("confirmation skips a booking confirmed after it was claimed", async () => {
+    const { api, records, calls } = await setup();
+    const booking = { bookingNumber: "123" };
+    assert.equal(await api.claimConfirmation(booking), true);
+    records.set("reservas-admin-status/123", { estado: "confirmado" });
+    const result = await api.sendConfirmationTemplate(booking);
+    assert.equal(result.sent, false);
+    assert.equal(result.reason, "booking_confirmed");
+    assert.equal(calls.length, 0);
+    const confirmation = [...records.entries()].find(([key]) => key.startsWith("whatsapp-booking-confirmations/"))[1];
+    assert.equal(confirmation.status, "confirmado");
 });
 
 test("validates image contents and cancelled reservations before uploading", async () => {

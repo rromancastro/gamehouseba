@@ -414,6 +414,12 @@ export const sendConfirmationTemplate = async (booking) => {
     if (isCanceled(currentBooking) || adminStatus.data()?.estado === "cancelado") {
         return skipCanceledBooking();
     }
+    if (adminStatus.data()?.estado === "confirmado") {
+        await getAdminDb().collection(COLLECTION).doc(bookingDocumentId(bookingNumber)).set({
+            bookingNumber, status: "confirmado", skippedAt: Date.now(),
+        }, { merge: true });
+        return { bookingNumber, sent: false, reason: "booking_confirmed" };
+    }
 
     const phone = normalizePhone(getPhone(booking));
     if (!phone) throw new Error(`La reserva ${bookingNumber} no tiene telefono.`);
@@ -589,6 +595,10 @@ export const claimConfirmation = async (booking) => {
     const ref = getAdminDb().collection(COLLECTION).doc(bookingDocumentId(bookingNumber));
 
     return getAdminDb().runTransaction(async (transaction) => {
+        const adminStatus = await transaction.get(
+            getAdminDb().collection("reservas-admin-status").doc(bookingNumber),
+        );
+        if (["confirmado", "cancelado"].includes(adminStatus.data()?.estado)) return false;
         const snapshot = await transaction.get(ref);
         if (snapshot.exists && snapshot.data()?.status !== "error") return false;
 
