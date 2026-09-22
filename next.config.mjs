@@ -128,6 +128,10 @@ const legacyRedirects = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    // Deliver route CSS with the HTML to avoid render-blocking stylesheet requests.
+    inlineCss: true,
+  },
   async redirects() {
     return [
       ...legacyRedirects.map(({ source, destination }) => ({
