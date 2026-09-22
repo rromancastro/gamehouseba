@@ -3,6 +3,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./i18n/request.js");
 
 const translatedEnglishRoutes = [
+  { internalPath: "/reservar/datos", localizedPath: "/book/details" },
+  { internalPath: "/reservar/completada", localizedPath: "/book/completed" },
   {
     internalPath: "/salas",
     localizedPath: "/escape-rooms",

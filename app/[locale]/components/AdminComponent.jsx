@@ -933,6 +933,8 @@ export const AdminComponent = () => {
     const [precioSuccess, setPrecioSuccess] = useState("");
 
     const [whatsAppMessages, setWhatsAppMessages] = useState([]);
+    const [hasNewWhatsAppMessages, setHasNewWhatsAppMessages] = useState(false);
+    const whatsAppTabOpen = useRef(false);
     const [whatsAppCursor, setWhatsAppCursor] = useState("");
     const [hasLoadedWhatsAppMessages, setHasLoadedWhatsAppMessages] = useState(false);
     const [isLoadingWhatsAppMessages, setIsLoadingWhatsAppMessages] = useState(false);
@@ -1086,28 +1088,89 @@ export const AdminComponent = () => {
     }, [canSeePrecios, user]);
 
     useEffect(() => {
-        if (!user || !canSeeWhatsApp || settings !== "whatsapp" || hasLoadedWhatsAppMessages) return;
+        whatsAppTabOpen.current = settings === "whatsapp";
+        if (settings === "whatsapp" || !user) setHasNewWhatsAppMessages(false);
+    }, [settings, user]);
 
-        let isMounted = true;
-        const loadMessages = async () => {
+    useEffect(() => {
+        if (!user || !canSeeWhatsApp) return;
+        const knownMessageIds = new Set();
+        let initialized = false;
+        setHasNewWhatsAppMessages(false);
+        let disposed = false;
+        let controller;
+        let retry;
+        const connect = async () => {
+            clearTimeout(retry);
+            if (disposed || document.hidden) return;
+            controller?.abort();
+            const request = new AbortController();
+            controller = request;
+            setIsLoadingWhatsAppMessages(true);
             try {
-                setIsLoadingWhatsAppMessages(true);
-                setWhatsAppMessagesError("");
-                const data = await getAdminWhatsAppMessages(user);
-                if (!isMounted) return;
-                setWhatsAppMessages(data.items || []);
-                setWhatsAppCursor(data.nextCursor || "");
-                setHasLoadedWhatsAppMessages(true);
-            } catch (loadError) {
-                if (isMounted) setWhatsAppMessagesError(loadError.message);
+                const token = await user.getIdToken();
+                if (request.signal.aborted) return;
+                const response = await fetch("/api/admin/whatsapp-messages?stream=1", {
+                    headers: { Authorization: `Bearer ${token}` },
+                    signal: request.signal,
+                    cache: "no-store",
+                });
+                if (!response.ok || !response.body) throw new Error("No se pudieron cargar los mensajes.");
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = "";
+                while (!request.signal.aborted) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    buffer += decoder.decode(value, { stream: true });
+                    const lines = buffer.split("\n");
+                    buffer = lines.pop();
+                    for (const line of lines) {
+                        if (!line.trim() || request.signal.aborted) continue;
+                        const data = JSON.parse(line);
+                        if (data.error) throw new Error(data.error);
+                        if (!data.items) continue;
+                        const hasIncoming = initialized && data.items.some((message) => !knownMessageIds.has(message.id));
+                        data.items.forEach((message) => knownMessageIds.add(message.id));
+                        initialized = true;
+                        if (hasIncoming && !whatsAppTabOpen.current) setHasNewWhatsAppMessages(true);
+                        setWhatsAppMessages((current) => {
+                            const messages = new Map(current.map((message) => [message.id, message]));
+                            data.items.forEach((message) => messages.set(message.id, message));
+                            return [...messages.values()].sort((left, right) => right.receivedAt - left.receivedAt);
+                        });
+                        // Restart pagination at the live window so reconnects cannot skip older messages.
+                        if (Object.hasOwn(data, "nextCursor")) {
+                            setWhatsAppCursor(data.nextCursor || "");
+                        }
+                        setHasLoadedWhatsAppMessages(true);
+                        setIsLoadingWhatsAppMessages(false);
+                        setWhatsAppMessagesError("");
+                    }
+                }
+            } catch (error) {
+                if (!request.signal.aborted && !disposed) setWhatsAppMessagesError(error.message);
             } finally {
-                if (isMounted) setIsLoadingWhatsAppMessages(false);
+                if (!request.signal.aborted && !disposed) {
+                    setIsLoadingWhatsAppMessages(false);
+                    retry = setTimeout(connect, 5000);
+                }
             }
         };
-
-        loadMessages();
-        return () => { isMounted = false; };
-    }, [canSeeWhatsApp, hasLoadedWhatsAppMessages, settings, user]);
+        const visibilityChanged = () => {
+            clearTimeout(retry);
+            controller?.abort();
+            if (!document.hidden) connect();
+        };
+        connect();
+        document.addEventListener("visibilitychange", visibilityChanged);
+        return () => {
+            disposed = true;
+            clearTimeout(retry);
+            controller?.abort();
+            document.removeEventListener("visibilitychange", visibilityChanged);
+        };
+    }, [canSeeWhatsApp, user]);
 
     useEffect(() => {
         if (!user) return;
@@ -1787,19 +1850,17 @@ export const AdminComponent = () => {
             setIsLoadingWhatsAppMessages(true);
             setWhatsAppMessagesError("");
             const data = await getAdminWhatsAppMessages(user, whatsAppCursor);
-            setWhatsAppMessages((currentMessages) => [...currentMessages, ...(data.items || [])]);
+            setWhatsAppMessages((currentMessages) => {
+                const messages = new Map(currentMessages.map((message) => [message.id, message]));
+                (data.items || []).forEach((message) => { if (!messages.has(message.id)) messages.set(message.id, message); });
+                return [...messages.values()].sort((left, right) => right.receivedAt - left.receivedAt);
+            });
             setWhatsAppCursor(data.nextCursor || "");
         } catch (loadError) {
             setWhatsAppMessagesError(loadError.message);
         } finally {
             setIsLoadingWhatsAppMessages(false);
         }
-    };
-
-    const refreshWhatsAppMessages = () => {
-        setWhatsAppMessages([]);
-        setWhatsAppCursor("");
-        setHasLoadedWhatsAppMessages(false);
     };
 
     const toggleWhatsAppCaseReviewed = async (whatsAppCase) => {
@@ -2078,6 +2139,7 @@ export const AdminComponent = () => {
         if (!canSeeWhatsApp) return null;
         const bookingNumber = getBookingKey(booking);
         return <BookingPhotoButton
+            booking={booking}
             user={user} bookingNumber={bookingNumber} customerName={getCustomerName(booking)}
             phone={getBookingPhone(booking)} cancelled={getReservaEstado(bookingNumber, booking) === "cancelado"}
             status={bookingPhotoStatuses[bookingNumber]}
@@ -2459,8 +2521,10 @@ export const AdminComponent = () => {
                             <button
                                 className={settings === "whatsapp" ? "active" : ""}
                                 onClick={() => setSettings("whatsapp")}
+                                aria-label={hasNewWhatsAppMessages ? "WhatsApp: mensajes nuevos" : "WhatsApp"}
                             >
                                 WhatsApp
+                                {hasNewWhatsAppMessages && <span className="adminWhatsAppNotificationDot" aria-hidden="true" />}
                             </button>
                         )}
                         {canSeePrecios && (
@@ -2527,9 +2591,7 @@ export const AdminComponent = () => {
                                     <span>
                                         {whatsAppCases.filter((whatsAppCase) => !whatsAppCase.reviewed).length} casos pendientes
                                     </span>
-                                    <button type="button" onClick={refreshWhatsAppMessages} disabled={isLoadingWhatsAppMessages}>
-                                        Actualizar
-                                    </button>
+                                    <span>Actualización automática</span>
                                 </div>
                             </header>
 

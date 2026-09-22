@@ -1,3 +1,4 @@
+import "@/app/[locale]/sass/pages/gift-card.scss";
 import Link from "next/link";
 import Image from "next/image";
 import { createGenerateNoIndexMetadata } from "@/app/lib/seo";

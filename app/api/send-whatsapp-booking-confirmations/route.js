@@ -1,6 +1,6 @@
 import {
     claimConfirmation,
-    fetchUpcomingTargetRoomBookings,
+    fetchUpcomingWhatsAppBookings,
     getBookingNumber,
     isWhatsAppAutomationEnabled,
     recordConfirmationError,
@@ -34,7 +34,7 @@ export async function GET(req) {
             deleted: 0,
             error: error?.message || String(error),
         }));
-        const bookings = await fetchUpcomingTargetRoomBookings();
+        const bookings = await fetchUpcomingWhatsAppBookings();
         const results = [];
 
         for (const booking of bookings) {
@@ -52,7 +52,7 @@ export async function GET(req) {
         return Response.json({
             enabled: true,
             testMode: false,
-            room: "EL GUARDIAN DE LA NOCHE",
+            room: "all",
             windowHours: 24,
             automaticCancellation: false,
             matched: bookings.length,

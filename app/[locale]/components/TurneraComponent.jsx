@@ -3,7 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CalendarComponent, PreguntasTurneraComponent, Textura } from ".";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { bookingStepPath, bookingStepFromPath } from "@/app/lib/bookingFlow";
 import { EmpresasSeventhSection, HomeSeventhSection } from "../sections";
 import { FaUsers } from "react-icons/fa";
 import { TbClock } from "react-icons/tb";
@@ -1054,6 +1055,7 @@ const downloadReservationPdf = async ({
 export const TurneraComponent = () => {
     const locale = useLocale();
     const searchParams = useSearchParams();
+    const pathname = usePathname();
     const t = useTranslations('booking');
     const theBarberShop = useTranslations('rooms.theBarberShop');
     const header = t.raw('header');
@@ -1123,7 +1125,35 @@ export const TurneraComponent = () => {
         aceptaTerminos: false,
     });
 
-    const [step, setStep] = useState(1);
+    const requestedStep = bookingStepFromPath(pathname);
+    const step = requestedStep === 3 ? (createdBooking ? 3 : 1)
+        : requestedStep === 2 ? (createdBooking ? 3 : selectedSlot ? 2 : 1) : 1;
+    const lastTrackedStep = useRef(null);
+    const setStep = (nextStep) => {
+        const url = bookingStepPath(locale, nextStep) + window.location.search;
+        if (window.location.pathname !== bookingStepPath(locale, nextStep)) {
+            window.history.pushState(null, "", url);
+        }
+    };
+
+    useEffect(() => {
+        // Direct links/reloads have no in-memory selection or confirmation.
+        // Never show a completed reservation based only on its URL.
+        if (requestedStep !== step) {
+            window.history.replaceState(null, "", bookingStepPath(locale, step) + window.location.search);
+            return;
+        }
+        const key = `${locale}:${step}`;
+        if (lastTrackedStep.current === key) return;
+        lastTrackedStep.current = key;
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({
+            event: "booking_step_view",
+            booking_step: step,
+            booking_step_name: ["", "room_selection", "customer_details", "completed"][step],
+            page_path: bookingStepPath(locale, step),
+        });
+    }, [locale, requestedStep, step]);
 
     useEffect(() => {
         if (step !== 2 && step !== 3) return;
@@ -1566,6 +1596,7 @@ export const TurneraComponent = () => {
 
     const goToBookingDetail = () => {
         if (!selectedSlot) return;
+        setCreatedBooking(null);
         setStep(2);
     };
 

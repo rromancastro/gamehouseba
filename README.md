@@ -1,5 +1,31 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Booking funnel analytics
+
+The live booking flow uses `/es/reservar`, `/es/reservar/datos`, and
+`/es/reservar/completada` (English: `/en/book`, `/en/book/details`, and
+`/en/book/completed`). Native history updates preserve the in-memory form and
+support browser back/forward. Reloading or directly opening a later step returns
+to room selection because no booking state is stored in the URL or browser storage.
+
+Each valid step emits the GTM data-layer event `booking_step_view`, with
+`booking_step` (1–3), `booking_step_name`, and `page_path`. Configure a GTM custom
+event trigger and GA4 event tag to record it. Step 3 is emitted only after a
+successful booking response; do not treat a direct page view of the completion
+URL as proof of a booking. No customer details are included in this event.
+
+## Sass compilation
+
+Next.js compiles Sass automatically during `npm run dev` and `npm run build`.
+There is no separate Sass watcher or generated `globals.css` to maintain.
+
+- `app/[locale]/sass/styles.scss` contains shared styles and font declarations.
+- `app/[locale]/sass/pages/` contains the Sass entry points imported by each page.
+- Keep page-specific partials out of `styles.scss` so they do not load on every route.
+- Some pages reuse styles from other sections (room cards, reviews, and venue sections).
+  Preserve those imports when updating a page's Sass entry point.
+
+
 ## Bookeo webhooks
 
 Set `BOOKEO_WEBHOOK_URL` to the exact public URL registered with Bookeo, for example
@@ -14,8 +40,10 @@ The command also requires `BOOKEO_API_KEY` and `BOOKEO_SECRET_KEY` in its enviro
 
 ## WhatsApp booking confirmations (Hostinger VPS)
 
-The protected route sends the approved WhatsApp template only to active Bookeo bookings for
-`EL GUARDIAN DE LA NOCHE` (matched by its stable Bookeo product ID) whose start time is within the next 24 hours. A customer can confirm
+The protected route sends the approved WhatsApp template to active Bookeo bookings for
+all rooms whose start time is within the next 24 hours, excluding event bookings
+(customer names containing `EV#`). The Barber Shop uses its specific confirmation
+template; other rooms use `WHATSAPP_TEMPLATE_NAME`. A customer can confirm
 or cancel using the template buttons. There is no automatic cancellation when a customer does
 not answer.
 
@@ -54,6 +82,13 @@ output is written to `/var/log/gamehouse-whatsapp-cron.log`; make sure the user 
 crontab can write to that file, or change it to a writable path.
 
 ## Reservation photos via WhatsApp
+
+The Barber Shop uses a separate approved template with an IMAGE header, no body
+variables, and the exact body in `BARBER_PHOTO_MESSAGE` in
+`app/lib/bookingPhotoMessage.js`. Its template is `foto_post_visita_barber`
+with language code `es_AR`; no additional environment variables are required.
+Other rooms continue using `foto_post_visita` (`es_AR`). The local preview does
+not change the template body stored in Meta.
 
 Admin, staff and dev panel users can select a JPG/PNG (up to 5 MB) using the reservation's
 `+` button, preview it, and explicitly send it. The server uses the existing WhatsApp token

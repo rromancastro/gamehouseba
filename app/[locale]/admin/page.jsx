@@ -1,3 +1,4 @@
+import "@/app/[locale]/sass/pages/admin.scss";
 import { AdminComponent } from "../components";
 import { createGenerateNoIndexMetadata } from "@/app/lib/seo";
 

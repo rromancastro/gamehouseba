@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { BARBER_PHOTO_MESSAGE, isBarberPhotoBooking } from "@/app/lib/bookingPhotoMessage";
 
 const message = "Hola! 👋🏽\n¡Gracias por elegir Game House! Esperamos que hayas disfrutado tu experiencia.\n📸 Si te gustó, recomiéndanos aquí: https://maps.app.goo.gl/BtjQQ7SMMPuTfBPe8 ¡Tu opinión es valiosa y nos ayuda a mejorar!\n¡Gracias! Te esperamos la próxima. 🙌🏽";
 
-export default function BookingPhotoButton({ user, bookingNumber, customerName, phone, cancelled, status, onSent }) {
+export default function BookingPhotoButton({ user, booking, bookingNumber, customerName, phone, cancelled, status, onSent }) {
     const input = useRef(null);
     const dialog = useRef(null);
     const sending = useRef(false);
@@ -95,7 +96,7 @@ export default function BookingPhotoButton({ user, bookingNumber, customerName, 
                     {/* A local object URL previews the selected file without uploading it. */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={photo.url} alt="Foto seleccionada para esta reserva" />
-                    <p className="bookingPhotoMessage">{message}</p>
+                    <p className="bookingPhotoMessage">{isBarberPhotoBooking(booking) ? BARBER_PHOTO_MESSAGE : message}</p>
                     {(error || status?.lastError) && <p role="alert">{error || status.lastError}</p>}
                     <div className="bookingPhotoDialogActions">
                         <button type="button" disabled={busy} onClick={() => setPhoto(null)}>Cancelar</button>

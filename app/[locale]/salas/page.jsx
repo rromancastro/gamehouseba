@@ -1,3 +1,4 @@
+import "@/app/[locale]/sass/pages/salas.scss";
 import { FooterMini, Navbar } from "../components";
 import { SalasPageHeader, SalasPageSecondSection } from "../sections";
 import { buildBreadcrumbListJsonLd, createGenerateMetadata } from "@/app/lib/seo";

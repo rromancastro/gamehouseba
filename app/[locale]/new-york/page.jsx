@@ -1,3 +1,4 @@
+import "@/app/[locale]/sass/pages/new-york.scss";
 import { FooterMini, Navbar, ReviewsCarousel } from "@/app/[locale]/components";
 import { buildBreadcrumbListJsonLd, buildPalermoLocalBusinessJsonLd, createGenerateMetadata } from "@/app/lib/seo";
 import { NewYorkFifthSection, NewYorkFourthSection, NewYorkHeader, NewYorkSecondSection, NewYorkSeventhSection, NewYorkSixthSection, NewYorkThirdSection, RecoletaEigthSection } from "@/app/[locale]/sections";

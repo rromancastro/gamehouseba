@@ -1,3 +1,4 @@
+import "@/app/[locale]/sass/pages/empresas.scss";
 import { FooterMini, Navbar } from "../components";
 import { createGenerateMetadata } from "@/app/lib/seo";
 import { EmpresasEighthSection, EmpresasFifthSection, EmpresasFourthSection, EmpresasHeader, EmpresasNinthSection, EmpresasSecondSection, EmpresasSeventhSection, EmpresasSixthSection, EmpresasThirdSection } from "../sections";

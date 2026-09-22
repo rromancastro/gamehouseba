@@ -1,3 +1,5 @@
+import { bookingPhoneKey, selectUpcomingWhatsAppBooking } from "./whatsappBookingMatch";
+import { isBarberPhotoBooking } from "./bookingPhotoMessage";
 import { createHash, randomUUID } from "node:crypto";
 import { getAdminDb } from "@/app/lib/firebaseAdmin";
 import { requestBookeo } from "@/app/lib/bookeoClient";
@@ -6,7 +8,6 @@ import { getBookeoBookingSnapshot, saveBookeoBookingSnapshot } from "@/app/lib/b
 const COLLECTION = "whatsapp-booking-confirmations";
 const AUTOMATED_REPLY_COLLECTION = "whatsapp-automated-replies";
 const TARGET_ROOM_NAME = "GUARDIAN DE LA NOCHE";
-const TARGET_ROOM_PRODUCT_ID = "3150A39FNR1833C8593F1";
 const CONFIRMATION_WINDOW_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_ROOM_WARNING = "Importante la sala no es apta para claustrofóbicos, embarazadas o menores de 14 años!! 🚨";
 const DEFAULT_FORM_LINK_1 = "https://forms.gle/SZxq324hVZ3KViFQ8";
@@ -79,15 +80,6 @@ const getRoomName = (booking) => [
     booking?.slot?.productName,
 ].find(Boolean) || "Sala a confirmar";
 
-const getBookingProductId = (booking) => String(
-    booking?.productId ||
-    booking?.product?.productId ||
-    booking?.product?.id ||
-    booking?.event?.productId ||
-    booking?.slot?.productId ||
-    ""
-).trim();
-
 const ROOM_EMOJIS = {
     "INFILTRADOS EN LA CASA BLANCA": "👮🏽‍♀️",
     "EL OTRO LADO": "👾",
@@ -158,10 +150,6 @@ export const getCustomerName = (booking) => {
     ].find(Boolean) || "";
 };
 
-export const isTargetRoomBooking = (booking) => (
-    getBookingProductId(booking) === TARGET_ROOM_PRODUCT_ID
-);
-
 export const isConfirmationExcluded = (booking) => String(getCustomerName(booking)).toUpperCase().includes("EV#");
 
 const getPhone = (booking) => {
@@ -213,7 +201,7 @@ export const fetchBooking = async (bookingNumber) => {
     return booking;
 };
 
-export const fetchUpcomingTargetRoomBookings = async (now = new Date()) => {
+export const fetchUpcomingWhatsAppBookings = async (now = new Date()) => {
     const end = new Date(now.getTime() + CONFIRMATION_WINDOW_MS);
     const query = {
         startTime: now.toISOString(),
@@ -243,7 +231,9 @@ export const fetchUpcomingTargetRoomBookings = async (now = new Date()) => {
     uniqueBookings.delete("");
 
     const matchedBookings = [...uniqueBookings.values()].filter(
-        (booking) => isTargetRoomBooking(booking) && !isCanceled(booking),
+        (booking) => !isCanceled(booking) && !isConfirmationExcluded(booking)
+            && new Date(getBookingStartTime(booking)).getTime() >= now.getTime()
+            && new Date(getBookingStartTime(booking)).getTime() <= end.getTime(),
     );
     await Promise.all(matchedBookings.map((booking) => saveBookeoBookingSnapshot(booking)));
 
@@ -268,6 +258,11 @@ export const sendBookingPhoto = async (bookingNumber, photo) => {
         query: { expandCustomer: "true" },
     });
     if (!booking || getBookingNumber(booking) !== bookingNumber) throw photoError("No se pudo verificar la reserva.");
+    const barberPhoto = isBarberPhotoBooking(booking);
+    const photoTemplateName = barberPhoto
+        ? "foto_post_visita_barber"
+        : "foto_post_visita";
+    const photoTemplateLanguage = "es_AR";
     const db = getAdminDb();
     const adminStatus = await db.collection("reservas-admin-status").doc(bookingNumber).get();
     if (isCanceled(booking) || adminStatus.data()?.estado === "cancelado") throw photoError("La reserva está cancelada.");
@@ -315,7 +310,7 @@ export const sendBookingPhoto = async (bookingNumber, photo) => {
             body: JSON.stringify({
                 messaging_product: "whatsapp", to: phone, type: "template", biz_opaque_callback_data: attemptId,
                 template: {
-                    name: "foto_post_visita", language: { code: "es_AR" },
+                    name: photoTemplateName, language: { code: photoTemplateLanguage },
                     components: [{ type: "header", parameters: [{ type: "image", image: { id: media.id } }] }],
                 },
             }),
@@ -506,43 +501,39 @@ const getIncomingMessageText = (message) => [
     message?.interactive?.list_reply?.title,
 ].find(Boolean) || `[${message?.type || "mensaje"}]`;
 
-const findConfirmationForIncomingMessage = async (message, phone) => {
-    const contextMessageId = message?.context?.id;
-    if (contextMessageId) {
-        const confirmation = await findConfirmationByMessageId(contextMessageId);
-        if (confirmation) return confirmation;
-    }
-
-    const snapshot = await getAdminDb().collection(COLLECTION)
-        .where("phone", "==", phone)
-        .limit(10)
-        .get();
-    if (snapshot.empty) return null;
-
-    return snapshot.docs.sort(
-        (a, b) => Number(b.data()?.sentAt || 0) - Number(a.data()?.sentAt || 0),
-    )[0];
-};
-
 const getAutomatedReplyContext = async (message, phone) => {
-    const confirmation = await findConfirmationForIncomingMessage(message, phone);
-    if (!confirmation) return {};
-
-    const confirmationData = confirmation.data();
+    // An explicit reply identifies a reservation; an unquoted message does not.
+    let explicit = message?.context?.id
+        ? await findConfirmationByMessageId(message.context.id)
+        : null;
+    if (explicit && bookingPhoneKey(explicit.data()?.phone) !== bookingPhoneKey(phone)) explicit = null;
+    const referenceTime = Number(message?.timestamp || 0) * 1000 || Date.now();
+    let confirmationData = explicit?.data() || {};
     let booking = null;
-    try {
-        booking = await fetchBooking(confirmationData.bookingNumber);
-    } catch (error) {
-        console.error("No se pudo actualizar la reserva asociada al mensaje de WhatsApp.", error);
+    if (explicit && bookingPhoneKey(confirmationData.phone) === bookingPhoneKey(phone)) {
+        booking = await fetchBooking(confirmationData.bookingNumber).catch(() => null);
+    } else {
+        const collection = getAdminDb().collection("bookeo-booking-snapshots");
+        const indexed = await collection.where("customerPhoneKey", "==", bookingPhoneKey(phone)).get();
+        let candidates = indexed.docs.map((document) => document.data());
+        // Legacy snapshots have no phone key. Include them until they are resynced.
+        // A UTC day margin also covers startTime values stored with local offsets.
+        const legacy = await collection.where("startTime", ">=", new Date(referenceTime - 86400000).toISOString()).get();
+        candidates.push(...legacy.docs.map((document) => document.data()).filter((item) => !item.customerPhoneKey));
+        booking = selectUpcomingWhatsAppBooking(candidates, phone, referenceTime);
+        if (!booking) return {};
+        const confirmation = await getAdminDb().collection(COLLECTION)
+            .doc(bookingDocumentId(getBookingNumber(booking))).get();
+        confirmationData = confirmation.exists ? confirmation.data() : {};
     }
-
+    if (!booking && !explicit) return {};
     return {
-        confirmationDocumentId: confirmation.id,
-        bookingNumber: confirmationData.bookingNumber || "",
+        confirmationDocumentId: explicit?.id || (confirmationData.bookingNumber ? bookingDocumentId(confirmationData.bookingNumber) : ""),
+        bookingNumber: getBookingNumber(booking) || confirmationData.bookingNumber || "",
         customerName: getCustomerName(booking) || confirmationData.customerName || "",
         startTime: getBookingStartTime(booking) || confirmationData.startTime || "",
         roomName: booking ? getRoomName(booking) : confirmationData.roomName || "",
-        bookingStatus: confirmationData.status || "sent",
+        bookingStatus: confirmationData.status || "",
         bookeoStatus: String(booking?.status || booking?.state || booking?.bookingStatus || ""),
     };
 };

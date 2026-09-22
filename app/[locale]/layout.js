@@ -1,5 +1,4 @@
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import "./sass/styles.scss";
 import SmoothScroll from "./components/SmoothScroll";
 import { NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
@@ -8,16 +7,6 @@ import { buildLocalBusinessJsonLd, buildOrganizationJsonLd, getPageMetadata } fr
 import { getLocaleMessages, supportedLocales } from "../lib/localeMessages";
 
 const locales = supportedLocales;
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export function generateStaticParams() {
   return [{ locale: "es" }, { locale: "en" }];
@@ -53,7 +42,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-T4LTBQDC');`}
         </Script>
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body>
         <noscript>
           <iframe
             src="https://www.googletagmanager.com/ns.html?id=GTM-T4LTBQDC"

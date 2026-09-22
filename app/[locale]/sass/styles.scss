@@ -1,97 +1,37 @@
-// sass --watch app/[locale]/sass/styles.scss app/[locale]/globals.css
+// Shared styles. Page-specific styles live in sass/pages and are imported by each route.
 
 @use "./components/navbar";
 @use "./components/footer";
 @use "./components/footerMini";
-@use "./components/salaComponent";
-@use "./components/sixthSectionCard";
-@use "./components/reviewsCarousel";
-@use "./components/giftCardComponent";
-@use "./components/calendarComponent";
-@use "./components/turneraComponent";
-@use "./components/adminComponent";
 @use "./components/popUpComponent";
-
-@use "./sections/home/homeHeader";
-@use "./sections/home/homeSecondSection";
-@use "./sections/home/homeThirdSection";
-@use "./sections/home/homeFourthSection";
-@use "./sections/home/homeFifthSection";
-@use "./sections/home/homeSeventhSection";
-@use "./sections/home/homeEigthSection";
-@use "./sections/home/homeSixthSection";
-@use "./sections/recoleta/recoletaFourthSection";
-@use "./sections/empresas/empresasHeader";
-@use "./sections/empresas/empresasSecondSection";
-@use "./sections/empresas/empresasThirdSection";
-@use "./sections/empresas/empresasFourthSection";
-@use "./sections/empresas/empresasFifthSection";
-@use "./sections/empresas/empresasSixthSection";
-@use "./sections/empresas/empresasSeventhSection";
-@use "./sections/empresas/empresasEighthSection";
-@use "./sections/empresas/empresasNinthSection";
-@use "./sections/cumpleanios/cumpleaniosHeader";
-@use "./sections/cumpleanios/cumpleaniosSecondSection";
-@use "./sections/cumpleanios/cumpleaniosThirdSection";
-@use "./sections/cumpleanios/cumpleaniosFourthSection";
-@use "./sections/cumpleanios/cumpleaniosFifthSection";
-@use "./sections/cumpleanios/cumpleaniosSixthSection";
-@use "./sections/cumpleanios/cumpleaniosSeventhSection";
-@use "./sections/cumpleanios/cumpleaniosEighthSection";
-@use "./sections/cumpleanios/cumpleaniosNinthSection";
-@use "./sections/salas/salasPageHeader";
-@use "./sections/salas/salasPageSecondSection";
-@use "./sections/gift-card/giftCardHeader";
-@use "./sections/privacy-policy/privacyPolicy";
-
-
-@use "./sections/recoleta/recoletaHeader";
-@use "./sections/recoleta/recoletaSecondSection";
-@use "./sections/recoleta/recoletaThirdSection";
-@use "./sections/recoleta/recoletaFifthSection";
-@use "./sections/recoleta/recoletaSixthSection";
-@use "./sections/recoleta/recoletaSeventhSection";
-@use "./sections/recoleta/recoletaEigthSection";
-@use "./sections/new-york/newYorkHeader";
-@use "./sections/new-york/newYorkSecondSection";
-@use "./sections/new-york/newYorkThirdSection";
-@use "./sections/new-york/newYorkFourthSection";
-@use "./sections/new-york/newYorkFifthSection";
-@use "./sections/new-york/newYorkSixthSection";
-
-@use "./sections/faq/faqHeader";
-@use "./sections/faq/faqSecondSection";
-
-
-
 
 @font-face {
     font-family: "Roboto";
     src: url("/fonts/Roboto.ttf") format("truetype");
     font-weight: 400;
     font-style: normal;
-    font-display: block;
+    font-display: swap;
 }
 @font-face {
     font-family: "Roboto";
     src: url("/fonts/Roboto.ttf") format("truetype");
     font-weight: 500;
     font-style: normal;
-    font-display: block;
+    font-display: swap;
 }
 @font-face {
     font-family: "Roboto";
     src: url("/fonts/Roboto.ttf") format("truetype");
     font-weight: 600;
     font-style: normal;
-    font-display: block;
+    font-display: swap;
 }
 @font-face {
     font-family: "Roboto";
     src: url("/fonts/Roboto.ttf") format("truetype");
     font-weight: 700;
     font-style: normal;
-    font-display: block;
+    font-display: swap;
 }
 
 
@@ -100,14 +40,14 @@
     src: url("/fonts/VastagoGrotesk-Heavy.otf") format("opentype");
     font-weight: 900;
     font-style: normal;
-    font-display: block;
+    font-display: swap;
 }
 @font-face {
     font-family: "Vastago Grotesk";
     src: url("/fonts/VastagoGrotesk-Bold.otf") format("opentype");
     font-weight: 700;
     font-style: normal;
-    font-display: block;
+    font-display: swap;
 }
 
 
@@ -116,21 +56,21 @@
     src: url("/fonts/Montserrat.ttf") format("truetype");
     font-weight: 600;
     font-style: normal;
-    font-display: block;
+    font-display: swap;
 }
 @font-face {
     font-family: "Montserrat";
     src: url("/fonts/Montserrat.ttf") format("truetype");
     font-weight: 500;
     font-style: normal;
-    font-display: block;
+    font-display: swap;
 }
 @font-face {
     font-family: "Montserrat";
     src: url("/fonts/Montserrat.ttf") format("truetype");
     font-weight: 400;
     font-style: normal;
-    font-display: block;
+    font-display: swap;
 }
 
 @font-face {
@@ -138,7 +78,7 @@
     src: url("/fonts/Inter-Regular.ttf") format("truetype");
     font-weight: 500;
     font-style: normal;
-    font-display: block;
+    font-display: swap;
 }
 
 

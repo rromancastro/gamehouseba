@@ -1,3 +1,4 @@
+import "@/app/[locale]/sass/pages/room.scss";
 import { FooterMini, Navbar} from "@/app/[locale]/components";
 import { buildBreadcrumbListJsonLd, buildRoomProductJsonLd, createGenerateMetadata } from "@/app/lib/seo";
 import { getLocaleMessages } from "@/app/lib/localeMessages";

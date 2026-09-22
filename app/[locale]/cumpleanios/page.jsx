@@ -1,3 +1,4 @@
+import "@/app/[locale]/sass/pages/cumpleanios.scss";
 import { createGenerateMetadata } from "@/app/lib/seo";
 import CumpleaniosPageClient from "./CumpleaniosPageClient";
 

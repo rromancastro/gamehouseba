@@ -1,3 +1,4 @@
+import "@/app/[locale]/sass/pages/recoleta.scss";
 import { FooterMini, Navbar, ReviewsCarousel } from "@/app/[locale]/components";
 import { buildBreadcrumbListJsonLd, buildRecoletaLocalBusinessJsonLd, createGenerateMetadata } from "@/app/lib/seo";
 import { RecoletaEigthSection, RecoletaFifthSection, RecoletaFourthSection, RecoletaHeader, RecoletaSecondSection, RecoletaSeventhSection, RecoletaSixthSection, RecoletaThirdSection } from "@/app/[locale]/sections";

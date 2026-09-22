@@ -1,4 +1,5 @@
 import { getAdminDb } from "@/app/lib/firebaseAdmin";
+import { bookingPhoneKey } from "./whatsappBookingMatch";
 
 const COLLECTION = "bookeo-booking-snapshots";
 const CACHE_META_DOCUMENT = "bookeo-api-cache-meta/state";
@@ -78,6 +79,7 @@ export const buildBookeoBookingSnapshot = (booking, { itemId = "", eventTimestam
             "",
         customerName: getCustomerName(booking),
         customerPhone: getCustomerPhone(booking),
+        customerPhoneKey: bookingPhoneKey(getCustomerPhone(booking)),
         participantsCount: getParticipantsCount(booking),
         status,
         canceled: Boolean(

@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import {
     fetchBooking,
     findConfirmationByMessageId,
-    isTargetRoomBooking,
+    isConfirmationExcluded,
     isWhatsAppAutomationEnabled,
     recordBookingAnswer,
     recordWhatsAppStatus,
@@ -68,11 +68,10 @@ export async function POST(req) {
         if (!confirmation || confirmation.data()?.status !== "sent") continue;
 
         const booking = await fetchBooking(confirmation.data().bookingNumber);
-        if (!isTargetRoomBooking(booking)) continue;
+        if (!booking || isConfirmationExcluded(booking)) continue;
 
         await recordBookingAnswer(confirmation, booking, answer);
     }
 
     return Response.json({ received: true, automationEnabled: true });
 }
-

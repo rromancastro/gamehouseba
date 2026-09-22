@@ -54,6 +54,8 @@ export const localizedPathnames = {
         es: "/reservar",
         en: "/book",
     },
+    "/reservar/datos": { es: "/reservar/datos", en: "/book/details" },
+    "/reservar/completada": { es: "/reservar/completada", en: "/book/completed" },
     "/empresas": {
         es: "/empresas",
         en: "/corporate-events",

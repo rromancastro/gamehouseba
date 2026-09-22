@@ -1,3 +1,4 @@
+import "@/app/[locale]/sass/pages/home.scss";
 import { Footer, Navbar, Textura } from "./components";
 import { buildFaqPageJsonLd, buildPalermoLocalBusinessJsonLd, buildRecoletaLocalBusinessJsonLd, createGenerateMetadata } from "@/app/lib/seo";
 import { getLocaleMessages } from "@/app/lib/localeMessages";

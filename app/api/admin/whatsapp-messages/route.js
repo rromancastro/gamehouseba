@@ -48,6 +48,55 @@ export async function GET(req) {
 
     try {
         const url = new URL(req.url);
+        if (url.searchParams.get("stream") === "1") {
+            const encoder = new TextEncoder();
+            let unsubscribe;
+            let heartbeat;
+            let closed = false;
+            const cleanup = () => {
+                closed = true;
+                unsubscribe?.();
+                clearInterval(heartbeat);
+                req.signal.removeEventListener("abort", abort);
+            };
+            let closeStream;
+            const abort = () => { cleanup(); closeStream?.(); };
+            const stream = new ReadableStream({
+                start(controller) {
+                    closeStream = () => { try { controller.close(); } catch {} };
+                    const send = (data) => {
+                        if (!closed) controller.enqueue(encoder.encode(`${JSON.stringify(data)}\n`));
+                    };
+                    let initial = true;
+                    unsubscribe = getAdminDb().collection(COLLECTION)
+                        .orderBy("receivedAt", "desc")
+                        .limit(PAGE_SIZE + 1)
+                        .onSnapshot((snapshot) => {
+                            const docs = snapshot.docs.slice(0, PAGE_SIZE);
+                            const changes = initial ? docs : snapshot.docChanges()
+                                .filter((change) => change.type !== "removed")
+                                .map((change) => change.doc);
+                            send({
+                                items: changes.map((document) => ({ id: document.id, ...document.data() })),
+                                ...(initial ? { nextCursor: snapshot.size > PAGE_SIZE ? docs.at(-1).id : "" } : {}),
+                            });
+                            initial = false;
+                        }, () => {
+                            send({ error: "Se interrumpió la actualización de mensajes. Reconectando…" });
+                            abort();
+                        });
+                    heartbeat = setInterval(() => send({ heartbeat: true }), 25000);
+                    req.signal.addEventListener("abort", abort, { once: true });
+                    if (req.signal.aborted) abort();
+                },
+                cancel() { cleanup(); },
+            });
+            return new Response(stream, { headers: {
+                "Content-Type": "application/x-ndjson",
+                "Cache-Control": "no-store, no-transform",
+                "X-Accel-Buffering": "no",
+            } });
+        }
         const cursor = url.searchParams.get("cursor") || "";
         let query = getAdminDb().collection(COLLECTION)
             .orderBy("receivedAt", "desc")
