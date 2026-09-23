@@ -29,7 +29,6 @@ export const SalasPageSecondSection = () => {
     ]
 
     return <section id="salasPageSecondSection">
-        <h2>{t('roomsTitle')}</h2>
         <div>
             {salas.map(sala => <RecoletaSalaCard
                 key={sala.key}

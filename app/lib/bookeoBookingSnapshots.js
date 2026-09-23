@@ -96,7 +96,16 @@ export const saveBookeoBookingSnapshot = async (booking, metadata = {}) => {
     const snapshot = buildBookeoBookingSnapshot(booking, metadata);
     if (!snapshot) return null;
 
-    await getAdminDb().collection(COLLECTION).doc(snapshot.bookingNumber).set(snapshot, { merge: true });
+    const db = getAdminDb();
+    const ref = db.collection(COLLECTION).doc(snapshot.bookingNumber);
+    await db.runTransaction(async (transaction) => {
+        const previous = (await transaction.get(ref)).data();
+        if (previous?.phoneOverride) {
+            snapshot.customerPhone = previous.phoneOverride;
+            snapshot.customerPhoneKey = bookingPhoneKey(previous.phoneOverride);
+        }
+        transaction.set(ref, snapshot, { merge: true });
+    });
     return snapshot;
 };
 
@@ -125,6 +134,11 @@ export const processBookeoWebhookMessage = async (message, messageId, { previous
         if (metaSnapshot.data()?.lastWebhookMessageId === messageId) return false;
 
         if (bookingSnapshot) {
+            const previous = (await transaction.get(db.collection(COLLECTION).doc(bookingSnapshot.bookingNumber))).data();
+            if (previous?.phoneOverride) {
+                bookingSnapshot.customerPhone = previous.phoneOverride;
+                bookingSnapshot.customerPhoneKey = bookingPhoneKey(previous.phoneOverride);
+            }
             transaction.set(
                 db.collection(COLLECTION).doc(bookingSnapshot.bookingNumber),
                 bookingSnapshot,

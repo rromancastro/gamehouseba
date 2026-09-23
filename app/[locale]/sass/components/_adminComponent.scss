@@ -1305,7 +1305,8 @@
 
 .adminReservasSlot {
     position: relative;
-    height: 280px;
+    min-height: 280px;
+    flex: 1 0 auto;
     padding: 10px 8px;
     border: 0;
     display: flex;

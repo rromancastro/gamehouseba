@@ -185,6 +185,57 @@ const normalizePhone = (rawPhone) => {
 
 const bookingDocumentId = (bookingNumber) => createHash("sha256").update(bookingNumber).digest("hex");
 
+const getSendingPhone = async (booking) => {
+    const snapshot = await getBookeoBookingSnapshot(getBookingNumber(booking));
+    return normalizePhone(snapshot?.phoneOverride || getPhone(booking));
+};
+
+export const updateBookingPhone = async (bookingNumber, rawPhone) => {
+    if (typeof rawPhone !== "string" || rawPhone.length > 40 || !/^[+\d\s().-]+$/.test(rawPhone)) {
+        throw photoError("Ingresá un teléfono válido con código de país.");
+    }
+    const phone = normalizePhone(rawPhone);
+    if (!/^\d{8,15}$/.test(phone)) throw photoError("Ingresá un teléfono válido con código de país.");
+    const booking = await requestBookeo(`/bookings/${encodeURIComponent(bookingNumber)}`);
+    if (getBookingNumber(booking) !== bookingNumber) throw photoError("Reserva no encontrada.", 404);
+    await saveBookeoBookingSnapshot(booking);
+    const db = getAdminDb();
+    await db.runTransaction(async (transaction) => {
+        const ref = db.collection(COLLECTION).doc(bookingDocumentId(bookingNumber));
+        const confirmation = (await transaction.get(ref)).data();
+        if (["sending", "auto_canceling"].includes(confirmation?.status)) {
+            throw photoError("Esperá a que termine el envío antes de editar el teléfono.", 409);
+        }
+        transaction.set(db.collection("bookeo-booking-snapshots").doc(bookingNumber), {
+            phoneOverride: phone, customerPhone: phone, customerPhoneKey: bookingPhoneKey(phone),
+        }, { merge: true });
+        transaction.set(ref, {
+            bookingNumber, startTime: getBookingStartTime(booking), correctedPhone: phone,
+        }, { merge: true });
+    });
+    return { phone };
+};
+
+export const resendBookingConfirmation = async (bookingNumber) => {
+    const booking = await requestBookeo(`/bookings/${encodeURIComponent(bookingNumber)}`);
+    if (getBookingNumber(booking) !== bookingNumber) throw photoError("Reserva no encontrada.", 404);
+    if (isCanceled(booking) || isConfirmationExcluded(booking) || !(Date.parse(getBookingStartTime(booking)) > Date.now())) {
+        throw photoError("Solo se pueden enviar confirmaciones de reservas futuras activas que no sean eventos.");
+    }
+    await saveBookeoBookingSnapshot(booking);
+    if (!await claimConfirmation(booking, { resend: true })) {
+        throw photoError("No se puede reenviar: la reserva ya está confirmada/cancelada, hay un envío en curso o se envió hace menos de un minuto.", 409);
+    }
+    try {
+        const result = await sendConfirmationTemplate(booking);
+        if (!result.sent) throw photoError("La reserva ya no permite enviar una confirmación.", 409);
+        return result;
+    } catch (error) {
+        if (!error.status) await recordConfirmationError(bookingNumber, error);
+        throw error;
+    }
+};
+
 const isCanceled = (booking) => {
     const statuses = [booking?.status, booking?.state, booking?.bookingStatus, booking?.cancellationStatus];
     return Boolean(
@@ -266,7 +317,7 @@ export const sendBookingPhoto = async (bookingNumber, photo) => {
     const db = getAdminDb();
     const adminStatus = await db.collection("reservas-admin-status").doc(bookingNumber).get();
     if (isCanceled(booking) || adminStatus.data()?.estado === "cancelado") throw photoError("La reserva está cancelada.");
-    const phone = normalizePhone(getPhone(booking));
+    const phone = await getSendingPhone(booking);
     if (!/^\d{8,15}$/.test(phone)) throw photoError("La reserva no tiene un teléfono válido.");
     const ref = db.collection("whatsapp-booking-photos").doc(bookingDocumentId(bookingNumber));
     const attemptId = randomUUID();
@@ -421,7 +472,7 @@ export const sendConfirmationTemplate = async (booking) => {
         return { bookingNumber, sent: false, reason: "booking_confirmed" };
     }
 
-    const phone = normalizePhone(getPhone(booking));
+    const phone = await getSendingPhone(booking);
     if (!phone) throw new Error(`La reserva ${bookingNumber} no tiene telefono.`);
 
     const customerName = getCustomerName(booking);
@@ -464,7 +515,7 @@ export const sendConfirmationTemplate = async (booking) => {
 
 const sendCancellationTemplate = async (booking) => {
     const bookingNumber = getBookingNumber(booking);
-    const phone = normalizePhone(getPhone(booking));
+    const phone = await getSendingPhone(booking);
     if (!phone) throw new Error(`La reserva ${bookingNumber} no tiene telefono.`);
 
     return sendWhatsAppTemplate({
@@ -481,7 +532,7 @@ const sendCancellationTemplate = async (booking) => {
 
 const sendConfirmedTemplate = async (booking) => {
     const bookingNumber = getBookingNumber(booking);
-    const phone = normalizePhone(getPhone(booking));
+    const phone = await getSendingPhone(booking);
     if (!phone) throw new Error(`La reserva ${bookingNumber} no tiene telefono.`);
 
     return sendWhatsAppTemplate({
@@ -589,7 +640,7 @@ export const sendAutomatedReply = async (message) => {
     }
 };
 
-export const claimConfirmation = async (booking) => {
+export const claimConfirmation = async (booking, { resend = false } = {}) => {
     if (isConfirmationExcluded(booking)) return false;
     const bookingNumber = getBookingNumber(booking);
     const ref = getAdminDb().collection(COLLECTION).doc(bookingDocumentId(bookingNumber));
@@ -600,7 +651,11 @@ export const claimConfirmation = async (booking) => {
         );
         if (["confirmado", "cancelado"].includes(adminStatus.data()?.estado)) return false;
         const snapshot = await transaction.get(ref);
-        if (snapshot.exists && snapshot.data()?.status !== "error") return false;
+        const previous = snapshot.data();
+        if (resend) {
+            if (previous?.status && !["sent", "error"].includes(previous.status)) return false;
+            if (Date.now() - Number(previous?.claimedAt || previous?.sentAt || 0) < 60_000) return false;
+        } else if (previous?.status && previous.status !== "error") return false;
 
         transaction.set(ref, {
             bookingNumber,
@@ -611,6 +666,11 @@ export const claimConfirmation = async (booking) => {
             claimedAt: Date.now(),
             attemptCount: Number(snapshot.data()?.attemptCount || 0) + 1,
             lastError: "",
+            messageId: "",
+            sentAt: null,
+            deliveryStatus: "",
+            deliveryErrors: [],
+            autoCancellationError: "",
         }, { merge: true });
         return true;
     });
@@ -658,17 +718,21 @@ export const recordWhatsAppStatus = async (status) => {
     const confirmation = await findConfirmationByMessageId(messageId);
     if (!confirmation) return;
 
-    await confirmation.ref.set({
-        deliveryStatus: status?.status || "unknown",
-        deliveryUpdatedAt: Date.now(),
-        deliveryErrors: Array.isArray(status?.errors)
-            ? status.errors.map((error) => ({
-                code: error?.code || "",
-                title: error?.title || "",
-                message: error?.message || error?.error_data?.details || "",
-            }))
-            : [],
-    }, { merge: true });
+    await getAdminDb().runTransaction(async (transaction) => {
+        const current = (await transaction.get(confirmation.ref)).data();
+        if (current?.messageId !== messageId) return;
+        transaction.set(confirmation.ref, {
+            deliveryStatus: status?.status || "unknown",
+            deliveryUpdatedAt: Date.now(),
+            deliveryErrors: Array.isArray(status?.errors)
+                ? status.errors.map((error) => ({
+                    code: error?.code || "",
+                    title: error?.title || "",
+                    message: error?.message || error?.error_data?.details || "",
+                }))
+                : [],
+        }, { merge: true });
+    });
 };
 
 const updateAutomatedReplyBookingStatus = async (bookingNumber, bookingStatus) => {

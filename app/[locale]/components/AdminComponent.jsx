@@ -5,6 +5,7 @@ import { deleteDocument, getDocuments, listenDocuments, setDocument, updateDocum
 import { useEffect, useMemo, useRef, useState } from "react";
 import Calendar from "react-calendar";
 import BookingPhotoButton from "./BookingPhotoButton";
+import BookingPhoneEditor from "./BookingPhoneEditor";
 import { FaWhatsapp } from "react-icons/fa";
 
 const giftCardFields = [
@@ -2135,13 +2136,30 @@ export const AdminComponent = () => {
         );
     };
 
+    const renderBookingPhone = (booking) => {
+        const bookingNumber = getBookingKey(booking);
+        const automation = whatsAppConfirmationStatuses[bookingNumber];
+        const phone = automation?.correctedPhone || getBookingPhone(booking);
+        if (!canSeeWhatsApp) return <span>Tel: {phone || "Sin teléfono"}</span>;
+        return <BookingPhoneEditor key={bookingNumber}
+            bookingNumber={bookingNumber} phone={phone} user={user}
+            sending={["sending", "auto_canceling"].includes(automation?.status)}
+            canResend={!["confirmado", "cancelado"].includes(getReservaEstado(bookingNumber, booking))
+                && !String(getCustomerName(booking)).toUpperCase().includes("EV#")
+                && Date.parse(booking.startTime || booking.event?.startTime || booking.slot?.startTime) > Date.now()}
+            onSaved={(correctedPhone) => setWhatsAppConfirmationStatuses((previous) => ({
+                ...previous, [bookingNumber]: { ...previous[bookingNumber], correctedPhone },
+            }))}
+        />;
+    };
+
     const renderBookingPhoto = (booking) => {
         if (!canSeeWhatsApp) return null;
         const bookingNumber = getBookingKey(booking);
         return <BookingPhotoButton
             booking={booking}
             user={user} bookingNumber={bookingNumber} customerName={getCustomerName(booking)}
-            phone={getBookingPhone(booking)} cancelled={getReservaEstado(bookingNumber, booking) === "cancelado"}
+            phone={whatsAppConfirmationStatuses[bookingNumber]?.correctedPhone || getBookingPhone(booking)} cancelled={getReservaEstado(bookingNumber, booking) === "cancelado"}
             status={bookingPhotoStatuses[bookingNumber]}
             onSent={(result) => setBookingPhotoStatuses((previous) => ({
                 ...previous, [bookingNumber]: { ...previous[bookingNumber], ...result },
@@ -2273,6 +2291,7 @@ export const AdminComponent = () => {
                     </span>
                 )}
                 <span>Creada: {formatDateTime(getCreatedAt(booking))}</span>
+                {renderBookingPhone(booking)}
                 {renderWhatsAppAutomationStatus(booking)}
                 {renderReservaState(estado, reservaId)}
                 {renderReservaActions(booking, reservaId)}
@@ -3046,6 +3065,7 @@ export const AdminComponent = () => {
                                                         </span>
                                                     )}
                                                 </span>
+                                                {renderBookingPhone(booking)}
                                                 {renderWhatsAppAutomationStatus(booking)}
                                                 {renderReservaState(estado, reservaId)}
                                                 {renderReservaActions(booking, reservaId)}

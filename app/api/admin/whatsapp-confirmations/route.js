@@ -38,6 +38,7 @@ export async function GET(req) {
             const data = document.data();
             return {
                 bookingNumber: data.bookingNumber || "",
+                correctedPhone: data.correctedPhone || "",
                 status: data.status || "",
                 sentAt: data.sentAt || null,
                 lastError: data.lastError || "",

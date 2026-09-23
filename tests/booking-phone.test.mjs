@@ -1,0 +1,129 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { SourceTextModule, SyntheticModule } from "node:vm";
+import * as crypto from "node:crypto";
+
+// Exercise the server modules without contacting Firestore, Bookeo or WhatsApp.
+async function setup() {
+    const records = new Map();
+    let booking = { bookingNumber: "123", startTime: new Date(Date.now() + 3600000).toISOString(), customerPhone: "1112345678", customerName: "Cliente" };
+    const ref = (path) => ({
+        path,
+        get: async () => ({ exists: records.has(path), data: () => records.get(path) }),
+        set: async (data) => records.set(path, { ...records.get(path), ...data }),
+    });
+    const db = {
+        collection: (name) => ({ doc: (id) => ref(`${name}/${id}`) }),
+        doc: ref,
+        runTransaction: async (run) => run({ get: (doc) => doc.get(), set: (doc, data) => doc.set(data) }),
+    };
+    const mocks = {
+        "@/app/lib/firebaseAdmin": { getAdminDb: () => db },
+        "@/app/lib/bookeoClient": { requestBookeo: async () => booking },
+        "node:crypto": crypto,
+        "./bookingPhotoMessage": { isBarberPhotoBooking: () => false },
+    };
+    const modules = new Map();
+    async function load(name) {
+        if (modules.has(name)) return modules.get(name);
+        let loadedModule;
+        if (mocks[name]) {
+            const values = mocks[name];
+            loadedModule = new SyntheticModule(Object.keys(values), function () {
+                for (const [key, value] of Object.entries(values)) this.setExport(key, value);
+            });
+        } else {
+            const file = name.split("/").at(-1);
+            loadedModule = new SourceTextModule(await readFile(new URL(`../app/lib/${file}.js`, import.meta.url), "utf8"));
+        }
+        modules.set(name, loadedModule);
+        await loadedModule.link(load);
+        return loadedModule;
+    }
+    const loadedModule = await load("./whatsappBookingConfirmation");
+    await loadedModule.evaluate();
+    const snapshots = modules.get("@/app/lib/bookeoBookingSnapshots").namespace;
+    const confirmationPath = `whatsapp-booking-confirmations/${crypto.createHash("sha256").update("123").digest("hex")}`;
+    return { api: loadedModule.namespace, snapshots, records, booking, confirmationPath, setBooking: (next) => { booking = next; } };
+}
+
+test("corrected phone persists through polling and webhook synchronization", async () => {
+    const { api, snapshots, records, booking, confirmationPath } = await setup();
+    const result = await api.updateBookingPhone("123", "+54 9 11 8765 4321");
+    assert.equal(result.phone, "5491187654321");
+    assert.equal(records.get(confirmationPath).correctedPhone, result.phone);
+    await snapshots.saveBookeoBookingSnapshot(booking);
+    await snapshots.processBookeoWebhookMessage({ item: booking }, "event-1");
+    const snapshot = await snapshots.getBookeoBookingSnapshot("123");
+    assert.equal(snapshot.customerPhone, result.phone);
+    assert.equal(snapshot.customerPhoneKey, "541187654321");
+});
+
+test("invalid phone and edits during sending are rejected", async () => {
+    const { api, records, confirmationPath } = await setup();
+    await assert.rejects(api.updateBookingPhone("123", "abc123"), /teléfono válido/);
+    records.set(confirmationPath, { status: "sending" });
+    await assert.rejects(api.updateBookingPhone("123", "5491187654321"), /termine el envío/);
+    assert.equal(records.get(confirmationPath).correctedPhone, undefined);
+});
+
+test("saving a phone before the first automatic confirmation does not block it", async () => {
+    const { api, booking } = await setup();
+    await api.updateBookingPhone("123", "5491187654321");
+    assert.equal(await api.claimConfirmation(booking), true);
+    assert.equal(await api.claimConfirmation(booking, { resend: true }), false);
+});
+
+test("resend clears old delivery state and respects cooldown and booking status", async () => {
+    const { api, records, booking, confirmationPath } = await setup();
+    records.set(confirmationPath, { status: "sent", sentAt: Date.now() - 120000, messageId: "old", deliveryStatus: "failed" });
+    assert.equal(await api.claimConfirmation(booking, { resend: true }), true);
+    assert.equal(records.get(confirmationPath).messageId, "");
+    assert.equal(records.get(confirmationPath).deliveryStatus, "");
+    assert.equal(await api.claimConfirmation(booking, { resend: true }), false);
+    records.set(confirmationPath, { status: "sent", sentAt: Date.now() });
+    assert.equal(await api.claimConfirmation(booking, { resend: true }), false);
+    records.set("reservas-admin-status/123", { estado: "confirmado" });
+    records.set(confirmationPath, { status: "error" });
+    assert.equal(await api.claimConfirmation(booking, { resend: true }), false);
+});
+
+test("manual resend rejects canceled and past bookings before claiming", async () => {
+    const { api, booking, setBooking } = await setup();
+    setBooking({ ...booking, canceled: true });
+    await assert.rejects(api.resendBookingConfirmation("123"), /reservas futuras activas/);
+    setBooking({ ...booking, startTime: "2020-01-01T00:00:00Z" });
+    await assert.rejects(api.resendBookingConfirmation("123"), /reservas futuras activas/);
+});
+
+test("manual resend sends the saved phone instead of the original Bookeo phone", async () => {
+    const { api, records, confirmationPath } = await setup();
+    const originalFetch = globalThis.fetch;
+    const config = {
+        WHATSAPP_ACCESS_TOKEN: "test-token",
+        WHATSAPP_PHONE_NUMBER_ID: "test-number",
+        WHATSAPP_TEMPLATE_NAME: "test-template",
+    };
+    const previousConfig = Object.fromEntries(Object.keys(config).map((key) => [key, process.env[key]]));
+    const messages = [];
+    Object.assign(process.env, config);
+    globalThis.fetch = async (_url, options) => {
+        messages.push(JSON.parse(options.body));
+        return { ok: true, json: async () => ({ messages: [{ id: "new-message" }] }) };
+    };
+    try {
+        await api.updateBookingPhone("123", "5491187654321");
+        records.set(confirmationPath, { ...records.get(confirmationPath), status: "sent", sentAt: Date.now() - 120000 });
+        assert.equal((await api.resendBookingConfirmation("123")).sent, true);
+        assert.equal(messages.length, 1);
+        assert.equal(messages[0].to, "5491187654321");
+        assert.equal(records.get(confirmationPath).messageId, "new-message");
+    } finally {
+        globalThis.fetch = originalFetch;
+        for (const [key, value] of Object.entries(previousConfig)) {
+            if (value === undefined) delete process.env[key];
+            else process.env[key] = value;
+        }
+    }
+});

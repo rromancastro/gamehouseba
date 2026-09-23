@@ -69,7 +69,7 @@
   "salasPage": {
     "breadcrumb": "Salas de escape",
     "header": {
-      "title": "LA EXPERIENCIA QUE TODOS QUIEREN VIVIR EN BUENOS AIRES",
+      "title": "ELEGÍ TU SALA DE ESCAPE EN PALERMO O RECOLETA",
       "subtitle": "Y después volver a jugar.",
       "button": "Reservar",
       "whatsappMessage": "¡Hola! Quiero reservar una sala de escape."
@@ -341,10 +341,10 @@
   },
   "navbar": {
     "link1": "Sedes",
-    "link2": "Empresas",
+    "link2": "Eventos corporativos",
     "link3": "Cumpleaños",
     "link4": "Gift Card",
-    "link5": "Salas",
+    "link5": "Juegos",
     "link6": "FAQ",
     "button": "Reservar",
     "desktopRooms": {
