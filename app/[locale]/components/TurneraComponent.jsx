@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { bookingStepPath, bookingStepFromPath } from "@/app/lib/bookingFlow";
+import { getBookingPhoneError, normalizeBookingPhone } from "@/app/lib/bookingPhone";
 import { EmpresasSeventhSection, HomeSeventhSection } from "../sections";
 import { FaUsers } from "react-icons/fa";
 import { TbClock } from "react-icons/tb";
@@ -17,7 +18,6 @@ import { fetchPublicPrices } from "@/app/lib/publicPricesClient";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_REGEX = /^[a-zA-Z\u00C0-\u00FF\s]{3,}$/;
-const PHONE_REGEX = /^[0-9]{8,}$/;
 const BOOKING_WINDOW_DAYS = 15;
 
 const normalizeText = (value = "") =>
@@ -1701,7 +1701,7 @@ export const TurneraComponent = () => {
         const nombreInvalido = !NAME_REGEX.test(nombreApellido.trim());
         const apellidoInvalido = isMobile && !NAME_REGEX.test(apellido.trim());
         const emailInvalido = !EMAIL_REGEX.test(email.trim());
-        const telefonoInvalido = !PHONE_REGEX.test(telefono.trim());
+        const telefonoInvalido = getBookingPhoneError(telefono);
         const terminosInvalido = !aceptaTerminos;
 
         if (nombreInvalido || apellidoInvalido || emailInvalido || telefonoInvalido || terminosInvalido) {
@@ -1775,7 +1775,7 @@ export const TurneraComponent = () => {
                 emailAddress: email.trim(),
                 phoneNumbers: [
                     {
-                        number: telefono.trim(),
+                        number: normalizeBookingPhone(telefono),
                         type: "mobile",
                     },
                 ],
@@ -2171,7 +2171,7 @@ export const TurneraComponent = () => {
                                 <input style={{ border: dataError.email ? '3px solid #F8773D' : null }} type="email" name="email" id="email" placeholder={detail.placeholders.email} value={email} onChange={(e) => setEmail(e.target.value)} />
                                 {dataError.email && <label htmlFor="email">{errors('required')}</label>}
                                 <input style={{ border: dataError.telefono ? '3px solid #F8773D' : null }} type="tel" name="telefono" id="telefono" placeholder={detail.placeholders.phone} value={telefono} onChange={(e) => setTelefono(e.target.value)} />
-                                {dataError.telefono && <label htmlFor="telefono">{errors('required')}</label>}
+                                {dataError.telefono && <label htmlFor="telefono">{dataError.telefono === 'required' ? errors('required') : t(`detail.phoneErrors.${dataError.telefono}`)}</label>}
                                 {selectedChoiceOptions.length > 0 && (
                                     <fieldset className="turneraChoiceOptions" ref={choiceOptionsRef}>
                                         <legend>{detail.choiceOptions?.title || "Opciones"}</legend>

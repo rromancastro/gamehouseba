@@ -1046,7 +1046,11 @@
         "name": "Nombre",
         "lastName": "Apellido",
         "email": "Email",
-        "phone": "Teléfono"
+        "phone": "Teléfono (con código país, ej.: +54 9 11 1234 5678)"
+      },
+      "phoneErrors": {
+        "countryCode": "*Incluí el código de país con + al inicio (ej.: +54 para Argentina).",
+        "invalid": "*Ingresá un teléfono válido con código de país (ej.: +54 9 11 1234 5678)."
       },
       "choiceOptions": {
         "title": "Por favor responder",

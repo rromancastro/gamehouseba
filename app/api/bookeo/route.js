@@ -15,6 +15,7 @@ import {
     rateLimitResponse,
 } from "@/app/lib/bookeoRouteSecurity";
 import { after } from "next/server";
+import { getBookingPhoneError, normalizeBookingPhone } from "@/app/lib/bookingPhone";
 
 const BOOKEO_API_URL = "https://api.bookeo.com/v2";
 const bookeoGetCache = globalThis.__GAMEHOUSE_BOOKEO_GET_CACHE__ || new Map();
@@ -661,6 +662,13 @@ export async function POST(req) {
 
         if (action === "booking" && !isValidPublicBookingPayload(bookeoBody)) {
             return jsonResponse({ error: "Datos de reserva invalidos." }, 400);
+        }
+        if (action === "booking") {
+            const phone = bookeoBody.customer?.phoneNumbers?.[0]?.number;
+            if (getBookingPhoneError(phone)) {
+                return jsonResponse({ error: "Ingresá un teléfono válido con código de país y + al inicio (ej.: +54 9 11 1234 5678)." }, 400);
+            }
+            bookeoBody.customer.phoneNumbers[0].number = normalizeBookingPhone(phone);
         }
         if (action === "hold" && !isValidPublicHoldPayload(bookeoBody)) {
             return jsonResponse({ error: "Datos de retencion invalidos." }, 400);
