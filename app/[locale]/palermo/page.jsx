@@ -3,7 +3,7 @@ import { FooterMini, Navbar, ReviewsCarousel } from "@/app/[locale]/components";
 import { buildBreadcrumbListJsonLd, buildPalermoLocalBusinessJsonLd, createGenerateMetadata } from "@/app/lib/seo";
 import { NewYorkFifthSection, NewYorkFourthSection, NewYorkHeader, NewYorkSecondSection, NewYorkSeventhSection, NewYorkSixthSection, NewYorkThirdSection, RecoletaEigthSection } from "@/app/[locale]/sections";
 
-export const generateMetadata = createGenerateMetadata("/new-york");
+export const generateMetadata = createGenerateMetadata("/palermo");
 
 export default async function NewYork({ params }) {
     const { locale } = await params;
@@ -19,7 +19,7 @@ export default async function NewYork({ params }) {
             type="application/ld+json"
             dangerouslySetInnerHTML={{
                 __html: JSON.stringify(buildBreadcrumbListJsonLd(locale, [
-                    { name: "New York", path: "/new-york" },
+                    { name: "New York", path: "/palermo" },
                 ])),
             }}
         />

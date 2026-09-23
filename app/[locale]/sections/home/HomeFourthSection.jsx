@@ -28,7 +28,7 @@ export const HomeFourthSection = () => {
                         <span>{rooms[1].players} <FaUsers /></span>
                         <span>{rooms[1].time} <TbClock /></span>
                     </p>
-                    <LinkComponent href={'/new-york/the-barber-shop'}>{buttons('roomInfo')}</LinkComponent>
+                    <LinkComponent href={'/palermo/the-barber-shop'}>{buttons('roomInfo')}</LinkComponent>
                 </div>
             </article>
             <article>

@@ -19,7 +19,7 @@ export const NewYorkFifthSection = () => {
             cantidad: rooms.barberShop.players,
             tiempo: rooms.barberShop.time,
             imagen: '/salas/the-barber-shop/1.avif',
-            link: '/new-york/the-barber-shop',
+            link: '/palermo/the-barber-shop',
             textura: 'ondas-naranja-verde',
             button: rooms.barberShop.button,
             subtitle: barberShop('headerSubtitle'),

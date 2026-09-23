@@ -134,6 +134,16 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      {
+        source: "/new-york/:path*",
+        destination: "/palermo/:path*",
+        permanent: true,
+      },
+      {
+        source: "/:locale(es|en)/new-york/:path*",
+        destination: "/:locale/palermo/:path*",
+        permanent: true,
+      },
       ...legacyRedirects.map(({ source, destination }) => ({
         source,
         destination,
@@ -151,7 +161,7 @@ const nextConfig = {
       },
       {
         source: "/:locale/salas/new-york/:path*",
-        destination: "/:locale/new-york/:path*",
+        destination: "/:locale/palermo/:path*",
         permanent: true,
       },
     ];

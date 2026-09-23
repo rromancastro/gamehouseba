@@ -1253,7 +1253,7 @@ export const TurneraComponent = () => {
                 tiempo: "60 min",
                 dificultad: theBarberShop('difficulty.score'),
                 imagen: "/salas/the-barber-shop/1.avif",
-                link: "/new-york/the-barber-shop",
+                link: "/palermo/the-barber-shop",
                 textura: "ondas-naranja-verde",
                 sede: "palermo",
             },

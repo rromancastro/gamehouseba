@@ -37,10 +37,6 @@
           "answer": "Yes. Your Game Master will be watching throughout the game and can give you hints to help you move forward. The idea is to have fun, not get frustrated."
         },
         {
-          "question": "Can I leave early?",
-          "answer": "Yes. You can leave at any time if you need to. Most players want to stay until the end, though!"
-        },
-        {
           "question": "What happens if we do not escape?",
           "answer": "No worries! After 60 minutes, the door opens anyway and you can leave. Many teams come back to try another room."
         },
@@ -62,7 +58,7 @@
         },
         {
           "question": "Can I come for a birthday or corporate event?",
-          "answer": "The price depends on the number of players. You can see the current prices when selecting your time slot."
+          "answer": "Yes, we have packages designed for every occasion. Check out Birthdays or Corporate Events."
         }
       ],
       "otherQuestion": "Still have a question?",

@@ -42,13 +42,13 @@ export const localizedPathnames = {
         es: "/recoleta/el-guardian-de-la-noche",
         en: "/recoleta/the-guardian-of-the-shadows",
     },
-    "/new-york": {
-        es: "/new-york",
-        en: "/new-york",
+    "/palermo": {
+        es: "/palermo",
+        en: "/palermo",
     },
-    "/new-york/the-barber-shop": {
-        es: "/new-york/the-barber-shop",
-        en: "/new-york/the-barber-shop",
+    "/palermo/the-barber-shop": {
+        es: "/palermo/the-barber-shop",
+        en: "/palermo/the-barber-shop",
     },
     "/reservar": {
         es: "/reservar",

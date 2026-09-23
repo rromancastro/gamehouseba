@@ -4,7 +4,7 @@ import { buildBreadcrumbListJsonLd, buildRoomProductJsonLd, createGenerateMetada
 import { getLocaleMessages } from "@/app/lib/localeMessages";
 import { TheBarberShopComponent } from "@/app/[locale]/sections/salas/TheBarberShopComponent";
 
-export const generateMetadata = createGenerateMetadata("/new-york/the-barber-shop");
+export const generateMetadata = createGenerateMetadata("/palermo/the-barber-shop");
 
 export default async function TheBarberShop({ params }) {
     const { locale } = await params;
@@ -30,8 +30,8 @@ export default async function TheBarberShop({ params }) {
             type="application/ld+json"
             dangerouslySetInnerHTML={{
                 __html: JSON.stringify(buildBreadcrumbListJsonLd(locale, [
-                    { name: "New York", path: "/new-york" },
-                    { name: "The Barber Shop", path: "/new-york/the-barber-shop" },
+                    { name: "New York", path: "/palermo" },
+                    { name: "The Barber Shop", path: "/palermo/the-barber-shop" },
                 ])),
             }}
         />

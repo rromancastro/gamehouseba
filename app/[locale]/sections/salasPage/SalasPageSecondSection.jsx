@@ -22,7 +22,7 @@ export const SalasPageSecondSection = () => {
             cantidad: newYorkRooms.players,
             tiempo: newYorkRooms.time,
             imagen: '/salas/the-barber-shop/1.avif',
-            link: '/new-york/the-barber-shop',
+            link: '/palermo/the-barber-shop',
             textura: 'ondas-naranja-verde',
             sede: 'new-york'
         }

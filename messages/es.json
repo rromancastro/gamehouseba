@@ -37,10 +37,6 @@
           "answer": "Sí. Tu Game Master te va a estar mirando en todo momento y te puede dar pistas para seguir avanzando. La idea es que la pasen bien, no que se frustren."
         },
         {
-          "question": "¿Se puede salir antes?",
-          "answer": "Sí. Podés salir en cualquier momento si lo necesitás. Igual, la mayoría quiere quedarse hasta el final"
-        },
-        {
           "question": "¿Qué pasa si no logramos escapar?",
           "answer": "Nada grave, a los 60 minutos la puerta se abre igual y salís tranquilo. Muchos equipos vuelven después a probar otra sala."
         },
@@ -62,7 +58,7 @@
         },
         {
           "question": "¿Puedo ir por un cumpleaños o evento de empresa?",
-          "answer": "El precio varía según la cantidad de jugadores. Podés ver los valores actualizados al seleccionar tu turno."
+          "answer": "Sí, tenemos packs pensados para cada ocasión. Mirá Cumpleaños o Empresas."
         }
       ],
       "otherQuestion": "¿Tenés otra duda?",

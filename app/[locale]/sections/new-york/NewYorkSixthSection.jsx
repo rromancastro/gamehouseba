@@ -43,7 +43,7 @@ export const NewYorkSixthSection = () => {
                         </ul>
                     </div>
                 </div>
-                <LinkComponent href={'/new-york#newYorkFifthSection'}>{buttons('viewRooms')}</LinkComponent>
+                <LinkComponent href={'/palermo#newYorkFifthSection'}>{buttons('viewRooms')}</LinkComponent>
             </article>
             <div id="sixthSectionIframeContainer">
                 <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3285.0124432397333!2d-58.42475890000001!3d-34.5785517!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95bcb59b14356a6d%3A0x9f8b2ee037b72e13!2sAv.%20Sta.%20Fe%204569%2C%20C1425BHH%20Villa%20Ballester%2C%20Cdad.%20Aut%C3%B3noma%20de%20Buenos%20Aires!5e0!3m2!1ses-419!2sar!4v1782400327973!5m2!1ses-419!2sar" width="600" height="450" allowFullScreen="" loading="lazy" referrerPolicy="strict-origin-when-cross-origin"></iframe>

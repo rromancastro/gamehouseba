@@ -32,7 +32,7 @@ const roomProductConfig = {
         image: "/salas/guardian/1.avif",
     },
     theBarberShop: {
-        path: "/new-york/the-barber-shop",
+        path: "/palermo/the-barber-shop",
         image: "/salas/the-barber-shop/1.avif",
     },
 };
@@ -62,8 +62,8 @@ export const routePaths = [
     "/recoleta/infiltrados-en-la-casa-blanca",
     "/recoleta/parana-airlines",
     "/recoleta/el-guardian-de-la-noche",
-    "/new-york",
-    "/new-york/the-barber-shop",
+    "/palermo",
+    "/palermo/the-barber-shop",
     "/reservar",
     "/empresas",
     "/cumpleanios",
@@ -199,7 +199,7 @@ export const seoConfig = {
         },
         image: "/salas/guardian/1.avif",
     },
-    "/new-york": {
+    "/palermo": {
         es: {
             title: "Escape Room en Palermo (Sede New York) | Game House",
             description: "Conocé la sede New York de Game House en Palermo: salas de escape inmersivas ambientadas en NY. 60 min de acción. Reservá tu turno.",
@@ -210,7 +210,7 @@ export const seoConfig = {
         },
         image: "/newyork/header.png",
     },
-    "/new-york/the-barber-shop": {
+    "/palermo/the-barber-shop": {
         es: {
             title: "The Barber Shop | Escape Room en Palermo – Game House",
             description: "Un crimen sin resolver en una barbería de Nueva York. Escape room en Palermo para 3 a 8 jugadores, 60 min, dificultad 6/10.",
@@ -368,7 +368,7 @@ export const getSitemapEntries = () => {
             url: absoluteUrl(pathname, locale),
             lastModified: now,
             changeFrequency: pathname === "/" || pathname === "/reservar" ? "weekly" : "monthly",
-            priority: pathname === "/" ? 1 : pathname.includes("/recoleta/") || pathname.includes("/new-york/") ? 0.8 : 0.7,
+            priority: pathname === "/" ? 1 : pathname.includes("/recoleta/") || pathname.includes("/palermo/") ? 0.8 : 0.7,
             alternates: {
                 languages: {
                     es: absoluteUrl(pathname, "es"),
@@ -707,7 +707,7 @@ export const buildPalermoLocalBusinessJsonLd = () => ({
     "@id": "https://www.gamehouseba.com/#palermo",
     name: "Game House Buenos Aires - Palermo",
     image: "https://www.gamehouseba.com/home/thirdSection/bg.png",
-    url: "https://www.gamehouseba.com/es/new-york",
+    url: "https://www.gamehouseba.com/es/palermo",
     telephone: "011 2463-516",
     priceRange: "$$",
     address: {

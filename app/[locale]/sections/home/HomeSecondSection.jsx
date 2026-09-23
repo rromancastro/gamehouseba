@@ -114,7 +114,7 @@ export const HomeSecondSection = () => {
             </article>
                  
             <article id="homeSecondSectionCard4">
-                <h3 style={{ opacity: animStep >= 2 ? '1' : 0 }}>8</h3>
+                <h3 style={{ opacity: animStep >= 2 ? '1' : 0 }}>7</h3>
                 <p style={{ opacity: animStep >= 2 ? '1' : 0 }}>{t('card3')}</p>
             </article>
 
