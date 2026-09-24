@@ -170,12 +170,13 @@ const getPhone = (booking) => {
     ].find(Boolean) || "";
 };
 
-const normalizePhone = (rawPhone) => {
+const normalizePhone = (rawPhone, { international = false } = {}) => {
     let phone = String(rawPhone || "").replace(/\D/g, "");
     const defaultCountryCode = String(process.env.WHATSAPP_DEFAULT_COUNTRY_CODE || "54").replace(/\D/g, "");
 
+    const hasInternationalPrefix = String(rawPhone || "").trim().startsWith("+") || phone.startsWith("00");
     if (phone.startsWith("00")) phone = phone.slice(2);
-    if (defaultCountryCode === "54" && !phone.startsWith("54")) {
+    if (!international && !hasInternationalPrefix && defaultCountryCode === "54" && !phone.startsWith("54")) {
         phone = phone.replace(/^0/, "").replace(/^(\d{2,4})15/, "$1");
         phone = `549${phone}`;
     }
@@ -187,15 +188,17 @@ const bookingDocumentId = (bookingNumber) => createHash("sha256").update(booking
 
 const getSendingPhone = async (booking) => {
     const snapshot = await getBookeoBookingSnapshot(getBookingNumber(booking));
-    return normalizePhone(snapshot?.phoneOverride || getPhone(booking));
+    return snapshot?.phoneOverride
+        ? normalizePhone(snapshot.phoneOverride, { international: true })
+        : normalizePhone(getPhone(booking));
 };
 
 export const updateBookingPhone = async (bookingNumber, rawPhone) => {
     if (typeof rawPhone !== "string" || rawPhone.length > 40 || !/^[+\d\s().-]+$/.test(rawPhone)) {
         throw photoError("Ingresá un teléfono válido con código de país.");
     }
-    const phone = normalizePhone(rawPhone);
-    if (!/^\d{8,15}$/.test(phone)) throw photoError("Ingresá un teléfono válido con código de país.");
+    const phone = normalizePhone(rawPhone, { international: true });
+    if (!/^[1-9]\d{7,14}$/.test(phone)) throw photoError("Ingresá un teléfono válido con código de país.");
     const booking = await requestBookeo(`/bookings/${encodeURIComponent(bookingNumber)}`);
     if (getBookingNumber(booking) !== bookingNumber) throw photoError("Reserva no encontrada.", 404);
     await saveBookeoBookingSnapshot(booking);
@@ -597,7 +600,7 @@ const getAutomatedReplyContext = async (message, phone) => {
 
 export const sendAutomatedReply = async (message) => {
     const incomingMessageId = String(message?.id || "");
-    const phone = normalizePhone(message?.from);
+    const phone = normalizePhone(message?.from, { international: true });
     if (!incomingMessageId || !phone) return false;
 
     const ref = getAdminDb().collection(AUTOMATED_REPLY_COLLECTION)

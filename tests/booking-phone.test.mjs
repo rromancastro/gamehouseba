@@ -97,7 +97,14 @@ test("manual resend rejects canceled and past bookings before claiming", async (
     await assert.rejects(api.resendBookingConfirmation("123"), /reservas futuras activas/);
 });
 
-test("manual resend sends the saved phone instead of the original Bookeo phone", async () => {
+for (const [input, expected] of [
+    ["5491187654321", "5491187654321"],
+    ["56912345678", "56912345678"],
+    ["+56 9 1234 5678", "56912345678"],
+    ["0056 9 1234 5678", "56912345678"],
+    ["+598 99 123 456", "59899123456"],
+]) {
+test(`manual resend preserves the saved international phone: ${input}`, async () => {
     const { api, records, confirmationPath } = await setup();
     const originalFetch = globalThis.fetch;
     const config = {
@@ -113,11 +120,12 @@ test("manual resend sends the saved phone instead of the original Bookeo phone",
         return { ok: true, json: async () => ({ messages: [{ id: "new-message" }] }) };
     };
     try {
-        await api.updateBookingPhone("123", "5491187654321");
+        const saved = await api.updateBookingPhone("123", input);
+        assert.equal(saved.phone, expected);
         records.set(confirmationPath, { ...records.get(confirmationPath), status: "sent", sentAt: Date.now() - 120000 });
         assert.equal((await api.resendBookingConfirmation("123")).sent, true);
         assert.equal(messages.length, 1);
-        assert.equal(messages[0].to, "5491187654321");
+        assert.equal(messages[0].to, expected);
         assert.equal(records.get(confirmationPath).messageId, "new-message");
     } finally {
         globalThis.fetch = originalFetch;
@@ -127,3 +135,4 @@ test("manual resend sends the saved phone instead of the original Bookeo phone",
         }
     }
 });
+}
