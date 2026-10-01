@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+
+  <!-- ===== Home ===== -->
+  <url>
+    <loc>https://www.gamehouseba.com/es</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/en</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+
+  <!-- ===== Hubs principales (candidatas a sitelinks) ===== -->
+  <url>
+    <loc>https://www.gamehouseba.com/es/salas</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/salas" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/escape-rooms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/salas" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/en/escape-rooms</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/salas" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/escape-rooms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/salas" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/es/recoleta</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/recoleta" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/recoleta" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/recoleta" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/en/recoleta</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/recoleta" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/recoleta" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/recoleta" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/es/palermo</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/palermo" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/palermo" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/palermo" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/en/palermo</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/palermo" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/palermo" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/palermo" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/es/reservar</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/reservar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/book" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/reservar" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/en/book</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/reservar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/book" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/reservar" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+
+  <!-- ===== Servicios / conversión ===== -->
+  <url>
+    <loc>https://www.gamehouseba.com/es/empresas</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/empresas" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/corporate-events" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/empresas" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/en/corporate-events</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/empresas" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/corporate-events" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/empresas" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/es/cumpleanios</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/cumpleanios" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/birthdays" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/cumpleanios" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/en/birthdays</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/cumpleanios" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/birthdays" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/cumpleanios" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/es/gift-card</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/gift-card" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/gift-card" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/gift-card" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/en/gift-card</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/gift-card" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/gift-card" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/gift-card" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/es/faq</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/faq" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/faq" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/faq" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/en/faq</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/faq" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/faq" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/faq" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+
+  <!-- ===== Salas Recoleta ===== -->
+  <url>
+    <loc>https://www.gamehouseba.com/es/recoleta/operacion-medellin</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/recoleta/operacion-medellin" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/recoleta/operation-medellin" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/recoleta/operacion-medellin" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/en/recoleta/operation-medellin</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/recoleta/operacion-medellin" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/recoleta/operation-medellin" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/recoleta/operacion-medellin" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/es/recoleta/el-otro-lado</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/recoleta/el-otro-lado" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/recoleta/the-other-side" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/recoleta/el-otro-lado" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/en/recoleta/the-other-side</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/recoleta/el-otro-lado" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/recoleta/the-other-side" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/recoleta/el-otro-lado" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/es/recoleta/la-gran-estafa</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/recoleta/la-gran-estafa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/recoleta/the-big-heist" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/recoleta/la-gran-estafa" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/en/recoleta/the-big-heist</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/recoleta/la-gran-estafa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/recoleta/the-big-heist" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/recoleta/la-gran-estafa" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/es/recoleta/infiltrados-en-la-casa-blanca</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/recoleta/infiltrados-en-la-casa-blanca" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/recoleta/white-house-infiltration" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/recoleta/infiltrados-en-la-casa-blanca" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/en/recoleta/white-house-infiltration</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/recoleta/infiltrados-en-la-casa-blanca" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/recoleta/white-house-infiltration" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/recoleta/infiltrados-en-la-casa-blanca" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/es/recoleta/parana-airlines</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/recoleta/parana-airlines" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/recoleta/parana-airlines" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/recoleta/parana-airlines" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/en/recoleta/parana-airlines</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/recoleta/parana-airlines" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/recoleta/parana-airlines" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/recoleta/parana-airlines" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/es/recoleta/el-guardian-de-la-noche</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/recoleta/el-guardian-de-la-noche" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/recoleta/the-guardian-of-the-shadows" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/recoleta/el-guardian-de-la-noche" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/en/recoleta/the-guardian-of-the-shadows</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/recoleta/el-guardian-de-la-noche" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/recoleta/the-guardian-of-the-shadows" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/recoleta/el-guardian-de-la-noche" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+
+  <!-- ===== Salas Palermo ===== -->
+  <url>
+    <loc>https://www.gamehouseba.com/es/palermo/the-barber-shop</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/palermo/the-barber-shop" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/palermo/the-barber-shop" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/palermo/the-barber-shop" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/en/palermo/the-barber-shop</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/palermo/the-barber-shop" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/palermo/the-barber-shop" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/palermo/the-barber-shop" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+
+  <!-- ===== Legales ===== -->
+  <url>
+    <loc>https://www.gamehouseba.com/es/politicas-de-privacidad</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/politicas-de-privacidad" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/privacy-policy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/politicas-de-privacidad" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.gamehouseba.com/en/privacy-policy</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.gamehouseba.com/es/politicas-de-privacidad" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.gamehouseba.com/en/privacy-policy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.gamehouseba.com/es/politicas-de-privacidad" />
+    <lastmod>2026-10-01</lastmod>
+  </url>
+
+</urlset>
