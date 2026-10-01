@@ -379,7 +379,25 @@ export const sendBookingPhoto = async (bookingNumber, photo) => {
                 transaction.set(ref, result, { merge: true });
             }
         });
-        return result;
+        const recommendationTemplateName = barberPhoto ? "recomendanos_palermo" : "recomendanos_recoleta";
+        let recommendation;
+        try {
+            const recommendationMessageId = await sendWhatsAppTemplate({
+                phone, templateName: recommendationTemplateName, parameters: [],
+            });
+            if (!recommendationMessageId) throw new Error("Meta no devolvió un identificador de mensaje.");
+            recommendation = {
+                recommendationTemplateName, recommendationStatus: "sent",
+                recommendationMessageId, recommendationSentAt: Date.now(),
+            };
+        } catch (error) {
+            recommendation = {
+                recommendationTemplateName, recommendationStatus: "unknown",
+                lastError: `La foto fue enviada, pero no se pudo confirmar el envío de la recomendación: ${error.message}`,
+            };
+        }
+        await ref.set(recommendation, { merge: true });
+        return { ...result, ...recommendation };
     } catch (error) {
         const uncertain = messageRequestStarted && !definitelyRejected;
         const lastError = uncertain

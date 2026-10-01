@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { FaCheck } from "react-icons/fa";
+import { BiSolidError } from "react-icons/bi";
 import { BARBER_PHOTO_MESSAGE, isBarberPhotoBooking } from "@/app/lib/bookingPhotoMessage";
 
 const message = "Hola! 👋🏽\n¡Gracias por elegir Game House! Esperamos que hayas disfrutado tu experiencia.\n📸 Si te gustó, recomiéndanos aquí: https://maps.app.goo.gl/BtjQQ7SMMPuTfBPe8 ¡Tu opinión es valiosa y nos ayuda a mejorar!\n¡Gracias! Te esperamos la próxima. 🙌🏽";
@@ -86,8 +88,11 @@ export default function BookingPhotoButton({ user, booking, bookingNumber, custo
             <button type="button" className="bookingPhotoAdd" aria-label={`Agregar foto para ${customerName}`}
                 title={cancelled ? "Reserva cancelada" : !phone ? "La reserva no tiene teléfono" : "Enviar foto por WhatsApp"}
                 disabled={cancelled || !phone || blocked || busy} onClick={() => input.current?.click()}>+</button>
-            {label && <small role="status" title={status?.lastError || ""}>{label}</small>}
-            {!photo && (error || status?.lastError) && <small role="alert">{error || status.lastError}</small>}
+            {label && <small role="status" title={status?.lastError || ""}>
+                {failed ? <BiSolidError aria-hidden="true" /> : (delivered || status?.status === "sent") ? <FaCheck aria-hidden="true" /> : null}{" "}
+                {label}
+            </small>}
+            {!photo && (error || status?.lastError) && <small role="alert"><BiSolidError aria-hidden="true" /> {error || status.lastError}</small>}
             {photo && createPortal(
                 <dialog ref={dialog} className="bookingPhotoDialog" data-lenis-prevent aria-labelledby={`photo-title-${bookingNumber}`}
                     onCancel={(event) => { event.preventDefault(); if (!sending.current) setPhoto(null); }}>
@@ -97,7 +102,7 @@ export default function BookingPhotoButton({ user, booking, bookingNumber, custo
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={photo.url} alt="Foto seleccionada para esta reserva" />
                     <p className="bookingPhotoMessage">{isBarberPhotoBooking(booking) ? BARBER_PHOTO_MESSAGE : message}</p>
-                    {(error || status?.lastError) && <p role="alert">{error || status.lastError}</p>}
+                    {(error || status?.lastError) && <p role="alert"><BiSolidError aria-hidden="true" /> {error || status.lastError}</p>}
                     <div className="bookingPhotoDialogActions">
                         <button type="button" disabled={busy} onClick={() => setPhoto(null)}>Cancelar</button>
                         <button type="button" disabled={busy || blocked} onClick={() => input.current?.click()}>Cambiar foto</button>
