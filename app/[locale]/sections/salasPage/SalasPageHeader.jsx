@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Star, Textura} from "../../components";
+import { LinkComponent, Star, Textura} from "../../components";
 import Link from "next/link";
 import { useIsMobile } from "../../helpers/useIsMobile";
 import { useTranslations } from "next-intl";
@@ -24,7 +24,7 @@ export const SalasPageHeader = () => {
         <div>
             <Textura select={"ondas-naranja-celeste"} rotate="0deg" />
             <h1>{t('title')}</h1>
-            <Link target="_blank" rel="noopener noreferrer" href={`https://wa.me/5491153258977?text=${encodeURIComponent(t('whatsappMessage'))}`} className="button-g">{t('button')}</Link>
+            <LinkComponent rel="noopener noreferrer" href='/reservar' className="button-g">{t('button')}</LinkComponent>
             <Star width={isMobile ? '5vh' : '10vh'} top={isMobile ? '11vh' : '22vh'} right={isMobile ? '83vw' : '80vw'} opacity={animStep == 1 ? 1 : 0} />
             <Star width={isMobile ? '8vh' : '20vh'} top={isMobile ? '40vh':'46vh'} right={isMobile ? '5vw':'15vw'} opacity={animStep == 2 ? 1 : 0} />
          </div>

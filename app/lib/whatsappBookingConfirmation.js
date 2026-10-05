@@ -14,6 +14,7 @@ const DEFAULT_FORM_LINK_1 = "https://forms.gle/SZxq324hVZ3KViFQ8";
 const DEFAULT_FORM_LINK_2 = "https://forms.gle/qjzhTzHP1G5eDi8o8";
 const CANCELLATION_TEMPLATE_NAME = "reserva_cancelada_por_cliente_es";
 const CONFIRMED_TEMPLATE_NAME = "reserva_confirmada_por_cliente_es";
+const BARBER_CONFIRMED_TEMPLATE_NAME = "reserva_confirmada_por_cliente_ba";
 const BARBER_CONFIRMATION_TEMPLATE_NAME = "reserva_confirmacion_24h_barber_es";
 const AUTOMATED_REPLY_TEMPLATE_NAME = "respuesta_chat_automatizado_es";
 const BARBER_ROOM_NAME = "the barber shop";
@@ -558,7 +559,7 @@ const sendConfirmedTemplate = async (booking) => {
 
     return sendWhatsAppTemplate({
         phone,
-        templateName: CONFIRMED_TEMPLATE_NAME,
+        templateName: isBarberRoom(booking) ? BARBER_CONFIRMED_TEMPLATE_NAME : CONFIRMED_TEMPLATE_NAME,
         parameters: [
             getCustomerName(booking),
             getBookingDate(booking),

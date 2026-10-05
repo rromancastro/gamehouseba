@@ -709,6 +709,7 @@ const getPrintableReservationHtml = ({
 };
 
 const createReservationPdfElement = ({
+    siteAddress,
     basePrice,
     discountCode,
     finalPrice,
@@ -756,7 +757,7 @@ const createReservationPdfElement = ({
                 width: 485px;
                 height: 617px;
                 margin: 4px;
-                padding: 50px 52px 45px;
+                padding: 32px 52px 24px;
                 border-radius: 21px;
                 background: #FF9669;
                 color: #080018;
@@ -764,6 +765,14 @@ const createReservationPdfElement = ({
                 flex-direction: column;
                 align-items: center;
                 font-family: Arial, Helvetica, sans-serif;
+            }
+
+            .booking-download-pdf > * {
+                flex-shrink: 0;
+            }
+
+            .booking-download-pdf p {
+                margin-bottom: 0;
             }
 
             .booking-download-pdf__title {
@@ -784,7 +793,7 @@ const createReservationPdfElement = ({
                 justify-content: space-between;
                 align-items: center;
                 gap: 18px;
-                margin-top: 31px;
+                margin-top: 24px;
                 font-size: 15px;
                 line-height: 1;
                 font-weight: 800;
@@ -830,10 +839,20 @@ const createReservationPdfElement = ({
                 background: #FF9669;
             }
 
+            .booking-download-pdf__address {
+                width: 100%;
+                height: 16px;
+                flex-shrink: 0;
+                margin: 8px 0 0;
+                font-size: 13px;
+                line-height: 16px;
+                white-space: nowrap;
+            }
+
             .booking-download-pdf__slot {
                 width: 381px;
                 min-height: 58px;
-                margin-top: 31px;
+                margin-top: 7px;
                 padding: 8px 18px;
                 border-radius: 24px;
                 background: #FFFFFF;
@@ -892,7 +911,7 @@ const createReservationPdfElement = ({
             }
 
             .booking-download-pdf__number-label {
-                margin: 24px 0 0;
+                margin: 18px 0 0;
                 font-size: 16px;
                 line-height: 1;
                 font-weight: 500;
@@ -915,7 +934,7 @@ const createReservationPdfElement = ({
 
             .booking-download-pdf__price,
             .booking-download-pdf__final {
-                margin: 24px 0 0;
+                margin: 18px 0 0;
                 font-size: 16px;
                 line-height: 1;
                 font-weight: 500;
@@ -927,7 +946,7 @@ const createReservationPdfElement = ({
             }
 
             .booking-download-pdf__discount {
-                margin-top: 20px;
+                margin-top: 12px;
                 padding: 8px 13px;
                 border: 2px solid #080018;
                 border-radius: 20px;
@@ -949,14 +968,14 @@ const createReservationPdfElement = ({
             }
 
             .booking-download-pdf__final {
-                margin-top: ${hasDiscountCode ? "20px" : "31px"};
+                margin-top: 14px;
             }
 
             .booking-download-pdf__logo {
                 width: 164px;
                 max-height: 64px;
-                height: auto;
-                margin-top: ${hasDiscountCode ? "20px" : "35px"};
+                height: 64px;
+                margin-top: 14px;
                 display: block;
                 object-fit: contain;
             }
@@ -967,6 +986,7 @@ const createReservationPdfElement = ({
                 <span class="booking-download-pdf__room">${escapeHtml(roomName)}</span>
                 <span class="booking-download-pdf__site">${escapeHtml(siteLabel)}<span class="booking-download-pdf__pin"></span></span>
             </section>
+            <p class="booking-download-pdf__address">${escapeHtml(siteAddress)}</p>
             <section class="booking-download-pdf__slot">
                 <span class="booking-download-pdf__slot-time"><span class="booking-download-pdf__clock"></span>${escapeHtml(slotTime)}</span>
                 <span class="booking-download-pdf__date">${escapeHtml(slotDate)}</span>
@@ -984,6 +1004,7 @@ const createReservationPdfElement = ({
 };
 
 const downloadReservationPdf = async ({
+    siteAddress,
     basePrice,
     discountCode,
     finalPrice,
@@ -1008,6 +1029,7 @@ const downloadReservationPdf = async ({
     });
 
     const pdfElement = createReservationPdfElement({
+        siteAddress,
         basePrice,
         discountCode,
         finalPrice,
@@ -1403,6 +1425,9 @@ export const TurneraComponent = () => {
             : "";
 
         await downloadReservationPdf({
+            siteAddress: selectedSala?.key === "theBarberShop"
+                ? "Av. Santa Fe 4569, CABA"
+                : "Paraná 1022, CABA",
             basePrice: formatPrice(baseTotalPriceAmount),
             discountCode,
             finalPrice: formatPrice(totalPriceAmount),
