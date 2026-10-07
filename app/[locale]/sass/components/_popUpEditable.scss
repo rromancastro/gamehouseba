@@ -1,0 +1,196 @@
+#popUpEditableComponent {
+    width: 100%;
+    height: 100vh;
+    position: fixed;
+    z-index: 200;
+    backdrop-filter: blur(40px);
+    background-color: #0A001A33;
+    display: flex;
+    top: 0;
+    left: 0;
+    align-items: center;
+    justify-content: center;
+    transition: 1s;
+    padding: 16px;
+}
+
+#popUpEditableContent {
+    color: #fff;
+    h2, p { margin: 0; color: #fff; line-height: 1; }
+    border-radius: 24px;
+    padding: 64px 48px;
+    display: flex;
+    gap: 24px;
+    width: fit-content;
+    align-items: center;
+    width: 100%;
+    max-width: 940px;
+
+    >svg {
+        &:nth-child(1) {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            border-radius: 8px;
+            height: 40px;
+            width: 40px;
+            cursor: pointer;
+            padding: 14px;
+        }
+
+        &:nth-child(3) {
+            width: fit-content;
+            left: 6%;
+        }
+    }
+}
+
+#popUpEditableContentContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+
+    h2 {
+        font-size: 64px;
+        width: 461px;
+    }
+
+    >p {
+        font-size: 16px !important;
+        font-weight: 500;
+        max-width: 300px;
+    }
+
+    >div {
+        display: flex;
+        width: 400px;
+        min-width: 400px;
+        padding: 16px 20px;
+        border-radius: 12px;
+        justify-content: space-between;
+        align-items: center;
+
+        p {
+            font-weight: 700;
+            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+
+            span {
+                font-size: 32px;
+                font-weight: 800;
+                font-family: "Vastago Grotesk";
+            }
+        }
+    }
+
+    a {
+        width: 400px !important;
+    }
+}
+
+.popUpBgBlue {
+    background: linear-gradient(180deg, #0084FA 0%, #0155A0 100%);
+
+    >svg {
+        &:nth-child(1) {
+            background-color: #0155A0;
+        }
+    }
+
+    #popUpEditableContentContainer {
+        >div {
+            border: dashed 3px #C6EF4C;
+            background-color: #0155A0;
+        }
+    }
+}
+
+.popUpBgViolet {
+    background: linear-gradient(180deg, #5A189A 0%, #461475 100%);
+
+    >svg {
+        &:nth-child(1) {
+            background-color: #461475;
+        }
+    }
+
+    #popUpEditableContentContainer {
+        >div {
+            border: dashed 3px #9361C4;
+            background-color: #461475;
+        }
+    }
+}
+
+.popUpBgGreen {
+    background: linear-gradient(180deg, #00E1A6 0%, #03A177 100%);
+
+    >svg {
+        &:nth-child(1) {
+            background-color: #03A177;
+        }
+    }
+
+    #popUpEditableContentContainer {
+        >div {
+            border: dashed 3px #C6EF4C;
+            background-color: #03A177;
+        }
+    }
+}
+
+
+@media (max-width: 768px) {
+    #popUpEditableContent {
+        padding: 24px 16px;
+        padding-top: 64px;
+        flex-direction: column-reverse;
+        gap: 16px;
+        align-items: center;
+        justify-content: center;
+        max-width: 358px;
+
+        >svg {
+            &:nth-child(3) {
+                width: 142px;
+                height: 142px;
+            }
+        }
+    }
+
+    #popUpEditableContentContainer {
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        width: 100%;
+
+        h2 {
+            max-width: 100%;
+            text-align: center;
+        }
+
+        >p {
+            text-align: center;
+            max-width: 280px;
+            font-size: 14px !important;
+        }
+
+        >div {
+            padding: 12px;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        a {
+            width: 100%;
+            max-width: 100%;
+        }
+    }
+}
+#popUpEditableContentContainer { overflow-wrap: anywhere; min-width: 0; > div { max-width: 100%; gap: 12px; svg { flex-shrink: 0; cursor: pointer; } } }

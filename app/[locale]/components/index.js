@@ -14,3 +14,4 @@ export * from "./PreguntasTurneraComponent";
 export * from "./AdminComponent";
 export * from "./LinkComponent";
 export * from './PopUpComponent';
+export * from './PopUpEditable';

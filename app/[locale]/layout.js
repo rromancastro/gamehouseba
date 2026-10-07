@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import Script from "next/script";
 import { buildLocalBusinessJsonLd, buildOrganizationJsonLd, getPageMetadata } from "../lib/seo";
 import { getLocaleMessages, supportedLocales } from "../lib/localeMessages";
+import { PopUpComponent, PopUpEditable } from "./components";
 
 const locales = supportedLocales;
 
@@ -66,6 +67,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <NextIntlClientProvider locale={locale} messages={messages}>
           <SmoothScroll />
           {children}
+          <PopUpEditable />
         </NextIntlClientProvider>
       </body>
     </html>

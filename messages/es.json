@@ -59,6 +59,10 @@
         {
           "question": "¿Puedo ir por un cumpleaños o evento de empresa?",
           "answer": "Sí, tenemos packs pensados para cada ocasión. Mirá Cumpleaños o Empresas."
+        },
+        {
+          "question": "¿Se puede jugar en inglés?",
+          "answer": "Sí. Todas nuestras salas se pueden jugar en inglés. Solo avisanos antes de comenzar y preparamos la experiencia en ese idioma."
         }
       ],
       "otherQuestion": "¿Tenés otra duda?",

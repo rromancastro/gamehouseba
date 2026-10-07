@@ -1810,3 +1810,76 @@
     button:last-child { background: #176b37; }
     button:disabled { opacity: .5; cursor: default; }
 }
+
+#adminPopupSettings {
+    min-width: 0;
+    width: 100%;
+    padding: 48px;
+    color: #151515;
+    font-family: "Roboto", sans-serif;
+
+    h1, h2, h3, p, label, button { margin: 0; color: inherit; }
+    p { line-height: 1.5; }
+    .adminPopupHeader { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 28px; }
+    .adminPopupEyebrow { display: block; margin-bottom: 10px; color: #63716c; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; }
+    h1 { font-size: clamp(28px, 3vw, 42px); line-height: 1.15; }
+    .adminPopupHeader p { margin-top: 10px; color: #63716c; font-size: 14px; }
+    .adminPopupStatus { display: inline-flex; align-items: center; gap: 8px; padding: 9px 13px; border: 1px solid #dce3df; border-radius: 30px; background: #fff; color: #63716c; font-size: 12px; font-weight: 700; white-space: nowrap;
+        &::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #8d9892; }
+        &.isActive { color: #087b5c; background: #e8fff8; border-color: #b8ead9; &::before { background: #00a77c; } }
+    }
+    form { width: 100%; max-width: 1200px; }
+    fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+    .adminPopupGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+    .adminPopupEditor, .adminPopupPreviewCard { min-width: 0; border: 1px solid #dce3df; border-radius: 16px; background: #fff; overflow: hidden; }
+    .adminPopupEditor { display: flex; flex-direction: column; gap: 22px; padding: 28px; }
+    .adminPopupCardHeading h2 { font-family: "Roboto", sans-serif; font-size: 18px; font-weight: 800; text-transform: none; line-height: 1.3; }
+    .adminPopupCardHeading p { margin-top: 6px; color: #63716c; font-size: 13px; }
+    .adminPopupPreviewCard > .adminPopupCardHeading { padding: 28px; border-bottom: 1px solid #e8edea; }
+    .adminPopupToggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border: 1px solid #e1e8e4; border-radius: 10px; background: #f7f9f8; cursor: pointer;
+        strong { display: block; font-size: 14px; font-weight: 700; }
+        small { display: block; margin-top: 5px; color: #63716c; font-size: 12px; line-height: 1.4; }
+        input { appearance: none; flex-shrink: 0; width: 42px; height: 24px; border: 0; border-radius: 20px; background: #c6d0cb; cursor: pointer; transition: background .2s;
+            &::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0002; transition: transform .2s; }
+            &:checked { background: #00a77c; &::after { transform: translateX(18px); } }
+        }
+    }
+    .adminPopupField { display: flex; flex-direction: column; gap: 9px; font-size: 13px; font-weight: 700; }
+    .adminPopupField input, .adminPopupField textarea { width: 100%; border: 1px solid #d8e1dc; border-radius: 8px; padding: 12px 14px; background: #fff; color: #26302c; font-size: 14px; font-weight: 400; line-height: 1.5; outline: none; transition: border-color .2s, box-shadow .2s;
+        &:focus { border-color: #00a77c; box-shadow: 0 0 0 3px #00a77c18; }
+    }
+    .adminPopupField textarea { min-height: 100px; resize: vertical; }
+    .adminPopupField .adminPopupCodeInput { font-weight: 700; letter-spacing: 1px; }
+    .adminPopupColorField > span { display: block; margin-bottom: 10px; font-size: 13px; font-weight: 700; }
+    .adminPopupColors { display: flex; flex-wrap: wrap; gap: 8px; }
+    .adminPopupColor { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 9px 12px; border: 1px solid #d8e1dc; border-radius: 8px; background: #fff; color: #52605b; font-size: 13px; font-weight: 600; cursor: pointer;
+        &:hover { background: #f4f6f5; }
+        &.isSelected { border-color: #26302c; background: #f4f6f5; color: #151515; box-shadow: inset 0 0 0 1px #26302c; }
+    }
+    .adminPopupSwatch { width: 18px; height: 18px; border-radius: 50%; }
+    .adminPopupColorCheck { width: 10px; font-size: 12px; }
+    .adminPopupPreviewCard { grid-column: 1 / -1; }
+    .adminPopupPreviewStage { display: flex; justify-content: center; padding: 32px 24px; background: #edf1ef; overflow-x: auto; }
+    .adminPopupHeaderActions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
+    .adminPopupSave { min-height: 46px; padding: 12px 24px; border: 0; border-radius: 8px; background: #00e1a6; color: #111; font-size: 14px; font-weight: 800; white-space: nowrap; cursor: pointer; &:hover { background: #00ca95; } }
+    .adminPopupSave:disabled { opacity: .65; cursor: wait; }
+    button:focus-visible, input[type="checkbox"]:focus-visible { outline: 3px solid #008b68; outline-offset: 3px; }
+    fieldset:disabled { opacity: .65; button, input { cursor: wait; } }
+    .adminPopupNotice { margin-bottom: 20px; padding: 14px 18px; border: 1px solid #dce3df; border-radius: 10px; color: #52605b; background: #fff; font-size: 14px;
+        &.isError { color: #b92d18; border-color: #ffd4cc; background: #fff4f1; }
+        &.isSuccess { color: #087b5c; border-color: #b8ead9; background: #e8fff8; }
+    }
+    .adminPopupVisuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 1150px) {
+    #adminPopupSettings { padding: 32px 24px; .adminPopupGrid { grid-template-columns: 1fr; } }
+}
+@media (max-width: 560px) {
+    #adminPopupSettings { padding: 24px 14px;
+        .adminPopupHeader { align-items: flex-start; flex-direction: column; gap: 14px; }
+        .adminPopupEditor, .adminPopupPreviewCard > .adminPopupCardHeading { padding: 20px; }
+        .adminPopupPreviewStage { padding: 20px 16px; }
+        .adminPopupHeaderActions { width: 100%; justify-content: flex-start; }
+        .adminPopupSave { width: 100%; }
+    }
+}

@@ -4,6 +4,8 @@ import { listenAuthState, loginWithEmail, logout } from "@/app/lib/auth";
 import { deleteDocument, getDocuments, listenDocuments, setDocument, updateDocument } from "@/app/lib/firestore";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Calendar from "react-calendar";
+import AdminPopupSettings from "./AdminPopupSettings";
+import { canManagePopup } from "@/app/lib/popupConfig";
 import BookingPhotoButton from "./BookingPhotoButton";
 import BookingPhoneEditor from "./BookingPhoneEditor";
 import { FaWhatsapp } from "react-icons/fa";
@@ -969,6 +971,7 @@ export const AdminComponent = () => {
     const isStaffUser = userEmail.includes("@staff");
     const isDevUser = userEmail.includes("@dev");
     const canSeeWhatsApp = isAdminUser || isStaffUser || isDevUser;
+    const canSeePopup = canManagePopup(user?.email);
     const canSeePrecios = isAdminUser || !isStaffUser;
 
     useEffect(() => {
@@ -981,13 +984,14 @@ export const AdminComponent = () => {
     }, []);
 
     useEffect(() => {
+        if (!canSeePopup && settings === "popup") setSettings("reservas");
         if (!canSeePrecios && settings === "precios") {
             setSettings("reservas");
         }
         if (!canSeeWhatsApp && settings === "whatsapp") {
             setSettings("reservas");
         }
-    }, [canSeePrecios, canSeeWhatsApp, settings]);
+    }, [canSeePrecios, canSeeWhatsApp, canSeePopup, settings]);
 
     useEffect(() => {
         if (!user) {
@@ -2546,6 +2550,7 @@ export const AdminComponent = () => {
                                 {hasNewWhatsAppMessages && <span className="adminWhatsAppNotificationDot" aria-hidden="true" />}
                             </button>
                         )}
+                        {canSeePopup && <button className={settings === "popup" ? "active" : ""} onClick={() => setSettings("popup")}>Popup promocional</button>}
                         {canSeePrecios && (
                             <button
                                 className={settings === "precios" ? "active" : ""}
@@ -2559,6 +2564,7 @@ export const AdminComponent = () => {
                         Cerrar sesion
                     </button>
                 </aside>
+                {canSeePopup && settings === "popup" && <AdminPopupSettings key={user.uid} user={user} />}
                 {
                     settings === "gift-cards" && (
                         <div id="adminGiftCards">
