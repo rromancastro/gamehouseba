@@ -50,7 +50,7 @@ export default function AdminPopupSettings({ user }) {
                     <div className="adminPopupEditor">
                         <div className="adminPopupCardHeading"><h2>Configuración</h2><p>Editá el contenido y elegí cuándo mostrarlo.</p></div>
                         <label className="adminPopupToggle">
-                            <span><strong>Mostrar popup</strong><small>Se muestra una vez por sesión.</small></span>
+                            <span><strong>Mostrar popup</strong><small>Se muestra en cada visita al sitio.</small></span>
                             <input type="checkbox" role="switch" checked={config.enabled} onChange={event => change("enabled", event.target.checked)} />
                         </label>
                         <label className="adminPopupField"><span>Título</span><input required maxLength={160} value={config.title} onChange={event => change("title", event.target.value)} /></label>
