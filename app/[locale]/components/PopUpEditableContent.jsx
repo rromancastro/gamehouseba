@@ -27,7 +27,7 @@ export default function PopUpEditableContent({ config, onClose }) {
                                 <path d="M3.99918 16.0001C2.8991 16.0001 1.99902 15.1001 1.99902 14V3.99918C1.99902 2.8991 2.8991 1.99902 3.99918 1.99902H14C15.1001 1.99902 16.0001 2.8991 16.0001 3.99918M9.99966 7.9995H20.0005C21.1051 7.9995 22.0006 8.89501 22.0006 9.99966V20.0005C22.0006 21.1051 21.1051 22.0006 20.0005 22.0006H9.99966C8.89501 22.0006 7.9995 21.1051 7.9995 20.0005V9.99966C7.9995 8.89501 8.89501 7.9995 9.99966 7.9995Z" stroke="white" strokeWidth="2" strokeLinecap="round" />
                             </svg>
                         </div>
-                        <LinkComponent href={'/reservar'} className='button-g'>{buttons('availableSlots')}</LinkComponent>
+                        <LinkComponent href={'/reservar'} className='button-g' onClick={onClose}>{buttons('availableSlots')}</LinkComponent>
                     </div>
 
                     <svg width="219" height="225" viewBox="0 0 219 225" fill="none" xmlns="http://www.w3.org/2000/svg">
