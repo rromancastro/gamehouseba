@@ -1,6 +1,9 @@
 export const POPUP_COLORS = { blue: "popUpBgBlue", violet: "popUpBgViolet", green: "popUpBgGreen" };
 export const DEFAULT_POPUP_CONFIG = { enabled: false, title: "La primera pista es un descuento", subtitle: "Usá ESCAPE15 al reservar y conseguí un 15% OFF.", code: "ESCAPE15", color: "green" };
-export const canManagePopup = (email = "") => /^(admin|dev)(\.|$)/.test(String(email).trim().toLowerCase().split("@")[1] || "");
+export const canManagePopup = (email = "") => {
+    const normalizedEmail = String(email).trim().toLowerCase();
+    return normalizedEmail === "flucero.gamehouse@gmail.com" || /^(admin|dev)(\.|$)/.test(normalizedEmail.split("@")[1] || "");
+};
 export function validatePopupConfig(value) {
     if (!value || typeof value.enabled !== "boolean" || !Object.hasOwn(POPUP_COLORS, value.color)) throw new Error("Estado o color inválido.");
     const result = { enabled: value.enabled, color: value.color };

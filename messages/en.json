@@ -422,7 +422,7 @@
         },
         {
           "title": "the barber shop",
-          "players": "3 to 8",
+          "players": "2 to 8",
           "time": "60 min",
           "difficulty": "6/10"
         },
@@ -616,14 +616,14 @@
     "rooms": {
       "barberShop": {
         "title": "the barber shop",
-        "players": "3 to 8",
+        "players": "2 to 8",
         "time": "60 min",
         "difficulty": "6/10",
         "button": "View experience"
       },
       "laundry": {
         "title": "the laundry",
-        "players": "3 to 8",
+        "players": "2 to 8",
         "time": "60 min",
         "difficulty": "8/10",
         "button": "Coming soon"
@@ -1285,14 +1285,14 @@
       {
         "key": "laGranEstafa",
         "name": "the big heist",
-        "players": "3 to 5",
+        "players": "2 to 5",
         "time": "60 min",
         "difficulty": "8/10"
       },
       {
         "key": "infiltrados",
         "name": "white house infiltration",
-        "players": "3 to 6",
+        "players": "2 to 6",
         "time": "60 min",
         "difficulty": "7/10"
       },
@@ -1306,7 +1306,7 @@
       {
         "key": "guardian",
         "name": "The Guardian of the Shadows",
-        "players": "3 to 6",
+        "players": "2 to 6",
         "time": "60 min",
         "difficulty": "8,5/10"
       }
@@ -1359,7 +1359,7 @@
       "hook": "CAN YOU PULL OFF THE PERFECT HEIST WITHOUT LEAVING A TRACE?",
       "description": "The goal is to break into a hidden vault inside an abandoned factory, make your way through three doors of increasing difficulty, and escape with the gem before it’s too late. Your team has 60 minutes to think like professional thieves. One of the most challenging rooms at our Recoleta location, ideal for groups of up to 5 players who have already taken on other escape rooms.",
       "boldStory": "You have 60 minutes to solve puzzles, find the Original Gem, and escape before you are crushed.",
-      "players": "3 to 5",
+      "players": "2 to 5",
       "age": "Ages 14+",
       "difficulty": {
         "label": "Difficulty:",
@@ -1373,9 +1373,9 @@
     "infiltrados": {
       "title": "Infiltration",
       "hook": "CAN YOU ESCAPE BEFORE THE CIA DISCOVERS WHO YOU REALLY ARE?",
-      "description": "Sensitive information has been leaked, and your team has to get in, solve the situation, and get out without leaving a trace. A spy-and-strategy escape room where team communication matters just as much as logic.Designed for 3 to 6 players—perfect for anyone looking for an escape room in Recoleta with the pace and tension of a political thriller.",
+      "description": "Sensitive information has been leaked, and your team has to get in, solve the situation, and get out without leaving a trace. A spy-and-strategy escape room where team communication matters just as much as logic.Designed for 2 to 6 players—perfect for anyone looking for an escape room in Recoleta with the pace and tension of a political thriller.",
       "boldStory": "You have 60 minutes to solve puzzles and escape the White House before the CIA discovers who you really are.",
-      "players": "3 to 6",
+      "players": "2 to 6",
       "difficulty": {
         "label": "Difficulty:",
         "bold": "Intermediate",
@@ -1389,7 +1389,7 @@
       "hook": "WILL YOU SAVE THE MANSION… OR GET LOST IN THE DARK?",
       "description": "Something has been guarding that place for years, and tonight it’s up to you to discover what it is. A tension-filled environment where every sound matters and every decision can bring you closer to the exit—or pull you farther away. Ideal for experienced teams looking for a more intense escape room experience in Buenos Aires.",
       "boldStory": "You have 60 minutes to solve puzzles, help the Guardian, and save the mansion from darkness.",
-      "players": "3 to 6",
+      "players": "2 to 6",
       "difficulty": {
         "label": "Difficulty:",
         "bold": "Advanced",
@@ -1403,9 +1403,9 @@
       "title": "the\nbarber shop",
       "headerSubtitle": "You are not entering a room, you are entering a city.",
       "hook": "ARE YOU READY TO DISCOVER WHAT HIDES BEHIND THE BARBERSHOP?",
-      "description": "The Barber Shop is an escape room in Palermo, Buenos Aires, where you don’t just enter a room—you enter an entire city. Explore a recreated New York until you uncover a hidden barbershop where the real mystery begins. An immersive experience at Game House Palermo for groups of 3 to 8 players, featuring puzzles, detailed set design, and a story that makes you feel like you’ve stepped into a movie. If you’re looking for a different kind of escape room in Palermo, The Barber Shop is waiting for you.",
+      "description": "The Barber Shop is an escape room in Palermo, Buenos Aires, where you don’t just enter a room—you enter an entire city. Explore a recreated New York until you uncover a hidden barbershop where the real mystery begins. An immersive experience at Game House Palermo for groups of 2 to 8 players, featuring puzzles, detailed set design, and a story that makes you feel like you’ve stepped into a movie. If you’re looking for a different kind of escape room in Palermo, The Barber Shop is waiting for you.",
       "boldStory": "You have 60 minutes to solve puzzles, uncover the truth about Louie’s death, and find the murder weapon.",
-      "players": "3 to 8",
+      "players": "2 to 8",
       "location": "Palermo",
       "difficulty": {
         "label": "Difficulty:",

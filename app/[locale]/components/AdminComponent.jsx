@@ -970,9 +970,10 @@ export const AdminComponent = () => {
     const isAdminUser = userEmail.includes("@admin");
     const isStaffUser = userEmail.includes("@staff");
     const isDevUser = userEmail.includes("@dev");
-    const canSeeWhatsApp = isAdminUser || isStaffUser || isDevUser;
+    const canSeeWhatsApp = userEmail === "flucero.gamehouse@gmail.com" || isAdminUser || isStaffUser || isDevUser;
     const canSeePopup = canManagePopup(user?.email);
-    const canSeePrecios = isAdminUser || !isStaffUser;
+    const canSeeGiftCards = userEmail !== "flucero.gamehouse@gmail.com";
+    const canSeePrecios = canSeeGiftCards && (isAdminUser || !isStaffUser);
 
     useEffect(() => {
         const unsubscribe = listenAuthState((currentUser) => {
@@ -984,6 +985,7 @@ export const AdminComponent = () => {
     }, []);
 
     useEffect(() => {
+        if (!canSeeGiftCards && settings === "gift-cards") setSettings("reservas");
         if (!canSeePopup && settings === "popup") setSettings("reservas");
         if (!canSeePrecios && settings === "precios") {
             setSettings("reservas");
@@ -991,7 +993,7 @@ export const AdminComponent = () => {
         if (!canSeeWhatsApp && settings === "whatsapp") {
             setSettings("reservas");
         }
-    }, [canSeePrecios, canSeeWhatsApp, canSeePopup, settings]);
+    }, [canSeeGiftCards, canSeePrecios, canSeeWhatsApp, canSeePopup, settings]);
 
     useEffect(() => {
         if (!user) {
@@ -1051,7 +1053,12 @@ export const AdminComponent = () => {
             }
         };
 
-        getGiftCards();
+        if (canSeeGiftCards) getGiftCards();
+        else {
+            setGiftCards([]);
+            setGiftCardsError("");
+            setIsLoadingGiftCards(false);
+        }
 
         if (!canSeePrecios) {
             setPrecios([]);
@@ -1090,7 +1097,7 @@ export const AdminComponent = () => {
         return () => {
             isMounted = false;
         };
-    }, [canSeePrecios, user]);
+    }, [canSeeGiftCards, canSeePrecios, user]);
 
     useEffect(() => {
         whatsAppTabOpen.current = settings === "whatsapp";
@@ -2534,12 +2541,12 @@ export const AdminComponent = () => {
                         >
                             Reservas
                         </button>
-                        <button
+                        {canSeeGiftCards && <button
                             className={settings === "gift-cards" ? "active" : ""}
                             onClick={() => setSettings("gift-cards")}
                         >
                             Gift-Cards
-                        </button>
+                        </button>}
                         {canSeeWhatsApp && (
                             <button
                                 className={settings === "whatsapp" ? "active" : ""}
@@ -2566,7 +2573,7 @@ export const AdminComponent = () => {
                 </aside>
                 {canSeePopup && settings === "popup" && <AdminPopupSettings key={user.uid} user={user} />}
                 {
-                    settings === "gift-cards" && (
+                    canSeeGiftCards && settings === "gift-cards" && (
                         <div id="adminGiftCards">
                             <h1>Gift-Cards</h1>
                             <p>Lista de Gift-Cards registradas:</p>

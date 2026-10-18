@@ -10,7 +10,7 @@ const authenticatePanelUser = async (req) => {
 
     const decodedToken = await getAdminAuth().verifyIdToken(token);
     const email = String(decodedToken.email || "").trim().toLowerCase();
-    return email.includes("@admin") || email.includes("@staff") || email.includes("@dev")
+    return email === "flucero.gamehouse@gmail.com" || email.includes("@admin") || email.includes("@staff") || email.includes("@dev")
         ? decodedToken
         : null;
 };

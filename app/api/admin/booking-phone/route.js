@@ -7,7 +7,8 @@ async function handle(req, resend) {
     try {
         const token = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
         const user = await getAdminAuth().verifyIdToken(token);
-        if (!["@admin", "@staff", "@dev"].some((role) => String(user.email || "").toLowerCase().includes(role))) {
+        const email = String(user.email || "").trim().toLowerCase();
+        if (email !== "flucero.gamehouse@gmail.com" && !["@admin", "@staff", "@dev"].some((role) => email.includes(role))) {
             return Response.json({ error: "No autorizado." }, { status: 403 });
         }
     } catch {
