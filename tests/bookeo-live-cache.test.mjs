@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {SourceTextModule,SyntheticModule} from 'node:vm';
 import {mergeBookingChanges} from '../app/lib/dashboard/bookingOverlay.mjs';
+import {mergeSlotsWithOccupiedSlots} from '../app/lib/availabilitySlots.mjs';
 
 async function load(file,mocks) {
   const module=new SourceTextModule(await readFile(new URL(file,import.meta.url),'utf8'));
@@ -26,17 +27,28 @@ test('whole-search overlay handles new bookings, cancellation, dates and room ch
  assert.throws(()=>mergeBookingChanges(original,[change({bookingNumber:'6'})],range),/INCOMPLETE/);
 });
 
-test('webhook invalidations preserve a timestamped booking cache for 30 minutes, not other namespaces',async()=>{
+test('webhook invalidations preserve bookings for 30 minutes and availability for five minutes',async()=>{
  const old=process.env.DASHBOARD_SYNC_ENABLED;process.env.DASHBOARD_SYNC_ENABLED='true';
  const now=Date.now();let entry={createdAt:now-1000,expiresAt:now+1799000,result:{requestedAt:now-1500}},meta={bookingsInvalidatedAt:now,slotsInvalidatedAt:now};
  const db={collection:()=>({doc:()=>({get:async()=>({exists:true,data:()=>entry})})}),doc:()=>({get:async()=>({data:()=>meta})})};
  try {
   const cache=await load('../app/lib/bookeoCache.js',{'node:crypto':await import('node:crypto'),'./firebaseAdmin.js':{getAdminDb:()=>db}});
   assert.ok(await cache.readBookeoCache('/bookings',range,'bookings'));
-  assert.equal(await cache.readBookeoCache('/availability/slots',range,'slots'),null);
+  entry={...entry,expiresAt:now+299000};assert.ok(await cache.readBookeoCache('/availability/slots',range,'slots'));
   entry={...entry,expiresAt:now-1};assert.equal(await cache.readBookeoCache('/bookings',range,'bookings'),null);
+  assert.equal(await cache.readBookeoCache('/availability/slots',range,'slots'),null);
   entry={...entry,expiresAt:now+1000,result:{}};assert.equal(await cache.readBookeoCache('/bookings',range,'bookings'),null);
  } finally {if(old===undefined)delete process.env.DASHBOARD_SYNC_ENABLED;else process.env.DASHBOARD_SYNC_ENABLED=old;}
+});
+
+test('live occupied slots override cached free slots; cancellations never reopen manual blocks by inference',()=>{
+ const slot={productId:'a',startTime:'2026-10-27T18:00:00-03:00',eventId:'event',numSeatsAvailable:4};
+ const blocked={...slot,productId:'b',numSeatsAvailable:0};
+ const merged=mergeSlotsWithOccupiedSlots([slot,blocked],[{productId:'a',startTime:'2026-10-27T21:00:00Z'}]);
+ assert.equal(merged.length,2);assert.equal(merged[0].numSeatsAvailable,0);assert.equal(merged[0].eventId,'event');
+ assert.equal(slot.numSeatsAvailable,4);
+ assert.equal(mergeSlotsWithOccupiedSlots([blocked],[])[0].numSeatsAvailable,0);
+ assert.equal(mergeSlotsWithOccupiedSlots([],[slot])[0].numSeatsAvailable,0);
 });
 
 test('SQL overlay consumes durable changes without API calls, and refuses unavailable or incomplete sync',async()=>{

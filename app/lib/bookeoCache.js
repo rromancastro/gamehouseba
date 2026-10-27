@@ -30,7 +30,8 @@ export const readBookeoCache = async (path, query, namespace) => {
     // SQL applies webhook changes to complete booking searches. Keep the API
     // baseline for its minimum TTL rather than fetching it for every webhook.
     const protectedBookingCache = process.env.DASHBOARD_SYNC_ENABLED === 'true' && path === '/bookings' && Number.isFinite(entry.result?.requestedAt) && Number(entry.expiresAt) > Date.now();
-    if (Number(entry.createdAt) < invalidatedAt && !protectedBookingCache) return null;
+    const protectedSlotCache = path === '/availability/slots' && Number(entry.expiresAt) > Date.now();
+    if (Number(entry.createdAt) < invalidatedAt && !protectedBookingCache && !protectedSlotCache) return null;
 
     return entry;
 };

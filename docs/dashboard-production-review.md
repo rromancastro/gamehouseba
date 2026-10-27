@@ -5,7 +5,7 @@
 - MySQL responde en el VPS; el webhook devuelve 200 y las reservas se actualizan.
 - El usuario confirmó la actualización del dashboard sin recargar.
 - Auditoría SQL de solo lectura: 20.923 reservas al ejecutarla, 14 importaciones completas, sin fechas ni importes faltantes, sin monedas distintas de ARS, sin trabajos pendientes en la cola local examinada ni aviso pendiente de webhook perdido. Las cifras cambian con nuevas reservas.
-- 50 pruebas aprobadas, incluyendo la conservación de caché y aplicación de cambios SQL sobre búsquedas completas, además de permisos, sesiones, cola durable, cancelaciones, disponibilidad y SSE.
+- 51 pruebas aprobadas, incluyendo la conservación de caché y aplicación de cambios SQL sobre búsquedas completas, además de permisos, sesiones, cola durable, cancelaciones, disponibilidad y SSE.
 - La auditoría verifica consistencia interna; no sustituye comparar los totales contra un export independiente de Bookeo ni inspeccionar la cola del VPS.
 
 ## Antes de cerrar la entrega
@@ -25,7 +25,11 @@ La corrección conserva la base de `/bookings` durante sus 30 minutos cuando `DA
 
 Antes de combinar datos, se procesa la cola durable ya recibida (sin llamadas a Bookeo). Si la sincronización sigue pendiente o MySQL falla, se informa un error temporal en vez de lanzar consultas adicionales. Si falla la coordinación de caché, tampoco se consulta Bookeo. Se retiraron los reintentos automáticos del refresco de caché.
 
-Las entradas antiguas sin hora original de consulta se reconstruyen una vez al publicar; no sirven de base para este cálculo. Las solicitudes de fechas distintas, rangos diferentes o parámetros distintos conservan sus propias claves de caché. La consulta directa de una reserva y los filtros de última modificación mantienen sus rutas existentes; no afirmar que toda la aplicación dejó de consultar Bookeo. La disponibilidad sigue invalidándose por eventos de cambios de reservas/bloqueos y debe observarse por separado en producción.
+Las entradas antiguas sin hora original de consulta se reconstruyen una vez al publicar; no sirven de base para este cálculo. Las solicitudes de fechas distintas, rangos diferentes o parámetros distintos conservan sus propias claves de caché. La consulta directa de una reserva y los filtros de última modificación mantienen sus rutas existentes; no afirmar que toda la aplicación dejó de consultar Bookeo.
+
+La disponibilidad ahora conserva también su TTL mínimo de cinco minutos, aun ante invalidaciones repetidas por operación local y webhook. Los pedidos autenticados de slots sin `mode` usan `backend`, igual que el admin actual; se evita una segunda búsqueda de pestañas antiguas del admin. No se unifica con la disponibilidad pública: los modos pueden tener reglas diferentes. La turnera combina las reservas activas actualizadas con la disponibilidad cacheada y marca ocupado un horario que figura reservado, aunque la caché todavía lo indique libre. Normaliza las fechas para que offsets equivalentes representen el mismo turno. No reabre por deducción un turno al cancelarse: puede haber un bloqueo manual. Liberaciones y cambios de bloqueo pueden tardar hasta cinco minutos en reflejarse, hasta la siguiente consulta solicitada después de caducar la caché; no se agregó polling.
+
+El 403 de `/holds` no permite determinar la causa con el log original. Esa operación se usa al validar promociones en la turnera. Ahora los rechazos registran únicamente el estado y el `errorId` de Bookeo, sin cuerpos, códigos de descuento ni datos de clientes. El mensaje detallado sigue llegando a la UI por la respuesta existente. No se alteraron permisos ni se cambió el flujo de reservas para ocultar ese rechazo. Su causa concreta queda pendiente si vuelve a producirse.
 
 Prueba local con API simulada: una búsqueda de dos páginas produce dos consultas; tras una invalidación y cambios de reserva, la segunda lectura reutiliza esas páginas sin aumentar el contador y refleja los cambios SQL. Los tests no realizaron consultas a Bookeo real.
 

@@ -255,6 +255,8 @@ const bookeoFetch = async (path, { method = "GET", query, body, retries = 0, cap
     const location = response.headers.get("location");
 
     if (!response.ok) {
+        // Keep the diagnostic reference, not the payload, code or customer data.
+        if(path === '/holds')console.warn('[BOOKEO_HOLD_ERROR] '+JSON.stringify({status:response.status,errorId:typeof data?.errorId==='string'?data.errorId.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,120):null}));
         if (response.status === 429) {
             const retryAfter = Math.max(Number(response.headers.get("retry-after")) || 60, 1);
             bookeoThrottleState.blockedUntil = Date.now() + retryAfter * 1000;
@@ -653,6 +655,9 @@ export async function GET(req) {
         }
 
         const query = collectAllowedParams(requestUrl.searchParams, config.params);
+        // Authenticated legacy admin tabs omitted the mode. They must reuse the
+        // same backend search as the current admin, not create another cache.
+        if(action === 'slots' && !query.pageNavigationToken && !query.mode)query.mode='backend';
         const result = await cachedBookeoFetch(config.path, {
             query,
             ttlMs: getBookeoCacheTtl(action),

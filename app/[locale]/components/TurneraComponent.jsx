@@ -15,6 +15,7 @@ import { LinkComponent } from "./LinkComponent";
 import { useLocale, useTranslations } from "next-intl";
 import { useTranslatedSalas } from "../helpers/useTranslatedSalas";
 import { fetchPublicPrices } from "@/app/lib/publicPricesClient";
+import { mergeSlotsWithOccupiedSlots } from "@/app/lib/availabilitySlots.mjs";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_REGEX = /^[a-zA-Z\u00C0-\u00FF\s]{3,}$/;
@@ -172,30 +173,6 @@ const formatPrice = (amount) => {
 const getProductId = (product) => product?.productId || product?.id || product?.productCode;
 
 const getSlotKey = (slot) => slot?.eventId || slot?.slotId || `${slot?.productId}-${slot?.startTime}`;
-
-const mergeSlotsWithOccupiedSlots = (slots = [], occupiedSlots = []) => {
-    const slotsByTime = new Map();
-
-    slots.forEach((slot) => {
-        if (!slot?.productId || !slot?.startTime) return;
-        slotsByTime.set(`${slot.productId}-${slot.startTime}`, slot);
-    });
-
-    occupiedSlots.forEach((slot) => {
-        if (!slot?.productId || !slot?.startTime) return;
-        const key = `${slot.productId}-${slot.startTime}`;
-
-        if (!slotsByTime.has(key)) {
-            slotsByTime.set(key, {
-                ...slot,
-                numSeatsAvailable: 0,
-                slotId: `occupied-${key}`,
-            });
-        }
-    });
-
-    return Array.from(slotsByTime.values());
-};
 
 const getPeopleCategoryId = (product, categories = []) => {
     const productCategory =

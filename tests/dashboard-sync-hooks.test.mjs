@@ -42,6 +42,8 @@ test('admin slot capture reuses its network/cache response without extra Bookeo 
   });
   const req=()=>new Request('https://local/api/bookeo?action=slots&mode=backend&startTime=2026-10-27T00:00:00-03:00&endTime=2026-10-27T23:59:59-03:00&itemsPerPage=300');
   assert.equal((await route.GET(req())).status,200);assert.equal(calls,1);
+  const legacy=new Request(req().url.replace('&mode=backend',''));
+  assert.equal((await route.GET(legacy)).status,200);assert.equal(calls,1);
   const time=captures[0].time;assert.ok(Number.isFinite(time));
   assert.equal((await route.GET(req())).status,200);assert.equal(calls,1);
   assert.ok(captures.every(c=>c.time===time&&c.query.mode==='backend'&&c.data.data.length===1));
