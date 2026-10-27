@@ -110,6 +110,7 @@ export const DashboardSummary = ({
         </DashboardCard>
         <DashboardCard>
           <p>Facturación</p>
+          <p>(sobre las reservas jugadas al dia de la fecha)</p>
           <div className="big-value revenue">{money(data.revenue)}</div>
           <hr />
           <div className="key-row positive">
