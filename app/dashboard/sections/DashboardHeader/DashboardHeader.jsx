@@ -1,6 +1,15 @@
 import { SegmentControl } from "@/app/dashboard/components";
 import { months } from "../data/dashboard";
 import "./dashboardHeader.scss";
+const syncLabel = value => {
+  if (!value) return 'sin actualización registrada';
+  const date = new Date(value.replace(' ', 'T') + (value.endsWith('Z') ? '' : 'Z'));
+  if (!Number.isFinite(date.getTime())) return 'sin actualización registrada';
+  const options = {timeZone:'America/Argentina/Buenos_Aires'};
+  const day = new Intl.DateTimeFormat('es-AR',{...options,day:'numeric',month:'long'}).format(date);
+  const time = new Intl.DateTimeFormat('es-AR',{...options,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date);
+  return `datos al ${day}, ${time} h`;
+};
 export const DashboardHeader = ({
   month,
   setMonth,
@@ -19,9 +28,7 @@ export const DashboardHeader = ({
         Bookeo ·{" "}
         {pending
           ? "Actualizando…"
-          : report.coverage.ranges
-              .map((r) => r.from + " al " + r.to)
-              .join(" · ")}
+          : syncLabel(report.coverage.lastSync)}
       </p>
     </div>
     <div className="header-filters">

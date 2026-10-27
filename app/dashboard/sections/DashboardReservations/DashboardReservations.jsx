@@ -1,6 +1,7 @@
 import { DashboardCard, BarChart } from "@/app/dashboard/components";
 import { months, money, number, pct } from "../data/dashboard";
 import "./dashboardReservations.scss";
+import {ReservationProjection} from "./ReservationProjection";
 export const DashboardReservations = ({ data, month, year, charts }) => (
   <section id="reservas">
     <div className="section-heading">
@@ -43,23 +44,7 @@ export const DashboardReservations = ({ data, month, year, charts }) => (
             </p>
           </div>
         </div>
-        <div className="projection-track" title="Proyección al ritmo de días completos importados; las reservas futuras son solo las ya importadas">
-          <span style={{ width: data.played / Math.max(1,data.projection || 0,data.played + data.futureReserved) * 100 + "%" }} />
-          <span className="reserved" style={{ width: data.futureReserved / Math.max(1,data.projection || 0,data.played + data.futureReserved) * 100 + "%" }} />
-          <span className="striped" style={{ width: Math.max(0,(data.projection || 0)-data.played-data.futureReserved) / Math.max(1,data.projection || 0) * 100 + '%' }} />
-        </div>
-        <div className="chart-legend">
-          <span>
-            <i style={{ background: "#3689e6" }} />
-            Jugadas
-          </span>
-          <span>
-            <i style={{ background: "#294f79" }} />
-            Ya reservadas para lo que queda
-          </span>
-          <span>▧ Lo que falta según el ritmo del mes</span>
-          <span>│ Mes pasado completo</span>
-        </div>
+        <ReservationProjection data={data} />
       </DashboardCard>
       <DashboardCard>
         <h3>Comparación mensual · {months[month]} {year - 1} vs. {year}</h3>
@@ -131,7 +116,7 @@ export const DashboardReservations = ({ data, month, year, charts }) => (
           <div>
             <h4>ACUMULADO DEL MES</h4>
             <div className="big-value" title="Reservas futuras activas presentes en la importación">{number(data.future)}</div>
-            <p>Ya reservadas y no jugadas este mes (importadas)</p>
+            <p>Ya reservadas y no jugadas: <b>{number(data.future)}</b> este mes · <b>{number(data.futureMonths)}</b> meses siguientes</p>
             <p>
               Mes pasado al mismo día: <b>{number(data.previousFuture)}</b> ·{" "}
               <span className={"badge " + (data.futureVariation < 0 ? "negative" : "positive")}>{pct(data.futureVariation)}</span>

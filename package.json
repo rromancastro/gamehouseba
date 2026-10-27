@@ -11,6 +11,7 @@
     "generate:section": "node scripts/generate-section.js",
     "bookeo:register-webhooks": "node scripts/register-bookeo-webhooks.js",
     "db:check": "node scripts/check-dashboard-db.mjs",
+    "db:audit": "node scripts/audit-dashboard.mjs",
     "db:migrate": "node scripts/migrate-dashboard-db.mjs",
     "db:import": "node scripts/import-dashboard-bookings.mjs",
     "db:sync": "node scripts/process-dashboard-sync.mjs",

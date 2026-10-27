@@ -107,6 +107,8 @@ test('a committed revision invalidates the report cache immediately and concurre
  let revision='1',reads=0,commits=0,releases=0;
  const db={query:async()=>{},beginTransaction:async()=>{},commit:async()=>{commits++;},rollback:async()=>{},release:()=>{releases++;},execute:async sql=>{
   if(sql.includes('FROM dashboard_report_revision'))return [[{revision}]];
+  if(sql.includes('MAX(synced_at_utc)'))return [[{latest:'2026-10-27 15:00:00.000'}]];
+  if(sql.includes('FROM dashboard_settings'))return [[{monthly_room_target:200}]];
   if(sql.includes('FROM dashboard_bookings')){reads++;return [[{currency:'ARS'}]];}
   return [[]];
  }};

@@ -235,6 +235,8 @@ export function buildDashboardReport({
   runs,
   products,
   slotSnapshots = [],
+  monthlyRoomTarget = MONTHLY_ROOM_TARGET,
+  dataUpdatedAt = null,
   query = {},
   now = new Date(),
 }) {
@@ -351,6 +353,9 @@ export function buildDashboardReport({
         (r) => r.date === today && !r.no_show && r.start_time_utc <= nowUtc,
       ).length
     : null;
+  summary.todayReservations = covered(today)
+    ? active.filter(r => r.date === today).length
+    : null;
   const fullDays = dates.filter(d => covered(d) && d < today);
   const contiguous = fullDays.every((d,i) => d === dates[i]);
   const observedThrough = list => aggregate(list.filter(r => eligible(r) && r.start_time_utc <= nowUtc),nowUtc);
@@ -379,14 +384,15 @@ export function buildDashboardReport({
   Object.assign(summary,metrics(selected));
   summary.roomCount = new Set(selected.map(r => r.product_id)).size;
   summary.perRoom = summary.roomCount ? summary.played / summary.roomCount : null;
-  summary.target = MONTHLY_ROOM_TARGET;
-  summary.targetProgress = summary.perRoom == null ? null : percent(summary.perRoom,MONTHLY_ROOM_TARGET);
-  summary.targetRemaining = summary.perRoom == null ? null : Math.max(0,MONTHLY_ROOM_TARGET-summary.perRoom);
+  summary.target = monthlyRoomTarget;
+  summary.targetProgress = summary.perRoom == null ? null : percent(summary.perRoom,monthlyRoomTarget);
+  summary.targetRemaining = summary.perRoom == null ? null : Math.max(0,monthlyRoomTarget-summary.perRoom);
   summary.todayVariation = variation(summary.today,summary.dailyAverage);
   const knownSales = soldRows.filter(r => fullDays.includes(r.created));
   summary.soldAverage = fullDays.length && contiguous ? knownSales.length / fullDays.length : null;
   summary.soldTodayVariation = variation(summary.soldToday,summary.soldAverage);
   summary.future = active.filter(r => r.start_time_utc > nowUtc).length;
+  summary.futureMonths = scoped.filter(r => eligible(r) && r.start_time_utc > nowUtc && r.date.slice(0,7) > month).length;
   const lastMonthCutoff = Number(previousMonthKey.slice(0,4));
   const previousCutoff = previousMonthKey + '-' + String(Math.min(cutoffDay || 1,new Date(Date.UTC(lastMonthCutoff,Number(previousMonthKey.slice(5)),0)).getUTCDate())).padStart(2,'0');
   const localTime = new Intl.DateTimeFormat('en-GB',{timeZone:'America/Argentina/Buenos_Aires',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(now);
@@ -523,8 +529,7 @@ export function buildDashboardReport({
       ranges,
       complete: coveredDates.length === countDays,
       lastSync:
-        runs
-          .map((r) => r.finished_at_utc)
+        [dataUpdatedAt, ...runs.map((r) => r.finished_at_utc)]
           .filter(Boolean)
           .sort()
           .at(-1) || null,
@@ -546,7 +551,7 @@ export function buildDashboardReport({
     yearPerRoom,
     previousPerRoom,
     perRoomVariation: variation(yearPerRoom,previousPerRoom),
-    target:MONTHLY_ROOM_TARGET,
+    target:monthlyRoomTarget,
     prices:observedPrices(scoped,year),
     eventsPrevious,
     cutoffDay,

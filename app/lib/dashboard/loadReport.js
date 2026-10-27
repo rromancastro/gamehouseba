@@ -17,6 +17,8 @@ async function dataset() {
     await connection.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
     await connection.beginTransaction();
     const revision = await readReportRevision(connection);
+    const [[settings]] = await connection.execute('SELECT monthly_room_target FROM dashboard_settings WHERE id=1');
+    const [[sync]] = await connection.execute('SELECT MAX(synced_at_utc) AS latest FROM dashboard_bookings');
     const [runs] = await connection.execute(
       "SELECT range_start_utc,range_end_utc,finished_at_utc FROM dashboard_import_runs WHERE status='completed' AND filter_type='startTime' ORDER BY range_start_utc",
     );
@@ -30,7 +32,7 @@ async function dataset() {
     if (rows.some((r) => r.currency && r.currency !== "ARS"))
       throw Error("UNSUPPORTED_REPORT_CURRENCY");
     await connection.commit();
-    const data = { rows, runs, products, revision,slotSnapshots:hydrateSlotSnapshots(slotPages) };
+    const data = { rows, runs, products, revision, dataUpdatedAt: sync.latest, monthlyRoomTarget: settings?.monthly_room_target ?? 143, slotSnapshots:hydrateSlotSnapshots(slotPages) };
     cached = { at: Date.now(), data };
     return data;
     } catch (error) {await connection.rollback(); throw error;}

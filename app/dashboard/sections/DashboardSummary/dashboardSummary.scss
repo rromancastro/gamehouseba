@@ -1,4 +1,12 @@
 .dashboard-app {
+  .edit-room-target { font: inherit; font-size: 11px; color: var(--muted); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+  .room-target-editor {
+    margin: 8px 0; font-size: 12px;
+    label { display: block; }
+    input { display: block; width: 110px; margin: 6px 0; padding: 6px; background: #242424; color: #fff; border: 1px solid #777; border-radius: 4px; font: inherit; }
+    button { font: inherit; margin: 0 6px 6px 0; padding: 4px 8px; cursor: pointer; }
+    [role=alert] { color: #ff7777; }
+  }
   .summary-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

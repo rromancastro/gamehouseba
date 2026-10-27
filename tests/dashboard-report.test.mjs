@@ -6,6 +6,16 @@ const products=[{product_id:'a',product_name:'EL OTRO LADO',venue_id:null},{prod
 const base={product_id:'a',product_name:'EL OTRO LADO',creation_time_utc:'2026-09-30 23:00:00.000',start_time_utc:'2026-10-01 22:00:00.000',participants_count:4,canceled:0,accepted:1,no_show:0,is_event:0,adapted_for_children:0,experience:'PRIMERA VEZ',promotion_name:null,currency:'ARS',total_gross:'100.10',total_paid:'20.00'};
 const rows=[base,{...base,total_gross:'200.20',canceled:1},{...base,product_id:'b',product_name:'THE BARBER SHOP',no_show:1,is_event:1,total_gross:'50.20',adapted_for_children:1}];
 const report=(query={},list=rows)=>buildDashboardReport({rows:list,runs,products,query,now:new Date('2026-10-23T15:00:00Z')});
+
+test('summary daily reservations include later slots and subtract cancellations with site filtering',()=>{
+ const make=(time,extra={})=>({...base,start_time_utc:`2026-10-27 ${time}:00.000`,...extra});
+ const input={rows:[make('12:00'),make('23:00'),make('22:00',{canceled:1}),make('21:00',{accepted:0}),make('20:00',{product_id:'b',product_name:'THE BARBER SHOP'})],products,runs:[{range_start_utc:'2026-10-27 03:00:00.000',range_end_utc:'2026-10-28 02:59:59.999'}],now:new Date('2026-10-27T15:00:00Z')};
+ const result=buildDashboardReport(input);
+ assert.equal(result.summary.todayReservations,3);
+ assert.equal(result.summary.today,1);
+ assert.equal(buildDashboardReport({...input,query:{site:'Recoleta'}}).summary.todayReservations,2);
+ assert.equal(buildDashboardReport({...input,runs:[]}).summary.todayReservations,null);
+});
 test('separates cancellations, active bookings, attendance and exact monetary sums',()=>{const r=report();assert.equal(r.summary.total,3);assert.equal(r.summary.reservations,2);assert.equal(r.summary.canceled,1);assert.equal(r.summary.played,1);assert.equal(r.summary.revenue,150.3);assert.equal(r.summary.paid,40);assert.equal(r.summary.events,1);assert.equal(r.summary.today,null);assert.equal(r.coverage.days,15);assert.equal(r.coverage.complete,false);assert.equal(r.charts.daily[0],1);assert.equal(r.charts.daily[15],null);assert.equal(r.annual[0].hasData,false);assert.equal(r.annual[9].reservations,2);});
 test('site and period filters preserve totals and do not invent history',()=>{const all=report(),a=report({site:'Recoleta'}),b=report({site:'Palermo'});assert.equal(a.summary.reservations+b.summary.reservations,all.summary.reservations);assert.equal(a.summary.total,2);assert.equal(b.summary.total,1);assert.equal(report({roomPeriod:'A\u00f1o'}).periodRooms.reduce((n,r)=>n+r.reservations,0),2);assert.equal(productVenue('UNKNOWN ROOM'),'Sin asignar');});
 test('empty filters avoid NaN, unknown amounts stay unknown and declined bookings are excluded',()=>{const empty=report({},[]);assert.equal(empty.summary.ticket,null);assert.equal(empty.summary.cancelRate,null);assert.ok(!JSON.stringify(empty).includes('NaN'));assert.equal(report({},[{...base,total_gross:null}]).summary.revenue,null);assert.equal(report({},[{...base,accepted:0}]).summary.reservations,0);});

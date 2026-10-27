@@ -79,6 +79,27 @@
       );
     }
   }
+  .projection-comparison {
+    position: relative;
+    margin: 36px 0 38px;
+    .projection-track { margin: 0; }
+    .projection-marker {
+      position: absolute; top: -8px; height: 34px; width: 0;
+      &.same-day { border-left: 2px dotted #93938b; }
+      &.previous-month { border-left: 2px solid #efefea; }
+    }
+    .projection-label {
+      position: absolute; transform: translateX(-50%); color: var(--muted);
+      font-size: 10px; white-space: nowrap;
+      &.above, &.projected { bottom: 25px; }
+      &.below { top: 29px; }
+    }
+  }
+  .chart-legend {
+    .projection-legend-striped { background: repeating-linear-gradient(45deg,#294f79 0px,#294f79 3px,#191918 3px,#191918 6px); }
+    .projection-legend-dotted { width: 0; border-left: 2px dotted #93938b; border-radius: 0; }
+    .projection-legend-line { width: 0; border-left: 2px solid #efefea; border-radius: 0; }
+  }
   @media (max-width: 650px) {
     .reservation-stats,
     .reservation-stats.two {
