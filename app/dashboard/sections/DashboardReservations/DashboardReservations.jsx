@@ -176,7 +176,6 @@ export const DashboardReservations = ({ data, month, year, charts }) => (
             ['No show (<24 h)', data.cancellations.noShow],
             ['Canceló con ≥24 h', data.cancellations.early],
             ['Reprogramaciones', data.cancellations.rescheduled],
-            ['Sin clasificar', data.cancellations.unknown],
           ].map(([label,value])=><p key={label} title={label === 'Recuperadas' ? 'Turnos únicos con otra reserva activa en la misma sala y horario, creada después de cancelar. Indicador adicional; puede coincidir con otras categorías. Porcentaje sobre el total de canceladas.' : 'Porcentaje sobre el total de canceladas'}>{label}: <b className={label === 'Recuperadas' ? 'positive' : undefined}>{number(value)} ({pct(data.canceled ? Math.round(value / data.canceled * 100) : 0)})</b></p>)}
         </DashboardCard>
       </div>
