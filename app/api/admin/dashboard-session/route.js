@@ -14,7 +14,23 @@ const options = {
   maxAge: DASHBOARD_SESSION_SECONDS,
 };
 function sameOrigin(req) {
-  return req.headers.get("origin") === new URL(req.url).origin;
+  const origin = req.headers.get("origin");
+  if (!origin) return false;
+  // The reverse proxy may expose an internal URL to Next.js. Only trust
+  // explicit public origins, never client-supplied forwarded headers.
+  const allowed = new Set([
+    new URL(req.url).origin,
+    "https://gamehouseba.com",
+    "https://www.gamehouseba.com",
+  ]);
+  const configured = process.env.DASHBOARD_PUBLIC_ORIGIN;
+  if (configured) {
+    try {
+      const url = new URL(configured);
+      if (url.protocol === "https:") allowed.add(url.origin);
+    } catch { /* Invalid configuration grants no additional access. */ }
+  }
+  return allowed.has(origin);
 }
 export async function POST(req) {
   if (!sameOrigin(req))

@@ -101,6 +101,23 @@ test("dashboard session rejects cross-origin creation and logout", async () => {
     403,
   );
 });
+
+test('public dashboard origins work behind a reverse proxy without trusting forwarded headers', async () => {
+  const route = await setup();
+  const proxied = origin => new Request('http://localhost:3000/api/admin/dashboard-session', {
+    method: 'POST',
+    headers: {origin, authorization: 'Bearer valid', 'x-forwarded-host': 'attacker.example', 'x-forwarded-proto': 'https'},
+  });
+  for (const origin of ['https://gamehouseba.com', 'https://www.gamehouseba.com']) {
+    assert.equal((await route.POST(proxied(origin))).status, 200);
+    assert.equal((await route.DELETE(proxied(origin))).status, 200);
+  }
+  for (const origin of ['https://attacker.example', 'https://gamehouseba.com.attacker.example', 'http://gamehouseba.com', 'null']) {
+    assert.equal((await route.POST(proxied(origin))).status, 403);
+    assert.equal((await route.DELETE(proxied(origin))).status, 403);
+  }
+  assert.equal((await route.POST(new Request('http://localhost:3000/api/admin/dashboard-session', {method:'POST'}))).status, 403);
+});
 test("authorized login sets an HttpOnly session and logout expires it", async () => {
   const route = await setup();
   const response = await route.POST(request("valid"));
