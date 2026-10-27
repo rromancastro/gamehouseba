@@ -1232,10 +1232,26 @@
 
 .adminReservasTableWrap {
     width: 100%;
-    overflow-x: clip;
+    overflow-x: auto;
     border: 1px solid #dfe5e2;
     border-radius: 8px;
     background-color: #eef2f0;
+}
+
+.adminReservasRoomHeader {
+    position: sticky;
+    z-index: 25;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid #dfe5e2;
+    border-radius: 8px 8px 0 0;
+    background-color: #fff;
+    box-shadow: 0 3px 8px rgba(20, 37, 31, 0.08);
+
+    .adminReservasGrid { background-color: #dfe5e2; }
+    .adminReservasColumnHead { position: static; }
+
+    + .adminReservasTableWrap { border-top: 0; border-radius: 0 0 8px 8px; }
 }
 
 .adminReservasTable {
@@ -1270,7 +1286,7 @@
     font-weight: 900;
     justify-content: center;
     position: sticky;
-    top: calc(var(--admin-reservas-menu-offset) + var(--admin-reservas-venue-offset));
+    top: 0;
     z-index: 15;
     text-align: center;
     overflow-wrap: anywhere;
@@ -1881,5 +1897,121 @@
         .adminPopupPreviewStage { padding: 20px 16px; }
         .adminPopupHeaderActions { width: 100%; justify-content: flex-start; }
         .adminPopupSave { width: 100%; }
+    }
+}
+
+// Keep responsive rules scoped to the administration panel.
+#adminComponentMain,
+#adminComponentLogin {
+    box-sizing: border-box;
+
+    *, *::before, *::after { box-sizing: inherit; }
+}
+
+#adminComponentMain {
+    > * { min-width: 0; }
+
+    aside {
+        overflow-y: auto;
+        height: 100dvh;
+
+        > a {
+            color: #087b5c;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    button:focus-visible, a:focus-visible, [tabindex="0"]:focus-visible {
+        outline: 3px solid #087b5c;
+        outline-offset: 3px;
+    }
+}
+
+#adminWhatsAppMessages .adminWhatsAppList {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+}
+
+@media (max-width: 1200px) {
+    #adminGiftCards, #adminPrecios, #adminWhatsAppMessages, #adminReservas {
+        padding: 32px 24px;
+    }
+
+    #adminReservas {
+        .adminReservasHeader { flex-direction: column; }
+        .adminReservasHeader .adminReservasControls {
+            width: 100%;
+            justify-content: flex-start;
+        }
+        .adminReservasSummary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        // A wrapping filter bar must not cover the booking content.
+        .adminReservasStickyMenu { position: static; }
+        .adminReservasVenueSection h2 { position: static; }
+    }
+
+    .adminReservasListItem { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .adminReservasListItem .adminReservasState { justify-self: start; }
+}
+
+@media (max-width: 900px) {
+    #adminComponentMain aside {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 16px;
+        height: auto;
+        overflow: visible;
+
+        > div:first-child { grid-column: 1; grid-row: 1; }
+        > button { grid-column: 2; grid-row: 1; min-width: 0; padding: 12px; }
+        .adminAsideMenu {
+            grid-column: 1 / -1;
+            grid-row: 2;
+            min-width: 0;
+            padding: 4px 0 8px;
+            overscroll-behavior-x: contain;
+
+            button { flex: 0 0 auto; }
+        }
+        > a { grid-column: 1 / -1; font-size: 14px; }
+    }
+
+    #adminReservas .adminReservasHeader {
+        .adminReservasControls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .adminReservasControls > * { min-width: 0; width: 100%; }
+        .adminReservasSelectField select, .adminReservasSearchField input { min-width: 0; font-size: 16px; }
+        .adminReservasViewSwitch > div button { flex: 1; min-width: 0; padding: 0 8px; }
+        .adminReservasCalendarWrap { max-width: calc(100vw - 40px); }
+    }
+}
+
+@media (max-width: 560px) {
+    #adminGiftCards, #adminPrecios, #adminWhatsAppMessages, #adminReservas {
+        padding: 24px 14px;
+    }
+
+    #adminReservas {
+        .adminReservasHeader .adminReservasControls { grid-template-columns: minmax(0, 1fr); }
+        .adminReservasHeader .adminReservasCalendarWrap { max-width: 100%; }
+        .adminReservasSummary {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            div { min-width: 0; min-height: 64px; padding: 12px; gap: 8px; flex-wrap: wrap; }
+        }
+    }
+
+    .adminReservasListItem { grid-template-columns: minmax(0, 1fr); padding-bottom: 56px; }
+    .adminReservasExcelSectionHeader { align-items: flex-start; flex-direction: column; }
+    .adminReservasExcelSectionHeader button { min-height: 44px; }
+
+    #adminWhatsAppMessages {
+        .adminWhatsAppMessageTop { flex-wrap: wrap; }
+        .adminWhatsAppCaseActions { flex-direction: column; }
+        .adminWhatsAppHeader > div:last-child { flex-wrap: wrap; }
+    }
+
+    #adminPopupSettings {
+        .adminPopupField input, .adminPopupField textarea { font-size: 16px; }
+        .adminPopupToggle input { position: relative; }
     }
 }

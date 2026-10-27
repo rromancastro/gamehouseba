@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import PopUpEditableContent from "./PopUpEditableContent";
 import { usePathname } from "next/navigation";
-const POPUP_DELAY = 20000;
+const POPUP_DELAY = 12000;
 
 export const PopUpEditable = () => {
 

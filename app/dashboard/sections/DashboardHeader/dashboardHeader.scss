@@ -1,0 +1,55 @@
+.dashboard-app {
+  .dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    margin-bottom: 0;
+    h1 {
+      font-family: "Libre Franklin", Inter, sans-serif;
+      font-size: 25px;
+      font-weight: 400;
+      margin: 4px 0 13px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+  }
+  .header-filters {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    label {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      white-space: nowrap;
+    }
+    select {
+      border: 1px solid #343432;
+      background: #1a1a19;
+      color: white;
+      border-radius: 20px;
+      padding: 8px 12px;
+      font: inherit;
+    }
+    .segment-control {
+      background: #191918;
+      .active {
+        background: #eee;
+        color: #111;
+      }
+    }
+  }
+  @media (max-width: 900px) {
+    .dashboard-header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+    .header-filters {
+      flex-wrap: wrap;
+    }
+  }
+}

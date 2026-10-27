@@ -1,3 +1,5 @@
+import {captureBookeoWebhook} from "@/app/lib/dashboard/syncOutbox.mjs";
+import {scheduleDashboardSync} from "@/app/lib/dashboard/scheduleSync";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { processBookeoWebhookMessage } from "@/app/lib/bookeoBookingSnapshots";
 
@@ -38,6 +40,8 @@ export async function POST(req) {
     }
 
     try {
+        const queued = await captureBookeoWebhook(message, messageId, {previousMessageLost});
+        if (queued) scheduleDashboardSync();
         const processed = await processBookeoWebhookMessage(message, messageId, { previousMessageLost });
         if (previousMessageLost) {
             console.warn("Bookeo informo que se perdio un webhook anterior; la cache completa fue invalidada.");

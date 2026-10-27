@@ -1,3 +1,5 @@
+import {captureBookeoResponse,captureSlotResponse} from "@/app/lib/dashboard/syncOutbox.mjs";
+import {scheduleDashboardSync} from "@/app/lib/dashboard/scheduleSync";
 import {
     claimBookeoCacheRefresh,
     ensureBookeoCacheRevisionListener,
@@ -161,7 +163,8 @@ const shouldRetryBookeoResponse = (response) => (
     response?.status === 504
 );
 
-const bookeoFetch = async (path, { method = "GET", query, body, retries = 0 } = {}) => {
+const bookeoFetch = async (path, { method = "GET", query, body, retries = 0, captureSlots = false } = {}) => {
+    const observedAt = Date.now();
     if (bookeoThrottleState.blockedUntil > Date.now()) {
         return {
             ok: false,
@@ -266,15 +269,20 @@ const bookeoFetch = async (path, { method = "GET", query, body, retries = 0 } = 
         };
     }
 
+    const queued = await captureBookeoResponse(path, {method, payload:data, capturedAt:observedAt});
+    const slotObservedAt = Date.now();
+    const queuedSlots = captureSlots && path === '/availability/slots' ? await captureSlotResponse(query,data,slotObservedAt) : 0;
+    if (queued || queuedSlots) scheduleDashboardSync();
     return {
+        observedAt:slotObservedAt,
         ok: true,
         status: response.status,
         payload: location ? { ...data, location } : data,
     };
 };
 
-const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0, namespace = "settings" } = {}) => {
-    if (!ttlMs) return bookeoFetch(path, { query, retries: 2 });
+const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0, namespace = "settings", captureSlots = false } = {}) => {
+    if (!ttlMs) return bookeoFetch(path, { query, retries: 2, captureSlots });
 
     ensureBookeoCacheRevisionListener();
 
@@ -348,7 +356,7 @@ const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0, names
         };
     }
 
-    const promise = bookeoFetch(path, { query, retries: 2 }).then(async (result) => {
+    const promise = bookeoFetch(path, { query, retries: 2, captureSlots }).then(async (result) => {
         const currentCached = bookeoGetCache.get(cacheKey);
 
         if (result.ok) {
@@ -626,12 +634,19 @@ export async function GET(req) {
             return jsonResponse({ error: "Accion GET de Bookeo no permitida." }, 400);
         }
 
-        return handleBookeoResult(await cachedBookeoFetch(config.path, {
-            query: collectAllowedParams(requestUrl.searchParams, config.params),
+        const query = collectAllowedParams(requestUrl.searchParams, config.params);
+        const result = await cachedBookeoFetch(config.path, {
+            query,
             ttlMs: getBookeoCacheTtl(action),
             staleTtlMs: getBookeoStaleTtl(action),
             namespace: action,
-        }));
+            captureSlots: action === 'slots',
+        });
+        if(action === 'slots' && result.ok){
+            const captured = await captureSlotResponse(query,result.payload,result.observedAt);
+            if(captured)scheduleDashboardSync();
+        }
+        return handleBookeoResult(result);
     } catch (error) {
         return jsonResponse({ error: error.message }, 500);
     }

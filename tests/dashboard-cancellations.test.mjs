@@ -1,0 +1,43 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {classifyCancellations,cancellationContactKeys,cancellationTotals,cancellationPhoneKey} from '../app/lib/dashboard/cancellations.mjs';
+import {buildDashboardReport} from '../app/lib/dashboard/report.mjs';
+const row=(id,extra={})=>({booking_number:id,product_id:'a',product_name:'EL OTRO LADO',start_time_utc:'2026-10-10 20:00:00.000',creation_time_utc:'2026-10-01 12:00:00.000',canceled_at_utc:'2026-10-09T20:00:00Z',canceled:1,accepted:1,no_show:0,contact_email:'test@example.com',participants_count:4,total_gross:'100.00',total_paid:'0.00',...extra});
+const category=rows=>classifyCancellations(rows,()=>true).get(rows[0].booking_number)?.category;
+
+test('exactly 24 hours is early; under 24 hours and after the slot are no show',()=>{
+ assert.equal(category([row('a')]),'early');
+ assert.equal(category([row('a',{canceled_at_utc:'2026-10-09T20:00:00.001Z'})]),'no_show');
+ assert.equal(category([row('a',{canceled_at_utc:'2026-10-11T20:00:00Z'})]),'no_show');
+});
+test('email OR phone matches with a 15-day inclusive window; rescheduling takes priority',()=>{
+ for(const day of ['2026-09-25','2026-10-25']) {
+  assert.equal(category([row('a'),row('b',{canceled:0,start_time_utc:day+' 20:00:00.000',contact_email:' TEST@example.com ',product_id:'b'})]),'rescheduled');
+ }
+ assert.equal(category([row('a'),row('b',{canceled:0,start_time_utc:'2026-10-25 20:00:00.001'})]),'early');
+ assert.equal(category([row('a',{contact_email:null,export_phone:'+54 9 11 1234-5678'}),row('b',{canceled:0,contact_email:null,contact_phones:[{number:'+54 11 1234 5678'}],product_id:'b'})]),'rescheduled');
+});
+test('same slot and room, canceled alternatives, rejected alternatives and unrelated people do not match',()=>{
+ const original=row('a');
+ for(const other of [row('b',{canceled:0}),row('b',{product_id:'b'}),row('b',{canceled:0,product_id:'b',accepted:0}),row('b',{canceled:0,product_id:'b',contact_email:'other@example.com'})]) assert.equal(category([original,other]),'early');
+});
+test('missing contact/date or incomplete coverage remain unknown; existing matches are still valid',()=>{
+ assert.equal(category([row('a',{contact_email:null})]),'unknown');
+ assert.equal(category([row('a',{canceled_at_utc:null})]),'unknown');
+ const rows=[row('a')],unknown=classifyCancellations(rows,()=>false);
+ assert.equal(unknown.get('a').reason,'window_incomplete');assert.equal(cancellationTotals(rows,unknown).pendingWindow,1);
+ assert.equal(classifyCancellations([row('a',{canceled_at_utc:null}),row('b',{canceled:0,product_id:'b'})],()=>false).get('a').category,'rescheduled');
+});
+test('normalization preserves distinct emails and international country codes; empty values never match',()=>{
+ assert.deepEqual(cancellationContactKeys({contact_email:' User+tag@Example.com ',export_email:'user@example.com'}),['email:user+tag@example.com','email:user@example.com']);
+ assert.equal(cancellationPhoneKey(''),null);assert.equal(cancellationPhoneKey('0000000000'),null);
+ assert.equal(cancellationPhoneKey('+34 612345678'),'phone:34612345678');
+ assert.equal(cancellationPhoneKey('11 1234 5678'),'phone:541112345678');
+ assert.equal(cancellationPhoneKey('011 15 1234 5678'),'phone:541112345678');
+});
+test('report matches across sites and months, and returns only aggregate cancellation results',()=>{
+ const r=buildDashboardReport({rows:[row('a'),row('b',{product_id:'b',product_name:'THE BARBER SHOP',canceled:0,start_time_utc:'2026-09-30 20:00:00.000'})],runs:[{range_start_utc:'2026-09-01 03:00:00.000',range_end_utc:'2026-11-01 03:00:00.000'}],products:[{product_id:'a',product_name:'EL OTRO LADO'},{product_id:'b',product_name:'THE BARBER SHOP'}],query:{month:'2026-10',site:'Recoleta'},now:new Date('2026-10-26T15:00:00Z')});
+ assert.equal(r.summary.cancellations.rescheduled,1);assert.equal(r.summary.canceled,1);
+ const json=JSON.stringify(r);assert.equal(json.includes('test@example.com'),false);assert.equal(json.includes('contact_email'),false);
+ const c=r.summary.cancellations;assert.equal(c.noShow+c.early+c.rescheduled+c.unknown,r.summary.canceled);
+});

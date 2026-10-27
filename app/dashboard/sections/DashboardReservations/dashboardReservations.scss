@@ -1,0 +1,99 @@
+.dashboard-app {
+  .indicator-group {
+    border-left: 3px solid var(--accent);
+    padding-left: 12px;
+    display: grid;
+    gap: 16px;
+    margin-bottom: 18px;
+    &.blue {
+      --accent: #3689e6;
+    }
+    &.orange {
+      --accent: #dc5422;
+    }
+    &.gray {
+      --accent: #60605c;
+    }
+  }
+  .indicator-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    span {
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--accent);
+      height: 22px;
+      width: 22px;
+    }
+    small {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+  }
+  .reservation-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 20px 0 40px;
+    > div {
+      padding: 0 16px;
+      border-left: 1px solid #343431;
+      &:first-child {
+        padding-left: 0;
+        border: 0;
+      }
+    }
+    &.two {
+      grid-template-columns: 1fr 1fr;
+      margin-bottom: 0;
+    }
+    h4 {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.4px;
+    }
+  }
+  .projection-track {
+    height: 18px;
+    border-radius: 20px;
+    background: #30302f;
+    display: flex;
+    overflow: hidden;
+    margin: 20px 0 38px;
+    span {
+      background: #3689e6;
+    }
+    .reserved {
+      background: #294f79;
+    }
+    .striped {
+      background: repeating-linear-gradient(
+        45deg,
+        #294f79 0px,
+        #294f79 3px,
+        #191918 3px,
+        #191918 7px
+      );
+    }
+  }
+  @media (max-width: 650px) {
+    .reservation-stats,
+    .reservation-stats.two {
+      grid-template-columns: 1fr;
+      gap: 22px;
+      > div {
+        padding: 0;
+        border: 0;
+      }
+    }
+    .indicator-title {
+      flex-wrap: wrap;
+    }
+    .mini-stats {
+      flex-wrap: wrap;
+    }
+  }
+}

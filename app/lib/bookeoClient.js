@@ -1,4 +1,6 @@
-import { logBookeoApiCall } from "@/app/lib/bookeoApiLogger";
+import {captureBookeoResponse} from "./dashboard/syncOutbox.mjs";
+import {scheduleDashboardSync} from "./dashboard/scheduleSync.js";
+import { logBookeoApiCall } from "./bookeoApiLogger.js";
 
 const BOOKEO_API_URL = "https://api.bookeo.com/v2";
 const bookeoThrottleState = globalThis.__GAMEHOUSE_BOOKEO_THROTTLE__ || { blockedUntil: 0 };
@@ -15,7 +17,7 @@ const getCredentials = () => {
     return { apiKey, secretKey };
 };
 
-export const requestBookeo = async (path, { method = "GET", query, body } = {}) => {
+export const requestBookeo = async (path, { method = "GET", query, body, signal, captureDashboard = true } = {}) => {
     if (bookeoThrottleState.blockedUntil > Date.now()) {
         const error = new Error("Bookeo solicito detener temporalmente las consultas.");
         error.status = 429;
@@ -38,6 +40,7 @@ export const requestBookeo = async (path, { method = "GET", query, body } = {}) 
     try {
         response = await fetch(url, {
             method,
+            signal,
             headers: {
                 "Content-Type": "application/json",
                 "X-Bookeo-apiKey": apiKey,
@@ -89,5 +92,9 @@ export const requestBookeo = async (path, { method = "GET", query, body } = {}) 
         throw error;
     }
 
+    if (captureDashboard) {
+        const queued = await captureBookeoResponse(path, {method, payload:data, capturedAt:startedAt});
+        if (queued) scheduleDashboardSync();
+    }
     return data;
 };

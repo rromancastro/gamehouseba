@@ -1,0 +1,97 @@
+.dashboard-app {
+  .chart-legend {
+    display: flex;
+    gap: 16px;
+    color: var(--muted);
+    font-size: 11px;
+    margin: 4px 0 24px;
+    span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    i {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+    }
+  }
+  .chart-scroll {
+    overflow-x: auto;
+    padding: 0 5px 24px 32px;
+  }
+  .chart-plot {
+    height: 205px;
+    position: relative;
+    min-width: 570px;
+  }
+  .show-values .chart-scroll {
+    padding-top: 18px;
+  }
+  .chart-grid {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    div {
+      border-top: 1px solid #30302f;
+      position: relative;
+      span {
+        position: absolute;
+        right: calc(100% + 6px);
+        top: -6px;
+        font-size: 10px;
+        color: var(--muted);
+      }
+    }
+  }
+  .chart-columns {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: space-around;
+    gap: 8px;
+  }
+  .chart-column {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+  }
+  .chart-bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+    height: 100%;
+  }
+  .chart-bar {
+    width: 40%;
+    max-width: 38px;
+    border-radius: 4px 4px 2px 2px;
+    position: relative;
+    transition: height 0.3s;
+    &:hover {
+      filter: brightness(1.25);
+    }
+    span {
+      position: absolute;
+      top: -16px;
+      font-size: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+  }
+  .chart-label {
+    position: absolute;
+    top: calc(100% + 7px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    color: var(--muted);
+    font-size: 10px;
+  }
+  .compact .chart-plot {
+    height: 180px;
+  }
+}

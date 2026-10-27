@@ -1,0 +1,80 @@
+@font-face {
+  font-family: "Libre Franklin";
+  src: url("/fonts/dashboard/LibreFranklin.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/dashboard/Inter.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+.dashboard-app {
+  --muted: #929087;
+  color-scheme: dark;
+  min-height: 100vh;
+  background: #0a0a09;
+  color: #f3f2ef;
+  font-family: "Libre Franklin", Inter, sans-serif;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  p {
+    font-size: 11px;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+  b,
+  strong {
+    color: inherit;
+  }
+  p b {
+    color: #f3f2ef;
+  }
+  button,
+  select {
+    font-family: Inter, sans-serif;
+  }
+  a {
+    text-decoration: none;
+  }
+  hr {
+    border: 0;
+    border-top: 1px dashed #33332f;
+    margin: 12px 0;
+  }
+  aside {
+    background: #30302e;
+    border-radius: 5px;
+    padding: 8px 9px;
+    font-size: 10px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  button:focus-visible,
+  a:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #3689e6;
+    outline-offset: 3px;
+  }
+  section {
+    scroll-margin-top: 24px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+    }
+  }
+}

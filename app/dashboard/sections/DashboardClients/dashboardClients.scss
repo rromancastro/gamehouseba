@@ -1,0 +1,88 @@
+.dashboard-app {
+  #clientes {
+    display: grid;
+    gap: 16px;
+    .section-heading {
+      margin: 0;
+    }
+  }
+  .weekend {
+    margin-top: 20px;
+  }
+  .weekend-track {
+    display: flex;
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 8px 0;
+    height: 34px;
+    align-items: stretch;
+    b {
+      padding: 9px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+  }
+  .client-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
+    .dashboard-card {
+      grid-column: span 3;
+      min-height: 198px;
+      &.wide {
+        grid-column: span 4;
+      }
+    }
+  }
+  .client-bars {
+    display: grid;
+    gap: 10px;
+    margin-top: 8px;
+    > div {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) 42px;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      > span {
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        color: var(--muted);
+      }
+      b {
+        text-align: right;
+      }
+      &.leading {
+        b,
+        > span {
+          color: var(--bar-color);
+          font-weight: 700;
+        }
+      }
+    }
+  }
+  .client-track {
+    height: 10px;
+    border-radius: 12px;
+    background: #30302f;
+    overflow: hidden;
+    i {
+      display: block;
+      height: 100%;
+      border-radius: 12px;
+    }
+  }
+  @media (max-width: 1000px) {
+    .client-grid .dashboard-card,
+    .client-grid .dashboard-card.wide {
+      grid-column: span 6;
+    }
+  }
+  @media (max-width: 600px) {
+    .client-grid .dashboard-card,
+    .client-grid .dashboard-card.wide {
+      grid-column: span 12;
+    }
+  }
+}

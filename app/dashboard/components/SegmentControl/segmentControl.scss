@@ -1,0 +1,24 @@
+.dashboard-app {
+  .segment-control {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    border: 1px solid #292928;
+    border-radius: 24px;
+    padding: 3px;
+    width: fit-content;
+    button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-size: 11px;
+      cursor: pointer;
+      &.active {
+        background: #292928;
+        color: #fff;
+      }
+    }
+  }
+}

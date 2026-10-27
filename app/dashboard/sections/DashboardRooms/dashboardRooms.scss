@@ -1,0 +1,58 @@
+.dashboard-app {
+  #juegos {
+    display: grid;
+    gap: 16px;
+    .section-heading {
+      margin: 0;
+    }
+  }
+  .room-ranking {
+    margin-top: 18px;
+    display: grid;
+    gap: 10px;
+  }
+  .ranking-row {
+    display: grid;
+    grid-template-columns: 190px 1fr 55px;
+    align-items: center;
+    gap: 14px;
+    strong {
+      text-align: right;
+    }
+    .ranking-track {
+      height: 26px;
+      border-radius: 6px;
+      background: #30302f;
+      overflow: hidden;
+      > div {
+        height: 100%;
+        border-radius: 6px;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        min-width: 30px;
+        padding-right: 8px;
+        font-size: 12px;
+      }
+    }
+  }
+  .ranking-total {
+    display: grid;
+    grid-template-columns: 190px 1fr 55px;
+    gap: 14px;
+    border-top: 1px solid #333;
+    padding-top: 12px;
+    margin-top: 10px;
+    > b:last-child {
+      text-align: right;
+    }
+  }
+  @media (max-width: 600px) {
+    .ranking-row,
+    .ranking-total {
+      grid-template-columns: 110px 1fr 35px;
+      gap: 8px;
+      font-size: 11px;
+    }
+  }
+}

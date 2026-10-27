@@ -1,0 +1,76 @@
+.dashboard-app {
+  .dashboard-login {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    form {
+      width: 100%;
+      max-width: 420px;
+      padding: 30px;
+      border: 1px solid #343432;
+      background: #191918;
+      border-radius: 12px;
+    }
+    h1 {
+      font-size: 24px;
+      margin: 12px 0;
+    }
+    label {
+      display: grid;
+      gap: 8px;
+      margin: 22px 0;
+      font-size: 13px;
+    }
+    input {
+      width: 100%;
+      background: #0a0a09;
+      color: #eee;
+      border: 1px solid #484844;
+      border-radius: 6px;
+      padding: 12px;
+      font: inherit;
+    }
+    button {
+      width: 100%;
+      background: #3689e6;
+      color: white;
+      border: 0;
+      border-radius: 6px;
+      padding: 12px;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.6;
+    }
+    a {
+      display: block;
+      text-align: center;
+      color: #aaa;
+      font-size: 12px;
+      margin-top: 20px;
+    }
+    .login-error {
+      color: #ff6868;
+    }
+  }
+  .dashboard-session-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 12px 22px;
+    border-bottom: 1px solid #323231;
+    color: var(--muted);
+    font-size: 11px;
+    button {
+      margin-left: auto;
+      border: 1px solid #444;
+      background: #191918;
+      color: #eee;
+      border-radius: 20px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+  }
+}

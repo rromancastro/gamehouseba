@@ -9,7 +9,13 @@
     "lint": "eslint",
     "generate:component": "node scripts/generate-component.js",
     "generate:section": "node scripts/generate-section.js",
-    "bookeo:register-webhooks": "node scripts/register-bookeo-webhooks.js"
+    "bookeo:register-webhooks": "node scripts/register-bookeo-webhooks.js",
+    "db:check": "node scripts/check-dashboard-db.mjs",
+    "db:migrate": "node scripts/migrate-dashboard-db.mjs",
+    "db:import": "node scripts/import-dashboard-bookings.mjs",
+    "db:sync": "node scripts/process-dashboard-sync.mjs",
+    "db:import-files": "node scripts/import-dashboard-files.mjs",
+    "db:import-slots": "node scripts/import-dashboard-slots.mjs"
   },
   "dependencies": {
     "@opentelemetry/api": "^1.9.1",
@@ -22,6 +28,7 @@
     "lenis": "^1.3.21",
     "lottie-react": "^2.4.1",
     "mercadopago": "^3.4.0",
+    "mysql2": "^3.24.6",
     "next": "^16.2.0",
     "next-intl": "^4.9.1",
     "nodemailer": "^9.0.5",

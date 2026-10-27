@@ -1,0 +1,12 @@
+.dashboard-app {
+  #eventos {
+    display: grid;
+    gap: 16px;
+    .section-heading {
+      margin: 0;
+    }
+  }
+  .events-table {
+    min-width: 270px;
+  }
+}

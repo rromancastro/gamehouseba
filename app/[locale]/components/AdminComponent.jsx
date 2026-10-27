@@ -1,10 +1,12 @@
 "use client";
 
+
 import { listenAuthState, loginWithEmail, logout } from "@/app/lib/auth";
 import { deleteDocument, getDocuments, listenDocuments, setDocument, updateDocument } from "@/app/lib/firestore";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Calendar from "react-calendar";
 import AdminPopupSettings from "./AdminPopupSettings";
+import AdminReservasRoomHeader from "./AdminReservasRoomHeader";
 import { canManagePopup } from "@/app/lib/popupConfig";
 import BookingPhotoButton from "./BookingPhotoButton";
 import BookingPhoneEditor from "./BookingPhoneEditor";
@@ -938,6 +940,7 @@ export const AdminComponent = () => {
     const [whatsAppMessages, setWhatsAppMessages] = useState([]);
     const [hasNewWhatsAppMessages, setHasNewWhatsAppMessages] = useState(false);
     const whatsAppTabOpen = useRef(false);
+    const reservasTableRef = useRef(null);
     const [whatsAppCursor, setWhatsAppCursor] = useState("");
     const [hasLoadedWhatsAppMessages, setHasLoadedWhatsAppMessages] = useState(false);
     const [isLoadingWhatsAppMessages, setIsLoadingWhatsAppMessages] = useState(false);
@@ -1510,6 +1513,7 @@ export const AdminComponent = () => {
 
                 const slotsParams = new URLSearchParams({
                     action: "slots",
+                    mode: "backend",
                     startTime,
                     endTime,
                     itemsPerPage: "300",
@@ -2909,20 +2913,16 @@ export const AdminComponent = () => {
                                 <div className="adminReservasVenueList">
                                     <section className="adminReservasVenueSection">
                                             <h2>{activeReservasSection.title}</h2>
-                                            <div className="adminReservasTableWrap">
+                                            <AdminReservasRoomHeader products={activeReservasSection.products} tableRef={reservasTableRef} />
+                                            <div className="adminReservasTableWrap" ref={reservasTableRef} tabIndex={0} role="region" aria-label="Reservas por sala. Desplazá horizontalmente para ver todas las salas.">
                                                 <div className="adminReservasTable">
                                                     <div
                                                         className="adminReservasGrid"
                                                         style={{
-                                                            gridTemplateColumns: `repeat(${activeReservasSection.products.length}, minmax(0, 1fr))`,
+                                                            gridTemplateColumns: `repeat(${activeReservasSection.products.length}, minmax(220px, 1fr))`,
                                                             maxWidth: `${activeReservasSection.products.length * 280}px`,
                                                         }}
                                                     >
-                                                        {activeReservasSection.products.map((product) => (
-                                                            <div className="adminReservasColumnHead" key={`head-${getProductId(product)}`}>
-                                                                {product.name || product.productCode || "Sala"}
-                                                            </div>
-                                                        ))}
                                                         {filteredReservasGridRows.map((row) => (
                                                             activeReservasSection.products.map((product) => {
                                                                 const productId = getProductId(product);

@@ -1,0 +1,27 @@
+.dashboard-app {
+  #anual {
+    display: grid;
+    gap: 16px;
+    .section-heading {
+      margin-bottom: 0;
+    }
+  }
+  .compact-table {
+    width: auto;
+    min-width: 560px;
+    th,
+    td {
+      padding: 8px 10px;
+    }
+    th[colspan] {
+      text-align: center;
+      color: #eee;
+      border-left: 1px solid #333;
+    }
+    td:nth-child(2),
+    td:nth-child(4),
+    td:nth-child(7) {
+      border-left: 1px solid #333;
+    }
+  }
+}

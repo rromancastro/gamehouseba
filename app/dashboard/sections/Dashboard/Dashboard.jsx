@@ -1,0 +1,175 @@
+"use client";
+import { useState, useTransition } from "react";
+import { DashboardHeader } from "../DashboardHeader/DashboardHeader";
+import { DashboardSummary } from "../DashboardSummary/DashboardSummary";
+import { DashboardReservations } from "../DashboardReservations/DashboardReservations";
+import { DashboardAnnual } from "../DashboardAnnual/DashboardAnnual";
+import { DashboardRooms } from "../DashboardRooms/DashboardRooms";
+import { DashboardEvents } from "../DashboardEvents/DashboardEvents";
+import { DashboardClients } from "../DashboardClients/DashboardClients";
+import { DashboardPrices } from "../DashboardPrices/DashboardPrices";
+import { DashboardCard } from "@/app/dashboard/components";
+import { months, money, number, pct } from "../data/dashboard";
+import "./dashboard.scss";
+import { useRouter } from "next/navigation";
+import { useDashboardRealtime } from "../../useDashboardRealtime";
+const links = [
+  ["resumen", "Resumen"],
+  ["reservas", "Reservas del mes"],
+  ["anual", "Año"],
+  ["sedes", "Por sede"],
+  ["juegos", "Por juego"],
+  ["eventos", "Eventos"],
+  ["clientes", "Clientes"],
+  ["precios", "Precios"],
+];
+export const Dashboard = ({ report }) => {
+  useDashboardRealtime(report.revision);
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const onFilter = (key, value) =>
+    startTransition(() =>
+      router.replace(
+        "/dashboard?" +
+          new URLSearchParams({ ...report.filters, [key]: value }),
+        { scroll: false },
+      ),
+    );
+  const month = Number(report.filters.month.slice(5)) - 1;
+  const year = report.year;
+  const setMonth = (value) => onFilter("month", value);
+  const site = report.filters.site,
+    setSite = (value) => onFilter("site", value);
+  const [view, setView] = useState("Resumen");
+  const roomPeriod = report.filters.roomPeriod,
+    setRoomPeriod = (value) => onFilter("roomPeriod", value);
+  const clientPeriod = report.filters.clientPeriod,
+    setClientPeriod = (value) => onFilter("clientPeriod", value);
+  const selected = report.rooms,
+    periodRooms = report.periodRooms;
+  const data = {
+    ...report.summary,
+    recovered: null,
+  };
+  const { played, revenue } = data;
+  const charts = {
+    ...report.charts,
+  };
+
+  return (
+    <main className="dashboard" aria-busy={pending}>
+      <DashboardHeader
+        report={report}
+        pending={pending}
+        month={month}
+        setMonth={setMonth}
+        site={site}
+        setSite={setSite}
+      />
+      <DashboardSummary
+        report={report}
+        data={data}
+        rooms={selected}
+        view={view}
+        setView={setView}
+        site={site}
+      />
+      <nav className="dashboard-nav" aria-label="Secciones del dashboard">
+        {links.map(([id, label]) => (
+          <a href={"#" + id} key={id}>
+            {label}
+          </a>
+        ))}
+      </nav>
+      <DashboardReservations data={data} month={month} year={year} charts={charts} />
+      <DashboardAnnual report={report} month={month} />
+      <section id="sedes">
+        <div className="section-heading">
+          <h2>
+            Por sede <small>mes en curso · reservas jugadas del 1 a hoy</small>
+          </h2>
+        </div>
+        <DashboardCard>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  {[
+                    "Sede",
+                    "Reservas",
+                    "% del total",
+                    "Facturación",
+                    "Proyección",
+                    "vs. mes pasado",
+                  ].map((x) => (
+                    <th key={x}>{x}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {["Recoleta", "Palermo"]
+                  .filter((s) => site === "Todas las sedes" || s === site)
+                  .map((s, i) => {
+                    const rows = selected.filter((r) => r.site === s);
+                    const p = rows.reduce((a, r) => a + r.played, 0);
+                    return (
+                      <tr key={s}>
+                        <td>
+                          <i
+                            className={
+                              "dot " + (s === "Palermo" ? "red" : "teal")
+                            }
+                          />
+                          {s}
+                        </td>
+                        <td>{p}</td>
+                        <td>
+                          {played ? Math.round((p / played) * 100) : "—"}%
+                        </td>
+                        <td>
+                          {money(rows.reduce((a, r) => a + r.revenue, 0))}
+                        </td>
+                        <td>{number(report.sitesReport.find(r => r.name === s)?.projection)}</td>
+                        <td className={report.sitesReport.find(r => r.name === s)?.growth < 0 ? "negative" : "positive"}>{pct(report.sitesReport.find(r => r.name === s)?.growth)}</td>
+                      </tr>
+                    );
+                  })}
+                <tr className="total-row">
+                  <td>Todas</td>
+                  <td>{played}</td>
+                  <td>100%</td>
+                  <td>{money(revenue)}</td>
+                  <td>{number(data.projection)}</td>
+                  <td className={data.growth < 0 ? "negative" : "positive"}>{pct(data.growth)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </DashboardCard>
+      </section>
+      <DashboardRooms
+        rooms={periodRooms}
+        monthName={report.monthLabel}
+        period={roomPeriod}
+        setPeriod={setRoomPeriod}
+      />
+      <DashboardEvents report={report} month={month} />
+      <DashboardClients
+        report={report}
+        period={clientPeriod}
+        setPeriod={setClientPeriod}
+        data={data}
+        monthName={report.monthLabel}
+      />
+      <DashboardPrices month={month} year={year} prices={report.prices} />
+      <footer>
+        GAME HOUSE · Bookeo Dashboard{" "}
+        <span>
+          Datos importados ·{" "}
+          {report.coverage.complete ? "mes completo" : "cobertura parcial"}
+        </span>
+        <a href="#resumen">Volver al resumen ↑</a>
+      </footer>
+    </main>
+  );
+};

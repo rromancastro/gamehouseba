@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local Bookeo import responses (contain personal data)
+/.cache/bookeo-imports/
+
+# Persistent dashboard sync queue (private booking data)
+/.data/dashboard-sync/
+
+# Private spreadsheet extraction, import audits and backups
+/.cache/xls-import/
