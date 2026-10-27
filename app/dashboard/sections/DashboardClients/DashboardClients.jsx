@@ -82,6 +82,7 @@ export const DashboardClients = ({
           ([title, labels, values, color = "#d74c86"], group) => (
             <DashboardCard key={title} className={group < 3 ? "wide" : ""}>
               <h3>{title}</h3>
+              {group === 3 && <p>En base a los datos MAIL, NOMBRE o TELEFONO de la reserva</p>}
               <div className="client-bars">
                 {labels.map((label, i) => {
                   const value = values[i];

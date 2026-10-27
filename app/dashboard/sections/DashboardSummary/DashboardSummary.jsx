@@ -29,17 +29,17 @@ export const DashboardSummary = ({
             <thead>
               <tr>
                 <th>Sala</th>
-                <th>Reservas</th>
+                <th>Jugadas</th>
                 <th>Facturación</th>
                 <th>Pax promedio</th>
                 <th>vs. mes pasado</th>
               </tr>
             </thead>
             <tbody>
-              {[...rooms].sort((a,b)=>b.reservations-a.reservations).map(r=>(
+              {[...rooms].sort((a,b)=>b.played-a.played).map(r=>(
                 <tr key={r.id}>
                   <td><i className={"dot " + (r.site === "Palermo" ? "red" : "teal")} />{r.name}</td>
-                  <td>{number(r.reservations)}</td>
+                  <td>{number(r.played)}</td>
                   <td>{money(r.revenue)}</td>
                   <td>{number(r.pax)}</td>
                   <td className={r.growth < 0 ? "negative" : "positive"}>{r.growth > 0 ? "+" : ""}{pct(r.growth)}</td>
@@ -104,7 +104,7 @@ export const DashboardSummary = ({
                 <i className="dot" style={{ background: r.color }} />
                 {r.name}
               </span>
-              <b>{r.reservations}</b>
+              <b>{number(r.played)}</b>
             </div>
           ))}
         </DashboardCard>
@@ -146,12 +146,8 @@ export const DashboardSummary = ({
         <DashboardCard>
           <h3>CANCELACIONES</h3>
           <div className="big-value negative">{pct(data.cancelRate)}</div>
-          <p>de las reservas del mes</p>
+          <p><b>{number(data.canceled)}</b> Reservas canceladas.</p>
           <hr />
-          <div className="key-row">
-            <span>Canceladas</span>
-            <b>{number(data.canceled)} ({pct(data.canceled ? 100 : 0)})</b>
-          </div>
           {[
             ['Recuperadas',data.cancellations.recovered],
             ['No show (<24 h)',data.cancellations.noShow],
@@ -185,7 +181,7 @@ export const DashboardSummary = ({
         <p>Comparación por sede</p>
         {["Recoleta", "Palermo"].map((s, i) => {
           const siteRooms = rooms.filter((r) => r.site === s);
-          const total = siteRooms.reduce((a, r) => a + r.reservations, 0);
+          const total = siteRooms.reduce((a, r) => a + r.played, 0);
           const roomCount = siteRooms.length;
           return (
             <div className="site-row" key={s}>
@@ -195,15 +191,15 @@ export const DashboardSummary = ({
                   {s}
                 </b>
                 <span>
-                  {number(total)} reservas ·{" "}
-                  {Math.round((total / (data.reservations || 1)) * 100)}% ·{" "}
+                  {number(total)} jugadas ·{" "}
+                  {Math.round((total / (data.played || 1)) * 100)}% ·{" "}
                   {number(roomCount ? total / roomCount : null)} por sala ({roomCount} {roomCount === 1 ? "sala" : "salas"})
                 </span>
               </div>
               <div className="progress">
                 <span
                   style={{
-                    width: (total / (data.reservations || 1)) * 100 + "%",
+                    width: (total / (data.played || 1)) * 100 + "%",
                     background: i ? "#d93d44" : "#14a68e",
                   }}
                 />

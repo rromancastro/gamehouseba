@@ -12,14 +12,15 @@
     flex-wrap: wrap;
     gap: 12px;
     a {
-      border: 1px solid #292928;
+      border: 1px solid #ddd;
+      background: #fff;
       border-radius: 22px;
       padding: 6px 13px;
-      color: var(--muted);
+      color: #111;
       font-size: 11px;
       &:hover {
-        background: #232322;
-        color: white;
+        background: #e8e8e8;
+        color: #111;
       }
     }
   }

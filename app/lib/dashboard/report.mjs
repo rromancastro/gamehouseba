@@ -1,4 +1,5 @@
 import { observedPrices } from './observedPrices.mjs';
+import {classifyCustomerHistory} from './customerHistory.mjs';
 import { classifyCancellations, cancellationTotals, recoveredSlots } from './cancellations.mjs';
 import {calculateOccupancy} from './occupancy.mjs';
 // Business goal confirmed by the owner on 26 October 2026.
@@ -101,7 +102,7 @@ const weekdays = [
   "Sábado",
   "Domingo",
 ];
-function distribution(rows) {
+function distribution(rows,customerHistory) {
   const days = group(rows, (r) => weekdays[dayIndex(r.created)]);
   const playDays = group(rows, (r) => weekdays[dayIndex(r.date)]);
   const hours = group(rows, (r) =>
@@ -116,13 +117,7 @@ function distribution(rows) {
             : "Noche (19–24 h)",
   );
   const experience = group(rows, (r) => r.experience || "Sin informar");
-  const first = group(rows, (r) =>
-    !r.experience
-      ? "Sin informar"
-      : clean(r.experience).includes("primera")
-        ? "Primera vez"
-        : "Con experiencia",
-  );
+  const first = group(rows, r => customerHistory.get(r) || 'Sin contacto');
   const lead = group(rows, (r) => {
     const days = Math.floor(
       (Date.parse(r.date + "T00:00Z") - Date.parse(r.created + "T00:00Z")) /
@@ -161,7 +156,7 @@ function distribution(rows) {
       ["Día que más compran", days, "#dc5422"],
       ["Día que más juegan", playDays, "#3689e6"],
       ["Horario en que más compran", hours, "#d74c86"],
-      ["Primera vez vs. con experiencia", first],
+      ["Nuevos vs. recurrentes", first],
       ["Tamaño de grupo", sizes],
       ["Anticipación de la reserva", lead],
       ["Experiencia previa", experience],
@@ -171,8 +166,8 @@ function distribution(rows) {
     ],
     behavior: [
       [
-        "Primera vez",
-        first.find((r) => r.label === "Primera vez")?.value ?? null,
+        "Nuevos",
+        first.find((r) => r.label === "Nuevos")?.value ?? (first.some(r=>r.label==='Recurrentes') ? 0 : null),
         "%",
       ],
       ["Día que más compran", days[0]?.label ?? "—", ""],
@@ -196,14 +191,14 @@ function aggregate(rows, now) {
     (r) => !r.canceled && r.accepted !== 0 && r.accepted !== false,
   );
   const played = active.filter((r) => !r.no_show && r.start_time_utc <= now);
-  const gross = active.map((r) => r.gross);
-  const paid = active.map((r) => r.paid);
+  const gross = played.map((r) => r.gross);
+  const paid = played.map((r) => r.paid);
   const sum = (values) =>
     values.some((v) => v == null)
       ? null
       : values.reduce((a, b) => a + b, 0) / 100;
-  const pax = active.reduce((a, r) => a + r.participants_count, 0);
-  const cashRows = active.filter(r => ['promo efectivo', 'solo efectivo', 'puerta'].includes(clean(r.promotion_name)));
+  const pax = played.reduce((a, r) => a + r.participants_count, 0);
+  const cashRows = played.filter(r => ['promo efectivo', 'solo efectivo', 'puerta'].includes(clean(r.promotion_name)));
   const cash = sum(cashRows.map(r => r.gross));
   const revenue = sum(gross);
   const fiscalCents = revenue == null || cash == null ? null : Math.round(revenue * 100) - Math.round(cash * 100);
@@ -222,9 +217,9 @@ function aggregate(rows, now) {
     fiscalRate: revenue == null || fiscal == null ? null : percent(fiscal, revenue),
     vat: fiscalCents == null ? null : Math.round(fiscalCents * 21 / 121) / 100,
     paid: sum(paid),
-    pax: active.length ? pax / active.length : null,
+    pax: played.length ? pax / played.length : null,
     ticket:
-      active.length && sum(gross) != null ? sum(gross) / active.length : null,
+      played.length && sum(gross) != null ? sum(gross) / played.length : null,
     perPerson: pax && sum(gross) != null ? sum(gross) / pax : null,
     events: active.filter((r) => r.is_event).length,
     eventRate: percent(active.filter((r) => r.is_event).length, active.length),
@@ -507,7 +502,7 @@ export function buildDashboardReport({
   const clientRows = periodRows(clientPeriod).filter(
     (r) => !r.canceled && r.accepted !== 0 && r.accepted !== false,
   );
-  const clients = distribution(clientRows);
+  const clients = distribution(clientRows,classifyCustomerHistory(enriched));
   const ranges = runs
     .filter(
       (r) =>

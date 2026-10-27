@@ -20,9 +20,10 @@ export function ReservationProjection({data}) {
       </>}
       {data.projection != null && <span className="projection-label projected" style={{left:`clamp(65px, ${position(data.projection)}, calc(100% - 65px))`}}>Proyección: {number(data.projection)}</span>}
     </div>
+    <p>Jugadas + ya reservadas para lo que queda: <b>{number(data.played + data.futureReserved)}</b></p>
     <div className="chart-legend">
       <span><i style={{background:'#3689e6'}} />Jugadas</span>
-      <span><i style={{background:'#294f79'}} />Ya reservadas para lo que queda</span>
+      <span><i style={{background:'#294f79'}} />Ya reservadas para lo que queda: <b>{number(data.futureReserved)}</b></span>
       <span><i className="projection-legend-striped" />Lo que falta según el ritmo del mes</span>
       <span><i className="projection-legend-dotted" />Mes pasado al mismo día</span>
       <span><i className="projection-legend-line" />Mes pasado completo</span>

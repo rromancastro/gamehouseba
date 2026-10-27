@@ -28,18 +28,25 @@
       white-space: nowrap;
     }
     select {
-      border: 1px solid #343432;
-      background: #1a1a19;
-      color: white;
+      border: 1px solid #ddd;
+      background: #fff;
+      color: #111;
+      color-scheme: light;
       border-radius: 20px;
       padding: 8px 12px;
       font: inherit;
     }
     .segment-control {
-      background: #191918;
+      background: #fff;
+      border-color: #ddd;
+      button {
+        color: #444;
+        &:hover { background: #eee; color: #111; }
+      }
       .active {
-        background: #eee;
-        color: #111;
+        background: #222;
+        color: #fff;
+        &:hover { background: #333; color: #fff; }
       }
     }
   }
