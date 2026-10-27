@@ -94,4 +94,30 @@
   .compact .chart-plot {
     height: 180px;
   }
+  .daily-chart {
+    min-width: 0;
+    .chart-scroll {
+      max-width: 100%;
+      padding-bottom: 32px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .chart-plot {
+      // Keep each date and its pair of values readable on narrow screens.
+      // Only this chart scrolls; columns never squeeze into overlapping labels.
+      min-width: max(570px, calc(var(--chart-days) * 40px));
+    }
+    .chart-bar span {
+      font-size: 8px;
+      line-height: 10px;
+      top: -13px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .chart-label {
+      font-size: 9px;
+      line-height: 12px;
+      text-align: center;
+    }
+    .chart-legend { flex-wrap: wrap; }
+  }
 }

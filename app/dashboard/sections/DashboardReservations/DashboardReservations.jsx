@@ -68,6 +68,8 @@ export const DashboardReservations = ({ data, month, year, charts }) => (
           ))}
         </div>
         <BarChart
+          daily
+          showValues
           labels={charts.labels}
           series={[
             { name: String(year), values: charts.daily, color: "#3689e6" },
@@ -140,6 +142,8 @@ export const DashboardReservations = ({ data, month, year, charts }) => (
           ))}
         </div>
         <BarChart
+          daily
+          showValues
           labels={charts.labels}
           series={[
             { name: "Jugadas", values: charts.daily, color: "#3689e6" },

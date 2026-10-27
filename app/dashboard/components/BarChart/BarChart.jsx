@@ -1,5 +1,5 @@
 import "./barChart.scss";
-export const BarChart = ({ labels, series, max, compact = false, showValues = false }) => {
+export const BarChart = ({ labels, series, max, compact = false, showValues = false, daily = false }) => {
   const ceiling =
     max ||
     Math.max(
@@ -12,7 +12,7 @@ export const BarChart = ({ labels, series, max, compact = false, showValues = fa
       ) * 10,
     );
   return (
-    <div className={"bar-chart " + (compact ? "compact " : "") + (showValues ? "show-values" : "")}>
+    <div className={"bar-chart " + (compact ? "compact " : "") + (showValues ? "show-values " : "") + (daily ? "daily-chart" : "")} style={daily ? {"--chart-days":labels.length} : undefined}>
       <div className="chart-legend">
         {series.map((s) => (
           <span key={s.name}>
