@@ -25,8 +25,12 @@ export const readBookeoCache = async (path, query, namespace) => {
     if (!entrySnapshot.exists) return null;
 
     const entry = entrySnapshot.data();
+    if(process.env.DASHBOARD_SYNC_ENABLED === 'true' && path === '/bookings' && !Number.isFinite(entry.result?.requestedAt)) return null;
     const invalidatedAt = getInvalidatedAt(metaSnapshot.data(), namespace);
-    if (Number(entry.createdAt) < invalidatedAt) return null;
+    // SQL applies webhook changes to complete booking searches. Keep the API
+    // baseline for its minimum TTL rather than fetching it for every webhook.
+    const protectedBookingCache = process.env.DASHBOARD_SYNC_ENABLED === 'true' && path === '/bookings' && Number.isFinite(entry.result?.requestedAt) && Number(entry.expiresAt) > Date.now();
+    if (Number(entry.createdAt) < invalidatedAt && !protectedBookingCache) return null;
 
     return entry;
 };

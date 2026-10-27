@@ -32,6 +32,7 @@ test('admin slot capture reuses its network/cache response without extra Bookeo 
   const route=await load('../app/api/bookeo/route.js',{
    '@/app/lib/dashboard/syncOutbox.mjs':{captureBookeoResponse:async()=>0,captureSlotResponse:async(query,data,time)=>{captures.push({query,data,time});return 1;}},
    '@/app/lib/dashboard/scheduleSync':{scheduleDashboardSync:()=>{}},
+   '@/app/lib/dashboard/liveBookingSearch.mjs':{overlayBookingSearch:async result=>result},
    '@/app/lib/bookeoCache':{claimBookeoCacheRefresh:async()=>true,ensureBookeoCacheRevisionListener:()=>{},invalidateBookeoCache:async()=>{},readBookeoCache:async()=>null,releaseBookeoCacheRefresh:async()=>{},writeBookeoCache:async()=>{}},
    '@/app/lib/bookeoBookingSnapshots':{saveBookeoBookingSnapshot:async()=>{}},
    '@/app/lib/bookeoApiLogger':{logBookeoApiCall:()=>{}},

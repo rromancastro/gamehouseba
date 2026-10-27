@@ -5,7 +5,7 @@
 - MySQL responde en el VPS; el webhook devuelve 200 y las reservas se actualizan.
 - El usuario confirmó la actualización del dashboard sin recargar.
 - Auditoría SQL de solo lectura: 20.923 reservas al ejecutarla, 14 importaciones completas, sin fechas ni importes faltantes, sin monedas distintas de ARS, sin trabajos pendientes en la cola local examinada ni aviso pendiente de webhook perdido. Las cifras cambian con nuevas reservas.
-- 46 pruebas del dashboard aprobadas: permisos, sesiones, cola durable, orden de versiones, cancelaciones, disponibilidad, cálculos y actualización SSE.
+- 50 pruebas aprobadas, incluyendo la conservación de caché y aplicación de cambios SQL sobre búsquedas completas, además de permisos, sesiones, cola durable, cancelaciones, disponibilidad y SSE.
 - La auditoría verifica consistencia interna; no sustituye comparar los totales contra un export independiente de Bookeo ni inspeccionar la cola del VPS.
 
 ## Antes de cerrar la entrega
@@ -14,14 +14,22 @@
 2. Ejecutar en el VPS `NODE_ENV=production npm run db:audit`. El comando no consulta Bookeo, no modifica datos y no imprime información de clientes ni credenciales. Un código de salida 1 requiere revisar las advertencias.
 3. Comprobar escritorio y celular, acceso denegado con otra cuenta, edición del objetivo y actualización sin recargar. No usar recargas repetidas como prueba de sincronización de Bookeo.
 4. Comparar un mes cerrado contra un export independiente: activas, canceladas, facturación y promociones. Efectivo identifica PROMO EFECTIVO o SOLO EFECTIVO; Fiscal es la diferencia y el IVA mostrado extrae el 21% incluido. Es una regla del dashboard, no prueba de cobro efectivo ni validación contable. La ocupación histórica es reconstruida.
-5. Resolver las consultas repetidas del admin descritas abajo.
+5. Publicar y verificar la corrección de caché descrita abajo.
 6. Instalar y probar respaldos, una restauración aislada y una copia fuera del VPS.
 
-## Consultas repetidas a Bookeo: causa identificada, pendiente de corrección
+## Consultas repetidas a Bookeo: corrección preparada, pendiente de verificar en VPS
 
 `processBookeoWebhookMessage` actualiza `bookingsInvalidatedAt` y `slotsInvalidatedAt` y borra la caché en memoria. El listener del admin recibe la revisión y vuelve a solicitar las listas. `readBookeoCache` rechaza cualquier entrada anterior a esa invalidación aunque no hayan pasado los 30 minutos de reservas o los 5 minutos de disponibilidad. Los horarios del log coinciden con los webhooks recibidos.
 
-Por ello, tener los TTL configurados no garantiza conservar los resultados durante el mínimo solicitado por Bookeo. La corrección debe aplicar los cambios del webhook sobre la vista del admin y separar esa revisión de la caducidad de la lista. Hay que contemplar altas, cancelaciones, cambios de fecha/sala y paginación. Simplemente ignorar la invalidación sin aplicar esos cambios dejaría al admin mostrando reservas antiguas; no se ha aplicado ese atajo. El dashboard SQL ya consume la cola y SSE sin volver a consultar Bookeo.
+La corrección conserva la base de `/bookings` durante sus 30 minutos cuando `DASHBOARD_SYNC_ENABLED=true`. La búsqueda por fechas del admin reúne todas las páginas y aplica los registros que cambiaron en MySQL desde el comienzo de la consulta original: altas, cancelaciones, reprogramaciones y cambios de sala. Reordena el conjunto completo y devuelve una lista consolidada para evitar duplicados o pérdidas entre páginas. También se aplica antes de reducir las búsquedas públicas de ocupados a producto y fecha; no se exponen datos de clientes al público.
+
+Antes de combinar datos, se procesa la cola durable ya recibida (sin llamadas a Bookeo). Si la sincronización sigue pendiente o MySQL falla, se informa un error temporal en vez de lanzar consultas adicionales. Si falla la coordinación de caché, tampoco se consulta Bookeo. Se retiraron los reintentos automáticos del refresco de caché.
+
+Las entradas antiguas sin hora original de consulta se reconstruyen una vez al publicar; no sirven de base para este cálculo. Las solicitudes de fechas distintas, rangos diferentes o parámetros distintos conservan sus propias claves de caché. La consulta directa de una reserva y los filtros de última modificación mantienen sus rutas existentes; no afirmar que toda la aplicación dejó de consultar Bookeo. La disponibilidad sigue invalidándose por eventos de cambios de reservas/bloqueos y debe observarse por separado en producción.
+
+Prueba local con API simulada: una búsqueda de dos páginas produce dos consultas; tras una invalidación y cambios de reserva, la segunda lectura reutiliza esas páginas sin aumentar el contador y refleja los cambios SQL. Los tests no realizaron consultas a Bookeo real.
+
+Para publicar, subir la versión completa y ejecutar `npm run build` y `pm2 restart game-house --update-env`. Después de un cambio real en Bookeo, comprobar que el admin muestra la modificación y que no aparece otra consulta `/bookings` del mismo rango y parámetros durante esos 30 minutos. No provocar reservas falsas ni hacer recargas repetidas. Este control remoto sigue pendiente.
 
 ## Instalar respaldo diario en Ubuntu
 

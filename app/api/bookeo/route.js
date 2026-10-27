@@ -1,5 +1,6 @@
 import {captureBookeoResponse,captureSlotResponse} from "@/app/lib/dashboard/syncOutbox.mjs";
 import {scheduleDashboardSync} from "@/app/lib/dashboard/scheduleSync";
+import {overlayBookingSearch} from "@/app/lib/dashboard/liveBookingSearch.mjs";
 import {
     claimBookeoCacheRefresh,
     ensureBookeoCacheRevisionListener,
@@ -274,6 +275,7 @@ const bookeoFetch = async (path, { method = "GET", query, body, retries = 0, cap
     const queuedSlots = captureSlots && path === '/availability/slots' ? await captureSlotResponse(query,data,slotObservedAt) : 0;
     if (queued || queuedSlots) scheduleDashboardSync();
     return {
+        requestedAt: observedAt,
         observedAt:slotObservedAt,
         ok: true,
         status: response.status,
@@ -334,6 +336,7 @@ const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0, names
         ownsSharedRefresh = await claimBookeoCacheRefresh(path, query);
     } catch (error) {
         console.warn("No se pudo coordinar la actualizacion compartida de Bookeo.", error);
+        return {ok:false,status:503,payload:{error:'BOOKEO_CACHE_COORDINATION_UNAVAILABLE'}};
     }
 
     if (!ownsSharedRefresh) {
@@ -356,7 +359,7 @@ const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0, names
         };
     }
 
-    const promise = bookeoFetch(path, { query, retries: 2, captureSlots }).then(async (result) => {
+    const promise = bookeoFetch(path, { query, retries: 0, captureSlots }).then(async (result) => {
         const currentCached = bookeoGetCache.get(cacheKey);
 
         if (result.ok) {
@@ -421,7 +424,11 @@ const aggregateBookeoPages = async (path, { query, ttlMs, staleTtlMs, namespace 
     const firstPayload = firstResult.payload || {};
     const pageNavigationToken = firstPayload?.info?.pageNavigationToken || firstPayload?.pageNavigationToken || "";
     const totalPages = Math.min(Math.max(Number(firstPayload?.info?.totalPages || firstPayload?.totalPages || 1), 1), 50);
+    if(Number(firstPayload?.info?.totalPages || firstPayload?.totalPages || 1)>50)return {ok:false,status:503,payload:{error:'BOOKEO_TOO_MANY_PAGES'}};
     const items = [...getPayloadItems(firstPayload)];
+    let requestedAt=firstResult.requestedAt;
+
+    if(totalPages>1&&!pageNavigationToken)return {ok:false,status:503,payload:{error:'BOOKEO_INCOMPLETE_PAGINATION'}};
 
     if (pageNavigationToken) {
         for (let pageNumber = 2; pageNumber <= totalPages; pageNumber += 1) {
@@ -432,6 +439,7 @@ const aggregateBookeoPages = async (path, { query, ttlMs, staleTtlMs, namespace 
                 namespace,
             });
             if (!pageResult.ok) return pageResult;
+            requestedAt=Math.min(requestedAt||0,pageResult.requestedAt||0);
             items.push(...getPayloadItems(pageResult.payload));
         }
     }
@@ -446,6 +454,7 @@ const aggregateBookeoPages = async (path, { query, ttlMs, staleTtlMs, namespace 
 
     return {
         ...firstResult,
+        requestedAt,
         payload: Array.isArray(firstPayload)
             ? items
             : {
@@ -566,7 +575,7 @@ export async function GET(req) {
                 staleTtlMs: getBookeoStaleTtl(occupied ? "bookings" : "slots"),
                 namespace: occupied ? "bookings" : "slots",
             });
-            return handleBookeoResult(occupied ? sanitizeOccupiedBookingsResult(result) : result);
+            return handleBookeoResult(occupied ? sanitizeOccupiedBookingsResult(await overlayBookingSearch(result,query)) : result);
         }
 
         if (action === "products" || action === "peopleCategories") {
@@ -582,6 +591,15 @@ export async function GET(req) {
         }
 
         if (!admin) return jsonResponse({ error: "No autorizado." }, 401);
+
+        if (action === 'bookings' && requestUrl.searchParams.has('startTime') && requestUrl.searchParams.has('endTime') && !requestUrl.searchParams.has('lastUpdatedStartTime') && !requestUrl.searchParams.has('lastUpdatedEndTime') && !requestUrl.searchParams.has('pageNavigationToken')) {
+            const query=collectAllowedParams(requestUrl.searchParams,getActionConfig.bookings.params);
+            delete query.pageNumber;
+            const from=Date.parse(query.startTime),to=Date.parse(query.endTime);
+            if(!Number.isFinite(from)||!Number.isFinite(to)||to<from||to-from>31*86400000)return jsonResponse({error:'Rango de reservas inválido; máximo 31 días.'},400);
+            const result=await aggregateBookeoPages('/bookings',{query,ttlMs:getBookeoCacheTtl('bookings'),staleTtlMs:getBookeoStaleTtl('bookings'),namespace:'bookings'});
+            return handleBookeoResult(await overlayBookingSearch(result,query));
+        }
 
         if (action === "booking") {
             const bookingNumber = requestUrl.searchParams.get("bookingNumber");
@@ -619,13 +637,13 @@ export async function GET(req) {
             ]);
             query.includeCanceled = "false";
 
-            const result = await cachedBookeoFetch("/bookings", {
+            const result = await aggregateBookeoPages("/bookings", {
                 query,
                 ttlMs: getBookeoCacheTtl("bookings"),
                 staleTtlMs: getBookeoStaleTtl("bookings"),
                 namespace: "bookings",
             });
-            return handleBookeoResult(sanitizeOccupiedBookingsResult(result));
+            return handleBookeoResult(sanitizeOccupiedBookingsResult(await overlayBookingSearch(result,query)));
         }
 
         const config = getActionConfig[action];
@@ -648,6 +666,7 @@ export async function GET(req) {
         }
         return handleBookeoResult(result);
     } catch (error) {
+        if(['BOOKING_SYNC_PENDING','BOOKING_LIVE_DATA_UNAVAILABLE','BOOKING_CACHE_TIMESTAMP_MISSING','INCOMPLETE_BOOKING_OVERLAY'].includes(error.message))return jsonResponse({error:'La sincronización de reservas está pendiente. Intentá nuevamente en unos instantes.'},503);
         return jsonResponse({ error: error.message }, 500);
     }
 }
