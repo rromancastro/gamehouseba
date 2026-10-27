@@ -203,7 +203,7 @@ function aggregate(rows, now) {
       ? null
       : values.reduce((a, b) => a + b, 0) / 100;
   const pax = active.reduce((a, r) => a + r.participants_count, 0);
-  const cashRows = active.filter(r => ['promo efectivo', 'solo efectivo'].includes(clean(r.promotion_name)));
+  const cashRows = active.filter(r => ['promo efectivo', 'solo efectivo', 'puerta'].includes(clean(r.promotion_name)));
   const cash = sum(cashRows.map(r => r.gross));
   const revenue = sum(gross);
   const fiscalCents = revenue == null || cash == null ? null : Math.round(revenue * 100) - Math.round(cash * 100);

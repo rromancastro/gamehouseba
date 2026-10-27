@@ -40,7 +40,7 @@ test('historical imports feed year comparisons and exclude exclusive range bound
  assert.equal(old.yearSummary.played,1);
 });
 
-test('billing splits PROMO EFECTIVO from fiscal and extracts VAT included in gross',()=>{
+test('billing includes PUERTA with cash promotions and extracts VAT from the remaining fiscal gross',()=>{
  const r=report({},[
   {...base,promotion_name:'PROMO EFECTIVO',total_gross:'121.00'},
   {...base,promotion_name:'SOLO EFECTIVO',total_gross:'121.00'},
@@ -49,8 +49,8 @@ test('billing splits PROMO EFECTIVO from fiscal and extracts VAT included in gro
   {...base,promotion_name:'PROMO EFECTIVO',total_gross:'999.00',canceled:1},
   {...base,promotion_name:'PROMO EFECTIVO',total_gross:'999.00',accepted:0},
  ]);
- assert.equal(r.summary.revenue,484);assert.equal(r.summary.cash,242);assert.equal(r.summary.fiscal,242);
- assert.equal(r.summary.cashRate,50);assert.equal(r.summary.fiscalRate,50);assert.equal(r.summary.vat,42);
+ assert.equal(r.summary.revenue,484);assert.equal(r.summary.cash,363);assert.equal(r.summary.fiscal,121);
+ assert.equal(r.summary.cashRate,75);assert.equal(r.summary.fiscalRate,25);assert.equal(r.summary.vat,21);
  const unknown=report({},[{...base,total_gross:null,promotion_name:'PROMO EFECTIVO'}]).summary;
  assert.equal(unknown.cash,null);assert.equal(unknown.fiscal,null);assert.equal(unknown.vat,null);
  const empty=report({},[]).summary;assert.equal(empty.cash,0);assert.equal(empty.fiscal,0);assert.equal(empty.cashRate,null);assert.equal(empty.vat,0);

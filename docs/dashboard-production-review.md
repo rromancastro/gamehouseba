@@ -13,7 +13,7 @@
 1. Publicar todos los cambios, ejecutar `NODE_ENV=production npm run db:migrate`, compilar y reiniciar la web. La migración 007 ya se aplicó a la base compartida, pero ejecutar el migrador permite verificarlo sin repetir cambios.
 2. Ejecutar en el VPS `NODE_ENV=production npm run db:audit`. El comando no consulta Bookeo, no modifica datos y no imprime información de clientes ni credenciales. Un código de salida 1 requiere revisar las advertencias.
 3. Comprobar escritorio y celular, acceso denegado con otra cuenta, edición del objetivo y actualización sin recargar. No usar recargas repetidas como prueba de sincronización de Bookeo.
-4. Comparar un mes cerrado contra un export independiente: activas, canceladas, facturación y promociones. Efectivo identifica PROMO EFECTIVO o SOLO EFECTIVO; Fiscal es la diferencia y el IVA mostrado extrae el 21% incluido. Es una regla del dashboard, no prueba de cobro efectivo ni validación contable. La ocupación histórica es reconstruida.
+4. Comparar un mes cerrado contra un export independiente: activas, canceladas, facturación y promociones. Efectivo identifica PROMO EFECTIVO, SOLO EFECTIVO o PUERTA; Fiscal es la diferencia y el IVA mostrado extrae el 21% incluido. Es una regla del dashboard, no prueba de cobro efectivo ni validación contable. La ocupación histórica es reconstruida.
 5. Publicar y verificar la corrección de caché descrita abajo.
 6. Instalar y probar respaldos, una restauración aislada y una copia fuera del VPS.
 
