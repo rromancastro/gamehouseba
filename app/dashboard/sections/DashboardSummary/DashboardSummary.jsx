@@ -150,16 +150,17 @@ export const DashboardSummary = ({
           <hr />
           <div className="key-row">
             <span>Canceladas</span>
-            <b>{data.canceled}</b>
+            <b>{number(data.canceled)} ({pct(data.canceled ? 100 : 0)})</b>
           </div>
           {[
+            ['Recuperadas',data.cancellations.recovered],
             ['No show (<24 h)',data.cancellations.noShow],
             ['Canceló con ≥24 h',data.cancellations.early],
             ['Reprogramaciones',data.cancellations.rescheduled],
             ['Sin clasificar',data.cancellations.unknown],
           ].map(([label,value])=>(
-            <div className="key-row" key={label} title={label === 'Sin clasificar' ? 'Falta contacto, fecha de cancelación o cobertura de la ventana completa de ±15 días' : 'Mismo email o teléfono; ventana de ±15 días del turno cancelado. La reprogramación tiene prioridad'}>
-              <span>{label}</span><b>{number(value)}</b>
+            <div className="key-row" key={label} title={label === 'Recuperadas' ? 'Turnos únicos con otra reserva activa creada después de cancelar, en la misma sala y horario. Porcentaje sobre el total de canceladas; indicador adicional que puede coincidir con otras categorías.' + (data.cancellations.recoveryUnverified ? ` Hay ${data.cancellations.recoveryUnverified} turnos sin fechas suficientes para verificarlo.` : '') : label === 'Sin clasificar' ? 'Falta contacto, fecha de cancelación o cobertura de la ventana completa de ±15 días' : 'Porcentaje sobre el total de canceladas. Mismo email o teléfono; ventana de ±15 días del turno cancelado. La reprogramación tiene prioridad'}>
+              <span>{label}</span><b className={label === 'Recuperadas' ? 'positive' : undefined}>{number(value)} ({pct(data.canceled ? Math.round(value / data.canceled * 100) : 0)})</b>
             </div>
           ))}
         </DashboardCard>

@@ -1,5 +1,5 @@
 import { observedPrices } from './observedPrices.mjs';
-import { classifyCancellations, cancellationTotals } from './cancellations.mjs';
+import { classifyCancellations, cancellationTotals, recoveredSlots } from './cancellations.mjs';
 import {calculateOccupancy} from './occupancy.mjs';
 // Business goal confirmed by the owner on 26 October 2026.
 export const MONTHLY_ROOM_TARGET = 143;
@@ -317,6 +317,7 @@ export function buildDashboardReport({
     return calculateOccupancy({snapshots:slotSnapshots,bookings:scoped,productIds,from,to:last,nowUtc,bookingCovered:covered});
   };
   const cancellationClasses = classifyCancellations(enriched,covered);
+  const recovery = recoveredSlots(enriched);
   const [year, monthNumber] = month.split("-").map(Number);
   const countDays = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
   const dates = Array.from(
@@ -337,7 +338,7 @@ export function buildDashboardReport({
   };
   const summary = aggregate(selected, nowUtc);
   summary.occupancy = occupancyFor();
-  summary.cancellations = cancellationTotals(selected,cancellationClasses);
+  summary.cancellations = cancellationTotals(selected,cancellationClasses,recovery);
   summary.previous = countThrough(previousMonthKey);
   summary.previousSameDay = cutoff ? countThrough(previousMonthKey, cutoffDay) : null;
   summary.yearAgo = cutoff ? countThrough(previousYearKey, cutoffDay) : null;

@@ -1,9 +1,27 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {classifyCancellations,cancellationContactKeys,cancellationTotals,cancellationPhoneKey} from '../app/lib/dashboard/cancellations.mjs';
+import {classifyCancellations,cancellationContactKeys,cancellationTotals,cancellationPhoneKey,recoveredSlots} from '../app/lib/dashboard/cancellations.mjs';
 import {buildDashboardReport} from '../app/lib/dashboard/report.mjs';
 const row=(id,extra={})=>({booking_number:id,product_id:'a',product_name:'EL OTRO LADO',start_time_utc:'2026-10-10 20:00:00.000',creation_time_utc:'2026-10-01 12:00:00.000',canceled_at_utc:'2026-10-09T20:00:00Z',canceled:1,accepted:1,no_show:0,contact_email:'test@example.com',participants_count:4,total_gross:'100.00',total_paid:'0.00',...extra});
 const category=rows=>classifyCancellations(rows,()=>true).get(rows[0].booking_number)?.category;
+
+test('recovery requires the same room and instant, with an active booking created after cancellation',()=>{
+ const original=row('a');
+ const active=row('b',{canceled:0,creation_time_utc:'2026-10-09 20:00:00.001',contact_email:'other@example.com'});
+ const get=(rows)=>cancellationTotals(rows,classifyCancellations(rows,()=>true),recoveredSlots(rows));
+ assert.equal(get([original,active]).recovered,1);
+ assert.equal(get([original,{...active,start_time_utc:'2026-10-10T17:00:00-03:00'}]).recovered,1);
+ for(const change of [{canceled:1},{accepted:0},{product_id:'b'},{start_time_utc:'2026-10-10 21:00:00.000'},{creation_time_utc:'2026-10-09 20:00:00.000'},{creation_time_utc:'2026-10-08 20:00:00.000'}])assert.equal(get([original,{...active,...change}]).recovered,0);
+ const dedup=get([original,row('c'),active]);assert.equal(dedup.recovered,1);assert.equal(dedup.early,2);
+ const missing=get([{...original,canceled_at_utc:null},active]);assert.equal(missing.recovered,0);assert.equal(missing.recoveryUnverified,1);
+});
+
+test('recovered slots appear in the report alongside the original cancellation classification',()=>{
+ const rows=[row('a'),row('b',{canceled:0,creation_time_utc:'2026-10-10 12:00:00.000',contact_email:'other@example.com'})];
+ const report=buildDashboardReport({rows,products:[{product_id:'a',product_name:'EL OTRO LADO'}],runs:[{range_start_utc:'2026-09-01 03:00:00.000',range_end_utc:'2026-11-01 03:00:00.000'}],query:{month:'2026-10'},now:new Date('2026-10-27T15:00:00Z')});
+ assert.equal(report.summary.cancellations.recovered,1);assert.equal(report.summary.cancellations.early,1);
+ assert.equal(JSON.stringify(report).includes('other@example.com'),false);
+});
 
 test('exactly 24 hours is early; under 24 hours and after the slot are no show',()=>{
  assert.equal(category([row('a')]),'early');

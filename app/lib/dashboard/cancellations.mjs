@@ -74,8 +74,41 @@ export function classifyCancellations(rows, coveredDate) {
   return result;
 }
 
-export function cancellationTotals(rows,classifications) {
+const slotKey = row => {
+  const start=instant(row.start_time_utc);
+  return row.product_id && Number.isFinite(start) ? JSON.stringify([row.product_id,start]) : null;
+};
+
+// Recovery is a slot-level indicator independent of customer rescheduling.
+// The active replacement must have been created strictly after cancellation.
+export function recoveredSlots(rows) {
+  const active=new Map(),recovered=new Set(),unverified=new Set();
+  for(const row of rows) {
+    if(row.canceled||row.accepted===0||row.accepted===false)continue;
+    const key=slotKey(row),created=instant(row.creation_time_utc);
+    if(!key)continue;
+    if(!active.has(key))active.set(key,[]);
+    active.get(key).push({id:row.booking_number,created});
+  }
+  for(const row of rows) {
+    if(!row.canceled)continue;
+    const key=slotKey(row);
+    if(!key)continue;
+    const canceled=instant(row.canceled_at_utc);
+    const alternatives=(active.get(key)||[]).filter(other=>other.id!==row.booking_number);
+    if(!Number.isFinite(canceled)) {unverified.add(key);continue;}
+    if(alternatives.some(other=>Number.isFinite(other.created)&&other.created>canceled))recovered.add(key);
+    else if(alternatives.some(other=>!Number.isFinite(other.created)))unverified.add(key);
+  }
+  for(const key of recovered)unverified.delete(key);
+  return {recovered,unverified};
+}
+
+export function cancellationTotals(rows,classifications,recovery={recovered:new Set(),unverified:new Set()}) {
   const totals={noShow:0,early:0,rescheduled:0,unknown:0,pendingWindow:0};
+  const slots=new Set(rows.filter(r=>r.canceled).map(slotKey).filter(Boolean));
+  totals.recovered=[...slots].filter(key=>recovery.recovered.has(key)).length;
+  totals.recoveryUnverified=[...slots].filter(key=>recovery.unverified.has(key)).length;
   rows.forEach((row,i)=>{
     if(!row.canceled)return;
     const item=classifications.get(row.booking_number ?? i);
