@@ -5,6 +5,10 @@
     border-radius: 8px;
     padding: 17px 16px;
     min-width: 0;
+    transition: border-color 0.15s ease;
+    &:hover {
+      border-color: #88877d;
+    }
     h3 {
       font-size: 14px;
       margin-bottom: 5px;
