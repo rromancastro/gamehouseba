@@ -41,6 +41,8 @@ export const Dashboard = ({ report }) => {
   const site = report.filters.site,
     setSite = (value) => onFilter("site", value);
   const [view, setView] = useState("Resumen");
+  const [summaryDay,setSummaryDay] = useState(null);
+  const dailySummary=report.dailySummaries.find(day=>day.date===summaryDay)||report.dailySummaries.find(day=>day.date===report.defaultSummaryDay)||report.dailySummaries[0];
   const roomPeriod = report.filters.roomPeriod,
     setRoomPeriod = (value) => onFilter("roomPeriod", value);
   const clientPeriod = report.filters.clientPeriod,
@@ -51,7 +53,8 @@ export const Dashboard = ({ report }) => {
     ...report.summary,
     recovered: null,
   };
-  const { played, revenue } = data;
+  const { revenue } = data;
+  const played = data.reservationsThroughToday;
   const charts = {
     ...report.charts,
   };
@@ -73,6 +76,8 @@ export const Dashboard = ({ report }) => {
         view={view}
         setView={setView}
         site={site}
+        dailySummary={dailySummary}
+        setSummaryDay={setSummaryDay}
       />
       <nav className="dashboard-nav" aria-label="Secciones del dashboard">
         {links.map(([id, label]) => (
@@ -86,7 +91,7 @@ export const Dashboard = ({ report }) => {
       <section id="sedes">
         <div className="section-heading">
           <h2>
-            Por sede <small>mes en curso · reservas jugadas del 1 a hoy</small>
+            Por sede <small>reservas del 1 a hoy, incluyendo todos los horarios de hoy</small>
           </h2>
         </div>
         <DashboardCard>
@@ -111,7 +116,7 @@ export const Dashboard = ({ report }) => {
                   .filter((s) => site === "Todas las sedes" || s === site)
                   .map((s, i) => {
                     const rows = selected.filter((r) => r.site === s);
-                    const p = rows.reduce((a, r) => a + r.played, 0);
+                    const p = report.venueReservationsThroughToday.find(r=>r.name===s)?.reservations || 0;
                     return (
                       <tr key={s}>
                         <td>
@@ -130,7 +135,7 @@ export const Dashboard = ({ report }) => {
                           {money(rows.reduce((a, r) => a + r.revenue, 0))}
                         </td>
                         <td>{number(report.sitesReport.find(r => r.name === s)?.projection)}</td>
-                        <td className={report.sitesReport.find(r => r.name === s)?.growth < 0 ? "negative" : "positive"}>{pct(report.sitesReport.find(r => r.name === s)?.growth)}</td>
+                        <td className={report.venueReservationsThroughToday.find(r => r.name === s)?.growth < 0 ? "negative" : "positive"}>{pct(report.venueReservationsThroughToday.find(r => r.name === s)?.growth)}</td>
                       </tr>
                     );
                   })}
@@ -140,7 +145,7 @@ export const Dashboard = ({ report }) => {
                   <td>100%</td>
                   <td>{money(revenue)}</td>
                   <td>{number(data.projection)}</td>
-                  <td className={data.growth < 0 ? "negative" : "positive"}>{pct(data.growth)}</td>
+                  <td className={data.reservationsThroughTodayVariation < 0 ? "negative" : "positive"}>{pct(data.reservationsThroughTodayVariation)}</td>
                 </tr>
               </tbody>
             </table>

@@ -9,7 +9,7 @@ export const DashboardClients = ({
   report,
 }) => {
   const titles = [
-    "Día que más compran",
+    "Dia en el que mas se vende",
     "Día que más juegan",
     "Horario en que más compran",
     "Nuevos vs. recurrentes",
@@ -20,12 +20,10 @@ export const DashboardClients = ({
     "Promociones",
     "Reservas de los martes con PROMO MARTES",
   ];
-  const clientGroups = report.clients.groups.map(([, items, color], index) => [
-    titles[index],
-    items.map((r) => r.label),
-    items.map((r) => r.value),
-    color,
-  ]);
+  const clientGroups = report.clients.groups.map(([, items, color], index) => {
+    const visible = index === 3 ? items.filter(r => r.label !== 'Sin contacto') : items;
+    return [titles[index], visible.map(r => r.label), visible.map(r => r.value), color];
+  });
   return (
     <section id="clientes">
       <div className="section-heading">

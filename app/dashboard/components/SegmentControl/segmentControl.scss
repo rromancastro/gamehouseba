@@ -3,21 +3,25 @@
     display: flex;
     flex-wrap: wrap;
     gap: 2px;
-    border: 1px solid #292928;
+    border: 1px solid #ddd;
+    background: #fff;
     border-radius: 24px;
     padding: 3px;
     width: fit-content;
     button {
       border: 0;
       background: transparent;
-      color: var(--muted);
+      color: #444;
       padding: 5px 11px;
       border-radius: 20px;
       font-size: 11px;
       cursor: pointer;
+      &:hover { background: #eee; color: #111; }
+      &:focus-visible { outline: 2px solid #3689e6; outline-offset: 1px; }
       &.active {
-        background: #292928;
+        background: #222;
         color: #fff;
+        &:hover { background: #333; color: #fff; }
       }
     }
   }

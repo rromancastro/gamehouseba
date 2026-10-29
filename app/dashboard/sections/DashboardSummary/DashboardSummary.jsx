@@ -2,83 +2,68 @@ import { DashboardCard, SegmentControl } from "@/app/dashboard/components";
 import { money, number, pct } from "../data/dashboard";
 import "./dashboardSummary.scss";
 import {RoomTargetEditor} from './RoomTargetEditor';
+import {DashboardDailySummary,SummaryDayPicker} from './DashboardDailySummary';
 export const DashboardSummary = ({
-  data,
-  rooms,
+  data:monthlyData,
+  rooms:monthlyRooms,
   view,
   setView,
   site,
   report,
-}) => (
+  dailySummary,
+  setSummaryDay,
+}) => {
+  const isDaily=view==='Por día';
+  const data=monthlyData;
+  const rooms=monthlyRooms;
+  const clients=report.clients;
+  return (
   <section id="resumen">
     <div className="section-heading">
       <h2>
         Resumen <small>{site}</small>
       </h2>
+      <div className="summary-view-controls">
       <SegmentControl
         label="Vista de resumen"
-        options={["Resumen", "Por sala"]}
+        options={["Resumen", "Por día"]}
         value={view}
         onChange={setView}
       />
+      {view === 'Por día' && <SummaryDayPicker data={dailySummary} days={report.dailySummaries} onChange={setSummaryDay} />}
+      </div>
     </div>
-    {view === "Por sala" ? (
-      <DashboardCard>
-        <div className="table-scroll">
-          <table aria-label="Resumen por sala">
-            <thead>
-              <tr>
-                <th>Sala</th>
-                <th>Jugadas</th>
-                <th>Facturación</th>
-                <th>Pax promedio</th>
-                <th>vs. mes pasado</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...rooms].sort((a,b)=>b.played-a.played).map(r=>(
-                <tr key={r.id}>
-                  <td><i className={"dot " + (r.site === "Palermo" ? "red" : "teal")} />{r.name}</td>
-                  <td>{number(r.played)}</td>
-                  <td>{money(r.revenue)}</td>
-                  <td>{number(r.pax)}</td>
-                  <td className={r.growth < 0 ? "negative" : "positive"}>{r.growth > 0 ? "+" : ""}{pct(r.growth)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </DashboardCard>
-    ) : (
+    {isDaily ? <DashboardDailySummary data={dailySummary} /> : <>
       <div className="summary-grid">
         <DashboardCard>
-          <p>Reservas jugadas del mes</p>
-          <div className="big-value">{number(data.played)}</div>
+          <p>{isDaily?'Reservas jugadas del día':'Reservas jugadas del mes'}</p>
+          <div className="big-value" title="Reservas activas del mes hasta hoy inclusive, sin esperar a que llegue el horario de las de hoy">{number(data.reservationsThroughToday)}</div>
           <p>
-            Total mes pasado <b>{number(data.previous)}</b>
+            {isDaily?'Mismo día del mes pasado':'Total mes pasado'} <b>{number(data.previous)}</b>
           </p>
           <div className="projection">
-            Proyección mes <strong>{number(data.projection)}</strong>
+            {isDaily?'Jugadas + reservadas del día':'Proyección mes'} <strong>{number(data.projection)}</strong>
           </div>
-          <p>Facturación adicional vs. mes pasado</p>
-          <b className={data.revenueChange < 0 ? "negative" : "positive"} title="Facturación proyectada al ritmo de los días completos importados, menos el mes anterior completo">
+          <p>{isDaily?'Facturación prevista vs. mismo día del mes pasado':'Facturación adicional vs. mes pasado'}</p>
+          <b className={data.revenueChange < 0 ? "negative" : "positive"} title={isDaily?'Facturación de las jugadas y reservas conocidas del día, menos el mismo día del mes pasado':'Facturación proyectada al ritmo de los días completos importados, menos el mes anterior completo'}>
             {money(data.revenueChange)} <span className="badge">{pct(data.revenueGrowth)}</span>
           </b>
           <hr />
           <div className="mini-stats">
             <div>
-              <p>Jugadas hoy</p>
+              <p>{isDaily?'Reservas del día':'Jugadas hoy'}</p>
               <div className="medium-value">{number(data.todayReservations)}</div>
             </div>
             <div>
-              <p>Vendidas hoy</p>
+              <p>{isDaily?'Vendidas ese día':'Vendidas hoy'}</p>
               <div className="medium-value">{number(data.soldToday)}</div>
             </div>
           </div>
         </DashboardCard>
         <DashboardCard className="highlight">
           <p>Promedio reservas por sala</p>
-          <RoomTargetEditor target={data.target} />
+          <RoomTargetEditor target={monthlyData.target} />
+          {isDaily&&<p>Objetivo diario proporcional al mensual</p>}
           <div className="big-value">
             {number(data.perRoom)}
             <span className="value-target"> / {number(data.target)}</span>
@@ -110,7 +95,7 @@ export const DashboardSummary = ({
         </DashboardCard>
         <DashboardCard>
           <p>Facturación</p>
-          <p>(sobre las reservas jugadas al dia de la fecha)</p>
+          <p>{isDaily?'(sobre las reservas jugadas del día seleccionado)':'(sobre las reservas jugadas al dia de la fecha)'}</p>
           <div className="big-value revenue">{money(data.revenue)}</div>
           <hr />
           <div className="key-row positive">
@@ -163,7 +148,7 @@ export const DashboardSummary = ({
         <DashboardCard>
           <h3>OCUPACIÓN</h3>
           <div className="big-value" title="Jugadas únicas / turnos habilitados del mismo período. Requiere capturas completas y sin turnos ambiguos">{pct(data.occupancy.rate)}</div>
-          <p>de los turnos abiertos del mes, hasta hoy</p>
+          <p>{isDaily?'de los turnos abiertos del día, hasta el momento':'de los turnos abiertos del mes, hasta hoy'}</p>
           <hr />
           <div className="key-row">
             <span>Turnos jugados</span>
@@ -175,13 +160,12 @@ export const DashboardSummary = ({
           </div>
         </DashboardCard>
       </div>
-    )}
     <div className="summary-bottom">
       <DashboardCard>
         <p>Comparación por sede</p>
         {["Recoleta", "Palermo"].map((s, i) => {
           const siteRooms = rooms.filter((r) => r.site === s);
-          const total = siteRooms.reduce((a, r) => a + r.played, 0);
+          const total = report.venueReservationsThroughToday.find(r=>r.name===s)?.reservations || 0;
           const roomCount = siteRooms.length;
           return (
             <div className="site-row" key={s}>
@@ -191,15 +175,15 @@ export const DashboardSummary = ({
                   {s}
                 </b>
                 <span>
-                  {number(total)} jugadas ·{" "}
-                  {Math.round((total / (data.played || 1)) * 100)}% ·{" "}
+                  {number(total)} reservas ·{" "}
+                  {Math.round((total / (data.reservationsThroughToday || 1)) * 100)}% ·{" "}
                   {number(roomCount ? total / roomCount : null)} por sala ({roomCount} {roomCount === 1 ? "sala" : "salas"})
                 </span>
               </div>
               <div className="progress">
                 <span
                   style={{
-                    width: (total / (data.played || 1)) * 100 + "%",
+                    width: (total / (data.reservationsThroughToday || 1)) * 100 + "%",
                     background: i ? "#d93d44" : "#14a68e",
                   }}
                 />
@@ -214,37 +198,37 @@ export const DashboardSummary = ({
           {[
             [
               "Clientes nuevos",
-              report.clients.behavior[0][1] == null
+              clients.behavior[0][1] == null
                 ? "—"
-                : report.clients.behavior[0][1] + "%",
+                : clients.behavior[0][1] + "%",
               "de las reservas",
             ],
             [
-              "Día que más compran",
-              report.clients.behavior[1][1],
-              `${pct(report.clients.groups[0][1][0]?.value)} de las ventas`,
+              "Dia en el que mas se vende",
+              clients.behavior[1][1],
+              `${pct(clients.groups[0][1][0]?.value)} de las ventas`,
             ],
             [
               "Anticipación más común",
-              report.clients.behavior[2][1],
-              `${pct(report.clients.groups[5][1][0]?.value)} de las reservas`,
+              clients.behavior[2][1],
+              `${pct(clients.groups[5][1][0]?.value)} de las reservas`,
             ],
             [
               "Experiencia más común",
-              report.clients.behavior[3][1],
-              `${pct(report.clients.groups[6][1][0]?.value)} de las reservas`,
+              clients.behavior[3][1],
+              `${pct(clients.groups[6][1][0]?.value)} de las reservas`,
             ],
             [
               "Reservas con niños",
-              report.clients.behavior[4][1] == null
+              clients.behavior[4][1] == null
                 ? "—"
-                : report.clients.behavior[4][1] + "%",
+                : clients.behavior[4][1] + "%",
               "de las reservas",
             ],
             [
               "Grupo más elegido",
-              report.clients.behavior[5][1],
-              `${pct(report.clients.groups[4][1][0]?.value)} de las reservas`,
+              clients.behavior[5][1],
+              `${pct(clients.groups[4][1][0]?.value)} de las reservas`,
             ],
           ].map(([a, b, c], i) => (
             <div
@@ -268,5 +252,7 @@ export const DashboardSummary = ({
         </div>
       </DashboardCard>
     </div>
+    </>}
   </section>
 );
+};

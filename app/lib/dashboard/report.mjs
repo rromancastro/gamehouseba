@@ -153,7 +153,7 @@ function distribution(rows,customerHistory) {
   );
   return {
     groups: [
-      ["Día que más compran", days, "#dc5422"],
+      ["Dia en el que mas se vende", days, "#dc5422"],
       ["Día que más juegan", playDays, "#3689e6"],
       ["Horario en que más compran", hours, "#d74c86"],
       ["Nuevos vs. recurrentes", first],
@@ -170,7 +170,7 @@ function distribution(rows,customerHistory) {
         first.find((r) => r.label === "Nuevos")?.value ?? (first.some(r=>r.label==='Recurrentes') ? 0 : null),
         "%",
       ],
-      ["Día que más compran", days[0]?.label ?? "—", ""],
+      ["Dia en el que mas se vende", days[0]?.label ?? "—", ""],
       ["Anticipación más común", lead[0]?.label ?? "—", ""],
       ["Experiencia más común", experience[0]?.label ?? "—", ""],
       [
@@ -186,19 +186,20 @@ function distribution(rows,customerHistory) {
     ],
   };
 }
-function aggregate(rows, now) {
+function aggregate(rows, now, {includeScheduled = false} = {}) {
   const active = rows.filter(
     (r) => !r.canceled && r.accepted !== 0 && r.accepted !== false,
   );
   const played = active.filter((r) => !r.no_show && r.start_time_utc <= now);
-  const gross = played.map((r) => r.gross);
-  const paid = played.map((r) => r.paid);
+  const billing = includeScheduled ? active : played;
+  const gross = billing.map((r) => r.gross);
+  const paid = billing.map((r) => r.paid);
   const sum = (values) =>
     values.some((v) => v == null)
       ? null
       : values.reduce((a, b) => a + b, 0) / 100;
-  const pax = played.reduce((a, r) => a + r.participants_count, 0);
-  const cashRows = played.filter(r => ['promo efectivo', 'solo efectivo', 'puerta'].includes(clean(r.promotion_name)));
+  const pax = billing.reduce((a, r) => a + r.participants_count, 0);
+  const cashRows = billing.filter(r => ['promo efectivo', 'solo efectivo', 'puerta'].includes(clean(r.promotion_name)));
   const cash = sum(cashRows.map(r => r.gross));
   const revenue = sum(gross);
   const fiscalCents = revenue == null || cash == null ? null : Math.round(revenue * 100) - Math.round(cash * 100);
@@ -217,9 +218,9 @@ function aggregate(rows, now) {
     fiscalRate: revenue == null || fiscal == null ? null : percent(fiscal, revenue),
     vat: fiscalCents == null ? null : Math.round(fiscalCents * 21 / 121) / 100,
     paid: sum(paid),
-    pax: played.length ? pax / played.length : null,
+    pax: billing.length ? pax / billing.length : null,
     ticket:
-      played.length && sum(gross) != null ? sum(gross) / played.length : null,
+      billing.length && sum(gross) != null ? sum(gross) / billing.length : null,
     perPerson: pax && sum(gross) != null ? sum(gross) / pax : null,
     events: active.filter((r) => r.is_event).length,
     eventRate: percent(active.filter((r) => r.is_event).length, active.length),
@@ -332,6 +333,7 @@ export function buildDashboardReport({
     return scoped.filter(r => eligible(r) && required.includes(r.date) && r.start_time_utc <= nowUtc).length;
   };
   const summary = aggregate(selected, nowUtc);
+  summary.reservationsThroughToday = active.filter(r => r.date === today || (r.date < today && !r.no_show)).length;
   summary.occupancy = occupancyFor();
   summary.cancellations = cancellationTotals(selected,cancellationClasses,recovery);
   summary.previous = countThrough(previousMonthKey);
@@ -340,9 +342,10 @@ export function buildDashboardReport({
   summary.yearAgoFull = countThrough(previousYearKey);
   summary.yearAgoVariation = variation(summary.played, summary.yearAgo);
   summary.previousVariation = variation(summary.played, summary.previousSameDay);
+  summary.reservationsThroughTodayVariation = variation(summary.reservationsThroughToday, summary.previousSameDay);
   const soldRows = scoped.filter(r => !r.canceled && r.accepted !== 0 && r.accepted !== false && r.created.startsWith(month));
-  summary.sold = soldRows.filter(r => covered(r.created) && r.created <= today).length;
-  summary.soldToday = covered(today) && today.startsWith(month)
+  summary.sold = soldRows.filter(r => r.creation_time_utc <= nowUtc).length;
+  summary.soldToday = today.startsWith(month)
     ? soldRows.filter(r => r.created === today).length : null;
   summary.today = covered(today)
     ? active.filter(
@@ -384,15 +387,23 @@ export function buildDashboardReport({
   summary.targetProgress = summary.perRoom == null ? null : percent(summary.perRoom,monthlyRoomTarget);
   summary.targetRemaining = summary.perRoom == null ? null : Math.max(0,monthlyRoomTarget-summary.perRoom);
   summary.todayVariation = variation(summary.today,summary.dailyAverage);
+  summary.todayReservationsVariation = variation(summary.todayReservations,summary.dailyAverage);
   const knownSales = soldRows.filter(r => fullDays.includes(r.created));
   summary.soldAverage = fullDays.length && contiguous ? knownSales.length / fullDays.length : null;
   summary.soldTodayVariation = variation(summary.soldToday,summary.soldAverage);
+  summary.soldProjection = month < currentMonth ? summary.sold : month === currentMonth && summary.soldAverage != null
+    ? Math.max(summary.sold,Math.round(summary.soldAverage*countDays)) : null;
   summary.future = active.filter(r => r.start_time_utc > nowUtc).length;
   summary.futureMonths = scoped.filter(r => eligible(r) && r.start_time_utc > nowUtc && r.date.slice(0,7) > month).length;
   const lastMonthCutoff = Number(previousMonthKey.slice(0,4));
   const previousCutoff = previousMonthKey + '-' + String(Math.min(cutoffDay || 1,new Date(Date.UTC(lastMonthCutoff,Number(previousMonthKey.slice(5)),0)).getUTCDate())).padStart(2,'0');
   const localTime = new Intl.DateTimeFormat('en-GB',{timeZone:'America/Argentina/Buenos_Aires',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(now);
   const previousAsOf = new Date(previousCutoff+'T'+(month === currentMonth && cutoff === today ? localTime : '23:59:59')+'-03:00').toISOString().slice(0,23).replace('T',' ');
+  const previousSales=scoped.filter(r=>!r.canceled&&r.accepted!==0&&r.accepted!==false&&r.created.startsWith(previousMonthKey));
+  summary.previousSold = monthDates(previousMonthKey).every(covered) ? previousSales.filter(r=>r.creation_time_utc<=previousAsOf).length : null;
+  summary.previousSoldFull = monthDates(previousMonthKey).every(covered) ? previousSales.length : null;
+  summary.soldVariation = variation(summary.sold,summary.previousSold);
+  summary.soldProjectionGrowth = variation(summary.soldProjection,summary.previousSoldFull);
   // Compare scheduled remainder as-of the same day, excluding later-created bookings.
   summary.previousFuture = cutoff && monthDates(previousMonthKey).every(covered)
     ? scoped.filter(r => eligible(r) && r.date.startsWith(previousMonthKey) && r.start_time_utc > previousAsOf && r.creation_time_utc <= previousAsOf).length : null;
@@ -502,7 +513,9 @@ export function buildDashboardReport({
   const clientRows = periodRows(clientPeriod).filter(
     (r) => !r.canceled && r.accepted !== 0 && r.accepted !== false,
   );
-  const clients = distribution(clientRows,classifyCustomerHistory(enriched));
+  const customerHistory=classifyCustomerHistory(enriched);
+  const clients = distribution(clientRows,customerHistory);
+  const monthRooms=roomList(selected);
   const ranges = runs
     .filter(
       (r) =>
@@ -531,7 +544,44 @@ export function buildDashboardReport({
           .at(-1) || null,
     },
     summary,
-    rooms: roomList(selected),
+    venueReservationsThroughToday: [...new Set(selected.map(r=>r.site))].map(name=>{
+      const reservations=selected.filter(r=>r.site===name&&!r.canceled&&r.accepted!==0&&r.accepted!==false&&(r.date===today||(r.date<today&&!r.no_show))).length;
+      const previousKnown=cutoff&&monthDates(previousMonthKey).filter(d=>Number(d.slice(-2))<=cutoffDay).every(covered);
+      const previous=previousKnown?scoped.filter(r=>r.site===name&&eligible(r)&&r.date.startsWith(previousMonthKey)&&Number(r.date.slice(-2))<=cutoffDay&&r.start_time_utc<=nowUtc).length:null;
+      return {name,reservations,growth:variation(reservations,previous)};
+    }),
+    defaultSummaryDay: today.startsWith(month) ? today : dates[0],
+    dailySummaries: dates.map(date => {
+      const records=selected.filter(r=>r.date===date);
+      const values=aggregate(records,nowUtc,{includeScheduled:true});
+      const dayNumber=Number(date.slice(-2));
+      const previousDate=previousMonthKey+'-'+String(dayNumber).padStart(2,'0');
+      const previousKnown=monthDates(previousMonthKey).includes(previousDate)&&covered(previousDate);
+      const previousValues=previousKnown?aggregate(scoped.filter(r=>r.date===previousDate),nowUtc):null;
+      const scheduled=records.filter(eligible);
+      const projected=aggregate(scheduled.map(r=>({...r,start_time_utc:r.start_time_utc>nowUtc?nowUtc:r.start_time_utc})),nowUtc);
+      const target=monthlyRoomTarget/countDays;
+      const perRoom=monthRooms.length?values.played/monthRooms.length:null;
+      const productIds=monthRooms.map(r=>r.id);
+      const sold=scoped.filter(r=>eligible(r)&&r.created===date).length;
+      return {
+        date, hasData:covered(date), ...values,
+        previous:previousValues?.played??null,
+        projection:projected.played,
+        revenueChange:projected.revenue==null||previousValues?.revenue==null?null:projected.revenue-previousValues.revenue,
+        revenueGrowth:variation(projected.revenue,previousValues?.revenue??null),
+        todayReservations:values.reservations,soldToday:covered(date)?sold:null,
+        perRoom,target,targetProgress:perRoom==null?null:percent(perRoom,target),targetRemaining:perRoom==null?null:Math.max(0,target-perRoom),
+        cancellations:cancellationTotals(records,cancellationClasses,recovery),
+        occupancy:calculateOccupancy({snapshots:slotSnapshots,bookings:scoped,productIds,from:date,to:date,nowUtc,bookingCovered:covered}),
+        clients:distribution(records.filter(r=>!r.canceled&&r.accepted!==0&&r.accepted!==false),customerHistory),
+        rooms:monthRooms.map(p=>({
+          id:p.id,name:p.name,site:p.site,color:p.color,
+          ...aggregate(records.filter(r=>r.product_id===p.id),nowUtc,{includeScheduled:true}),
+        })),
+      };
+    }),
+    rooms: monthRooms,
     periodRooms: roomList(periodRows(roomPeriod),roomPeriod),
     sitesReport: [...new Set(selected.map((r) => r.site))].map((name) => ({
       name,
@@ -553,6 +603,8 @@ export function buildDashboardReport({
     cutoffDay,
     clients,
     charts: {
+      elapsedDays: dates.filter(d=>d<=today).length,
+      reservations: dates.map(d => covered(d) ? active.filter(r=>r.date===d).length : null),
       labels: dates.map((d, i) => i + 1 + "/" + monthNumber),
       daily: dates.map((d) =>
         covered(d)
@@ -567,7 +619,7 @@ export function buildDashboardReport({
           ? scoped.filter(r => eligible(r) && r.date === date).length : null;
       }),
       sold: dates.map((d) =>
-        covered(d)
+        d <= today
           ? scoped.filter(
               (r) =>
                 r.created === d &&
@@ -587,7 +639,7 @@ export function buildDashboardReport({
           ).length,
       ),
       soldWeekdays: weekdays.map(
-        (_, i) => soldRows.filter((r) => covered(r.created) && r.created <= today && dayIndex(r.created) === i).length,
+        (_, i) => soldRows.filter((r) => r.creation_time_utc <= nowUtc && dayIndex(r.created) === i).length,
       ),
     },
     yearSummary: aggregate(

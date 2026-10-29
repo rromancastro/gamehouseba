@@ -7,6 +7,40 @@ const base={product_id:'a',product_name:'EL OTRO LADO',creation_time_utc:'2026-0
 const rows=[base,{...base,total_gross:'200.20',canceled:1},{...base,product_id:'b',product_name:'THE BARBER SHOP',no_show:1,is_event:1,total_gross:'50.20',adapted_for_children:1}];
 const report=(query={},list=rows)=>buildDashboardReport({rows:list,runs,products,query,now:new Date('2026-10-23T15:00:00Z')});
 
+test('sales totals and projections use creation dates even when bookings play in another month',()=>{
+ const make=(created,extra={})=>({...base,creation_time_utc:created,start_time_utc:'2026-12-25 20:00:00.000',...extra});
+ const r=buildDashboardReport({rows:[...Array.from({length:28},(_,i)=>make('2026-10-01 12:00:00.000',{booking_number:String(i)})),make('2026-10-29 12:00:00.000'),make('2026-10-29 12:00:00.000',{canceled:1}),make('2026-10-29 12:00:00.000',{accepted:0}),make('2026-09-05 12:00:00.000')],runs:[{range_start_utc:'2026-09-01 03:00:00.000',range_end_utc:'2026-11-01 03:00:00.000'}],products,query:{month:'2026-10'},now:new Date('2026-10-29T15:00:00Z')});
+ assert.equal(r.summary.played,0);assert.equal(r.summary.soldToday,1);assert.equal(r.summary.sold,29);assert.equal(r.summary.soldAverage,1);assert.equal(r.summary.soldProjection,31);
+ assert.equal(r.summary.previousSold,1);assert.equal(r.summary.previousSoldFull,1);
+ assert.equal(r.charts.sold.reduce((s,v)=>s+(v||0),0),29);
+});
+
+test('daily summaries follow month and site and include scheduled reservations in daily billing',()=>{
+ const make=(id,date,extra={})=>({...base,booking_number:id,start_time_utc:date+' 20:00:00.000',...extra});
+ const input={rows:[make('1','2026-10-01'),make('2','2026-10-01',{canceled:1}),make('3','2026-10-02'),make('4','2026-10-01',{product_id:'b',product_name:'THE BARBER SHOP'}),make('5','2026-10-27')],products,runs,now:new Date('2026-10-23T15:00:00Z')};
+ const r=buildDashboardReport(input),first=r.dailySummaries[0];
+ assert.equal(r.dailySummaries.length,31);assert.equal(r.defaultSummaryDay,'2026-10-23');
+ assert.equal(first.reservations,2);assert.equal(first.played,2);assert.equal(first.canceled,1);assert.equal(first.revenue,200.2);
+ assert.equal(first.cash,0);assert.equal(first.fiscal,200.2);
+ assert.equal(first.perRoom,1);assert.equal(first.target,143/31);
+ assert.equal(first.cancellations.noShow+first.cancellations.early+first.cancellations.rescheduled+first.cancellations.unknown,1);
+ assert.equal(first.clients.groups[3][1].reduce((s,x)=>s+x.count,0),2);
+ assert.equal(first.rooms.reduce((s,x)=>s+x.played,0),first.played);
+ assert.equal(r.dailySummaries[26].reservations,1);assert.equal(r.dailySummaries[26].revenue,100.1);assert.equal(r.dailySummaries[26].hasData,false);
+ assert.equal(buildDashboardReport({...input,query:{site:'Palermo'}}).dailySummaries[0].played,1);
+ const historical=buildDashboardReport({...input,query:{month:'2026-10'},now:new Date('2026-11-01T15:00:00Z')});assert.equal(historical.defaultSummaryDay,'2026-10-01');
+});
+
+test('daily scheduled billing excludes canceled and rejected records without changing monthly played billing',()=>{
+ const future={...base,start_time_utc:'2026-10-10 22:00:00.000',total_gross:'121.00',promotion_name:'PUERTA'};
+ const r=buildDashboardReport({rows:[future,{...future,total_gross:'242.00',promotion_name:null,no_show:1},{...future,canceled:1,total_gross:'999.00'},{...future,accepted:0,total_gross:'999.00'}],runs,products,now:new Date('2026-10-10T15:00:00Z')});
+ const day=r.dailySummaries[9];
+ assert.equal(day.reservations,2);assert.equal(day.revenue,363);assert.equal(day.cash,121);assert.equal(day.fiscal,242);assert.equal(day.ticket,181.5);
+ assert.equal(day.rooms.reduce((s,room)=>s+room.reservations,0),2);
+ assert.equal(day.rooms.reduce((s,room)=>s+room.revenue,0),363);
+ assert.equal(r.summary.revenue,0);assert.equal(r.summary.played,0);
+});
+
 test('billing and its averages use only played bookings consistently across summary, rooms and venues',()=>{
  const r=report({},[
   {...base,promotion_name:'PUERTA',total_gross:'121.00',participants_count:2},
@@ -28,6 +62,10 @@ test('summary daily reservations include later slots and subtract cancellations 
  const input={rows:[make('12:00'),make('23:00'),make('22:00',{canceled:1}),make('21:00',{accepted:0}),make('20:00',{product_id:'b',product_name:'THE BARBER SHOP'})],products,runs:[{range_start_utc:'2026-10-27 03:00:00.000',range_end_utc:'2026-10-28 02:59:59.999'}],now:new Date('2026-10-27T15:00:00Z')};
  const result=buildDashboardReport(input);
  assert.equal(result.summary.todayReservations,3);
+ assert.equal(result.summary.reservationsThroughToday,3);
+ assert.equal(result.venueReservationsThroughToday.find(r=>r.name==='Recoleta').reservations,2);
+ assert.equal(result.venueReservationsThroughToday.find(r=>r.name==='Palermo').reservations,1);
+ assert.equal(result.venueReservationsThroughToday.reduce((s,r)=>s+r.reservations,0),result.summary.reservationsThroughToday);
  assert.equal(result.summary.today,1);
  assert.equal(buildDashboardReport({...input,query:{site:'Recoleta'}}).summary.todayReservations,2);
  assert.equal(buildDashboardReport({...input,runs:[]}).summary.todayReservations,null);

@@ -75,7 +75,7 @@ test('admin re-reads after webhooks reuse all cached pages and overlay SQL chang
   const route=await load('../app/api/bookeo/route.js',{
    '@/app/lib/dashboard/syncOutbox.mjs':{captureBookeoResponse:async()=>0,captureSlotResponse:async()=>0},
    '@/app/lib/dashboard/scheduleSync':{scheduleDashboardSync:()=>{}},
-   '@/app/lib/dashboard/liveBookingSearch.mjs':{overlayBookingSearch:async(result,query)=>{if(!result.ok||!changed)return result;const items=mergeBookingChanges(result.payload.data,[change(booking('1',{canceled:true})),change(booking('3',{customer:{emailAddress:'private@example.com'}}))],query);return {...result,payload:{data:items,info:{totalPages:1,totalItems:items.length}}};}},
+   '@/app/lib/dashboard/liveBookingSearch.mjs':{overlayBookingSearch:async(result,query)=>{if(!result.ok||!changed)return result;const startTime=query.startTime.slice(0,10)+'T18:00:00-03:00';const items=mergeBookingChanges(result.payload.data,[change(booking('1',{canceled:true,startTime})),change(booking('3',{startTime,customer:{emailAddress:'private@example.com'}}))],query);return {...result,payload:{data:items,info:{totalPages:1,totalItems:items.length}}};}},
    '@/app/lib/bookeoCache':{claimBookeoCacheRefresh:async()=>{if(leaseFailure)throw Error('lease unavailable');return true;},ensureBookeoCacheRevisionListener:()=>{},invalidateBookeoCache:async()=>{},readBookeoCache:async(p,q)=>shared.get(key(p,q)),releaseBookeoCacheRefresh:async()=>{},writeBookeoCache:async(p,q,namespace,result,ttl,stale)=>shared.set(key(p,q),{result,expiresAt:Date.now()+ttl,staleUntil:Date.now()+stale})},
    '@/app/lib/bookeoBookingSnapshots':{saveBookeoBookingSnapshot:async()=>{}},
    '@/app/lib/bookeoApiLogger':{logBookeoApiCall:()=>{}},

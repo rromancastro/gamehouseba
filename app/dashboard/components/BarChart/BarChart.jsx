@@ -8,7 +8,7 @@ export const BarChart = ({ labels, series, max, compact = false, showValues = fa
         Math.max(
           0,
           ...series.flatMap((s) => s.values.filter(Number.isFinite)),
-        ) / 10,
+        ) * (compact ? 1.15 : 1) / 10,
       ) * 10,
     );
   return (

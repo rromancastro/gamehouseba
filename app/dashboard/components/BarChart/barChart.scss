@@ -25,7 +25,8 @@
     position: relative;
     min-width: 570px;
   }
-  .show-values .chart-scroll {
+  .show-values .chart-scroll,
+  .compact .chart-scroll {
     padding-top: 18px;
   }
   .chart-grid {

@@ -1,4 +1,4 @@
-import { DashboardCard, BarChart } from "@/app/dashboard/components";
+import { DashboardCard, BarChart, DailySalesChart, WeeklySalesChart } from "@/app/dashboard/components";
 import { months, money, number, pct } from "../data/dashboard";
 import "./dashboardReservations.scss";
 import {ReservationProjection} from "./ReservationProjection";
@@ -21,18 +21,18 @@ export const DashboardReservations = ({ data, month, year, charts }) => (
         <div className="reservation-stats">
           <div>
             <h4>HOY</h4>
-            <div className="big-value">{number(data.today)}</div>
+            <div className="big-value">{number(data.todayReservations)}</div>
             <p>
               Promedio <b title="Promedio de los días completos importados">{number(data.dailyAverage)}</b> por día ·{" "}
-              <span className={"badge " + (data.todayVariation < 0 ? "negative" : "positive")}>{pct(data.todayVariation)}</span>
+              <span className={"badge " + (data.todayReservationsVariation < 0 ? "negative" : "positive")}>{pct(data.todayReservationsVariation)}</span>
             </p>
           </div>
           <div>
             <h4>ACUMULADO DEL MES</h4>
-            <div className="big-value">{data.played}</div>
+            <div className="big-value">{number(data.reservationsThroughToday)}</div>
             <p>
               Mes pasado al mismo día: <b>{number(data.previousSameDay)}</b> ·{" "}
-              <span className={"badge " + (data.previousVariation < 0 ? "negative" : "positive")}>{pct(data.previousVariation)}</span>
+              <span className={"badge " + (data.reservationsThroughTodayVariation < 0 ? "negative" : "positive")}>{pct(data.reservationsThroughTodayVariation)}</span>
             </p>
           </div>
           <div>
@@ -46,42 +46,12 @@ export const DashboardReservations = ({ data, month, year, charts }) => (
         </div>
         <ReservationProjection data={data} />
       </DashboardCard>
-      <DashboardCard>
-        <h3>Comparación mensual · {months[month]} {year - 1} vs. {year}</h3>
-        <div className="mini-stats">
-          {[
-            [year + " (al día)", number(data.played)],
-            [(year - 1) + " (mismo día)", number(data.yearAgo)],
-            ["Variación", pct(data.yearAgoVariation)],
-            [(year - 1) + " mes completo", number(data.yearAgoFull)],
-          ].map(([a, b]) => (
-            <div key={a}>
-              <p>{a}</p>
-              <div
-                className={
-                  "medium-value " + (a === "Variación" ? (data.yearAgoVariation < 0 ? "negative" : "positive") : "")
-                }
-              >
-                {b}
-              </div>
-            </div>
-          ))}
-        </div>
-        <BarChart
-          daily
-          showValues
-          labels={charts.labels}
-          series={[
-            { name: String(year), values: charts.daily, color: "#3689e6" },
-            { name: String(year - 1), values: charts.previous, color: "#5c5c59" },
-          ]}
-        />
-      </DashboardCard>
+
       <DashboardCard>
         <h3>Reservas por día de la semana</h3>
         <BarChart
           compact
-          labels={["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]}
+          labels={["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]}
           series={[
             {
               name: "Jugadas",
@@ -106,7 +76,7 @@ export const DashboardReservations = ({ data, month, year, charts }) => (
         <p>
           Cuenta cada reserva por el <b>día en que se hizo la reserva.</b>
         </p>
-        <div className="reservation-stats two">
+        <div className="reservation-stats">
           <div>
             <h4>HOY</h4>
             <div className="big-value">{number(data.soldToday)}</div>
@@ -117,22 +87,28 @@ export const DashboardReservations = ({ data, month, year, charts }) => (
           </div>
           <div>
             <h4>ACUMULADO DEL MES</h4>
-            <div className="big-value" title="Reservas futuras activas presentes en la importación">{number(data.future)}</div>
-            <p>Ya reservadas y no jugadas: <b>{number(data.future)}</b> este mes · <b>{number(data.futureMonths)}</b> meses siguientes</p>
+            <div className="big-value" title="Reservas activas creadas este mes, para cualquier fecha de juego">{number(data.sold)}</div>
+            <p>Reservas creadas este mes, sin importar cuándo se juegan</p>
             <p>
-              Mes pasado al mismo día: <b>{number(data.previousFuture)}</b> ·{" "}
-              <span className={"badge " + (data.futureVariation < 0 ? "negative" : "positive")}>{pct(data.futureVariation)}</span>
+              Mes pasado al mismo día: <b>{number(data.previousSold)}</b> ·{" "}
+              <span className={"badge " + (data.soldVariation < 0 ? "negative" : "positive")}>{pct(data.soldVariation)}</span>
             </p>
+          </div>
+          <div>
+            <h4>PROYECCIÓN DE CIERRE</h4>
+            <div className="big-value" title="Promedio de ventas de los días completos del mes multiplicado por sus días totales; nunca menor al acumulado">{number(data.soldProjection)}</div>
+            <p>Según el promedio diario de ventas registradas</p>
+            <p>Mes pasado completo: <b>{number(data.previousSoldFull)}</b> · <span className={"badge " + (data.soldProjectionGrowth < 0 ? "negative" : "positive")}>{pct(data.soldProjectionGrowth)}</span></p>
           </div>
         </div>
       </DashboardCard>
       <DashboardCard>
-        <h3>Jugadas vs. vendidas, día a día</h3>
+        <h3>Reservas vs. vendidas, día a día</h3>
         <div className="mini-stats">
           {[
-            ["Jugadas hoy", data.today],
+            ["Reservas hoy", number(data.todayReservations)],
             ["Vendidas hoy", data.soldToday],
-            ["Jugadas en el mes", data.played],
+            ["Reservas en el mes", number(data.reservations)],
             ["Vendidas en el mes", number(data.sold)],
           ].map(([a, b]) => (
             <div key={a}>
@@ -141,14 +117,20 @@ export const DashboardReservations = ({ data, month, year, charts }) => (
             </div>
           ))}
         </div>
-        <BarChart
-          daily
-          showValues
-          labels={charts.labels}
-          series={[
-            { name: "Jugadas", values: charts.daily, color: "#3689e6" },
-            { name: "Vendidas", values: charts.sold, color: "#dc5422" },
-          ]}
+        <DailySalesChart
+          reservations={charts.reservations.slice(0,charts.elapsedDays)}
+          sales={charts.sold.slice(0,charts.elapsedDays)}
+          year={year}
+          month={month}
+        />
+      </DashboardCard>
+      <DashboardCard>
+        <h3>Vendidas por semana · {months[month]}</h3>
+        <WeeklySalesChart
+          reservations={charts.reservations.slice(0,charts.elapsedDays)}
+          sales={charts.sold.slice(0,charts.elapsedDays)}
+          year={year}
+          month={month}
         />
       </DashboardCard>
     </div>

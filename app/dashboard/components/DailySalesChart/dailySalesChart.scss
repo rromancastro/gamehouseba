@@ -1,0 +1,20 @@
+.dashboard-app .daily-sales-chart {
+  min-width: 0;
+  .daily-sales-legend {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px;
+    font-size: 11px; color: var(--muted); margin: 8px 0 12px;
+    span { display: inline-flex; align-items: center; gap: 7px; }
+    i { display: inline-block; width: 22px; height: 9px; }
+    .bar-key { background: #3689e6; }
+    .line-key { height: 2px; background: #dc5422; position: relative;
+      &::after { content: ''; position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #dc5422; top: -2px; left: 8px; }
+    }
+    .weekend-key { background: #e6bd3630; border: 1px solid #e6bd3670; }
+  }
+  .daily-sales-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+  svg { display: block; width: 100%; height: auto; font-family: inherit; }
+  .axis-label,.date-label { fill: #96968c; font-size: 10px; }
+  .date-label.weekend { fill: #e6c34f; font-weight: 600; }
+  .bar-value { fill: #eee; font-size: 8px; }
+  .average-label { font-size: 10px; }
+}
