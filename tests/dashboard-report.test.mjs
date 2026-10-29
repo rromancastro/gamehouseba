@@ -131,3 +131,16 @@ test('observed prices exclude promotions, cancellations, events and other sites'
  const palermo=report({site:'Palermo'},[make('120000.00'),make('160000.00',{product_id:'b',product_name:'THE BARBER SHOP'})]);
  assert.equal(palermo.prices.months[9].values[2],40000);
 });
+
+test('historical adult confirmations enter no-adaptation percentages without guessing missing answers',()=>{
+ const options=[{name:'Confirmo que somos todos mayores de 14 a\u00f1os',value:'SI'}];
+ const r=report({},[
+ {...base,adapted_for_children:1},
+ {...base,product_name:'LA GRAN ESTAFA',adapted_for_children:null,booking_options:JSON.stringify(options)},
+ {...base,product_name:'LA GRAN ESTAFA',adapted_for_children:null,booking_options:[]},
+ ]);
+ const groups=r.clients.groups[7][1];
+ assert.equal(groups.find(x=>x.label==='Sin informar').count,1);
+ assert.equal(groups.find(x=>x.label==='Sin adaptaci\u00f3n').count,1);
+ assert.equal(groups.find(x=>x.label==='Con adaptaci\u00f3n').count,1);
+});

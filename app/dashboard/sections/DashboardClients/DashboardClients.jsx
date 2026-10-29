@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { DashboardCard, SegmentControl } from "@/app/dashboard/components";
 
 import "./dashboardClients.scss";
@@ -85,10 +86,10 @@ export const DashboardClients = ({
                 {labels.map((label, i) => {
                   const value = values[i];
                   return (
+                    <Fragment key={label}>
                     <div
                       className={i === 0 ? "leading" : ""}
                       style={{ "--bar-color": color }}
-                      key={label}
                     >
                       <span title={label}>{label}</span>
                       <div className="client-track">
@@ -106,6 +107,14 @@ export const DashboardClients = ({
                       </div>
                       <b>{value}%</b>
                     </div>
+                    {group === 3 && label === "Recurrentes" && report.clients.repeatCustomers.distribution.map(({times, count, percent}) => (
+                      <div key={times} className="repeat-customer-detail">
+                        <span>{times >= 5 ? "5 o más veces" : times + " veces"}</span>
+                        <div className="client-track"><i style={{width: percent + "%", background: color}} /></div>
+                        <b title={count + " clientes"}>{percent}%</b>
+                      </div>
+                    ))}
+                    </Fragment>
                   );
                 })}
               </div>

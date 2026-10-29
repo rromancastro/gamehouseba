@@ -975,8 +975,8 @@ export const AdminComponent = () => {
     const isDevUser = userEmail.includes("@dev");
     const canSeeWhatsApp = userEmail === "flucero.gamehouse@gmail.com" || isAdminUser || isStaffUser || isDevUser;
     const canSeePopup = canManagePopup(user?.email);
-    const canSeeGiftCards = userEmail !== "flucero.gamehouse@gmail.com";
-    const canSeePrecios = canSeeGiftCards && (isAdminUser || !isStaffUser);
+    const canSeeGiftCards = Boolean(user);
+    const canSeePrecios = Boolean(user) && (isAdminUser || !isStaffUser);
 
     useEffect(() => {
         const unsubscribe = listenAuthState((currentUser) => {

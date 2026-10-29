@@ -49,9 +49,10 @@ export function normalizeBooking(booking) {
   const adapted = options.find((option) =>
     /adaptada.*ninos/.test(normalizeText(option.name)),
   )?.value;
+  const adultsOnly = options.some(option => /todos mayores de 14 anos/.test(normalizeText(option.name)) && ["si", "yes"].includes(normalizeText(option.value)));
   const adaptedValue =
     adapted == null
-      ? null
+      ? (adultsOnly ? false : null)
       : ["si", "yes"].includes(normalizeText(adapted))
         ? true
         : ["no"].includes(normalizeText(adapted))

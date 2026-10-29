@@ -17,6 +17,27 @@ export function classifyCustomerHistory(rows){
     result.set(row,keys.some(key=>seen.has(key))?'Recurrentes':keys.some(key=>unknownDate.has(key))?'Sin fecha':'Nuevos');
     for(const key of keys)seen.add(key);
   }
+  // Merge identities across the full history, including changed contacts.
+  const parents = new Map();
+  const root = key => {
+    if (!parents.has(key)) parents.set(key, key);
+    if (parents.get(key) !== key) parents.set(key, root(parents.get(key)));
+    return parents.get(key);
+  };
+  for (const {keys} of active) {
+    for (const key of keys) parents.set(root(key), root(keys[0]));
+  }
+  const counts = new Map();
+  for (const {keys} of active) {
+    if (keys.length) {
+      const id = root(keys[0]);
+      counts.set(id, (counts.get(id) || 0) + 1);
+    }
+  }
+  result.customers = new Map(active.filter(item => item.keys.length).map(({row, keys}) => {
+    const id = root(keys[0]);
+    return [row, {id, bookings: counts.get(id)}];
+  }));
   return result;
 }
 
@@ -33,3 +54,24 @@ const customerKeys=row=>{
   }
   return [...keys];
 };
+
+export function repeatCustomerSummary(rows, history) {
+  const customers = new Map();
+  for (const row of rows) {
+    const customer = history.customers.get(row);
+    if (customer) customers.set(customer.id, customer);
+  }
+  const total = customers.size;
+  const repeat = [...customers.values()].filter(customer => customer.bookings > 1).length;
+  const counts = new Map();
+  for (const customer of customers.values()) {
+    if (customer.bookings > 1) {
+      const bucket = Math.min(customer.bookings, 5);
+      counts.set(bucket, (counts.get(bucket) || 0) + 1);
+    }
+  }
+  const distribution = [...counts].sort(([a], [b]) => a - b).map(([times, count]) => ({
+    times, count, percent: Math.round(count / repeat * 100),
+  }));
+  return {total, repeat, distribution};
+}

@@ -5,7 +5,7 @@ const normalizeEmail = (email = "") => email.toString().trim().toLowerCase();
 const isAllowedAdminPanelEmail = (email = "") => {
     const normalizedEmail = normalizeEmail(email);
 
-    return normalizedEmail.includes("@admin") || normalizedEmail.includes("@staff");
+    return normalizedEmail === "flucero.gamehouse@gmail.com" || normalizedEmail.includes("@admin") || normalizedEmail.includes("@staff");
 };
 
 const serializeFirestoreValue = (value) => {

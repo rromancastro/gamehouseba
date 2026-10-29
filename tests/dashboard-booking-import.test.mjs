@@ -87,3 +87,10 @@ test("page and checkpoint are committed together; failures rollback", async () =
   );
   assert.deepEqual(events, ["begin", "rollback"]);
 });
+
+test('adult confirmation counts as no child adaptation; missing confirmation remains unknown',()=>{
+ const input={...booking(),productName:'LA GRAN ESTAFA',options:[{name:'Confirmo que somos todos mayores de 14 a\u00f1os',value:'SI'}]};
+ assert.equal(normalizeBooking(input).adapted_for_children,false);
+ assert.equal(normalizeBooking({...input,options:[]}).adapted_for_children,null);
+ assert.equal(normalizeBooking({...input,options:[{...input.options[0],value:'NO'}]}).adapted_for_children,null);
+});

@@ -1,6 +1,6 @@
 import { observedPrices } from './observedPrices.mjs';
 import {weeklySales} from './weeklySales.mjs';
-import {classifyCustomerHistory} from './customerHistory.mjs';
+import {classifyCustomerHistory, repeatCustomerSummary} from './customerHistory.mjs';
 import { classifyCancellations, cancellationTotals, recoveredSlots } from './cancellations.mjs';
 import {calculateOccupancy} from './occupancy.mjs';
 // Business goal confirmed by the owner on 26 October 2026.
@@ -103,6 +103,15 @@ const weekdays = [
   "Sábado",
   "Domingo",
 ];
+function hasAdultsConfirmation(value) {
+  let options = value;
+  if (typeof options === "string") {
+    try { options = JSON.parse(options); } catch { return false; }
+  }
+  return Array.isArray(options) && options.some(option =>
+    clean(option.name).includes("todos mayores de 14 anos") && ["si", "yes"].includes(clean(option.value)),
+  );
+}
 function distribution(rows,customerHistory) {
   const days = group(rows, (r) => weekdays[dayIndex(r.created)]);
   const playDays = group(rows, (r) => weekdays[dayIndex(r.date)]);
@@ -153,6 +162,7 @@ function distribution(rows,customerHistory) {
         : "Sin PROMO MARTES",
   );
   return {
+    repeatCustomers: repeatCustomerSummary(rows, customerHistory),
     groups: [
       ["Dia en el que mas se vende", days, "#dc5422"],
       ["Día que más juegan", playDays, "#3689e6"],
@@ -290,6 +300,7 @@ export function buildDashboardReport({
     const product = products.find((p) => p.product_id === r.product_id);
     return {
       ...r,
+      adapted_for_children: r.adapted_for_children ?? (hasAdultsConfirmation(r.booking_options) ? false : null),
       date: start.date,
       created: created.date,
       createdHour: created.hour,

@@ -24,7 +24,7 @@ export const DashboardSessionBar = ({ email }) => {
   return (
     <div className="dashboard-session-bar">
       <span>{email}</span>
-      <span>Reservas de Bookeo · MySQL</span>
+      <span>Reservas de Bookeo</span>
       <button onClick={signOut} disabled={busy}>
         {busy ? "Cerrando…" : "Cerrar sesión del dashboard"}
       </button>

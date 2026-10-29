@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { MercadoPagoConfig, Preference } from "mercadopago";
 import { getCachedPublicPrices } from "@/app/lib/publicPrices";
 
-const GIFT_CARD_PLAYER_OPTIONS = new Set([3, 4, 5, 6]);
+const GIFT_CARD_PLAYER_OPTIONS = new Set([2, 3, 4, 5, 6]);
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_REGEX = /^[a-zA-Z\u00C0-\u00FF\s]{3,}$/;
 

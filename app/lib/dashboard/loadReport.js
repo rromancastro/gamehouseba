@@ -26,7 +26,7 @@ async function dataset() {
       "SELECT product_id,product_name,venue_id FROM dashboard_products ORDER BY product_name",
     );
     const [rows] = await connection.execute(
-      "SELECT booking_number,product_id,product_name,creation_time_utc,start_time_utc,participants_count,canceled,accepted,no_show,is_event,adapted_for_children,experience,promotion_name,currency,total_gross,total_paid," + CANCELLATION_FIELDS_SQL + " FROM dashboard_bookings",
+      "SELECT booking_number,product_id,product_name,creation_time_utc,start_time_utc,participants_count,canceled,accepted,no_show,is_event,adapted_for_children,experience,promotion_name,currency,total_gross,total_paid,JSON_EXTRACT(raw_payload, '$.options') AS booking_options," + CANCELLATION_FIELDS_SQL + " FROM dashboard_bookings",
     );
     const [slotPages] = await connection.execute("SELECT s.snapshot_id,s.range_start_utc,s.range_end_utc,s.product_id,s.source_mode,s.captured_ms,p.page_number,p.data_json,(h.snapshot_id IS NOT NULL) AS historical FROM dashboard_slot_snapshots s JOIN dashboard_slot_pages p ON p.snapshot_id=s.snapshot_id LEFT JOIN dashboard_slot_historical_imports h ON h.snapshot_id=s.snapshot_id WHERE s.status='completed' ORDER BY s.captured_ms,p.page_number");
     if (rows.some((r) => r.currency && r.currency !== "ARS"))

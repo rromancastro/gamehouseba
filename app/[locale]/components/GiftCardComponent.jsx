@@ -13,6 +13,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_REGEX = /^[a-zA-Z\u00C0-\u00FF\s]{3,}$/;
 const PHONE_REGEX = /^[0-9]{8,}$/;
 const GIFT_CARD_PLAYER_OPTIONS = [
+    { players: 2, fallbackAmount: 0 },
     { players: 3, fallbackAmount: 0 },
     { players: 4, fallbackAmount: 0 },
     { players: 5, fallbackAmount: 0 },
