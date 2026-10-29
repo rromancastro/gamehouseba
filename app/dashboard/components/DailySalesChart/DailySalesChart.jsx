@@ -41,7 +41,6 @@ export function DailySalesChart({reservations,sales,year,month}) {
         })}
         {reservations.map((value,i)=>Number.isFinite(value)&&<g key={i}>
           <rect x={x(i)-cellWidth*.3} y={y(value)} width={cellWidth*.6} height={top+plotHeight-y(value)} rx="1" fill="#3689e6"><title>{i+1}/{month+1} · Reservas: {value}</title></rect>
-          <text x={x(i)} y={y(value)-6} textAnchor="middle" className="bar-value">{format(value)}</text>
         </g>)}
         {[[meanReservations,'#3689e6','Prom. reservas'],[meanSales,'#dc5422','Prom. vendidas']].map(([value,color,label],i)=>value!=null&&<g key={label}>
           <line x1={left} x2={width-right} y1={y(value)} y2={y(value)} stroke={color} strokeDasharray="2 3" opacity="0.8" />
@@ -67,6 +66,11 @@ export function DailySalesChart({reservations,sales,year,month}) {
             <tspan x={x(i)}>{initials[date.getUTCDay()]}</tspan><tspan x={x(i)} dy="14">{i+1}/{month+1}</tspan>
           </text>;
         })}
+        <g className="bar-values-foreground" pointerEvents="none">
+          {reservations.map((value,i)=>Number.isFinite(value)&&(
+            <text key={i} x={x(i)} y={y(value)-6} textAnchor="middle" className="bar-value">{format(value)}</text>
+          ))}
+        </g>
       </svg>
     </div>
   </div>;
