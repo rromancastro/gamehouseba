@@ -127,10 +127,7 @@ export const DashboardReservations = ({ data, month, year, charts }) => (
       <DashboardCard>
         <h3>Vendidas por semana · {months[month]}</h3>
         <WeeklySalesChart
-          reservations={charts.reservations.slice(0,charts.elapsedDays)}
-          sales={charts.sold.slice(0,charts.elapsedDays)}
-          year={year}
-          month={month}
+          weeks={charts.weeks}
         />
       </DashboardCard>
     </div>

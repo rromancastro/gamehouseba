@@ -1,4 +1,5 @@
 import { observedPrices } from './observedPrices.mjs';
+import {weeklySales} from './weeklySales.mjs';
 import {classifyCustomerHistory} from './customerHistory.mjs';
 import { classifyCancellations, cancellationTotals, recoveredSlots } from './cancellations.mjs';
 import {calculateOccupancy} from './occupancy.mjs';
@@ -603,6 +604,7 @@ export function buildDashboardReport({
     cutoffDay,
     clients,
     charts: {
+      weeks:weeklySales({records:scoped,year,month:monthNumber-1,today,nowUtc,coveredDate:covered}),
       elapsedDays: dates.filter(d=>d<=today).length,
       reservations: dates.map(d => covered(d) ? active.filter(r=>r.date===d).length : null),
       labels: dates.map((d, i) => i + 1 + "/" + monthNumber),

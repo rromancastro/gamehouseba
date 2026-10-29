@@ -48,7 +48,19 @@ export function DailySalesChart({reservations,sales,year,month}) {
           <text x={width-right+8} y={y(value)+(sameAverage?(i?13:-5):3)} fill={color} className="average-label">{label}: {format(value)}</text>
         </g>)}
         <path d={path} fill="none" stroke="#dc5422" strokeWidth="2" strokeLinejoin="round" />
-        {sales.map((value,i)=>Number.isFinite(value)&&<circle key={i} cx={x(i)} cy={y(value)} r="3" fill="#dc5422" stroke="#191918" strokeWidth="1.5"><title>{i+1}/{month+1} · Vendidas: {value}</title></circle>)}
+        {sales.map((value,i)=>{
+          if(!Number.isFinite(value))return null;
+          const above=y(value)-10;
+          const barLabel=Number.isFinite(reservations[i])?y(reservations[i])-6:null;
+          const collision=barLabel!=null&&Math.abs(above-barLabel)<17;
+          const below=y(value)+15;
+          const labelY=collision?(below<top+plotHeight-2?below:Math.min(above,barLabel)-13):above;
+          return <g key={i}>
+            <circle cx={x(i)} cy={y(value)} r="3" fill="#dc5422" stroke="#191918" strokeWidth="1.5"><title>{i+1}/{month+1} · Vendidas: {value}</title></circle>
+            <circle cx={x(i)} cy={labelY-3} r={Math.max(8,format(value).length*2.5+2)} className="sales-value-circle" />
+            <text x={x(i)} y={labelY} textAnchor="middle" className="sales-point-value">{format(value)}</text>
+          </g>;
+        })}
         {dates.map((date,i)=>{
           const weekend=[0,5,6].includes(date.getUTCDay());
           return <text key={i} x={x(i)} y={top+plotHeight+16} textAnchor="middle" className={weekend?'date-label weekend':'date-label'}>
