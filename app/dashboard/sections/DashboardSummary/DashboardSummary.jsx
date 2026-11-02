@@ -1,9 +1,11 @@
+import {CancellationBreakdown} from '@/app/dashboard/components/CancellationBreakdown/CancellationBreakdown';
 import { DashboardCard, SegmentControl } from "@/app/dashboard/components";
 import { money, number, pct } from "../data/dashboard";
 import "./dashboardSummary.scss";
 import {RoomTargetEditor} from './RoomTargetEditor';
 import {DashboardDailySummary,SummaryDayPicker} from './DashboardDailySummary';
 export const DashboardSummary = ({
+  demo = false,
   data:monthlyData,
   rooms:monthlyRooms,
   view,
@@ -62,7 +64,7 @@ export const DashboardSummary = ({
         </DashboardCard>
         <DashboardCard className="highlight">
           <p>Promedio reservas por sala</p>
-          <RoomTargetEditor target={monthlyData.target} />
+          {!demo && <RoomTargetEditor target={monthlyData.target} />}
           {isDaily&&<p>Objetivo diario proporcional al mensual</p>}
           <div className="big-value">
             {number(data.perRoom)}
@@ -134,16 +136,7 @@ export const DashboardSummary = ({
           <div className="big-value negative">{pct(data.cancelRate)}</div>
           <p><b>{number(data.canceled)}</b> Reservas canceladas.</p>
           <hr />
-          {[
-            ['Recuperadas',data.cancellations.recovered],
-            ['No show (<24 h)',data.cancellations.noShow],
-            ['Canceló con ≥24 h',data.cancellations.early],
-            ['Reprogramaciones',data.cancellations.rescheduled],
-          ].map(([label,value])=>(
-            <div className="key-row" key={label} title={label === 'Recuperadas' ? 'Turnos únicos con otra reserva activa creada después de cancelar, en la misma sala y horario. Porcentaje sobre el total de canceladas; indicador adicional que puede coincidir con otras categorías.' + (data.cancellations.recoveryUnverified ? ` Hay ${data.cancellations.recoveryUnverified} turnos sin fechas suficientes para verificarlo.` : '') : label === 'Sin clasificar' ? 'Falta contacto, fecha de cancelación o cobertura de la ventana completa de ±15 días' : 'Porcentaje sobre el total de canceladas. Mismo email o teléfono; ventana de ±15 días del turno cancelado. La reprogramación tiene prioridad'}>
-              <span>{label}</span><b className={label === 'Recuperadas' ? 'positive' : undefined}>{number(value)} ({pct(data.canceled ? Math.round(value / data.canceled * 100) : 0)})</b>
-            </div>
-          ))}
+          <CancellationBreakdown data={data.cancellations} total={data.canceled} />
         </DashboardCard>
         <DashboardCard>
           <h3>OCUPACIÓN</h3>

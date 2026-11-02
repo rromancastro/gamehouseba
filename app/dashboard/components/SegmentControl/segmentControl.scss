@@ -3,20 +3,20 @@
     display: flex;
     flex-wrap: wrap;
     gap: 2px;
-    border: 1px solid #ddd;
-    background: #fff;
+    border: 1px solid #dc59a6;
+    background: #dc59a6;
     border-radius: 24px;
     padding: 3px;
     width: fit-content;
     button {
       border: 0;
       background: transparent;
-      color: #444;
+      color: #111;
       padding: 5px 11px;
       border-radius: 20px;
       font-size: 11px;
       cursor: pointer;
-      &:hover { background: #eee; color: #111; }
+      &:hover { background: #e77dbb; color: #111; }
       &:focus-visible { outline: 2px solid #3689e6; outline-offset: 1px; }
       &.active {
         background: #222;

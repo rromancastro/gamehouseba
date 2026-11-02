@@ -59,16 +59,11 @@ export function classifyCancellations(rows, coveredDate) {
     }
     if(replacement){result.set(item.id,{category:'rescheduled'});continue;}
     const canceled=instant(item.row.canceled_at_utc);
-    if (!item.keys.length || !Number.isFinite(item.start) || !Number.isFinite(canceled)) {
+    if (!Number.isFinite(item.start) || !Number.isFinite(canceled)) {
       result.set(item.id,{category:'unknown',reason:'missing_data'});continue;
     }
-    // Missing future/history coverage cannot prove there is no other booking.
-    let complete=true;
-    if(coveredDate)for(let t=lower;t<=upper;t+=DAY){
-      const date=new Date(t-3*3600000).toISOString().slice(0,10);
-      if(!coveredDate(date)){complete=false;break;}
-    }
-    if(!complete){result.set(item.id,{category:'unknown',reason:'window_incomplete'});continue;}
+    // Classify by notice immediately; a later matching booking takes priority
+    // as rescheduled when the report is rebuilt with newly synced records.
     result.set(item.id,{category:item.start-canceled>=DAY ? 'early' : 'no_show'});
   }
   return result;
@@ -104,7 +99,7 @@ export function recoveredSlots(rows) {
   return {recovered,unverified};
 }
 
-export function cancellationTotals(rows,classifications,recovery={recovered:new Set(),unverified:new Set()}) {
+export function cancellationTotals(rows,classifications,recovery={recovered:new Set(),unverified:new Set()},includeDays=true) {
   const totals={noShow:0,early:0,rescheduled:0,unknown:0,pendingWindow:0};
   const slots=new Set(rows.filter(r=>r.canceled).map(slotKey).filter(Boolean));
   totals.recovered=[...slots].filter(key=>recovery.recovered.has(key)).length;
@@ -117,5 +112,17 @@ export function cancellationTotals(rows,classifications,recovery={recovered:new 
     else if(item?.category==='rescheduled')totals.rescheduled++;
     else {totals.unknown++;if(item?.reason==='window_incomplete')totals.pendingWindow++;}
   });
+  if(includeDays) {
+    const days=new Map();
+    for(const row of rows) {
+      if(!row.canceled)continue;
+      const start=instant(row.start_time_utc);
+      const date=row.date||(Number.isFinite(start)?new Date(start-3*3600000).toISOString().slice(0,10):null);
+      if(!date)continue;
+      if(!days.has(date))days.set(date,[]);
+      days.get(date).push(row);
+    }
+    totals.byDay=[...days].sort(([a],[b])=>a.localeCompare(b)).map(([date,records])=>({date,...cancellationTotals(records,classifications,recovery,false)}));
+  }
   return totals;
 }

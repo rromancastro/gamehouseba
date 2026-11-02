@@ -28,8 +28,8 @@
       white-space: nowrap;
     }
     select {
-      border: 1px solid #ddd;
-      background: #fff;
+      border: 1px solid #dc59a6;
+      background: #dc59a6;
       color: #111;
       color-scheme: light;
       border-radius: 20px;
@@ -37,11 +37,11 @@
       font: inherit;
     }
     .segment-control {
-      background: #fff;
-      border-color: #ddd;
+      background: #dc59a6;
+      border-color: #dc59a6;
       button {
-        color: #444;
-        &:hover { background: #eee; color: #111; }
+        color: #111;
+        &:hover { background: #e77dbb; color: #111; }
       }
       .active {
         background: #222;

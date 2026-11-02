@@ -17,10 +17,11 @@ export const DashboardHeader = ({
   setSite,
   report,
   pending,
+  demo = false,
 }) => (
   <header className="dashboard-header">
     <div>
-      <p className="eyebrow">GAME HOUSE</p>
+      <p className="eyebrow">{demo ? "ESCAPE STUDIO DEMO" : "GAME HOUSE"}</p>
       <h1>
         Dashboard de reservas · {months[month]} {report.year}
       </h1>
@@ -47,9 +48,9 @@ export const DashboardHeader = ({
       </label>
       <SegmentControl
         label="Sede"
-        options={["Todas las sedes", "Recoleta", "Palermo"]}
-        value={site}
-        onChange={setSite}
+        options={demo ? ["Todas las sedes", "Sede Norte", "Sede Sur"] : ["Todas las sedes", "Recoleta", "Palermo"]}
+        value={demo ? ({Recoleta: "Sede Norte", Palermo: "Sede Sur"}[site] || site) : site}
+        onChange={value => setSite(demo ? ({"Sede Norte": "Recoleta", "Sede Sur": "Palermo"}[value] || value) : value)}
       />
     </div>
   </header>

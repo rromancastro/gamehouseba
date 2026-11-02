@@ -6,7 +6,7 @@
   }
   .summary-day-picker {
     display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;
-    select { font: inherit; background: #fff; color: #111; border: 1px solid #ddd; border-radius: 20px; padding: 8px 12px; max-width: 100%; color-scheme: light; }
+    select { font: inherit; background: #dc59a6; color: #111; border: 1px solid #dc59a6; border-radius: 20px; padding: 8px 12px; max-width: 100%; color-scheme: light; }
   }
   .daily-summary .mini-stats { flex-wrap: wrap; }
   .edit-room-target { font: inherit; font-size: 11px; color: var(--muted); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }

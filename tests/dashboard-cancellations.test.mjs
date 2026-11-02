@@ -20,7 +20,16 @@ test('recovered slots appear in the report alongside the original cancellation c
  const rows=[row('a'),row('b',{canceled:0,creation_time_utc:'2026-10-10 12:00:00.000',contact_email:'other@example.com'})];
  const report=buildDashboardReport({rows,products:[{product_id:'a',product_name:'EL OTRO LADO'}],runs:[{range_start_utc:'2026-09-01 03:00:00.000',range_end_utc:'2026-11-01 03:00:00.000'}],query:{month:'2026-10'},now:new Date('2026-10-27T15:00:00Z')});
  assert.equal(report.summary.cancellations.recovered,1);assert.equal(report.summary.cancellations.early,1);
+ assert.equal(report.summary.cancellations.byDay[0].date,'2026-10-10');
+ assert.equal(report.summary.cancellations.byDay[0].recovered,1);
  assert.equal(JSON.stringify(report).includes('other@example.com'),false);
+});
+
+test('daily breakdown uses the canceled slot date in Buenos Aires and preserves category totals',()=>{
+ const records=[row('a',{start_time_utc:'2026-10-11 01:00:00.000'}),row('b',{start_time_utc:'2026-10-12 20:00:00.000',contact_email:'another@example.com'}),row('c',{canceled:0,contact_email:'unrelated@example.com'})];
+ const totals=cancellationTotals(records,classifyCancellations(records,()=>false));
+ assert.deepEqual(totals.byDay.map(day=>day.date),['2026-10-10','2026-10-12']);
+ for(const key of ['noShow','early','rescheduled','unknown','recovered'])assert.equal(totals.byDay.reduce((sum,day)=>sum+day[key],0),totals[key]);
 });
 
 test('exactly 24 hours is early; under 24 hours and after the slot are no show',()=>{
@@ -39,11 +48,13 @@ test('same slot and room, canceled alternatives, rejected alternatives and unrel
  const original=row('a');
  for(const other of [row('b',{canceled:0}),row('b',{product_id:'b'}),row('b',{canceled:0,product_id:'b',accepted:0}),row('b',{canceled:0,product_id:'b',contact_email:'other@example.com'})]) assert.equal(category([original,other]),'early');
 });
-test('missing contact/date or incomplete coverage remain unknown; existing matches are still valid',()=>{
- assert.equal(category([row('a',{contact_email:null})]),'unknown');
+test('notice classifies immediately despite missing contacts or incomplete coverage, then new matches reclassify',()=>{
+ assert.equal(category([row('a',{contact_email:null})]),'early');
  assert.equal(category([row('a',{canceled_at_utc:null})]),'unknown');
- const rows=[row('a')],unknown=classifyCancellations(rows,()=>false);
- assert.equal(unknown.get('a').reason,'window_incomplete');assert.equal(cancellationTotals(rows,unknown).pendingWindow,1);
+ const rows=[row('a')],classified=classifyCancellations(rows,()=>false);
+ assert.equal(classified.get('a').category,'early');assert.equal(cancellationTotals(rows,classified).pendingWindow,0);
+ assert.equal(classifyCancellations([row('a',{canceled_at_utc:'2026-10-10T19:00:00Z'})],()=>false).get('a').category,'no_show');
+ assert.equal(classifyCancellations([...rows,row('b',{canceled:0,product_id:'b'})],()=>false).get('a').category,'rescheduled');
  assert.equal(classifyCancellations([row('a',{canceled_at_utc:null}),row('b',{canceled:0,product_id:'b'})],()=>false).get('a').category,'rescheduled');
 });
 test('normalization preserves distinct emails and international country codes; empty values never match',()=>{

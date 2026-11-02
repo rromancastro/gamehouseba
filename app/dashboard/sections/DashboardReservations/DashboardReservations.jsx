@@ -1,3 +1,4 @@
+import {CancellationBreakdown} from '@/app/dashboard/components/CancellationBreakdown/CancellationBreakdown';
 import { DashboardCard, BarChart, DailySalesChart, WeeklySalesChart } from "@/app/dashboard/components";
 import { months, money, number, pct } from "../data/dashboard";
 import "./dashboardReservations.scss";
@@ -118,6 +119,7 @@ export const DashboardReservations = ({ data, month, year, charts }) => (
           ))}
         </div>
         <DailySalesChart
+          holidays={charts.holidays}
           reservations={charts.reservations.slice(0,charts.elapsedDays)}
           sales={charts.sold.slice(0,charts.elapsedDays)}
           year={year}
@@ -150,12 +152,7 @@ export const DashboardReservations = ({ data, month, year, charts }) => (
           <p>Cancelaciones</p>
           <div className="big-value">{pct(data.cancelRate)}</div>
           <p>Cantidad <b>{number(data.canceled)}</b></p>
-          {[
-            ['Recuperadas', data.cancellations.recovered],
-            ['No show (<24 h)', data.cancellations.noShow],
-            ['Canceló con ≥24 h', data.cancellations.early],
-            ['Reprogramaciones', data.cancellations.rescheduled],
-          ].map(([label,value])=><p key={label} title={label === 'Recuperadas' ? 'Turnos únicos con otra reserva activa en la misma sala y horario, creada después de cancelar. Indicador adicional; puede coincidir con otras categorías. Porcentaje sobre el total de canceladas.' : 'Porcentaje sobre el total de canceladas'}>{label}: <b className={label === 'Recuperadas' ? 'positive' : undefined}>{number(value)} ({pct(data.canceled ? Math.round(value / data.canceled * 100) : 0)})</b></p>)}
+          <CancellationBreakdown data={data.cancellations} total={data.canceled} />
         </DashboardCard>
       </div>
     </div>

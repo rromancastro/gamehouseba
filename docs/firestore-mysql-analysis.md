@@ -1,5 +1,7 @@
 # Migración de Firestore a MySQL: análisis del proyecto
 
+> Actualización del 29 de octubre de 2026: se verificó Firestore en vivo y se encontraron tres colecciones adicionales, subcolecciones y diferencias de tipos/permisos. Ver [verificación de producción](firestore-production-verification.md). Los datos y limitaciones de esa verificación prevalecen sobre el inventario inicial de este documento.
+
 Fecha: 26 de octubre de 2026. Proyecto revisado: `D:/Proyectos/gamehouseba`.
 
 ## Conclusión y alcance

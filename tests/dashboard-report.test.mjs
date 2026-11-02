@@ -13,6 +13,10 @@ test('sales totals and projections use creation dates even when bookings play in
  assert.equal(r.summary.played,0);assert.equal(r.summary.soldToday,1);assert.equal(r.summary.sold,29);assert.equal(r.summary.soldAverage,1);assert.equal(r.summary.soldProjection,31);
  assert.equal(r.summary.previousSold,1);assert.equal(r.summary.previousSoldFull,1);
  assert.equal(r.charts.sold.reduce((s,v)=>s+(v||0),0),29);
+ const day=r.dailySummaries[28];
+ assert.equal(day.rooms.find(room=>room.id==='a').sold,1);
+ assert.equal(day.rooms.find(room=>room.id==='b')?.sold??0,0);
+ assert.equal(day.rooms.reduce((sum,room)=>sum+room.sold,0),day.soldToday);
 });
 
 test('daily summaries follow month and site and include scheduled reservations in daily billing',()=>{
@@ -62,6 +66,9 @@ test('summary daily reservations include later slots and subtract cancellations 
  const input={rows:[make('12:00'),make('23:00'),make('22:00',{canceled:1}),make('21:00',{accepted:0}),make('20:00',{product_id:'b',product_name:'THE BARBER SHOP'})],products,runs:[{range_start_utc:'2026-10-27 03:00:00.000',range_end_utc:'2026-10-28 02:59:59.999'}],now:new Date('2026-10-27T15:00:00Z')};
  const result=buildDashboardReport(input);
  assert.equal(result.summary.todayReservations,3);
+ assert.equal(result.charts.weekdays.reduce((sum,value)=>sum+value,0),3);
+ const withTomorrow=buildDashboardReport({...input,rows:[...input.rows,{...base,start_time_utc:'2026-10-28 20:00:00.000'}]});
+ assert.equal(withTomorrow.charts.weekdays.reduce((sum,value)=>sum+value,0),4);
  assert.equal(result.summary.reservationsThroughToday,3);
  assert.equal(result.venueReservationsThroughToday.find(r=>r.name==='Recoleta').reservations,2);
  assert.equal(result.venueReservationsThroughToday.find(r=>r.name==='Palermo').reservations,1);

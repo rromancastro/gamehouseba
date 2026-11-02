@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 
-export function useDashboardRealtime(revision) {
+export function useDashboardRealtime(revision, enabled = true) {
   const router = useRouter();
   const rendered = useRef(String(revision));
   const requested = useRef(String(revision));
@@ -11,6 +11,7 @@ export function useDashboardRealtime(revision) {
     requested.current = String(revision);
   },[revision]);
   useEffect(() => {
+    if (!enabled) return;
     let source, timer, latest;
     const connect = () => {
       source?.close();
@@ -34,5 +35,5 @@ export function useDashboardRealtime(revision) {
     const visibility = () => {clearTimeout(timer); connect();};
     connect(); document.addEventListener('visibilitychange',visibility);
     return () => {source?.close(); clearTimeout(timer); document.removeEventListener('visibilitychange',visibility);};
-  },[router]);
+  },[router,enabled]);
 }

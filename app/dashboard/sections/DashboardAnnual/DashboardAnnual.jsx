@@ -2,11 +2,20 @@ import { DashboardCard, BarChart } from "@/app/dashboard/components";
 import { months, number, pct } from "../data/dashboard";
 import { variation } from "@/app/lib/dashboard/report.mjs";
 import "./dashboardAnnual.scss";
+const wholeNumber = value => value == null ? number(value) : number(Math.round(value));
 export const DashboardAnnual = ({ report, month }) => {
   const total = report.yearSummary.played;
-  const current = report.annual.map((r) => (r.hasData ? r.played : null));
+  const current = report.annual.map((r) => (r.hasData ? r.reservations : null));
   const annual = report.previousAnnual.map(r => r.played);
   const change = variation(total, report.yearPrevious);
+  const tableTotal=current.reduce((sum,value)=>sum+(value??0),0);
+  const tablePrevious=current.some((value,i)=>value!=null&&annual[i]==null)?null:current.reduce((sum,value,i)=>sum+(value!=null?annual[i]:0),0);
+  const tableChange=variation(tableTotal,tablePrevious);
+  const roomMonths=report.annual.reduce((sum,row,i)=>sum+(current[i]!=null?row.rooms:0),0);
+  const previousRoomMonths=report.previousAnnual.reduce((sum,row,i)=>sum+(current[i]!=null?(row.rooms??0):0),0);
+  const tablePerRoom=roomMonths?tableTotal/roomMonths:null;
+  const tablePreviousPerRoom=tablePrevious!=null&&previousRoomMonths?tablePrevious/previousRoomMonths:null;
+  const tablePerRoomChange=variation(tablePerRoom,tablePreviousPerRoom);
   return (
     <section id="anual">
       <div className="section-heading">
@@ -26,7 +35,7 @@ export const DashboardAnnual = ({ report, month }) => {
           <b>{number(report.yearPrevious)}</b> · <span className={"badge " + (change < 0 ? "negative" : "positive")}>{pct(change)}</span>
         </p>
         <p>
-          Promedio reservas por sala: <b>{number(report.yearPerRoom)}</b> por mes · año pasado <b>{number(report.previousPerRoom)}</b> ·
+          Promedio reservas por sala: <b>{wholeNumber(report.yearPerRoom)}</b> por mes · año pasado <b>{wholeNumber(report.previousPerRoom)}</b> ·
           objetivo <b>{number(report.target)}</b>
         </p>
       </DashboardCard>
@@ -60,21 +69,18 @@ export const DashboardAnnual = ({ report, month }) => {
               {months.map((m, i) => {
                 const previous = report.previousAnnual[i];
                 const currentRow = report.annual[i];
-                const change = variation(current[i], previous.comparedPlayed ?? previous.played);
-                const perRoomChange = variation(currentRow.perRoom, previous.perRoom);
+                const change = variation(current[i], previous.played);
+                const currentPerRoom=currentRow.rooms ? current[i]/currentRow.rooms : null;
+                const previousPerRoom=previous.rooms ? previous.played/previous.rooms : null;
+                const perRoomChange = variation(currentPerRoom, previousPerRoom);
                 return (
                   <tr key={m}>
                     <td>
                       {m}
-                      {i === month && !report.coverage.complete && report.cutoffDay
-                        ? " (al " +
-                          report.cutoffDay +
-                          ")"
-                        : ""}
                     </td>
                     <td>{number(previous.rooms)}</td>
                     <td>{current[i] != null ? currentRow.rooms : "—"}</td>
-                    <td>{number(previous.comparedPlayed ?? previous.played)}</td>
+                    <td>{number(previous.played)}</td>
                     <td>
                       {current[i] != null
                         ? number(current[i])
@@ -83,8 +89,8 @@ export const DashboardAnnual = ({ report, month }) => {
                     <td className={change < 0 ? "negative" : "positive"}>
                       {pct(change)}
                     </td>
-                    <td>{number(previous.perRoom)}</td>
-                    <td>{current[i] != null ? number(currentRow.perRoom) : "—"}</td>
+                    <td>{wholeNumber(previousPerRoom)}</td>
+                    <td>{current[i] != null ? wholeNumber(currentPerRoom) : "—"}</td>
                     <td className={perRoomChange < 0 ? "negative" : "positive"}>
                       {current[i] != null ? pct(perRoomChange) : "—"}
                     </td>
@@ -92,15 +98,15 @@ export const DashboardAnnual = ({ report, month }) => {
                 );
               })}
               <tr className="total-row">
-                <td>Total a la fecha</td>
+                <td>Total reservado</td>
                 <td />
                 <td />
-                <td>{number(report.yearPrevious)}</td>
-                <td>{number(Math.round(total))}</td>
-                <td className={change < 0 ? "negative" : "positive"}>{pct(change)}</td>
-                <td>{number(report.previousPerRoom)} /mes</td>
-                <td>{number(report.yearPerRoom)} /mes</td>
-                <td className={report.perRoomVariation < 0 ? "negative" : "positive"}>{pct(report.perRoomVariation)}</td>
+                <td>{number(tablePrevious)}</td>
+                <td>{number(tableTotal)}</td>
+                <td className={tableChange < 0 ? "negative" : "positive"}>{pct(tableChange)}</td>
+                <td>{wholeNumber(tablePreviousPerRoom)} /mes</td>
+                <td>{wholeNumber(tablePerRoom)} /mes</td>
+                <td className={tablePerRoomChange < 0 ? "negative" : "positive"}>{pct(tablePerRoomChange)}</td>
               </tr>
             </tbody>
           </table>
@@ -110,7 +116,7 @@ export const DashboardAnnual = ({ report, month }) => {
         <h3>Comparación anual · {report.year - 1} vs. {report.year}</h3>
         <BarChart
           showValues
-          labels={months.map((m) => m.slice(0, 3))}
+          labels={months}
           series={[
             {
               name: String(report.year - 1),

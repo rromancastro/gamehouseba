@@ -23,13 +23,13 @@ export function DashboardDailySummary({data}) {
       </div>
       <div className="table-scroll">
         <table aria-label={'Resumen del '+dateLabel(data.date)}>
-          <thead><tr><th>Sala</th><th>Reservas</th><th>Facturación</th><th>Pax promedio</th></tr></thead>
+          <thead><tr><th>Sala</th><th>Reservas</th><th title="Reservas creadas el día seleccionado, para cualquier fecha">Ventas</th><th>Facturación</th><th>Pax promedio</th></tr></thead>
           <tbody>
             {[...data.rooms].sort((a,b)=>b.reservations-a.reservations).map(room=><tr key={room.id}>
               <td><i className={'dot '+(room.site==='Palermo'?'red':'teal')} />{room.name}</td>
-              <td>{number(room.reservations)}</td><td>{money(room.revenue)}</td><td>{number(room.pax)}</td>
+              <td>{number(room.reservations)}</td><td>{number(room.sold)}</td><td>{money(room.revenue)}</td><td>{number(room.pax)}</td>
             </tr>)}
-            <tr className="total-row"><td>Total</td><td>{number(data.reservations)}</td><td>{money(data.revenue)}</td><td>{number(data.pax)}</td></tr>
+            <tr className="total-row"><td>Total</td><td>{number(data.reservations)}</td><td>{number(data.soldToday)}</td><td>{money(data.revenue)}</td><td>{number(data.pax)}</td></tr>
           </tbody>
         </table>
       </div>

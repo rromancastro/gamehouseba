@@ -1,3 +1,7 @@
+'use client';
+import {useState} from 'react';
+import {useRouter} from 'next/navigation';
+import {setDashboardHoliday} from '@/app/dashboard/actions';
 import './dailySalesChart.scss';
 
 const average=values=>{
@@ -6,10 +10,24 @@ const average=values=>{
 };
 const format=value=>value.toLocaleString('es-AR',{maximumFractionDigits:1});
 
-export function DailySalesChart({reservations,sales,year,month}) {
+export function DailySalesChart({reservations,sales,year,month,holidays=[]}) {
+  const [selectedDay,setSelectedDay]=useState('');
+  const [pending,setPending]=useState(false);
+  const [error,setError]=useState('');
+  const router=useRouter();
+  const dateKey=day=>`${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+  const selectedHoliday=holidays.includes(selectedDay);
+  async function toggleHoliday() {
+    setPending(true);setError('');
+    try {
+      const result=await setDashboardHoliday(selectedDay,!selectedHoliday);
+      if(result.error)setError(result.error);else router.refresh();
+    } catch {setError('No se pudo guardar el feriado.');}
+    finally {setPending(false);}
+  }
   const count=reservations.length;
   if(!count)return <p>No hay días transcurridos en el mes seleccionado.</p>;
-  const left=38,right=140,top=22,plotHeight=210,bottom=50;
+  const left=38,right=140,top=22,plotHeight=210,bottom=66;
   const width=Math.max(720,count*36+left+right),height=top+plotHeight+bottom;
   const plotWidth=width-left-right,cellWidth=plotWidth/count;
   const ceiling=Math.max(10,Math.ceil(Math.max(0,...reservations.filter(Number.isFinite),...sales.filter(Number.isFinite))*1.15/10)*10);
@@ -26,7 +44,16 @@ export function DailySalesChart({reservations,sales,year,month}) {
   const initials=['D','L','M','X','J','V','S'];
   const sameAverage=meanSales!=null&&meanReservations!=null&&Math.abs(y(meanSales)-y(meanReservations))<16;
   return <div className="daily-sales-chart">
+    <div className="holiday-controls">
+      <label>Feriados <select value={selectedDay} onChange={e=>setSelectedDay(e.target.value)} disabled={pending}>
+        <option value="">Seleccionar día</option>
+        {Array.from({length:new Date(Date.UTC(year,month+1,0)).getUTCDate()},(_,i)=><option key={i} value={dateKey(i+1)}>{i+1}/{month+1}{holidays.includes(dateKey(i+1))?' · Feriado':''}</option>)}
+      </select></label>
+      <button type="button" disabled={!selectedDay||pending} onClick={toggleHoliday}>{pending?'Guardando…':selectedHoliday?'Quitar feriado':'Agregar feriado'}</button>
+      {error&&<span role="alert">{error}</span>}
+    </div>
     <div className="daily-sales-legend">
+      <span><i style={{background:'#a777ed55'}} />★ Feriados</span>
       <span><i className="bar-key" />Reservas</span>
       <span><i className="line-key" />Vendidas</span>
       <span><i className="weekend-key" />Franjas amarillas: viernes, sábado y domingo</span>
@@ -34,7 +61,11 @@ export function DailySalesChart({reservations,sales,year,month}) {
     <div className="daily-sales-scroll" tabIndex={0} role="region" aria-label="Gráfico de reservas y ventas por día; desplazamiento horizontal">
       <svg viewBox={`0 0 ${width} ${height}`} style={{minWidth:width}} role="img" aria-label="Reservas en barras azules y ventas en línea naranja, hasta hoy">
         <title>Reservas vs. vendidas, día a día</title>
-        {dates.map((date,i)=>[0,5,6].includes(date.getUTCDay())&&<rect key={i} x={left+i*cellWidth} y={top} width={cellWidth} height={plotHeight+44} fill="#e6bd36" opacity="0.12" />)}
+        {dates.map((date,i)=>{
+          const holiday=holidays.includes(dateKey(i+1));
+          return (holiday||[0,5,6].includes(date.getUTCDay()))&&<rect key={i} x={left+i*cellWidth} y={top} width={cellWidth} height={plotHeight+44} fill={holiday?'#a777ed':'#e6bd36'} opacity={holiday?'0.22':'0.12'} />;
+        })}
+        {dates.map((date,i)=>holidays.includes(dateKey(i+1))&&<g key={i} transform={`translate(${x(i)},${top+plotHeight+46})`} fill="#bd91f5"><title>Feriado · {i+1}/{month+1}</title><path d="M0 -6 1.8 -2 6 -1.8 2.8 1 3.7 5.5 0 3.2 -3.7 5.5 -2.8 1 -6 -1.8 -1.8 -2Z" /></g>)}
         {Array.from({length:7},(_,i)=>{
           const value=ceiling*i/6;
           return <g key={i}><line x1={left} x2={width-right} y1={y(value)} y2={y(value)} stroke="#33332f" /><text x={left-7} y={y(value)+3} textAnchor="end" className="axis-label">{Math.round(value)}</text></g>;

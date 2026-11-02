@@ -109,6 +109,7 @@ test('a committed revision invalidates the report cache immediately and concurre
   if(sql.includes('FROM dashboard_report_revision'))return [[{revision}]];
   if(sql.includes('MAX(synced_at_utc)'))return [[{latest:'2026-10-27 15:00:00.000'}]];
   if(sql.includes('FROM dashboard_settings'))return [[{monthly_room_target:200}]];
+  if(sql.includes("state_key LIKE 'holiday:%'"))return [[{state_key:'holiday:2026-10-12'}]];
   if(sql.includes('FROM dashboard_bookings')){reads++;return [[{currency:'ARS'}]];}
   return [[]];
  }};

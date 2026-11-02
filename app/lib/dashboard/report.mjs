@@ -587,8 +587,9 @@ export function buildDashboardReport({
         cancellations:cancellationTotals(records,cancellationClasses,recovery),
         occupancy:calculateOccupancy({snapshots:slotSnapshots,bookings:scoped,productIds,from:date,to:date,nowUtc,bookingCovered:covered}),
         clients:distribution(records.filter(r=>!r.canceled&&r.accepted!==0&&r.accepted!==false),customerHistory),
-        rooms:monthRooms.map(p=>({
+        rooms:roomList([...records,...scoped.filter(r=>eligible(r)&&r.created===date)]).map(p=>({
           id:p.id,name:p.name,site:p.site,color:p.color,
+          sold:covered(date)?scoped.filter(r=>eligible(r)&&r.created===date&&r.product_id===p.id).length:null,
           ...aggregate(records.filter(r=>r.product_id===p.id),nowUtc,{includeScheduled:true}),
         })),
       };
@@ -646,9 +647,7 @@ export function buildDashboardReport({
         (_, i) =>
           active.filter(
             (r) =>
-              dayIndex(r.date) === i &&
-              !r.no_show &&
-              r.start_time_utc <= nowUtc,
+              dayIndex(r.date) === i,
           ).length,
       ),
       soldWeekdays: weekdays.map(

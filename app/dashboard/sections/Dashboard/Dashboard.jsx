@@ -23,14 +23,14 @@ const links = [
   ["clientes", "Clientes"],
   ["precios", "Precios"],
 ];
-export const Dashboard = ({ report }) => {
-  useDashboardRealtime(report.revision);
+export const Dashboard = ({ report, demo = false }) => {
+  useDashboardRealtime(report.revision, !demo);
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const onFilter = (key, value) =>
     startTransition(() =>
       router.replace(
-        "/dashboard?" +
+        (demo ? "/dashboard/demo?" : "/dashboard?") +
           new URLSearchParams({ ...report.filters, [key]: value }),
         { scroll: false },
       ),
@@ -62,6 +62,7 @@ export const Dashboard = ({ report }) => {
   return (
     <main className="dashboard" aria-busy={pending}>
       <DashboardHeader
+        demo={demo}
         report={report}
         pending={pending}
         month={month}
@@ -70,12 +71,13 @@ export const Dashboard = ({ report }) => {
         setSite={setSite}
       />
       <DashboardSummary
+        demo={demo}
         report={report}
         data={data}
         rooms={selected}
         view={view}
         setView={setView}
-        site={site}
+        site={demo ? ({ Recoleta: "Sede Norte", Palermo: "Sede Sur" }[site] || site) : site}
         dailySummary={dailySummary}
         setSummaryDay={setSummaryDay}
       />
@@ -125,7 +127,7 @@ export const Dashboard = ({ report }) => {
                               "dot " + (s === "Palermo" ? "red" : "teal")
                             }
                           />
-                          {s}
+                          {demo ? (s === "Recoleta" ? "Sede Norte" : "Sede Sur") : s}
                         </td>
                         <td>{p}</td>
                         <td>

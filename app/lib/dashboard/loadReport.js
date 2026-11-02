@@ -19,6 +19,7 @@ async function dataset() {
     const revision = await readReportRevision(connection);
     const [[settings]] = await connection.execute('SELECT monthly_room_target FROM dashboard_settings WHERE id=1');
     const [[sync]] = await connection.execute('SELECT MAX(synced_at_utc) AS latest FROM dashboard_bookings');
+    const [holidayRows] = await connection.execute("SELECT state_key FROM dashboard_sync_state WHERE state_key LIKE 'holiday:%'");
     const [runs] = await connection.execute(
       "SELECT range_start_utc,range_end_utc,finished_at_utc FROM dashboard_import_runs WHERE status='completed' AND filter_type='startTime' ORDER BY range_start_utc",
     );
@@ -33,6 +34,7 @@ async function dataset() {
       throw Error("UNSUPPORTED_REPORT_CURRENCY");
     await connection.commit();
     const data = { rows, runs, products, revision, dataUpdatedAt: sync.latest, monthlyRoomTarget: settings?.monthly_room_target ?? 143, slotSnapshots:hydrateSlotSnapshots(slotPages) };
+    data.holidays=holidayRows.map(row=>row.state_key.slice(8));
     cached = { at: Date.now(), data };
     return data;
     } catch (error) {await connection.rollback(); throw error;}
@@ -46,5 +48,6 @@ async function dataset() {
 }
 export async function loadDashboardReport(query) {
   const data = await dataset();
-  return {...buildDashboardReport({ ...data, query }), revision: data.revision};
+    const report=buildDashboardReport({ ...data, query });
+    return {...report, charts:{...report.charts,holidays:data.holidays}, revision: data.revision};
 }
