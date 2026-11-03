@@ -1,5 +1,7 @@
 "use client";
-import { Star, Textura, Video } from "../../components"
+import { Star } from "../../components/Star";
+import { Textura } from "../../components/Textura";
+import { Video } from "../../components/Video";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { LinkComponent } from "../../components/LinkComponent";

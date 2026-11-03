@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import Script from "next/script";
 import { buildLocalBusinessJsonLd, buildOrganizationJsonLd, getPageMetadata } from "../lib/seo";
 import { getLocaleMessages, supportedLocales } from "../lib/localeMessages";
-import { PopUpComponent, PopUpEditable } from "./components";
+import { PopUpEditable } from "./components/PopUpEditable";
 
 const locales = supportedLocales;
 
@@ -35,7 +35,9 @@ export default async function RootLayout({ children, params }) {
   return (
     <html lang={locale}>
       <head>
-        <Script id="google-tag-manager" strategy="beforeInteractive">
+        <link rel="preload" href="/fonts/Roboto.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/VastagoGrotesk-Heavy.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <Script id="google-tag-manager" strategy="afterInteractive">
           {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=

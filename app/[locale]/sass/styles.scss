@@ -8,7 +8,8 @@
 
 @font-face {
     font-family: "Roboto";
-    src: url("/fonts/Roboto.ttf") format("truetype");
+    font-weight: 100 900;
+    src: url("/fonts/Roboto.woff2") format("woff2");
     font-style: normal;
     font-display: swap;
 }
@@ -16,14 +17,14 @@
 
 @font-face {
     font-family: "Vastago Grotesk";
-    src: url("/fonts/VastagoGrotesk-Heavy.otf") format("opentype");
+    src: url("/fonts/VastagoGrotesk-Heavy.woff2") format("woff2");
     font-weight: 900;
     font-style: normal;
     font-display: swap;
 }
 @font-face {
     font-family: "Vastago Grotesk";
-    src: url("/fonts/VastagoGrotesk-Bold.otf") format("opentype");
+    src: url("/fonts/VastagoGrotesk-Bold.woff2") format("woff2");
     font-weight: 700;
     font-style: normal;
     font-display: swap;
@@ -32,29 +33,17 @@
 
 @font-face {
     font-family: "Montserrat";
-    src: url("/fonts/Montserrat.ttf") format("truetype");
-    font-weight: 600;
-    font-style: normal;
-    font-display: swap;
-}
-@font-face {
-    font-family: "Montserrat";
-    src: url("/fonts/Montserrat.ttf") format("truetype");
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-}
-@font-face {
-    font-family: "Montserrat";
-    src: url("/fonts/Montserrat.ttf") format("truetype");
-    font-weight: 400;
+    src: url("/fonts/Montserrat.woff2") format("woff2");
+    font-weight: 100 900;
     font-style: normal;
     font-display: swap;
 }
 
+
+
 @font-face {
     font-family: "Inter";
-    src: url("/fonts/Inter-Regular.ttf") format("truetype");
+    src: url("/fonts/Inter-Regular.woff2") format("woff2");
     font-weight: 500;
     font-style: normal;
     font-display: swap;

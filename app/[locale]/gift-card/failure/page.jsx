@@ -2,7 +2,8 @@ import "@/app/[locale]/sass/pages/gift-card.scss";
 import Link from "next/link";
 import Image from "next/image";
 import { createGenerateNoIndexMetadata } from "@/app/lib/seo";
-import { FooterMini, Navbar } from "../../components";
+import { FooterMini } from "../../components/FooterMini";
+import { Navbar } from "../../components/Navbar";
 import { GiftCardHeader } from "../../sections";
 
 export const generateMetadata = createGenerateNoIndexMetadata("/gift-card/failure");

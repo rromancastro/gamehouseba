@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
 import Image from "next/image"
-import Link from "next/link"
+import { Video } from "../../components/Video"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { LinkComponent } from "../../components/LinkComponent"
@@ -12,10 +12,8 @@ import { usePathname } from "next/navigation"
 export const HomeHeader = () => {
     const t = useTranslations('home.header')
     const sectionRef = useRef(null)
-    const videoRef = useRef(null)
     const windowRef = useRef(null)
     const contentRef = useRef(null)
-    const [isVideoBlocked, setIsVideoBlocked] = useState(false)
 
     const pathname = usePathname();
 
@@ -105,38 +103,6 @@ export const HomeHeader = () => {
         }
     }, [])
 
-    useEffect(() => {
-        const video = videoRef.current
-        if (!video) return
-
-        video.muted = true
-        video.defaultMuted = true
-        video.playsInline = true
-        video.setAttribute("muted", "")
-        video.setAttribute("playsinline", "")
-        video.setAttribute("webkit-playsinline", "")
-        video.removeAttribute("controls")
-
-        const playVideo = async () => {
-            try {
-                await video.play()
-                setIsVideoBlocked(false)
-            } catch {
-                setIsVideoBlocked(true)
-            }
-        }
-
-        playVideo()
-
-        document.addEventListener("visibilitychange", playVideo)
-        window.addEventListener("touchstart", playVideo, { once: true })
-
-        return () => {
-            document.removeEventListener("visibilitychange", playVideo)
-            window.removeEventListener("touchstart", playVideo)
-        }
-    }, [])
-
     return <section id="homeHeader" ref={sectionRef}>
         <div className="homeHeader__sticky">
             <div className="homeHeader__scene">
@@ -145,21 +111,11 @@ export const HomeHeader = () => {
                     src="/home/header.avif"
                     alt=""
                     fill
-                    priority
+                    sizes="100vw"
+                    preload
                     aria-hidden="true"
                 />
-                <video
-                    ref={videoRef}
-                    className={`homeHeader__video${isVideoBlocked ? " homeHeader__video--hidden" : ""}`}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    preload="metadata"
-                    aria-hidden="true"
-                >
-                    <source src="/home/heroVideo.mp4" type="video/mp4" />
-                </video>
+                <Video src="/home/heroVideo.mp4" eager className="homeHeader__video" />
 
                 <div className="homeHeader__content" ref={contentRef}>
                     <h1>

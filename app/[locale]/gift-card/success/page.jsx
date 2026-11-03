@@ -1,7 +1,8 @@
 import "@/app/[locale]/sass/pages/gift-card.scss";
 import Link from "next/link";
 import { createGenerateNoIndexMetadata } from "@/app/lib/seo";
-import { FooterMini, Navbar } from "../../components";
+import { FooterMini } from "../../components/FooterMini";
+import { Navbar } from "../../components/Navbar";
 import Image from "next/image";
 import { GiftCardHeader } from "../../sections";
 import { Suspense } from "react";

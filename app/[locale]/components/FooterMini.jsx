@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { FaInstagram, FaWhatsapp} from "react-icons/fa";
 import { MdMailOutline } from "react-icons/md";
-import { Textura } from ".";
+import { Textura } from "./Textura";
 import { useTranslations } from "next-intl";
 import { LinkComponent } from "./LinkComponent";
 import { RiFacebookFill } from "react-icons/ri";

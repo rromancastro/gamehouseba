@@ -1,6 +1,6 @@
 "use client"
 import { useEffect, useState } from "react";
-import { LinkComponent } from ".";
+import { LinkComponent } from "./LinkComponent";
 import { useTranslations } from "next-intl";
 
 const POPUP_SHOWN_KEY = "gamehouse-popup-shown";

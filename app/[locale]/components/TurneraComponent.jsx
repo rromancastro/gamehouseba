@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CalendarComponent, PreguntasTurneraComponent, Textura } from ".";
+import { CalendarComponent } from "./CalendarComponent";
+import { PreguntasTurneraComponent } from "./PreguntasTurneraComponent";
+import { Textura } from "./Textura";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";

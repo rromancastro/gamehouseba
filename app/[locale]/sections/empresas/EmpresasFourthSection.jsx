@@ -1,4 +1,4 @@
-import { Textura } from "../../components";
+import { Textura } from "../../components/Textura";
 import Link from "next/link";
 import { MdOutlineRemoveRedEye } from "react-icons/md";
 import { useTranslations } from "next-intl";

@@ -1,5 +1,7 @@
 import "@/app/[locale]/sass/pages/reservar.scss";
-import { FooterMini, Navbar, TurneraComponent } from "../components";
+import { FooterMini } from "../components/FooterMini";
+import { Navbar } from "../components/Navbar";
+import { TurneraComponent } from "../components/TurneraComponent";
 import { buildFaqPageJsonLd, createGenerateMetadata } from "@/app/lib/seo";
 import { getLocaleMessages } from "@/app/lib/localeMessages";
 

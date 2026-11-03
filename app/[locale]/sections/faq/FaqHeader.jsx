@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Star, Textura } from "../../components";
+import { Star } from "../../components/Star";
+import { Textura } from "../../components/Textura";
 import Link from "next/link";
 import { useIsMobile } from "../../helpers/useIsMobile";
 import { useTranslations } from "next-intl";

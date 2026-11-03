@@ -1,4 +1,4 @@
-import { Textura } from "../../components"
+import { Textura } from "../../components/Textura";
 import { useTranslations } from "next-intl"
 
 export const HomeSeventhSection = () => {

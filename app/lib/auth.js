@@ -1,12 +1,15 @@
 import {
     GoogleAuthProvider,
+    getAuth,
     createUserWithEmailAndPassword,
     onAuthStateChanged,
     signInWithEmailAndPassword,
     signInWithPopup,
     signOut,
 } from "firebase/auth";
-import { auth } from "./firebase";
+import { app } from "./firebase";
+
+const auth = getAuth(app);
 
 const googleProvider = new GoogleAuthProvider();
 

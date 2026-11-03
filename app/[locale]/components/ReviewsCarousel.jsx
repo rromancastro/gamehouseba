@@ -1,6 +1,6 @@
 "use client"
 import { useState } from "react";
-import { SixthSectionCard } from "."
+import { SixthSectionCard } from "./SixthSectionCard";
 import { GoDot, GoDotFill } from "react-icons/go";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 import { useTranslations } from "next-intl";

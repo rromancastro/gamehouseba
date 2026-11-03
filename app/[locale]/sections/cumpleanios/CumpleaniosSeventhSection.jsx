@@ -2,7 +2,7 @@ import Image from "next/image"
 import { FaUsers } from "react-icons/fa6";
 import { TbClock } from "react-icons/tb";
 import { MdOutlineRemoveRedEye } from "react-icons/md";
-import { Textura } from "../../components";
+import { Textura } from "../../components/Textura";
 import { LinkComponent } from "../../components/LinkComponent";
 import { useTranslations } from "next-intl";
 

@@ -1,5 +1,7 @@
 import "@/app/[locale]/sass/pages/home.scss";
-import { Footer, Navbar, Textura } from "./components";
+import { Footer } from "./components/Footer";
+import { Navbar } from "./components/Navbar";
+import { Textura } from "./components/Textura";
 import { buildFaqPageJsonLd, buildPalermoLocalBusinessJsonLd, buildRecoletaLocalBusinessJsonLd, createGenerateMetadata } from "@/app/lib/seo";
 import { getLocaleMessages } from "@/app/lib/localeMessages";
 import { HomeEigthSection, HomeFifthSection, HomeFourthSection, HomeHeader, HomeSecondSection, HomeSeventhSection, HomeSixthSection, HomeThirdSection } from "./sections";

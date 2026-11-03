@@ -3,7 +3,7 @@
 import { FaqItem } from "../../components/FaqItem"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
-import { Textura } from "../../components"
+import { Textura } from "../../components/Textura";
 
 
 export const CumpleaniosNinthSection = () => {

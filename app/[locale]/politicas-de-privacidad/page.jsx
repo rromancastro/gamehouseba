@@ -1,7 +1,8 @@
 import "@/app/[locale]/sass/pages/privacy-policy.scss";
 import { useTranslations } from "next-intl";
 import { createGenerateMetadata } from "@/app/lib/seo";
-import { FooterMini, Navbar } from "../components";
+import { FooterMini } from "../components/FooterMini";
+import { Navbar } from "../components/Navbar";
 
 export const generateMetadata = createGenerateMetadata("/politicas-de-privacidad");
 

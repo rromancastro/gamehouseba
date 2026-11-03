@@ -1,5 +1,6 @@
 import "@/app/[locale]/sass/pages/faq.scss";
-import { FooterMini, Navbar } from "../components";
+import { FooterMini } from "../components/FooterMini";
+import { Navbar } from "../components/Navbar";
 import { FaqHeader } from "../sections";
 import { FaqSecondSection } from "../sections/faq/FaqSecondSection";
 import { buildFaqPageJsonLd, createGenerateMetadata } from "@/app/lib/seo";

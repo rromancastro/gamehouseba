@@ -1,5 +1,5 @@
 "use client"
-import { Star } from "../../components"
+import { Star } from "../../components/Star";
 import Link from "next/link"
 import { useEffect, useState } from "react";
 import { useIsMobile } from "../../helpers/useIsMobile";

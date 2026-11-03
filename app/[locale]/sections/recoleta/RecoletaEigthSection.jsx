@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl"
-import { LinkComponent } from "../../components"
+import { LinkComponent } from "../../components/LinkComponent";
 
 export const RecoletaEigthSection = () => {
     const t = useTranslations('recoleta.eighthSection')

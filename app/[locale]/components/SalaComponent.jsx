@@ -2,7 +2,8 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { IoIosStar, IoIosStarHalf, IoIosStarOutline } from "react-icons/io";
-import { Star, Textura } from ".";
+import { Star } from "./Star";
+import { Textura } from "./Textura";
 import { TbClock } from "react-icons/tb";
 import { FaUsers } from "react-icons/fa";
 import { PiMapPinFill } from "react-icons/pi";

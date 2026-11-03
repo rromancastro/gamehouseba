@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { LinkComponent } from "../../components";
+import { LinkComponent } from "../../components/LinkComponent";
 
 export const RecoletaFourthSection = () => {
     const t = useTranslations('common.bookingSteps');

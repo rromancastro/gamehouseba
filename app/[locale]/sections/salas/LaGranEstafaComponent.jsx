@@ -1,7 +1,9 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
-import { Star, Textura, Video } from "../../components";
+import { Star } from "../../components/Star";
+import { Textura } from "../../components/Textura";
+import { Video } from "../../components/Video";
 import { TbClock } from "react-icons/tb";
 import { FaUsers } from "react-icons/fa";
 import { PiMapPinFill } from "react-icons/pi";

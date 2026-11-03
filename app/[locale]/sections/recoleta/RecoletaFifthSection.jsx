@@ -3,7 +3,7 @@ import Image from "next/image"
 import { FaUsers } from "react-icons/fa"
 import { TbClock } from "react-icons/tb"
 import { LinkComponent } from "../../components/LinkComponent"
-import { Textura } from "../../components"
+import { Textura } from "../../components/Textura";
 import { useState } from "react"
 import { useInView } from "react-intersection-observer"
 import { useIsMobile } from "../../helpers/useIsMobile"

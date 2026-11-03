@@ -1,6 +1,7 @@
 "use client";
 
-import { FooterMini, Navbar } from "../components";
+import { FooterMini } from "../components/FooterMini";
+import { Navbar } from "../components/Navbar";
 import { useIsMobile } from "../helpers/useIsMobile";
 import { CumpleaniosEighthSection, CumpleaniosFifthSection, CumpleaniosFourthSection, CumpleaniosHeader, CumpleaniosNinthSection, CumpleaniosSecondSection, CumpleaniosSixthSection, CumpleaniosThirdSection } from "../sections";
 

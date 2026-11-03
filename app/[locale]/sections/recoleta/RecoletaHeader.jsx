@@ -1,5 +1,8 @@
 "use client";
-import { LinkComponent, Star, Textura, Video } from "../../components"
+import { LinkComponent } from "../../components/LinkComponent";
+import { Star } from "../../components/Star";
+import { Textura } from "../../components/Textura";
+import { Video } from "../../components/Video";
 import { useEffect, useState } from "react";
 import { MdStarRate } from "react-icons/md"
 import { useIsMobile } from "../../helpers/useIsMobile";

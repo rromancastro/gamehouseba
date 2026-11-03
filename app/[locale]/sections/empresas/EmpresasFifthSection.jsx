@@ -1,7 +1,7 @@
 "use client"
 import { useEffect, useState } from "react";
 import { RiDownloadLine } from "react-icons/ri";
-import { Star } from "../../components";
+import { Star } from "../../components/Star";
 import { useIsMobile } from "../../helpers/useIsMobile";
 import { useTranslations } from "next-intl";
 

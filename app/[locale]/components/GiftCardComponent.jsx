@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { FaUsers } from "react-icons/fa";
 import { IoIosArrowDown } from "react-icons/io";
-import { CalendarComponent } from ".";
+import { CalendarComponent } from "./CalendarComponent";
 import { RxCross1 } from "react-icons/rx";
 import Link from "next/link";
 import { useTranslations } from "next-intl";

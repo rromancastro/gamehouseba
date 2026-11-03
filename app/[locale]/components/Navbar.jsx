@@ -5,7 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { PopUpComponent } from ".";
+import { PopUpComponent } from "./PopUpComponent";
 import { getInternalPathname, localizeHref, switchLocaleHref } from "@/app/lib/routes";
 
 export const Navbar = () => {

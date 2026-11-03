@@ -1,5 +1,5 @@
 "use client";
-import { SixthSectionCard } from "../../components";
+import { SixthSectionCard } from "../../components/SixthSectionCard";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef, useState } from "react";
 import { useIsMobile } from "../../helpers/useIsMobile";
@@ -24,44 +24,29 @@ export const HomeSixthSection = () => {
 
     const textOpacity = useTransform(scrollYProgress, [0.56, 0.57], [0, 1]);
 
-    const card1right = useTransform(scrollYProgress, [0.1, 0.15], ['50%', '5%']);
-    const card1Top = useTransform(scrollYProgress, [0.1, 0.15], ['50%', '20%']);
-    const card1X = useTransform(scrollYProgress, [0.1, 0.15], [80, 0]);
-    const card1Y = useTransform(scrollYProgress, [0.1, 0.15], [-80, 0]);
-    const card1Width = useTransform(scrollYProgress, [0.15, 0.2], ['160px', '360px']);
-    const card1Height = useTransform(scrollYProgress, [0.15, 0.2], ['160px', '182px']);
+    const card1X = useTransform(scrollYProgress, [0.10, 0.15], ['calc(-45vw + 80px)', 'calc(0vw + 0px)']);
+    const card1Y = useTransform(scrollYProgress, [0.10, 0.15], ['calc(30vh + -80px)', 'calc(0vh + 0px)']);
+    const card1Scale = useTransform(scrollYProgress, [0.15, 0.20], [160 / 360, 1]);
     const card1Opacity = useTransform(scrollYProgress, [0.2, 0.25], [0, 1]);
 
-    const card2Left = useTransform(scrollYProgress, [0.2, 0.25], ['50%', '5%']);
-    const card2Top = useTransform(scrollYProgress, [0.2, 0.25], ['50%', '60%']);
-    const card2X = useTransform(scrollYProgress, [0.2, 0.25], [-80, 0]);
-    const card2Y = useTransform(scrollYProgress, [0.2, 0.25], [-80, 0]);
-    const card2Width = useTransform(scrollYProgress, [0.25, 0.3], ['160px', '360px']);
-    const card2Height = useTransform(scrollYProgress, [0.25, 0.3], ['160px', '167px']);
+    const card2X = useTransform(scrollYProgress, [0.20, 0.25], ['calc(45vw + -80px)', 'calc(0vw + 0px)']);
+    const card2Y = useTransform(scrollYProgress, [0.20, 0.25], ['calc(-10vh + -80px)', 'calc(0vh + 0px)']);
+    const card2Scale = useTransform(scrollYProgress, [0.25, 0.30], [160 / 360, 1]);
     const card2Opacity = useTransform(scrollYProgress, [0.3, 0.35], [0, 1]);
 
-    const card3right = useTransform(scrollYProgress, [0.3, 0.35], ['50%', '8%']);
-    const card3Top = useTransform(scrollYProgress, [0.3, 0.35], ['50%', '70%']);
-    const card3X = useTransform(scrollYProgress, [0.3, 0.35], [80, 0]);
-    const card3Y = useTransform(scrollYProgress, [0.3, 0.35], [-80, 0]);
-    const card3Width = useTransform(scrollYProgress, [0.35, 0.4], ['160px', '360px']);
-    const card3Height = useTransform(scrollYProgress, [0.35, 0.4], ['160px', '100px']);
+    const card3X = useTransform(scrollYProgress, [0.30, 0.35], ['calc(-42vw + 80px)', 'calc(0vw + 0px)']);
+    const card3Y = useTransform(scrollYProgress, [0.30, 0.35], ['calc(-20vh + -80px)', 'calc(0vh + 0px)']);
+    const card3Scale = useTransform(scrollYProgress, [0.35, 0.40], [160 / 360, 1]);
     const card3Opacity = useTransform(scrollYProgress, [0.4, 0.45], [0, 1]);
 
-    const card4Left = useTransform(scrollYProgress, [0.4, 0.45], ['50%', '14%']);
-    const card4Top = useTransform(scrollYProgress, [0.4, 0.45], ['50%', '18%']);
-    const card4X = useTransform(scrollYProgress, [0.4, 0.45], [-80, 0]);
-    const card4Y = useTransform(scrollYProgress, [0.4, 0.45], [-80, 0]);
-    const card4Width = useTransform(scrollYProgress, [0.45, 0.5], ['160px', '360px']);
-    const card4Height = useTransform(scrollYProgress, [0.45, 0.5], ['160px', '100px']);
+    const card4X = useTransform(scrollYProgress, [0.40, 0.45], ['calc(45vw + -80px)', 'calc(0vw + 0px)']);
+    const card4Y = useTransform(scrollYProgress, [0.40, 0.45], ['calc(32vh + -80px)', 'calc(0vh + 0px)']);
+    const card4Scale = useTransform(scrollYProgress, [0.45, 0.50], [160 / 360, 1]);
     const card4Opacity = useTransform(scrollYProgress, [0.5, 0.55], [0, 1]);
 
-    const card5right = useTransform(scrollYProgress, [0.5, 0.55], ['50%', '48%']);
-    const card5Top = useTransform(scrollYProgress, [0.5, 0.55], ['50%', '80%']);
-    const card5X = useTransform(scrollYProgress, [0.5, 0.55], [80, 0]);
-    const card5Y = useTransform(scrollYProgress, [0.5, 0.55], [-80, 0]);
-    const card5Width = useTransform(scrollYProgress, [0.55, 0.57], ['160px', '360px']);
-    const card5Height = useTransform(scrollYProgress, [0.55, 0.57], ['160px', '167px']);
+    const card5X = useTransform(scrollYProgress, [0.50, 0.55], ['calc(-2vw + 80px)', 'calc(0vw + 0px)']);
+    const card5Y = useTransform(scrollYProgress, [0.50, 0.55], ['calc(-30vh + -80px)', 'calc(0vh + 0px)']);
+    const card5Scale = useTransform(scrollYProgress, [0.55, .57], [160 / 360, 1]);
     const card5Opacity = useTransform(scrollYProgress, [0.56, 0.57], [0, 1]);
 
     const nextPosition = () => {
@@ -83,12 +68,12 @@ export const HomeSixthSection = () => {
                     <p>{t('subtitle')}</p>
                 </motion.div>
                 <SixthSectionCard
-                    right={card5right}
-                    top={card5Top}
+                    right="48%"
+                    top="80%"
                     x={card5X}
                     y={card5Y}
-                    width={card5Width}
-                    height={card5Height}
+                    width={360}
+                    scale={card5Scale}
                     opacity={card5Opacity}
                     position="absolute"
                     bgColor={'#C6EF4C'}
@@ -101,12 +86,12 @@ export const HomeSixthSection = () => {
                     reviewStatus={reviews[0].status}
                     opinion={reviews[0].opinion} />
                 <SixthSectionCard
-                    left={card4Left}
-                    top={card4Top}
+                    left="5%"
+                    top="18%"
                     x={card4X}
                     y={card4Y}
-                    width={card4Width}
-                    height={card4Height}
+                    width={360}
+                    scale={card4Scale}
                     opacity={card4Opacity}
                     position="absolute"
                     bgColor={'#F8773D'}
@@ -119,12 +104,12 @@ export const HomeSixthSection = () => {
                     reviewStatus={reviews[1].status}
                     opinion={reviews[1].opinion} />
                 <SixthSectionCard
-                    right={card3right}
-                    top={card3Top}
+                    right="8%"
+                    top="70%"
                     x={card3X}
                     y={card3Y}
-                    width={card3Width}
-                    height={card3Height}
+                    width={360}
+                    scale={card3Scale}
                     opacity={card3Opacity}
                     position="absolute"
                     bgColor={'#0092FA'}
@@ -137,12 +122,12 @@ export const HomeSixthSection = () => {
                     reviewStatus={reviews[4].status}
                     opinion={reviews[4].opinion} />
                 <SixthSectionCard
-                    left={card2Left}
-                    top={card2Top}
+                    left="5%"
+                    top="60%"
                     x={card2X}
                     y={card2Y}
-                    width={card2Width}
-                    height={card2Height}
+                    width={360}
+                    scale={card2Scale}
                     opacity={card2Opacity}
                     position="absolute"
                     bgColor={'#00E1A6'}
@@ -158,12 +143,12 @@ export const HomeSixthSection = () => {
                     position="absolute"
                     bgColor={'#FFB9F4'}
                     bRadius='0'
-                    right={card1right}
-                    top={card1Top}
+                    right="5%"
+                    top="20%"
                     x={card1X}
                     y={card1Y}
-                    width={card1Width}
-                    height={card1Height}
+                    width={360}
+                    scale={card1Scale}
                     opacity={card1Opacity}
                     name={reviews[3].name}
                     imageUrl={"A"}
