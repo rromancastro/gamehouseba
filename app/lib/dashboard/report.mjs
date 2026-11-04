@@ -2,7 +2,7 @@ import { observedPrices } from './observedPrices.mjs';
 import {weeklySales} from './weeklySales.mjs';
 import {classifyCustomerHistory, repeatCustomerSummary} from './customerHistory.mjs';
 import { classifyCancellations, cancellationTotals, recoveredSlots } from './cancellations.mjs';
-import {calculateOccupancy} from './occupancy.mjs';
+import {createOccupancyCalculator} from './occupancy.mjs';
 // Business goal confirmed by the owner on 26 October 2026.
 export const MONTHLY_ROOM_TARGET = 143;
 export const MONTHS = [
@@ -310,6 +310,7 @@ export function buildDashboardReport({
     };
   });
   const scoped = enriched.filter((r) => site === sites[0] || r.site === site);
+  const calculateOccupancy = createOccupancyCalculator({snapshots:slotSnapshots,bookings:scoped});
   const selected = scoped.filter((r) => r.date.startsWith(month));
   const active = selected.filter(
     (r) => !r.canceled && r.accepted !== 0 && r.accepted !== false,
@@ -449,6 +450,11 @@ export function buildDashboardReport({
     "#a05bd1",
     "#3b70e3",
   ];
+  const roomMetrics = new Map();
+  const metricsForRoom = id => {
+    if (!roomMetrics.has(id)) roomMetrics.set(id, metrics(selected.filter(r => r.product_id === id), r => r.product_id === id));
+    return roomMetrics.get(id);
+  };
   const roomList = (list,period='Mes') =>
     products
       .filter(
@@ -472,7 +478,7 @@ export function buildDashboardReport({
           name: p.product_name,
           site: productVenue(p.product_name, p.venue_id),
           ...values,
-          ...metrics(selected.filter(r => r.product_id === p.product_id),r => r.product_id === p.product_id),
+          ...metricsForRoom(p.product_id),
           occupancy:occupancyDetails.rate,
           occupancyDetails,
           cancel: values.cancelRate,

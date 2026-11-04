@@ -4,10 +4,13 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { loginWithEmail } from "@/app/lib/auth";
 import "./dashboardLogin.scss";
+import DashboardLoading from "../loading";
+import { DashboardSessionBar } from "./DashboardSessionBar";
 export const DashboardLogin = () => {
   const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [authenticatedEmail, setAuthenticatedEmail] = useState(null);
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
@@ -28,6 +31,7 @@ export const DashboardLogin = () => {
       const result = await response.json();
       if (!response.ok)
         throw new Error(result.error || "No se pudo abrir el dashboard.");
+      setAuthenticatedEmail(user.email);
       router.refresh();
     } catch (failure) {
       setError(
@@ -39,6 +43,12 @@ export const DashboardLogin = () => {
       setBusy(false);
     }
   }
+  if (authenticatedEmail) return (
+    <>
+      <DashboardSessionBar email={authenticatedEmail} />
+      <DashboardLoading />
+    </>
+  );
   return (
     <main className="dashboard-login">
       <form onSubmit={submit}>

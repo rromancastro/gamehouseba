@@ -1,0 +1,63 @@
+.dashboard-loading {
+  box-sizing: border-box;
+  max-width: 1800px;
+  margin: 0 auto;
+  padding: 28px 22px 24px;
+  color: #f3f2ef;
+  font: 13px "Libre Franklin", Inter, sans-serif;
+  * { box-sizing: border-box; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: 25px; font-weight: 400; margin: 4px 0 13px; }
+  h2 { font-size: 14px; font-weight: 600; }
+  &__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  &__brand { color: #929087; font-size: 11px; letter-spacing: 2px; }
+  &__header, &__heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  &__header { margin-bottom: 40px; }
+  &__filters { display: flex; gap: 12px; width: 330px; }
+  &__filters > &__bar { height: 36px; flex: 1; }
+  &__heading { margin-bottom: 18px; }
+  &__heading > &__bar { width: 170px; height: 32px; }
+  &__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  &__card { min-width: 0; min-height: 230px; padding: 17px 16px; background: #191918; border: 1px solid #323231; border-radius: 8px; }
+  &__card--highlight { border-color: #51412c; background: #211c15; }
+  &__card > p { color: #929087; font-size: 11px; line-height: 1.7; }
+  &__bar {
+    display: block;
+    height: 12px;
+    border-radius: 5px;
+    background: #30302e;
+    animation: dashboard-skeleton-pulse 1.6s ease-in-out infinite;
+  }
+  &__bar--subtitle { width: 200px; }
+  &__bar--value { width: 65%; height: 42px; margin: 20px 0 16px; }
+  &__bar--detail { width: 80%; }
+  &__divider { height: 1px; background: #33332f; margin: 20px 0; }
+  &__row { display: flex; justify-content: space-between; gap: 16px; margin-top: 16px; }
+  &__row > &__bar:first-child { width: 56%; }
+  &__row > &__bar:last-child { width: 22%; }
+  @media (max-width: 1100px) {
+    &__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    &__header { flex-wrap: wrap; }
+  }
+  @media (max-width: 560px) {
+    padding: 24px 16px 40px;
+    h1 { font-size: 23px; }
+    &__grid { grid-template-columns: 1fr; }
+    &__filters { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &__bar { animation: none; }
+  }
+}
+
+@keyframes dashboard-skeleton-pulse {
+  50% { opacity: .45; }
+}

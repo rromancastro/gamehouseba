@@ -6,6 +6,21 @@ const active=row=>!row.canceled&&row.accepted!==0&&row.accepted!==false;
 
 // Counts room/starting-time opportunities, not seats or booking documents.
 export function calculateOccupancy({snapshots=[],bookings=[],productIds,from,to,nowUtc,bookingCovered=()=>true}) {
+  return occupancy({snapshots,bookings,productIds,from,to,nowUtc,bookingCovered},ms);
+}
+
+// Share timestamp parsing across the monthly, daily and per-room calculations.
+// The cache belongs to one report and is discarded with it.
+export function createOccupancyCalculator({snapshots=[],bookings=[]}) {
+  const timestamps=new Map();
+  const timestamp=value=>{
+    if(!timestamps.has(value))timestamps.set(value,ms(value));
+    return timestamps.get(value);
+  };
+  return options=>occupancy({snapshots,bookings,bookingCovered:()=>true,...options},timestamp);
+}
+
+function occupancy({snapshots,bookings,productIds,from,to,nowUtc,bookingCovered},ms) {
   const ids=new Set(productIds),end=Math.min(ms(nowUtc),Date.parse(to+'T23:59:59.999-03:00'));
   const first=Date.parse(from+'T00:00:00-03:00');
   if(!Number.isFinite(first)||!Number.isFinite(end)||first>end||!ids.size)return {rate:null,openSlots:null,playedSlots:null,coveredDays:0,totalDays:0,unknownSlots:0};
