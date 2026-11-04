@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useViewportMedia } from "../helpers/useViewportMedia";
 
 const OPTIMIZED_VIDEOS = {
-    "/home/heroVideo.mp4": { src: "/home/heroVideo.mp4", poster: "/home/header.avif" },
+    "/home/heroVideo.mp4": { src: "/home/hero-desktop.mp4", mobileSrc: "/home/hero-mobile.mp4", poster: "/home/header.avif" },
     "/newyork/newyork.mp4": { src: "/newyork/newyork-optimized.mp4", poster: "/newyork/newyork-poster.webp" },
 };
 

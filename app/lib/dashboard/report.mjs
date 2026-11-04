@@ -316,13 +316,20 @@ export function buildDashboardReport({
   );
   const coverageIntervals = runs.map(r=>[localParts(r.range_start_utc).date,rangeEndDate(r)]);
   const covered = date => coverageIntervals.some(([from,to])=>from<=date && to>=date);
+  // Daily room summaries reuse the same monthly occupancy. Keep this cache
+  // local to the report so filters, revisions and the current time stay fresh.
+  const occupancyCache = new Map();
   const occupancyFor = (period='Mes',id=null) => {
+    const cacheKey = JSON.stringify([period,id]);
+    if (occupancyCache.has(cacheKey)) return occupancyCache.get(cacheKey);
     const from=period==='Todo'?(months[0]||month)+'-01':period==='Año'?year+'-01-01':period==='Últimos 12 meses'?new Date(Date.UTC(year,monthNumber-12,1)).toISOString().slice(0,10):month+'-01';
     const to=period==='Todo'?today:period==='Año'?year+'-12-31':month+'-31';
     // Calendar end is clamped before passing it to the occupancy calculator.
     const last=period==='Mes'||period==='Últimos 12 meses'?new Date(Date.UTC(year,monthNumber,0)).toISOString().slice(0,10):to;
     const productIds=products.filter(p=>(!id||p.product_id===id)&&(site===sites[0]||productVenue(p.product_name,p.venue_id)===site)).map(p=>p.product_id);
-    return calculateOccupancy({snapshots:slotSnapshots,bookings:scoped,productIds,from,to:last,nowUtc,bookingCovered:covered});
+    const result = calculateOccupancy({snapshots:slotSnapshots,bookings:scoped,productIds,from,to:last,nowUtc,bookingCovered:covered});
+    occupancyCache.set(cacheKey,result);
+    return result;
   };
   const cancellationClasses = classifyCancellations(enriched,covered);
   const recovery = recoveredSlots(enriched);

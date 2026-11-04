@@ -1,8 +1,9 @@
 "use client"
 import { useEffect, useRef, useState } from "react";
-import PopUpEditableContent from "./PopUpEditableContent";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 const POPUP_DELAY = 12000;
+const PopUpEditableContent = dynamic(() => import("./PopUpEditableContent"));
 
 export const PopUpEditable = () => {
 
