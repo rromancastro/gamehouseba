@@ -16,7 +16,8 @@
     "db:import": "node scripts/import-dashboard-bookings.mjs",
     "db:sync": "node scripts/process-dashboard-sync.mjs",
     "db:import-files": "node scripts/import-dashboard-files.mjs",
-    "db:import-slots": "node scripts/import-dashboard-slots.mjs"
+    "db:import-slots": "node scripts/import-dashboard-slots.mjs",
+    "db:capture-slots": "node --dns-result-order=ipv4first scripts/capture-dashboard-slots.mjs"
   },
   "dependencies": {
     "@opentelemetry/api": "^1.9.1",

@@ -4,6 +4,7 @@ import { DashboardSessionBar } from "./DashboardLogin/DashboardSessionBar";
 import { getDashboardUser } from "@/app/lib/dashboardSession";
 import "./dashboardBase.scss";
 import { loadDashboardReport } from "@/app/lib/dashboard/loadReport";
+import { canViewDashboardBilling, dashboardReportForUser } from "@/app/lib/dashboardAccess";
 import { Suspense } from "react";
 import DashboardLoading from "./loading";
 export const metadata = {
@@ -11,11 +12,11 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
-async function DashboardReport({ searchParams }) {
+async function DashboardReport({ searchParams, user }) {
   let report = null;
   let loadError = false;
   try {
-    report = await loadDashboardReport(await searchParams);
+    report = dashboardReportForUser(await loadDashboardReport(await searchParams), user.email);
   } catch {
     loadError = true;
   }
@@ -27,7 +28,7 @@ async function DashboardReport({ searchParams }) {
         conexión al VPS y recargá la página.
       </p>
     </main>
-  ) : <Dashboard report={report} />;
+  ) : <Dashboard report={report} canViewBilling={canViewDashboardBilling(user.email)} />;
 }
 
 export default async function DashboardPage({ searchParams }) {
@@ -38,7 +39,7 @@ export default async function DashboardPage({ searchParams }) {
         <>
           <DashboardSessionBar email={user.email} />
           <Suspense fallback={<DashboardLoading />}>
-            <DashboardReport searchParams={searchParams} />
+            <DashboardReport searchParams={searchParams} user={user} />
           </Suspense>
         </>
       ) : (

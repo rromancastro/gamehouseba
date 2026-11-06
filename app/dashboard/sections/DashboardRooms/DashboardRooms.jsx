@@ -3,7 +3,7 @@ import { useState } from "react";
 import { DashboardCard, SegmentControl } from "@/app/dashboard/components";
 import { money, number, pct } from "../data/dashboard";
 import "./dashboardRooms.scss";
-export const DashboardRooms = ({ rooms, monthName, period, setPeriod }) => {
+export const DashboardRooms = ({ rooms, monthName, period, setPeriod, canViewBilling = true }) => {
   const [sort, setSort] = useState({ key: "reservations", direction: -1 });
   const sorted = [...rooms].sort((a, b) =>
     typeof a[sort.key] === "string"
@@ -17,7 +17,7 @@ export const DashboardRooms = ({ rooms, monthName, period, setPeriod }) => {
     ["name", "Sala"],
     ["reservations", "Reservas"],
     ["played", "Jugadas"],
-    ["revenue", "Facturación"],
+    ...(canViewBilling ? [["revenue", "Facturación"]] : []),
     ["pax", "Pax promedio"],
     ["kids", "Con niños"],
     ["occupancy", "Ocupación"],
@@ -112,7 +112,7 @@ export const DashboardRooms = ({ rooms, monthName, period, setPeriod }) => {
                   </td>
                   <td>{r.reservations}</td>
                   <td>{r.played}</td>
-                  <td>{money(r.revenue)}</td>
+                  {canViewBilling && <td>{money(r.revenue)}</td>}
                   <td>{number(r.pax)}</td>
                   <td>{pct(r.kids)}</td>
                   <td title={r.occupancyDetails.coveredDays+'/'+r.occupancyDetails.totalDays+' días registrados; no se cuentan plazas como turnos'}>{pct(r.occupancy)}</td>

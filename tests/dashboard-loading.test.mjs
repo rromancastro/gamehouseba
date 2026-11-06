@@ -20,6 +20,7 @@ const { code } = await transform(source, {
 function page(user, loadDashboardReport) {
   const exports = {};
   const mocks = {
+    '@/app/lib/dashboardAccess': { canViewDashboardBilling: () => true, dashboardReportForUser: report => report },
     './sections': { Dashboard: () => createElement('p', null, 'REPORT_READY') },
     './DashboardLogin/DashboardLogin': { DashboardLogin: () => createElement('p', null, 'LOGIN') },
     './DashboardLogin/DashboardSessionBar': { DashboardSessionBar: () => createElement('p', null, 'SESSION_READY') },

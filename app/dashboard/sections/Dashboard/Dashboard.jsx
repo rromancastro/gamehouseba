@@ -23,7 +23,7 @@ const links = [
   ["clientes", "Clientes"],
   ["precios", "Precios"],
 ];
-export const Dashboard = ({ report, demo = false }) => {
+export const Dashboard = ({ report, demo = false, canViewBilling = true }) => {
   useDashboardRealtime(report.revision, !demo);
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -71,6 +71,7 @@ export const Dashboard = ({ report, demo = false }) => {
         setSite={setSite}
       />
       <DashboardSummary
+        canViewBilling={canViewBilling}
         demo={demo}
         report={report}
         data={data}
@@ -88,7 +89,7 @@ export const Dashboard = ({ report, demo = false }) => {
           </a>
         ))}
       </nav>
-      <DashboardReservations data={data} month={month} year={year} charts={charts} />
+      <DashboardReservations canViewBilling={canViewBilling} data={data} month={month} year={year} charts={charts} />
       <DashboardAnnual report={report} month={month} />
       <section id="sedes">
         <div className="section-heading">
@@ -105,7 +106,7 @@ export const Dashboard = ({ report, demo = false }) => {
                     "Sede",
                     "Reservas",
                     "% del total",
-                    "Facturación",
+                    ...(canViewBilling ? ["Facturación"] : []),
                     "Proyección",
                     "vs. mes pasado",
                   ].map((x) => (
@@ -133,9 +134,9 @@ export const Dashboard = ({ report, demo = false }) => {
                         <td>
                           {played ? Math.round((p / played) * 100) : "—"}%
                         </td>
-                        <td>
+                        {canViewBilling && <td>
                           {money(rows.reduce((a, r) => a + r.revenue, 0))}
-                        </td>
+                        </td>}
                         <td>{number(report.sitesReport.find(r => r.name === s)?.projection)}</td>
                         <td className={report.venueReservationsThroughToday.find(r => r.name === s)?.growth < 0 ? "negative" : "positive"}>{pct(report.venueReservationsThroughToday.find(r => r.name === s)?.growth)}</td>
                       </tr>
@@ -145,7 +146,7 @@ export const Dashboard = ({ report, demo = false }) => {
                   <td>Todas</td>
                   <td>{played}</td>
                   <td>100%</td>
-                  <td>{money(revenue)}</td>
+                  {canViewBilling && <td>{money(revenue)}</td>}
                   <td>{number(data.projection)}</td>
                   <td className={data.reservationsThroughTodayVariation < 0 ? "negative" : "positive"}>{pct(data.reservationsThroughTodayVariation)}</td>
                 </tr>
@@ -155,6 +156,7 @@ export const Dashboard = ({ report, demo = false }) => {
         </DashboardCard>
       </section>
       <DashboardRooms
+        canViewBilling={canViewBilling}
         rooms={periodRooms}
         monthName={report.monthLabel}
         period={roomPeriod}

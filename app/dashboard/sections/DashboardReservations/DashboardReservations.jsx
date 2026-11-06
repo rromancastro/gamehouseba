@@ -3,7 +3,7 @@ import { DashboardCard, BarChart, DailySalesChart, WeeklySalesChart } from "@/ap
 import { months, money, number, pct } from "../data/dashboard";
 import "./dashboardReservations.scss";
 import {ReservationProjection} from "./ReservationProjection";
-export const DashboardReservations = ({ data, month, year, charts }) => (
+export const DashboardReservations = ({ data, month, year, charts, canViewBilling = true }) => (
   <section id="reservas">
     <div className="section-heading">
       <h2>
@@ -139,11 +139,11 @@ export const DashboardReservations = ({ data, month, year, charts }) => (
       </h3>
       <div className="two-columns">
         <DashboardCard>
-          <p>Ticket promedio</p>
+          {canViewBilling && <><p>Ticket promedio</p>
           <div className="big-value">{money(data.ticket)}</div>
           <p>
             <b>{money(data.perPerson)}</b> por persona
-          </p>
+          </p></>}
           <p>
             Pax promedio <b>{number(data.pax)}</b>
           </p>

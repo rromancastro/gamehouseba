@@ -6,6 +6,7 @@ import {RoomTargetEditor} from './RoomTargetEditor';
 import {DashboardDailySummary,SummaryDayPicker} from './DashboardDailySummary';
 export const DashboardSummary = ({
   demo = false,
+  canViewBilling = true,
   data:monthlyData,
   rooms:monthlyRooms,
   view,
@@ -35,7 +36,7 @@ export const DashboardSummary = ({
       {view === 'Por día' && <SummaryDayPicker data={dailySummary} days={report.dailySummaries} onChange={setSummaryDay} />}
       </div>
     </div>
-    {isDaily ? <DashboardDailySummary data={dailySummary} /> : <>
+    {isDaily ? <DashboardDailySummary data={dailySummary} canViewBilling={canViewBilling} /> : <>
       <div className="summary-grid">
         <DashboardCard>
           <p>{isDaily?'Reservas jugadas del día':'Reservas jugadas del mes'}</p>
@@ -46,10 +47,10 @@ export const DashboardSummary = ({
           <div className="projection">
             {isDaily?'Jugadas + reservadas del día':'Proyección mes'} <strong>{number(data.projection)}</strong>
           </div>
-          <p>{isDaily?'Facturación prevista vs. mismo día del mes pasado':'Facturación adicional vs. mes pasado'}</p>
+          {canViewBilling && <><p>{isDaily?'Facturación prevista vs. mismo día del mes pasado':'Facturación adicional vs. mes pasado'}</p>
           <b className={data.revenueChange < 0 ? "negative" : "positive"} title={isDaily?'Facturación de las jugadas y reservas conocidas del día, menos el mismo día del mes pasado':'Facturación proyectada al ritmo de los días completos importados, menos el mes anterior completo'}>
             {money(data.revenueChange)} <span className="badge">{pct(data.revenueGrowth)}</span>
-          </b>
+          </b></>}
           <hr />
           <div className="mini-stats">
             <div>
@@ -95,7 +96,7 @@ export const DashboardSummary = ({
             </div>
           ))}
         </DashboardCard>
-        <DashboardCard>
+        {canViewBilling ? <DashboardCard>
           <p>Facturación</p>
           <p>{isDaily?'(sobre las reservas jugadas del día seleccionado)':'(sobre las reservas jugadas al dia de la fecha)'}</p>
           <div className="big-value revenue">{money(data.revenue)}</div>
@@ -122,7 +123,10 @@ export const DashboardSummary = ({
             <span>Pax promedio</span>
             <b>{number(data.pax)}</b>
           </div>
-        </DashboardCard>
+        </DashboardCard> : <DashboardCard>
+          <p>Pax promedio</p>
+          <div className="big-value">{number(data.pax)}</div>
+        </DashboardCard>}
         <DashboardCard>
           <h3>EVENTOS</h3>
           <div className="big-value">{pct(data.eventRate)}</div>

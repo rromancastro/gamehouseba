@@ -175,3 +175,25 @@ test('dashboard access allows only the designated account, regardless of environ
     assert.equal(canAccessDashboard(email), false);
   }
 });
+
+test('staff retains the full report except billing fields at every nesting level', async () => {
+  const access = new SourceTextModule(await readFile(new URL('../app/lib/dashboardAccess.js', import.meta.url), 'utf8'));
+  await access.link(() => {throw Error('Unexpected dependency');}); await access.evaluate();
+  const {canAccessDashboard,canViewDashboardBilling,dashboardReportForUser}=access.namespace;
+  assert.equal(canAccessDashboard(' JHONATAN@STAFF.COM '),true);
+  assert.equal(canViewDashboardBilling('jhonatan@staff.com'),false);
+  const values={reservations:12,revenue:999,cash:999,cashRate:999,fiscal:999,fiscalRate:999,vat:999,ticket:999,paid:999,perPerson:999,revenueGrowth:999,revenueChange:999};
+  const report={summary:values,rooms:[values],periodRooms:[values],annual:[values],dailySummaries:[{...values,rooms:[values]}],sitesReport:[values],prices:{amount:125},charts:{revenue:[999],sold:[4]},clients:{groups:['client data']},previousAnnual:[{played:3}],target:143};
+  const staff=dashboardReportForUser(report,'jhonatan@staff.com');
+  assert.equal(staff.summary.reservations,12);
+  assert.equal(JSON.stringify(staff).includes('999'),false);
+  assert.equal(staff.prices.amount,125);
+  assert.equal(staff.charts.sold[0],4);
+  assert.equal(staff.clients.groups[0],'client data');
+  assert.equal(staff.previousAnnual[0].played,3);
+  assert.equal(staff.periodRooms[0].reservations,12);
+  assert.equal(staff.target,143);
+  assert.equal(Object.keys(staff).length,Object.keys(report).length);
+  assert.equal(dashboardReportForUser(report,'gamehouse@admin.com'),report);
+  assert.throws(()=>dashboardReportForUser(report,'visitor@example.com'));
+});
