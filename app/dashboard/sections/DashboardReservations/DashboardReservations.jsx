@@ -120,8 +120,9 @@ export const DashboardReservations = ({ data, month, year, charts, canViewBillin
         </div>
         <DailySalesChart
           holidays={charts.holidays}
-          reservations={charts.reservations.slice(0,charts.elapsedDays)}
-          sales={charts.sold.slice(0,charts.elapsedDays)}
+          reservations={charts.reservations}
+          sales={charts.sold}
+          elapsedDays={charts.elapsedDays}
           year={year}
           month={month}
         />
@@ -151,7 +152,7 @@ export const DashboardReservations = ({ data, month, year, charts, canViewBillin
         <DashboardCard>
           <p>Cancelaciones</p>
           <div className="big-value">{pct(data.cancelRate)}</div>
-          <p>Cantidad <b>{number(data.canceled)}</b></p>
+          <p><b>{number(data.canceled)}</b> Reservas canceladas.</p>
           <CancellationBreakdown data={data.cancellations} total={data.canceled} />
         </DashboardCard>
       </div>

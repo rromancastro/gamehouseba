@@ -5,6 +5,8 @@
   summary::before { content: '▸'; }
   details[open] > summary::before { content: '▾'; }
   summary b { margin-left: auto; color: #eee; white-space: nowrap; }
+  .cancellation-net { display: flex; align-items: center; gap: 6px; margin: 8px 0; font-size: 11px; color: var(--muted); }
+  .cancellation-net b { margin-left: auto; color: #eee; white-space: nowrap; }
   .cancellation-days { margin: 8px 0 12px 12px; padding-left: 10px; border-left: 1px solid #444; }
   .cancellation-days p { font-size: 10px; margin: 5px 0; }
   .cancellation-days > div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }

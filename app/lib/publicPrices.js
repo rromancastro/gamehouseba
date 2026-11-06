@@ -21,3 +21,23 @@ export const getCachedPublicPrices = unstable_cache(
     { revalidate: PUBLIC_PRICES_TTL_SECONDS, tags: ["public-prices"] },
 );
 
+export const getCachedPublicCashDiscount = unstable_cache(
+    async () => {
+        const snapshot = await getAdminDb()
+            .collection("codigos_descuentos")
+            .where("codigo", "==", "SOLO_EFECTIVO")
+            .limit(1)
+            .get();
+        const data = snapshot.docs[0]?.data();
+        const perPerson = data?.descuento_por_jugador;
+
+        if (data?.codigo !== "SOLO_EFECTIVO" || typeof perPerson !== "number" || !Number.isFinite(perPerson) || perPerson <= 0) {
+            return null;
+        }
+
+        return { code: "SOLO_EFECTIVO", perPerson };
+    },
+    ["public-cash-discount-v1"],
+    { revalidate: PUBLIC_PRICES_TTL_SECONDS, tags: ["public-prices"] },
+);
+

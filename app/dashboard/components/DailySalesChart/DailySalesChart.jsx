@@ -10,7 +10,7 @@ const average=values=>{
 };
 const format=value=>value.toLocaleString('es-AR',{maximumFractionDigits:1});
 
-export function DailySalesChart({reservations,sales,year,month,holidays=[]}) {
+export function DailySalesChart({reservations,sales,year,month,holidays=[],elapsedDays=reservations.length}) {
   const [selectedDay,setSelectedDay]=useState('');
   const [pending,setPending]=useState(false);
   const [error,setError]=useState('');
@@ -26,14 +26,14 @@ export function DailySalesChart({reservations,sales,year,month,holidays=[]}) {
     finally {setPending(false);}
   }
   const count=reservations.length;
-  if(!count)return <p>No hay días transcurridos en el mes seleccionado.</p>;
+  if(!count)return <p>No hay datos para el mes seleccionado.</p>;
   const left=38,right=140,top=22,plotHeight=210,bottom=66;
   const width=Math.max(720,count*36+left+right),height=top+plotHeight+bottom;
   const plotWidth=width-left-right,cellWidth=plotWidth/count;
   const ceiling=Math.max(10,Math.ceil(Math.max(0,...reservations.filter(Number.isFinite),...sales.filter(Number.isFinite))*1.15/10)*10);
   const x=i=>left+(i+.5)*cellWidth;
   const y=n=>top+plotHeight-(n/ceiling)*plotHeight;
-  const meanReservations=average(reservations),meanSales=average(sales);
+  const meanReservations=average(reservations.slice(0,elapsedDays)),meanSales=average(sales.slice(0,elapsedDays));
   let connected=false;
   const path=sales.map((value,i)=>{
     if(!Number.isFinite(value)){connected=false;return '';}
@@ -59,7 +59,7 @@ export function DailySalesChart({reservations,sales,year,month,holidays=[]}) {
       <span><i className="weekend-key" />Franjas amarillas: viernes, sábado y domingo</span>
     </div>
     <div className="daily-sales-scroll" tabIndex={0} role="region" aria-label="Gráfico de reservas y ventas por día; desplazamiento horizontal">
-      <svg viewBox={`0 0 ${width} ${height}`} style={{minWidth:width}} role="img" aria-label="Reservas en barras azules y ventas en línea naranja, hasta hoy">
+      <svg viewBox={`0 0 ${width} ${height}`} style={{minWidth:width}} role="img" aria-label="Reservas en barras azules y vendidas en línea naranja, todos los días del mes">
         <title>Reservas vs. vendidas, día a día</title>
         {dates.map((date,i)=>{
           const holiday=holidays.includes(dateKey(i+1));

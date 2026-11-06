@@ -5,10 +5,15 @@ import "./dashboardClients.scss";
 export const DashboardClients = ({
   period,
   setPeriod,
-  data,
   monthName,
   report,
 }) => {
+  const periodLabel = {
+    Mes: monthName,
+    Año: `año ${report.year}`,
+    "Últimos 12 meses": `últimos 12 meses hasta ${monthName}`,
+    Todo: "todo el historial",
+  }[period];
   const titles = [
     "Dia en el que mas se vende",
     "Día que más juegan",
@@ -29,7 +34,7 @@ export const DashboardClients = ({
     <section id="clientes">
       <div className="section-heading">
         <h2>
-          Clientes <small>reservas confirmadas · {monthName}</small>
+          Clientes <small>reservas confirmadas · {periodLabel}</small>
         </h2>
         <SegmentControl
           label="Período de clientes"
@@ -44,32 +49,32 @@ export const DashboardClients = ({
           {[
             [
               "Jugadas (por día de juego)",
-              report.clients.weekend[0] ?? 0,
+              report.clients.weekend[0],
               "#3689e6",
-              data.played,
+              report.clients.weekendCounts[0],
             ],
             [
               "Vendidas (por día en que reservan)",
-              report.clients.weekend[1] ?? 0,
+              report.clients.weekend[1],
               "#dc5422",
-              data.reservations,
+              report.clients.weekendCounts[1],
             ],
-          ].map(([label, value, color, total]) => (
+          ].map(([label, value, color, counts]) => (
             <div key={label}>
               <p>{label}</p>
               <div
                 className="weekend-track"
                 style={{ background: color + "66" }}
               >
-                <b style={{ width: value + "%", background: color }}>
-                  Fin de semana {value}%
+                <b style={{ width: (value ?? 0) + "%", background: color }}>
+                  Fin de semana {value == null ? "—" : value + "%"}
                 </b>
-                <b>Semana {100 - value}%</b>
+                <b>Semana {value == null ? "—" : (100 - value) + "%"}</b>
               </div>
               <div className="key-row">
-                <span>Vie a dom: {Math.round((total * value) / 100)}</span>
+                <span>Vie a dom: {counts.weekend.toLocaleString('es-AR')}</span>
                 <span>
-                  Lun a jue: {Math.round((total * (100 - value)) / 100)}
+                  Lun a jue: {counts.weekday.toLocaleString('es-AR')}
                 </span>
               </div>
             </div>

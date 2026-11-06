@@ -1,0 +1,180 @@
+.booking-price-simulator-container {
+    padding: 132px 64px 0;
+}
+
+.booking-price-simulator {
+    display: grid;
+    grid-template-columns: 364fr 425fr 457fr;
+    align-items: center;
+    width: 100%;
+    max-width: 1246px;
+    min-height: 100px;
+    margin: 0 auto;
+    padding: 0 !important;
+    border: 1px solid #beb1c4;
+    border-radius: 26px;
+    background: #160b21;
+    color: #fff;
+    > * { min-width: 0; }
+
+    > h2 {
+        padding: 0 31px;
+        font-size: clamp(20px, 1.8vw, 25.749px) !important;
+        line-height: 1.25;
+        white-space: normal;
+    }
+
+    &__people {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 32px;
+        min-height: 66px;
+        border-left: 1.609px solid #3d2547;
+        border-right: 1.609px solid #3d2547;
+
+        label { font-size: 16.898px; font-weight: 700; }
+    }
+
+    &__counter {
+        display: flex;
+        align-items: center;
+        gap: 6.437px;
+
+        button {
+            display: grid;
+            place-items: center;
+            width: 54.716px;
+            height: 51.498px;
+            padding: 0;
+            border: 0;
+            border-radius: 17.702px;
+            background: #53236c;
+            color: #ebc8f8;
+            font-family: Inter, sans-serif;
+            font-size: 27.358px;
+            cursor: pointer;
+
+            &:last-child { background: #5c1d7f; }
+            &:hover:not(:disabled) { background: #71398f; }
+            &:disabled { opacity: .4; cursor: default; }
+            &:focus-visible { outline: 2px solid #c4ee36; outline-offset: 3px; }
+        }
+
+        output {
+            display: grid;
+            place-items: center;
+            width: 82.074px;
+            height: 51.498px;
+            border: 1.609px solid #31203e;
+            border-radius: 16.093px;
+            background: #170c22;
+            color: #fff;
+            font-family: "Vastago Grotesk", sans-serif;
+            font-size: 24.14px;
+            font-weight: 700;
+        }
+    }
+
+    &__prices {
+        display: flex;
+        align-items: center;
+        justify-content: space-evenly;
+        gap: 24px;
+        min-width: 0;
+        padding: 5px 28px;
+        p { line-height: 1.2; }
+    }
+
+    &__unit {
+        text-align: center;
+        white-space: nowrap;
+        > p:first-child { font-size: 15.288px; }
+    }
+
+    &__amount {
+        display: block;
+        color: #c4ee36;
+        font-family: "Vastago Grotesk", sans-serif;
+        font-size: 40.233px;
+        font-weight: 900;
+        line-height: 1.24;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__code {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 5px;
+        font-size: 10px;
+        strong {
+            color: #c4ee36;
+            font-family: "Vastago Grotesk", sans-serif;
+            font-size: 16px;
+            font-weight: 900;
+        }
+    }
+
+    &__totals {
+        white-space: nowrap;
+        p { font-size: 16.093px; }
+    }
+
+    &__status {
+        grid-column: 1 / -1;
+        padding: 0 24px 12px;
+        text-align: center;
+        font-size: 12px;
+        color: #beb1c4;
+    }
+}
+
+#turneraStep1SelectNav { padding-top: 56px; }
+
+@media (max-width: 1280px) {
+    .booking-price-simulator {
+        &__people { gap: 20px; label { font-size: 16px; } }
+        &__counter {
+            button { width: 48px; height: 48px; }
+            output { width: 64px; height: 48px; }
+        }
+        &__prices { gap: 16px; padding-inline: 20px; }
+        &__amount { font-size: 36px; }
+        &__totals p { font-size: 14px; }
+    }
+}
+
+@media (max-width: 1100px) {
+    .booking-price-simulator-container { padding-inline: 24px; }
+    .booking-price-simulator {
+        grid-template-columns: 1fr 1fr;
+        padding: 20px 0 !important;
+        row-gap: 16px;
+        > h2 { grid-column: 1 / -1; text-align: center; font-size: 25px !important; }
+        &__people { border-left: 0; }
+    }
+}
+
+@media (max-width: 768px) {
+    .booking-price-simulator-container { padding: 118px 16px 0; }
+    #turneraStep1SelectNav { padding-top: 32px; }
+}
+
+@media (max-width: 768px) {
+    .booking-price-simulator {
+        grid-template-columns: 1fr;
+        padding: 20px 0 12px !important;
+        > h2 { font-size: 22px !important; padding-inline: 12px; white-space: normal; }
+        &__people {
+            gap: 16px;
+            margin-inline: 12px;
+            padding-block: 12px;
+            border: 0;
+            border-top: 1px solid #3d2547;
+            border-bottom: 1px solid #3d2547;
+        }
+        &__prices { flex-wrap: wrap; gap: 12px 24px; padding: 0 16px; }
+        &__totals { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; }
+    }
+}

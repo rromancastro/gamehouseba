@@ -1007,6 +1007,18 @@
       "previousDay": "Previous day",
       "nextDay": "Next day"
     },
+    "priceSimulator": {
+      "title": "CALCULATE YOUR PRICE!",
+      "people": "People",
+      "removePerson": "Remove one person",
+      "addPerson": "Add one person",
+      "perPerson": "Price per person",
+      "code": "CODE",
+      "total": "Total",
+      "cash": "Cash",
+      "loading": "Loading prices…",
+      "unavailable": "Prices could not be loaded. Please try again later."
+    },
     "bookingWindowMessage": "Reservations are accepted up to 15 days in advance.",
     "roomCard": {
       "site": "Recoleta Venue",

@@ -16,7 +16,9 @@ import { useIsMobile } from "../helpers/useIsMobile";
 import { LinkComponent } from "./LinkComponent";
 import { useLocale, useTranslations } from "next-intl";
 import { useTranslatedSalas } from "../helpers/useTranslatedSalas";
-import { fetchPublicPrices } from "@/app/lib/publicPricesClient";
+import { fetchPublicPricing } from "@/app/lib/publicPricesClient";
+import { getPriceForPlayers, parsePriceAmount } from "@/app/lib/bookingPricing.mjs";
+import { BookingPriceSimulator } from "./BookingPriceSimulator";
 import { mergeSlotsWithOccupiedSlots } from "@/app/lib/availabilitySlots.mjs";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -153,11 +155,6 @@ const escapeHtml = (value = "") => {
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;")
         .replaceAll("'", "&#039;");
-};
-
-const parsePriceAmount = (value = "") => {
-    const digits = value.toString().replace(/[^\d]/g, "");
-    return Number(digits) || 0;
 };
 
 const parseNumericValue = (value) => {
@@ -335,26 +332,6 @@ const getPriceAmount = (slot, fallbackAmount) => {
 
     if (typeof price === "number") return price;
     return price ? parsePriceAmount(price) : fallbackAmount;
-};
-
-const getPriceForPlayers = (precios = [], cantidadJugadores, fallbackAmount) => {
-    if (!precios.length) return fallbackAmount;
-
-    const normalizedPrices = precios
-        .map((precio) => ({
-            cantidad: parsePriceAmount(precio.cantidad),
-            precio: parsePriceAmount(precio.precio),
-        }))
-        .filter((precio) => precio.cantidad > 0 && precio.precio > 0)
-        .sort((a, b) => a.cantidad - b.cantidad);
-
-    const exactPrice = normalizedPrices.find((precio) => precio.cantidad === cantidadJugadores);
-    if (exactPrice) return exactPrice.precio;
-
-    const lowerPrice = normalizedPrices.filter((precio) => precio.cantidad <= cantidadJugadores).at(-1);
-    if (lowerPrice) return lowerPrice.precio;
-
-    return normalizedPrices[0]?.precio || fallbackAmount;
 };
 
 const getDiscountAmount = (totalAmount, discountConfig, cantidadJugadores) => {
@@ -1093,6 +1070,7 @@ export const TurneraComponent = () => {
     const [bookeoSlots, setBookeoSlots] = useState([]);
     const [peopleCategories, setPeopleCategories] = useState([]);
     const [precios, setPrecios] = useState([]);
+    const [cashDiscount, setCashDiscount] = useState(null);
     const [selectedSlot, setSelectedSlot] = useState(null);
     const [isLoadingProducts, setIsLoadingProducts] = useState(true);
     const [isLoadingSlots, setIsLoadingSlots] = useState(false);
@@ -1112,7 +1090,7 @@ export const TurneraComponent = () => {
     const [apellido, setApellido] = useState('');
     const [email, setEmail] = useState('');
     const [telefono, setTelefono] = useState('');
-    const [cantidadJugadores, setCantidadJugadores] = useState(1);
+    const [cantidadJugadores, setCantidadJugadores] = useState(4);
     const [codigoDescuento, setCodigoDescuento] = useState("");
     const [descuentoAplicado, setDescuentoAplicado] = useState(null);
     const [bookingChoiceAnswers, setBookingChoiceAnswers] = useState({});
@@ -1476,10 +1454,11 @@ export const TurneraComponent = () => {
                 setIsLoadingPrices(true);
                 setBookeoError("");
 
-                const docs = await fetchPublicPrices();
+                const pricing = await fetchPublicPricing();
 
                 if (isMounted) {
-                    setPrecios(docs);
+                    setPrecios(pricing.prices);
+                    setCashDiscount(pricing.cashDiscount);
                 }
             } catch (error) {
                 if (isMounted) {
@@ -1600,6 +1579,7 @@ export const TurneraComponent = () => {
 
     const goToBookingDetail = () => {
         if (!selectedSlot) return;
+        setCantidadJugadores(count => Math.min(Math.max(count, selectedCapacity.min), selectedCapacity.max));
         setCreatedBooking(null);
         setStep(2);
     };
@@ -1913,6 +1893,9 @@ export const TurneraComponent = () => {
                 <Textura select={'gotas-rosas-aqua'} />
             </section>
             {step === 1 && <div id="turneraStep1">
+                <div className="booking-price-simulator-container">
+                    <BookingPriceSimulator prices={precios} cashDiscount={cashDiscount} isLoading={isLoadingPrices} players={cantidadJugadores} onPlayersChange={setCantidadJugadores} />
+                </div>
                 <section id="turneraStep1SelectContainer">
                     <div id="turneraStep1SelectNav">
                         <div>

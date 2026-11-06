@@ -1007,6 +1007,18 @@
       "previousDay": "Día anterior",
       "nextDay": "Día siguiente"
     },
+    "priceSimulator": {
+      "title": "¡SIMULÁ TU PRECIO!",
+      "people": "Personas",
+      "removePerson": "Restar una persona",
+      "addPerson": "Sumar una persona",
+      "perPerson": "Precio por persona",
+      "code": "CÓDIGO",
+      "total": "Total",
+      "cash": "Efectivo",
+      "loading": "Cargando precios…",
+      "unavailable": "No se pudieron cargar los precios. Intentá nuevamente más tarde."
+    },
     "bookingWindowMessage": "Las reservas se toman con 15 días de anticipación.",
     "roomCard": {
       "site": "Sede Recoleta",

@@ -1,13 +1,19 @@
-import { getCachedPublicPrices } from "@/app/lib/publicPrices";
+import { getCachedPublicCashDiscount, getCachedPublicPrices } from "@/app/lib/publicPrices";
 
 export const revalidate = 43200;
 
 export async function GET() {
     try {
-        const items = await getCachedPublicPrices();
+        const [items, cashDiscount] = await Promise.all([
+            getCachedPublicPrices(),
+            getCachedPublicCashDiscount().catch((error) => {
+                console.warn("No se pudo cargar el descuento público en efectivo.", error?.code || "READ_FAILED");
+                return null;
+            }),
+        ]);
 
         return Response.json(
-            { items },
+            { items, cashDiscount },
             { headers: { "Cache-Control": "public, s-maxage=43200, stale-while-revalidate=86400" } },
         );
     } catch (error) {

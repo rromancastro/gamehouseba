@@ -30,18 +30,19 @@
     select {
       border: 1px solid #dc59a6;
       background: #dc59a6;
-      color: #111;
+      color: #fff;
       color-scheme: light;
       border-radius: 20px;
       padding: 8px 12px;
       font: inherit;
+      font-weight: 700;
     }
     .segment-control {
       background: #dc59a6;
       border-color: #dc59a6;
       button {
-        color: #111;
-        &:hover { background: #e77dbb; color: #111; }
+        color: #fff;
+        &:hover { background: #e77dbb; color: #fff; }
       }
       .active {
         background: #222;

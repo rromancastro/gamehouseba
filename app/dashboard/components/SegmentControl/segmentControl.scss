@@ -11,12 +11,13 @@
     button {
       border: 0;
       background: transparent;
-      color: #111;
+      color: #fff;
       padding: 5px 11px;
       border-radius: 20px;
       font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
-      &:hover { background: #e77dbb; color: #111; }
+      &:hover { background: #e77dbb; color: #fff; }
       &:focus-visible { outline: 2px solid #3689e6; outline-offset: 1px; }
       &.active {
         background: #222;

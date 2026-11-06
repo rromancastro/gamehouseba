@@ -113,6 +113,10 @@ function hasAdultsConfirmation(value) {
   );
 }
 function distribution(rows,customerHistory) {
+  const weekendCounts = ['date', 'created'].map(key => {
+    const weekend = rows.filter(r => dayIndex(r[key]) >= 4).length;
+    return { weekend, weekday: rows.length - weekend };
+  });
   const days = group(rows, (r) => weekdays[dayIndex(r.created)]);
   const playDays = group(rows, (r) => weekdays[dayIndex(r.date)]);
   const hours = group(rows, (r) =>
@@ -191,10 +195,8 @@ function distribution(rows,customerHistory) {
       ],
       ["Grupo más elegido", sizes[0]?.label ?? "—", ""],
     ],
-    weekend: [
-      percent(rows.filter((r) => dayIndex(r.date) >= 4).length, rows.length),
-      percent(rows.filter((r) => dayIndex(r.created) >= 4).length, rows.length),
-    ],
+    weekend: weekendCounts.map(counts => percent(counts.weekend, counts.weekend + counts.weekday)),
+    weekendCounts,
   };
 }
 function aggregate(rows, now, {includeScheduled = false} = {}) {

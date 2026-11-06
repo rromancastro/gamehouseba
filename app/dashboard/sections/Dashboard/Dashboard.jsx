@@ -167,7 +167,6 @@ export const Dashboard = ({ report, demo = false, canViewBilling = true }) => {
         report={report}
         period={clientPeriod}
         setPeriod={setClientPeriod}
-        data={data}
         monthName={report.monthLabel}
       />
       <DashboardPrices month={month} year={year} prices={report.prices} />

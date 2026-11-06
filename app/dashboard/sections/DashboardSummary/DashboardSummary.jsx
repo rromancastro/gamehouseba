@@ -139,7 +139,6 @@ export const DashboardSummary = ({
           <h3>CANCELACIONES</h3>
           <div className="big-value negative">{pct(data.cancelRate)}</div>
           <p><b>{number(data.canceled)}</b> Reservas canceladas.</p>
-          <hr />
           <CancellationBreakdown data={data.cancellations} total={data.canceled} />
         </DashboardCard>
         <DashboardCard>
