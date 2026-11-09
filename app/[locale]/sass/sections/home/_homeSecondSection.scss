@@ -68,9 +68,18 @@
         transition: .7s ease-in-out;
     }
 
-    img {
+    img:not(.homeSecondSectionPattern) {
         width: 100%;
         height: auto;
+    }
+
+    .homeSecondSectionPattern {
+        position: absolute;
+        width: 1181px;
+        height: 646px;
+        max-width: none;
+        z-index: -1;
+        transition: .7s ease-in-out;
     }
 }
 

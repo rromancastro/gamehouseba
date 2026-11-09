@@ -60,8 +60,12 @@
             }
         }
 
-        svg {
+        svg, .fifthSectionSvg {
             height: 80%;
+        }
+
+        .fifthSectionSvg {
+            object-fit: contain;
         }
 
         &:nth-child(1) {
