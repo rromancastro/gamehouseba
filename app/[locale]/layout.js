@@ -6,6 +6,7 @@ import Script from "next/script";
 import { buildLocalBusinessJsonLd, buildOrganizationJsonLd, getPageMetadata } from "../lib/seo";
 import { getLocaleMessages, supportedLocales } from "../lib/localeMessages";
 import { PopUpEditable } from "./components/PopUpEditable";
+import { tagManagerBootstrap } from "../lib/tagManager.mjs";
 
 const locales = supportedLocales;
 
@@ -37,12 +38,8 @@ export default async function RootLayout({ children, params }) {
       <head>
         <link rel="preload" href="/fonts/Roboto.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/VastagoGrotesk-Heavy.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <Script id="google-tag-manager" strategy="lazyOnload">
-          {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-T4LTBQDC');`}
+        <Script id="google-tag-manager" strategy="beforeInteractive">
+          {tagManagerBootstrap}
         </Script>
       </head>
       <body>

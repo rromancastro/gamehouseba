@@ -1125,6 +1125,9 @@ export const TurneraComponent = () => {
         const key = `${locale}:${step}`;
         if (lastTrackedStep.current === key) return;
         lastTrackedStep.current = key;
+        // Also covers client-side navigation into the booking flow while GTM
+        // is deferred on an informational page. The event queues until it loads.
+        window.gamehouseLoadTagManager?.();
         window.dataLayer = window.dataLayer || [];
         window.dataLayer.push({
             event: "booking_step_view",
