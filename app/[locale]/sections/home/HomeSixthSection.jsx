@@ -1,7 +1,6 @@
 "use client";
 import { SixthSectionCard } from "../../components/SixthSectionCard";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useIsMobile } from "../../helpers/useIsMobile";
 import { GoDot, GoDotFill } from "react-icons/go";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
@@ -17,37 +16,25 @@ export const HomeSixthSection = () => {
 
     const ref = useRef(null);
 
-    const { scrollYProgress } = useScroll({
-        target: ref,
-        offset: ["start end", "end start"]
-    });
-
-    const textOpacity = useTransform(scrollYProgress, [0.56, 0.57], [0, 1]);
-
-    const card1X = useTransform(scrollYProgress, [0.10, 0.15], ['calc(-45vw + 80px)', 'calc(0vw + 0px)']);
-    const card1Y = useTransform(scrollYProgress, [0.10, 0.15], ['calc(30vh + -80px)', 'calc(0vh + 0px)']);
-    const card1Scale = useTransform(scrollYProgress, [0.15, 0.20], [160 / 360, 1]);
-    const card1Opacity = useTransform(scrollYProgress, [0.2, 0.25], [0, 1]);
-
-    const card2X = useTransform(scrollYProgress, [0.20, 0.25], ['calc(45vw + -80px)', 'calc(0vw + 0px)']);
-    const card2Y = useTransform(scrollYProgress, [0.20, 0.25], ['calc(-10vh + -80px)', 'calc(0vh + 0px)']);
-    const card2Scale = useTransform(scrollYProgress, [0.25, 0.30], [160 / 360, 1]);
-    const card2Opacity = useTransform(scrollYProgress, [0.3, 0.35], [0, 1]);
-
-    const card3X = useTransform(scrollYProgress, [0.30, 0.35], ['calc(-42vw + 80px)', 'calc(0vw + 0px)']);
-    const card3Y = useTransform(scrollYProgress, [0.30, 0.35], ['calc(-20vh + -80px)', 'calc(0vh + 0px)']);
-    const card3Scale = useTransform(scrollYProgress, [0.35, 0.40], [160 / 360, 1]);
-    const card3Opacity = useTransform(scrollYProgress, [0.4, 0.45], [0, 1]);
-
-    const card4X = useTransform(scrollYProgress, [0.40, 0.45], ['calc(45vw + -80px)', 'calc(0vw + 0px)']);
-    const card4Y = useTransform(scrollYProgress, [0.40, 0.45], ['calc(32vh + -80px)', 'calc(0vh + 0px)']);
-    const card4Scale = useTransform(scrollYProgress, [0.45, 0.50], [160 / 360, 1]);
-    const card4Opacity = useTransform(scrollYProgress, [0.5, 0.55], [0, 1]);
-
-    const card5X = useTransform(scrollYProgress, [0.50, 0.55], ['calc(-2vw + 80px)', 'calc(0vw + 0px)']);
-    const card5Y = useTransform(scrollYProgress, [0.50, 0.55], ['calc(-30vh + -80px)', 'calc(0vh + 0px)']);
-    const card5Scale = useTransform(scrollYProgress, [0.55, .57], [160 / 360, 1]);
-    const card5Opacity = useTransform(scrollYProgress, [0.56, 0.57], [0, 1]);
+    useEffect(() => {
+        if (isMobile) return;
+        const section = ref.current;
+        let disposed = false;
+        let cleanup;
+        const observer = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) return;
+            observer.disconnect();
+            import("../../helpers/animateHomeReviews").then(({ animateHomeReviews }) => {
+                if (!disposed) cleanup = animateHomeReviews(section);
+            });
+        }, { rootMargin: "1000px" });
+        observer.observe(section);
+        return () => {
+            disposed = true;
+            observer.disconnect();
+            cleanup?.();
+        };
+    }, [isMobile]);
 
     const nextPosition = () => {
         if (carouselPosition != 7) {
@@ -63,18 +50,14 @@ export const HomeSixthSection = () => {
     return <>
         {!isMobile ? <section ref={ref} id="homeSixthSection">
             <div id="homeSixthSectionContent">
-                <motion.div style={{ opacity: textOpacity }} id="homeSixthSectionContentText">
+                <div id="homeSixthSectionContentText">
                     <h2>{t('titleDesktop.normal')} <span>{t('titleDesktop.highlight')}</span></h2>
                     <p>{t('subtitle')}</p>
-                </motion.div>
+                </div>
                 <SixthSectionCard
                     right="48%"
                     top="80%"
-                    x={card5X}
-                    y={card5Y}
                     width={360}
-                    scale={card5Scale}
-                    opacity={card5Opacity}
                     position="absolute"
                     bgColor={'#C6EF4C'}
                     bRadius='0'
@@ -88,11 +71,7 @@ export const HomeSixthSection = () => {
                 <SixthSectionCard
                     left="5%"
                     top="18%"
-                    x={card4X}
-                    y={card4Y}
                     width={360}
-                    scale={card4Scale}
-                    opacity={card4Opacity}
                     position="absolute"
                     bgColor={'#F8773D'}
                     bRadius='100px'
@@ -106,11 +85,7 @@ export const HomeSixthSection = () => {
                 <SixthSectionCard
                     right="8%"
                     top="70%"
-                    x={card3X}
-                    y={card3Y}
                     width={360}
-                    scale={card3Scale}
-                    opacity={card3Opacity}
                     position="absolute"
                     bgColor={'#0092FA'}
                     bRadius='100px'
@@ -124,11 +99,7 @@ export const HomeSixthSection = () => {
                 <SixthSectionCard
                     left="5%"
                     top="60%"
-                    x={card2X}
-                    y={card2Y}
                     width={360}
-                    scale={card2Scale}
-                    opacity={card2Opacity}
                     position="absolute"
                     bgColor={'#00E1A6'}
                     bRadius='16px'
@@ -145,11 +116,7 @@ export const HomeSixthSection = () => {
                     bRadius='0'
                     right="5%"
                     top="20%"
-                    x={card1X}
-                    y={card1Y}
                     width={360}
-                    scale={card1Scale}
-                    opacity={card1Opacity}
                     name={reviews[3].name}
                     imageUrl={"A"}
                     imageBgColor={'#0092FA'}
