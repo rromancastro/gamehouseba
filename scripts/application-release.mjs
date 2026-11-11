@@ -41,14 +41,14 @@ async function check() {
     await response.body?.cancel(); if (response.status !== 401) fail('RELEASE_AUTH_CHECK_FAILED');
   }
 }
-async function compile(env) {
+export async function compile(env) {
   await new Promise((resolve, reject) => {
     const child = spawn(process.execPath, ['scripts/build-vps.mjs'], { env, stdio: 'inherit' });
     child.once('error', () => reject(Object.assign(Error('RELEASE_BUILD_FAILED'), { code: 'RELEASE_BUILD_FAILED' })));
     child.once('exit', code => code === 0 ? resolve() : reject(Object.assign(Error('RELEASE_BUILD_FAILED'), { code: 'RELEASE_BUILD_FAILED' })));
   });
 }
-async function buildMemory() {
+export async function buildMemory() {
   const memory = await readFile('/proc/meminfo', 'utf8');
   const available = Number(memory.match(/^MemAvailable:\s+(\d+)/m)?.[1] || 0), swap = Number(memory.match(/^SwapFree:\s+(\d+)/m)?.[1] || 0);
   if (available + swap >= 2500000) return async () => {};

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 
 export function runtimeBackendContents(contents, backend) {
-  if (!['bridge', 'mysql'].includes(backend)) throw Error('INVALID_RUNTIME_BACKEND');
+  if (!['firestore', 'bridge', 'mysql'].includes(backend)) throw Error('INVALID_RUNTIME_BACKEND');
   const expression = /^(?:export[ \t]+)?DOCUMENT_STORE_BACKEND[ \t]*=.*$/gm;
   if ((contents.match(expression) || []).length > 1) throw Error('DUPLICATE_BACKEND_SETTING');
   const line = 'DOCUMENT_STORE_BACKEND=' + backend;

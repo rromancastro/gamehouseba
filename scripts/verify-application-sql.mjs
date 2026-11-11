@@ -10,7 +10,7 @@ import { getDashboardDatabaseConfig } from '../app/lib/dashboard/database.mjs';
 import { SqlDocumentStore } from '../app/lib/sqlDocumentStore.mjs';
 import { loadApplicationSnapshot, prepareApplicationTables, importApplicationSnapshot, verifyApplicationSnapshot } from './application-data-snapshot.mjs';
 
-let pool;
+let pool, serverVersion;
 try {
   if (process.argv.length !== 3) throw Error('SNAPSHOT_REQUIRED');
   const local = process.argv[2] === '--local';
@@ -21,6 +21,7 @@ try {
   pool = mysql.createPool({ ...getDashboardDatabaseConfig(), connectionLimit: 3 });
   const db = await pool.getConnection();
   try {
+    const [[server]] = await db.query('SELECT VERSION() AS version'); serverVersion = server.version;
     await prepareApplicationTables(db, { local }); const [[state]] = await db.query('SELECT * FROM app_data_state WHERE id=1');
     if (!state.imported_at_utc) await importApplicationSnapshot(db, snapshot, { local });
     else if (state.snapshot_read_time !== snapshot.readTime || state.project_id !== snapshot.projectId) throw Error('EXISTING_APPLICATION_COPY');
@@ -42,8 +43,11 @@ try {
     assert.equal((await collection.where('startTime', '>=', '2026-11-11').get()).size, 3); result.tests.push('indexed-query-cursor-and-type-filter');
     const nested = { result: { data: [{ participants: { numbers: [{ number: 2 }] }, phoneNumbers: [], other: [{ values: [1, 2] }] }] } };
     const cache = collection.doc('nested-cache'); await cache.set(nested); assert.deepEqual((await cache.get()).data(), nested); result.tests.push('nested-bookeo-cache-roundtrip');
+    const [[beforeClock]] = await pool.query('SELECT UNIX_TIMESTAMP() AS seconds');
     const counter = collection.doc('counter'); await counter.set({ count: 0 });
-    assert.ok(Math.abs((await counter.get()).updateTime.toMillis() - Date.now()) < 5000, 'SQL timestamps must use the real UTC instant even with a non-UTC server timezone');
+    const timestamp = (await counter.get()).updateTime.toMillis(), [[afterClock]] = await pool.query('SELECT UNIX_TIMESTAMP() AS seconds');
+    assert.ok(timestamp >= Number(beforeClock.seconds) * 1000 - 1000 && timestamp < Number(afterClock.seconds) * 1000 + 2000, 'SQL timestamps must match the database server clock, independently of the client clock and session timezone');
+    result.tests.push('utc-timestamps-match-database-server-clock');
     await Promise.all(Array.from({ length: 10 }, () => store.runTransaction(async tx => { const old = await tx.get(counter); tx.update(counter, { count: old.data().count + 1 }); })));
     assert.equal((await counter.get()).data().count, 10); result.tests.push('ten-concurrent-transactions');
     await assert.rejects(store.runTransaction(async tx => { tx.update(counter, { count: 999 }); tx.create(collection.doc('a'), { wrong: true }); }), e => e.code === 6);
@@ -95,6 +99,25 @@ try {
     assert.equal(sends.filter(value => value.status === 'fulfilled').length, 1); assert.equal(providerCalls.length, 3);
     assert.equal(JSON.parse(providerCalls[1].options.body).template.name, 'foto_post_visita');
     result.tests.push('concurrent-whatsapp-photo-claims-with-mocked-meta-and-bookeo');
+    const bookingKey = crypto.createHash('sha256').update('sql-test-photo').digest('hex');
+    const photoRef = namespace.collection('whatsapp-booking-photos').doc(bookingKey);
+    await photos.namespace.recordWhatsAppStatus({ id: 'mock-message', status: 'delivered' });
+    assert.equal((await photoRef.get()).data().deliveryStatus, 'delivered');
+    await photos.namespace.recordWhatsAppStatus({ id: 'mock-message', status: 'sent' });
+    assert.equal((await photoRef.get()).data().deliveryStatus, 'delivered'); assert.equal(providerCalls.length, 3);
+    result.tests.push('whatsapp-delivery-status-persists-without-regression-or-resending');
+    const snapshotRef = namespace.collection('bookeo-booking-snapshots').doc('sql-test-photo');
+    const confirmationRef = namespace.collection('whatsapp-booking-confirmations').doc(bookingKey);
+    await snapshotRef.set({ preserved: true, customerPhone: '5491155555555' });
+    const correction = await photos.namespace.updateBookingPhone('sql-test-photo', '+54 9 11 8765 4321');
+    const [savedSnapshot, savedConfirmation] = await store.getAll(snapshotRef, confirmationRef);
+    assert.equal(correction.phone, '5491187654321'); assert.equal(savedSnapshot.data().customerPhone, correction.phone);
+    assert.equal(savedConfirmation.data().correctedPhone, correction.phone); assert.equal(savedSnapshot.data().preserved, true);
+    assert.ok(savedSnapshot.updateTime.isEqual(savedConfirmation.updateTime));
+    await confirmationRef.update({ status: 'sending' });
+    await assert.rejects(photos.namespace.updateBookingPhone('sql-test-photo', '+54 9 11 1234 5678'), cause => cause.status === 409);
+    assert.equal((await snapshotRef.get()).data().customerPhone, correction.phone); assert.equal(providerCalls.length, 3);
+    result.tests.push('phone-correction-commits-both-records-and-preserves-sending-lock');
   } finally {
     unsubscribe?.();
     const [rows] = await pool.query('SELECT document_path FROM app_data_documents');
@@ -102,7 +125,7 @@ try {
     for (let offset = 0; offset < owned.length; offset += 450) { const batch = store.batch(); for (const path of owned.slice(offset, offset + 450)) batch.delete(store.doc(path)); await batch.commit(); }
   }
   const verified = await verifyApplicationSnapshot(pool, snapshot, { unchangedOnly: local });
-  const report = { checkedAt: new Date().toISOString(), host: local ? '127.0.0.1' : undefined, database: local ? 'gamehouse_local_sql' : 'gamehouse_booking_state_test', snapshotReadTime: snapshot.readTime, ...(local ? { unchangedBackupDocumentsVerified: verified } : { historicalDocumentsVerified: verified }), ...result, providerCalls: 0, productionWrites: 0, activated: false };
+  const report = { checkedAt: new Date().toISOString(), host: local ? '127.0.0.1' : undefined, database: local ? 'gamehouse_local_sql' : 'gamehouse_booking_state_test', serverVersion, snapshotReadTime: snapshot.readTime, ...(local ? { unchangedBackupDocumentsVerified: verified } : { historicalDocumentsVerified: verified }), ...result, providerCalls: 0, productionWrites: 0, activated: false };
   await writeFile(local ? '.env.audit/local-sql-verification.json' : '.env.audit/application-sql-verification.json', JSON.stringify(report, null, 2), { mode: 0o600 }); console.log(JSON.stringify(report));
 } catch (failure) { console.error('Validacion SQL detenida (' + (failure.code || (/^[A-Z_]+$/.test(failure.message) ? failure.message : 'SQL_CHECK_FAILED')) + ').'); process.exitCode = 1; }
 finally { await pool?.end(); }
