@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { scriptIsMain } from './script-main.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { persistRuntimeBackend } from './application-runtime-env.mjs';
 
@@ -59,4 +59,4 @@ async function main(args) {
     await delay(10000);
   }
 }
-if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) main(process.argv.slice(2)).catch(cause => { console.error('Drenaje detenido (' + (/^[A-Z_]+$/.test(cause.message) ? cause.message : 'LEGACY_DRAIN_FAILED') + ').'); process.exitCode = 1; });
+if (scriptIsMain(import.meta.url)) main(process.argv.slice(2)).catch(cause => { console.error('Drenaje detenido (' + (/^[A-Z_]+$/.test(cause.message) ? cause.message : 'LEGACY_DRAIN_FAILED') + ').'); process.exitCode = 1; });
