@@ -10,6 +10,7 @@ import { DATA_CONTROL_PATH, DATA_JOURNAL_COLLECTION, nativeFields } from '../app
 import { readApplicationJournal, replayApplicationJournal, acknowledgeApplicationJournal } from './application-data-replay.mjs';
 import { stableJson } from '../app/lib/sqlValueCodec.mjs';
 import { verifyApplicationReplica } from './application-data-verify.mjs';
+import { handoffApplicationData } from './application-data-handoff.mjs';
 
 const projectId = 'demo-gamehouse-journal', tests = [];
 const tables = ['state', 'documents', 'fields', 'collections', 'changes'];
@@ -64,11 +65,18 @@ try {
   tests.push('sql-document-index-and-ledger-rollback-together');
   await acknowledgeApplicationJournal(native, [...captured.entries, ...next]);
   assert.equal((await readApplicationJournal(native)).entries.length, 0);
-  const fence = await native.doc(DATA_CONTROL_PATH).update({ authority: 'mysql' }); assert.ok(fence.writeTime);
-  // A compatible writer waits during the handoff instead of writing Firestore.
-  let settled = false; const waiting = ref.update({ count: 8 }).then(() => { settled = true; });
-  await new Promise(resolve => setTimeout(resolve, 100)); assert.equal(settled, false);
-  await wrapper.query('UPDATE app_data_state SET authority_ready=1 WHERE id=1'); await waiting;
+  let checks = 0;
+  await assert.rejects(handoffApplicationData(native, sql, { verifyReplica: async (...args) => { if (++checks === 2) throw Object.assign(Error('fixture verification error'), { code: 'TEST_VERIFY_FAILURE' }); return verifyApplicationReplica(...args); } }), { code: 'TEST_VERIFY_FAILURE' });
+  assert.equal((await native.doc(DATA_CONTROL_PATH).get()).get('authority'), 'firestore');
+  const [[standbyState]] = await wrapper.query('SELECT authority_ready FROM app_data_state WHERE id=1'); assert.equal(standbyState.authority_ready, 0);
+  tests.push('failed-final-verification-restores-source-before-sql-is-enabled');
+  // A compatible writer waits during the actual handoff protocol.
+  let settled = false, waiting; checks = 0;
+  const handoff = await handoffApplicationData(native, sql, { verifyReplica: async (...args) => {
+    if (++checks === 2) { waiting = ref.update({ count: 8 }).then(() => { settled = true; }); await new Promise(resolve => setTimeout(resolve, 100)); assert.equal(settled, false); }
+    return verifyApplicationReplica(...args);
+  } });
+  assert.equal(handoff.active, 'mysql'); assert.equal(handoff.verified, true); await waiting;
   assert.equal((await ref.get()).get('count'), 8); assert.equal((await native.doc(ref.path).get()).get('count'), 7n);
   await bridge.runTransaction(async tx => { const current = await tx.get(ref); tx.update(ref, { count: current.get('count') + 1 }); });
   assert.equal((await ref.get()).get('count'), 9); assert.equal((await native.collection(DATA_JOURNAL_COLLECTION).where('pending', '==', true).get()).size, 0);

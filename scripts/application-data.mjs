@@ -8,13 +8,15 @@ import { DATA_CONTROL_PATH } from '../app/lib/applicationDataModel.mjs';
 import { loadApplicationSnapshot, prepareApplicationTables, importApplicationSnapshot } from './application-data-snapshot.mjs';
 import { readApplicationJournal, replayApplicationJournal, acknowledgeApplicationJournal } from './application-data-replay.mjs';
 import { verifyApplicationReplica } from './application-data-verify.mjs';
+import { sourceFencePreflight, verifyFreshMysqlBackup } from './application-data-preflight.mjs';
+import { handoffApplicationData } from './application-data-handoff.mjs';
 
 const fail = code => { throw Object.assign(Error(code), { code }); };
 let native, pool;
 try {
   const args = process.argv.slice(2), command = args.shift(), production = args.includes('--production');
   const options = args.filter(arg => arg !== '--production');
-  if (!['init', 'status', 'import', 'replay', 'verify'].includes(command) || (command === 'import' ? options.length !== 1 : options.length !== 0)) fail('INVALID_ARGUMENTS');
+  if (!['init', 'status', 'import', 'replay', 'verify', 'preflight', 'handoff'].includes(command) || (command === 'import' ? options.length !== 1 : options.length !== 0)) fail('INVALID_ARGUMENTS');
   nextEnv.loadEnvConfig(process.cwd());
   if (process.env.FIRESTORE_EMULATOR_HOST) fail('EMULATOR_NOT_ALLOWED');
   if (!production) process.env.MYSQL_DATABASE = 'gamehouse_booking_state_test';
@@ -47,9 +49,22 @@ try {
       const control = await controlRef.get(); if (control.get('authority') !== 'firestore') fail('SOURCE_NOT_FIRESTORE');
       const snapshot = await loadApplicationSnapshot(options[0]);
       if (snapshot.projectId !== projectId || snapshot.databaseId !== '(default)') fail('SNAPSHOT_PROJECT_MISMATCH');
+      if (production) await sourceFencePreflight(app, native, { snapshotTime: snapshot.readTime });
       const db = await pool.getConnection();
       try { await prepareApplicationTables(db, { production }); const count = await importApplicationSnapshot(db, snapshot, { production }); console.log(JSON.stringify({ imported: count, database: database.db, authorityReady: false })); }
       finally { db.release(); }
+    } else if (command === 'preflight' || command === 'handoff') {
+      if (!production) fail('HANDOFF_REQUIRES_PRODUCTION_FLAG');
+      const [[state]] = await pool.query('SELECT * FROM app_data_state WHERE id=1');
+      if (!state?.imported_at_utc || state.authority_ready) fail('SQL_NOT_STANDBY');
+      await sourceFencePreflight(app, native, { snapshotTime: state.snapshot_read_time });
+      const backup = await verifyFreshMysqlBackup(state.imported_at_utc);
+      if (command === 'preflight') console.log(JSON.stringify({ ready: true, backup, authorityChanged: false }));
+      else {
+        const report = await handoffApplicationData(native, new SqlDocumentStore(pool, { projectId }), { production });
+        await writeFile('.env.audit/application-handoff.json', JSON.stringify({ checkedAt: new Date().toISOString(), ...report, backup }, null, 2), { mode: 0o600 });
+        console.log(JSON.stringify(report));
+      }
     } else {
       const store = new SqlDocumentStore(pool, { projectId });
       const captured = await readApplicationJournal(native);
