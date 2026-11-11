@@ -2,7 +2,7 @@
 
 
 import { listenAuthState, loginWithEmail, logout } from "@/app/lib/auth";
-import { deleteDocument, getDocuments, listenDocuments } from "@/app/lib/firestore";
+import { listenBookingStatuses } from "@/app/lib/adminDataClient.mjs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Calendar from "react-calendar";
 import AdminPopupSettings from "./AdminPopupSettings";
@@ -1023,32 +1023,13 @@ export const AdminComponent = () => {
             try {
                 setIsLoadingGiftCards(true);
                 setGiftCardsError("");
-                const docs = await getDocuments("gift-cards", {
-                    orderBy: "fecha-compra",
-                    direction: "desc",
-                });
+                const docs = await getAdminGiftCardsFromApi(user);
 
                 if (isMounted) {
                     setGiftCards(docs);
                 }
-            } catch (firebaseError) {
-                if (isMounted) {
-                    if (firebaseError?.code === "permission-denied") {
-                        try {
-                            const docs = await getAdminGiftCardsFromApi(user);
-                            if (isMounted) {
-                                setGiftCards(docs);
-                                setGiftCardsError("");
-                            }
-                            return;
-                        } catch (apiError) {
-                            setGiftCardsError(apiError.message || "No tenes permisos para ver las gift cards.");
-                            return;
-                        }
-                    }
-
-                    setGiftCardsError(getFirebaseErrorMessage(firebaseError, "No tenes permisos para ver las gift cards."));
-                }
+            } catch (error) {
+                if (isMounted) setGiftCardsError(error.message || "No se pudieron cargar las gift cards.");
             } finally {
                 if (isMounted) {
                     setIsLoadingGiftCards(false);
@@ -1226,8 +1207,8 @@ export const AdminComponent = () => {
         if (!user) return;
 
         const { startTime, endTime } = getFirestoreReservaStatusRange(reservasDate);
-        const unsubscribe = listenDocuments(
-            "reservas-admin-status",
+        const unsubscribe = listenBookingStatuses(
+            user, { startTime, endTime },
             (statusDocs) => {
                 const storedStatuses = getStoredReservaStatuses();
 
@@ -1241,14 +1222,8 @@ export const AdminComponent = () => {
                 setReservaStatuses(getStoredReservaStatuses());
                 setReservasSyncWarning(getFirebaseErrorMessage(
                     firebaseError,
-                    "Firestore no permite sincronizar estados entre dispositivos. Ajusta permisos para reservas-admin-status."
+                    "No se pudieron sincronizar los estados entre dispositivos. Se reintentará automáticamente."
                 ));
-            },
-            {
-                where: [
-                    ["startTime", ">=", startTime],
-                    ["startTime", "<", endTime],
-                ],
             }
         );
 
@@ -1940,7 +1915,13 @@ export const AdminComponent = () => {
             setDeletingGiftCardId(giftCard.id);
             setGiftCardsError("");
 
-            await deleteDocument("gift-cards", giftCard.id);
+            const token = await user.getIdToken();
+            const response = await fetch('/api/admin/gift-cards', {
+                method: 'DELETE', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: giftCard.id }),
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'No se pudo eliminar la gift card.');
 
             setGiftCards((currentGiftCards) => (
                 currentGiftCards.filter((currentGiftCard) => currentGiftCard.id !== giftCard.id)

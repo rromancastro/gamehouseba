@@ -26,21 +26,21 @@ const generateGiftCardCode = () => {
     }).join("");
 };
 
-const codeExists = async (code) => {
-    const snapshot = await getAdminDb()
+const codeExists = async (code, transaction) => {
+    const query = getAdminDb()
         .collection("gift-cards")
         .where("codigo-gift-card", "==", code)
-        .limit(1)
-        .get();
+        .limit(1);
+    const snapshot = transaction ? await transaction.get(query) : await query.get();
 
     return !snapshot.empty;
 };
 
-const generateUniqueGiftCardCode = async () => {
+const generateUniqueGiftCardCode = async (transaction) => {
     for (let attempt = 0; attempt < 10; attempt += 1) {
         const code = generateGiftCardCode();
 
-        if (!(await codeExists(code))) {
+        if (!(await codeExists(code, transaction))) {
             return code;
         }
     }
@@ -220,7 +220,6 @@ export const confirmGiftCardPayment = async (paymentId) => {
 
     const giftCard = {
         "apellido-cliente": metadata.apellidoCliente,
-        "codigo-gift-card": await generateUniqueGiftCardCode(),
         "direccion-cliente": metadata.direccionCliente,
         "email-cliente": metadata.emailCliente,
         "email-destinatario": metadata.emailDestinatario,
@@ -245,10 +244,11 @@ export const confirmGiftCardPayment = async (paymentId) => {
             };
         }
 
-        transaction.set(giftCardRef, giftCard);
+        const record = { ...giftCard, "codigo-gift-card": await generateUniqueGiftCardCode(transaction) };
+        transaction.set(giftCardRef, record);
 
         return {
-            giftCard,
+            giftCard: record,
             wasCreated: true,
         };
     });

@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createContext, SourceTextModule, SyntheticModule } from 'node:vm';
 import { validateBookingStatusUpdate } from '../app/lib/bookingAdminStatus.mjs';
 import * as bookingJournal from '../app/lib/bookingChangeJournal.mjs';
+import { adminDataStream } from '../app/lib/adminDataStream.mjs';
 
 const update = { id: '123', estado: 'confirmado', bookingNumber: '123', productId: 'room-1', startTime: '2026-11-11T18:00:00Z' };
 async function route({ authFailure = false, writeFailure = false, identity = { uid: 'authenticated', email: 'ordinary@example.com' } } = {}) {
@@ -19,6 +20,7 @@ async function route({ authFailure = false, writeFailure = false, identity = { u
     } }) },
     '@/app/lib/bookingAdminStatus.mjs': { validateBookingStatusUpdate },
     '@/app/lib/bookingChangeJournal.mjs': bookingJournal,
+    '@/app/lib/adminDataStream.mjs': { adminDataStream },
   };
   const context = createContext({ Response, console: { error() {} } });
   const loadedModule = new SourceTextModule(await readFile(new URL('../app/api/admin/booking-status/route.js', import.meta.url), 'utf8'), { context });

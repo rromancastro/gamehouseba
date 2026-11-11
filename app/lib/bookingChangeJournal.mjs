@@ -45,7 +45,7 @@ function journal(origin, operationId, changes) {
 }
 
 export function runBookingTransaction(db, execute, { origin = 'booking-state', ...transactionOptions } = {}) {
-  if (!isBookingJournalEnabled()) return db.runTransaction(execute, transactionOptions);
+  if (!isBookingJournalEnabled() || db.migrationJournalManaged) return db.runTransaction(execute, transactionOptions);
   const operationId = randomUUID(), journalRef = db.collection(BOOKING_JOURNAL_COLLECTION).doc(operationId);
   return db.runTransaction(async native => {
     // Reinitialize for each SDK retry, but retain one operation ID per call.

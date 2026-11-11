@@ -44,11 +44,13 @@ export async function GET(req) {
             const encoder = new TextEncoder();
             let unsubscribe;
             let heartbeat;
+            let lifetime;
             let closed = false;
             const cleanup = () => {
                 closed = true;
                 unsubscribe?.();
                 clearInterval(heartbeat);
+                clearTimeout(lifetime);
                 req.signal.removeEventListener("abort", abort);
             };
             let closeStream;
@@ -78,6 +80,7 @@ export async function GET(req) {
                             abort();
                         });
                     heartbeat = setInterval(() => send({ heartbeat: true }), 25000);
+                    lifetime = setTimeout(abort, 55000);
                     req.signal.addEventListener("abort", abort, { once: true });
                     if (req.signal.aborted) abort();
                 },

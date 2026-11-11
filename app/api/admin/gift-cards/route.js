@@ -5,8 +5,11 @@ const normalizeEmail = (email = "") => email.toString().trim().toLowerCase();
 const isAllowedAdminPanelEmail = (email = "") => {
     const normalizedEmail = normalizeEmail(email);
 
-    return normalizedEmail === "flucero.gamehouse@gmail.com" || normalizedEmail.includes("@admin") || normalizedEmail.includes("@staff");
+    return isAllowedGiftCardDelete(email) || normalizedEmail === "flucero.gamehouse@gmail.com" || normalizedEmail.includes("@admin") || normalizedEmail.includes("@staff");
 };
+
+// Preserve the exact policy previously enforced by the client Firestore rule.
+const isAllowedGiftCardDelete = (email = '') => email === 'gamehouse@gmail.com' || /^.*@staff.*$/.test(email);
 
 const serializeFirestoreValue = (value) => {
     if (value && typeof value.toDate === "function") {
@@ -52,7 +55,7 @@ export async function GET(req) {
             return Response.json({ error: "No autorizado." }, { status: 401 });
         }
 
-        const decodedToken = await getAdminAuth().verifyIdToken(token);
+        const decodedToken = await getAdminAuth().verifyIdToken(token, true);
         const email = decodedToken.email || "";
 
         if (!isAllowedAdminPanelEmail(email)) {
@@ -67,10 +70,22 @@ export async function GET(req) {
 
         return Response.json({ items: giftCards });
     } catch (error) {
-        console.error("Error loading admin gift cards", error);
-        const status = error?.code?.startsWith("auth/") ? 401 : 500;
-        const details = error?.message ? ` Detalle: ${error.message}` : "";
-
-        return Response.json({ error: `No se pudieron cargar las gift cards.${details}` }, { status });
+        console.error("Error loading admin gift cards", error?.code || 'READ_FAILED');
+        const status = typeof error?.code === 'string' && error.code.startsWith("auth/") ? 401 : 503;
+        return Response.json({ error: 'No se pudieron cargar las gift cards.' }, { status });
     }
+}
+
+export async function DELETE(req) {
+    const header = req.headers.get('authorization') || '', token = header.startsWith('Bearer ') ? header.slice(7) : '';
+    if (!token.trim()) return Response.json({ error: 'No autorizado.' }, { status: 401 });
+    let identity;
+    try { identity = await getAdminAuth().verifyIdToken(token, true); }
+    catch { return Response.json({ error: 'Sesión inválida.' }, { status: 401 }); }
+    if (!isAllowedGiftCardDelete(identity.email)) return Response.json({ error: 'No tenes permisos para eliminar esta gift card.' }, { status: 403 });
+    let id;
+    try { ({ id } = await req.json()); } catch {}
+    if (typeof id !== 'string' || !id || id.includes('/') || id === '.' || id === '..' || new TextEncoder().encode(id).length > 1500) return Response.json({ error: 'Identificador inválido.' }, { status: 400 });
+    try { await getAdminDb().collection('gift-cards').doc(id).delete(); return Response.json({ deleted: true }); }
+    catch { return Response.json({ error: 'No se pudo eliminar la gift card.' }, { status: 503 }); }
 }

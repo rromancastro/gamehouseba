@@ -12,14 +12,18 @@ export async function GET(req) {
     const encoder = new TextEncoder();
     let unsubscribe = null;
     let heartbeat = null;
+    let lifetime = null;
+    let close;
     let closed = false;
 
     const stream = new ReadableStream({
         start(controller) {
-            const close = () => {
+            close = () => {
                 if (closed) return;
                 closed = true;
                 if (heartbeat) clearInterval(heartbeat);
+                clearTimeout(lifetime);
+                req.signal.removeEventListener('abort', close);
                 if (unsubscribe) unsubscribe();
                 try {
                     controller.close();
@@ -44,10 +48,14 @@ export async function GET(req) {
                 if (!closed) controller.enqueue(encoder.encode(": keep-alive\n\n"));
             }, 25_000);
             req.signal.addEventListener("abort", close, { once: true });
+            lifetime = setTimeout(close, 55000);
+            if (req.signal.aborted) close();
         },
         cancel() {
             closed = true;
             if (heartbeat) clearInterval(heartbeat);
+            clearTimeout(lifetime);
+            req.signal.removeEventListener('abort', close);
             if (unsubscribe) unsubscribe();
         },
     });

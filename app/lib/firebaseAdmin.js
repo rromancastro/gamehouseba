@@ -1,6 +1,9 @@
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
+import { getDashboardDatabasePool } from './dashboard/database.mjs';
+import { SqlDocumentStore } from './sqlDocumentStore.mjs';
+import { ApplicationDataBridge } from './applicationDataBridge.mjs';
 
 const getServiceAccount = () => {
     if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
@@ -30,5 +33,17 @@ const getAdminApp = () => {
     });
 };
 
-export const getAdminDb = () => getFirestore(getAdminApp());
+export const getAdminDb = () => {
+    const backend = process.env.DOCUMENT_STORE_BACKEND || 'firestore';
+    if (backend === 'firestore') return getFirestore(getAdminApp());
+    if (!['bridge', 'mysql'].includes(backend)) throw new Error('DOCUMENT_STORE_BACKEND no es valido.');
+    if (process.env.SITE_CONTENT_MYSQL_ENABLED !== 'true') throw new Error('El contenido del sitio debe usar MySQL antes de migrar el resto.');
+    const key = '__GAMEHOUSE_APPLICATION_' + backend.toUpperCase() + '__';
+    if (!globalThis[key]) {
+        const account = getServiceAccount(), projectId = account.projectId || account.project_id;
+        const sql = new SqlDocumentStore(getDashboardDatabasePool(), { projectId });
+        globalThis[key] = backend === 'mysql' ? sql : new ApplicationDataBridge(getFirestore(getAdminApp()), sql);
+    }
+    return globalThis[key];
+};
 export const getAdminAuth = () => getAuth(getAdminApp());

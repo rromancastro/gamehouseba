@@ -56,6 +56,7 @@ export async function GET(req) {
         const encoder = new TextEncoder();
         let unsubscribe;
         let heartbeat;
+        let lifetime;
         let closed = false;
         let close;
         const stream = new ReadableStream({
@@ -64,6 +65,7 @@ export async function GET(req) {
                     if (closed) return;
                     closed = true;
                     clearInterval(heartbeat);
+                    clearTimeout(lifetime);
                     unsubscribe?.();
                     req.signal.removeEventListener("abort", close);
                     controller.close();
@@ -85,10 +87,12 @@ export async function GET(req) {
                 heartbeat = setInterval(() => {
                     if (!closed) controller.enqueue(encoder.encode(": keep-alive\n\n"));
                 }, 25_000);
+                lifetime = setTimeout(close, 55000);
             },
             cancel() {
                 closed = true;
                 clearInterval(heartbeat);
+                clearTimeout(lifetime);
                 unsubscribe?.();
                 req.signal.removeEventListener("abort", close);
             },
