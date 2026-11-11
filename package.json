@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:vps": "node scripts/build-vps.mjs",
     "start": "next start",
     "lint": "eslint",
     "generate:component": "node scripts/generate-component.js",

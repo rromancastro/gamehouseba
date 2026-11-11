@@ -133,6 +133,11 @@ const nextConfig = {
   experimental: {
     // Deliver route CSS with the HTML to avoid render-blocking stylesheet requests.
     inlineCss: true,
+    ...(process.env.NEXT_LOW_MEMORY_BUILD === 'true' ? {
+      cpus: 1,
+      webpackBuildWorker: true,
+      webpackMemoryOptimizations: true,
+    } : {}),
   },
   async redirects() {
     return [

@@ -109,11 +109,17 @@ La web del VPS está administrada por PM2 como `game-house`, en una única insta
 
 `NEXT_BUILD_DIRECTORY` permite compilar en una carpeta nueva sin reemplazar el build que sirve el proceso activo. El mismo valor debe usarse al compilar y al reiniciar; `pm2 save` conserva la configuración. Las carpetas `.next-release-*` están excluidas de Git. No reutilizar una carpeta que esté siendo servida ni eliminar la compilación anterior antes de verificar el despliegue.
 
+El primer intento con Turbopack en el VPS fue terminado por el OOM killer después de compilar: el proceso estaba usando aproximadamente 1,9 GB de RAM y el servidor tenía unos 2 GB disponibles, sin swap. El reinicio posterior no se ejecutó y se comprobó que la web anterior seguía online.
+
+Para este VPS se preparó `npm run build:vps`: usa Webpack, un compilador por proceso y optimizaciones de memoria, con un límite de 1024 MB para la generación vieja del heap de Node y un worker para recolectar páginas. Esto no es un límite de RAM total: las asignaciones nativas y otros procesos también consumen memoria. El comando exige una carpeta `.next-release-*` nueva para evitar reemplazar un build activo. No modifica swap ni la memoria de MySQL.
+
+La variante Webpack compiló correctamente en la prueba local y se verificó su arranque y la integración HTTP/SQL con la base de prueba. Las opciones utilizadas están descritas en la [guía oficial de memoria de Next.js](https://nextjs.org/docs/app/guides/memory-usage). El resultado en el VPS todavía requiere comprobación.
+
 Después de actualizar el repositorio al commit publicado, este bloque Bash compila y reinicia solo si termina correctamente:
 
 ```bash
 release_dir=".next-release-$(git rev-parse --short HEAD)-$(date -u +%Y%m%dT%H%M%S)"
-test ! -e "$release_dir" && NEXT_BUILD_DIRECTORY="$release_dir" SITE_CONTENT_MYSQL_ENABLED=false SITE_CONTENT_WRITES_PAUSED=false npm run build && NEXT_BUILD_DIRECTORY="$release_dir" SITE_CONTENT_MYSQL_ENABLED=false SITE_CONTENT_WRITES_PAUSED=false pm2 restart game-house --update-env && pm2 save
+test ! -e "$release_dir" && NEXT_BUILD_DIRECTORY="$release_dir" SITE_CONTENT_MYSQL_ENABLED=false SITE_CONTENT_WRITES_PAUSED=false npm run build:vps && NEXT_BUILD_DIRECTORY="$release_dir" NEXT_LOW_MEMORY_BUILD=true SITE_CONTENT_MYSQL_ENABLED=false SITE_CONTENT_WRITES_PAUSED=false MYSQL_DATABASE=gamehouse_dashboard pm2 restart game-house --update-env && pm2 save
 ```
 
 La compilación anterior permanece disponible. El reinicio de una instancia `fork` puede producir una interrupción del servicio; no se garantiza un despliegue sin cortes. Este paso no ejecuta `db:migrate`, no importa datos en producción ni publica reglas de Firestore. Comprobar el panel y las APIs públicas antes de continuar.
