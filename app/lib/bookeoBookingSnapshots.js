@@ -1,5 +1,6 @@
 import { getAdminDb } from "@/app/lib/firebaseAdmin";
 import { bookingPhoneKey } from "./whatsappBookingMatch";
+import { runBookingTransaction } from './bookingChangeJournal.mjs';
 
 const COLLECTION = "bookeo-booking-snapshots";
 const CACHE_META_DOCUMENT = "bookeo-api-cache-meta/state";
@@ -98,7 +99,7 @@ export const saveBookeoBookingSnapshot = async (booking, metadata = {}) => {
 
     const db = getAdminDb();
     const ref = db.collection(COLLECTION).doc(snapshot.bookingNumber);
-    await db.runTransaction(async (transaction) => {
+    await runBookingTransaction(db, async (transaction) => {
         const previous = (await transaction.get(ref)).data();
         if (previous?.phoneOverride) {
             snapshot.customerPhone = previous.phoneOverride;
@@ -129,7 +130,7 @@ export const processBookeoWebhookMessage = async (message, messageId, { previous
         : null;
     const now = Date.now();
 
-    const processed = await db.runTransaction(async (transaction) => {
+    const processed = await runBookingTransaction(db, async (transaction) => {
         const metaSnapshot = await transaction.get(metaRef);
         if (metaSnapshot.data()?.lastWebhookMessageId === messageId) return false;
 

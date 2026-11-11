@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { SourceTextModule, SyntheticModule, createContext } from "node:vm";
 import * as crypto from "node:crypto";
+import * as bookingJournal from '../app/lib/bookingChangeJournal.mjs';
 
 async function setup(mode = "success") {
     const records = new Map();
@@ -50,7 +51,7 @@ async function setup(mode = "success") {
             await dependency.link(() => { throw new Error("Unexpected dependency"); });
             return dependency;
         }
-        const values = name === "node:crypto" ? crypto : name.endsWith("firebaseAdmin") ? { getAdminDb: () => db }
+        const values = name === "node:crypto" ? crypto : name.endsWith('bookingChangeJournal.mjs') ? bookingJournal : name.endsWith("firebaseAdmin") ? { getAdminDb: () => db }
             : name.endsWith("bookeoClient") ? { requestBookeo: async () => ({ bookingNumber: "123", startTime: "2026-09-19T12:00:00Z", customer: { phone: "5491155555555", fullName: mode === "event" ? "Cliente EV#123" : "Cliente" }, cancelled: mode === "cancelled" }) }
                 : { getBookeoBookingSnapshot: async () => null, saveBookeoBookingSnapshot: async () => {} };
         return new SyntheticModule(Object.keys(values), function () {
@@ -65,12 +66,13 @@ test("sends the approved image template and blocks duplicate concurrent submissi
     const { api, photo, calls } = await setup();
     const results = await Promise.allSettled([api.sendBookingPhoto("123", photo), api.sendBookingPhoto("123", photo)]);
     assert.equal(results.filter((result) => result.status === "fulfilled").length, 1);
-    assert.equal(calls.length, 2);
+    assert.equal(calls.length, 3); // Media upload, photo template and the existing recommendation template.
     const body = JSON.parse(calls[1].options.body);
     assert.equal(body.template.name, "foto_post_visita");
     assert.equal(body.template.language.code, "es_AR");
     assert.equal(body.template.components[0].parameters[0].image.id, "media-1");
     assert.equal(body.to, "5491155555555");
+    assert.equal(JSON.parse(calls[2].options.body).template.name, 'recomendanos_recoleta');
 });
 
 test("EV# bookings skip confirmation without database operations and still permit photos", async () => {
@@ -82,7 +84,7 @@ test("EV# bookings skip confirmation without database operations and still permi
     assert.equal(calls.length, 0);
     assert.equal(api.isConfirmationExcluded({ customerName: "Cliente regular" }), false);
     assert.equal((await api.sendBookingPhoto("123", photo)).sentAt > 0, true);
-    assert.equal(calls.length, 2);
+    assert.equal(calls.length, 3);
 });
 
 test("confirmation checks the current Bookeo name before sending", async () => {

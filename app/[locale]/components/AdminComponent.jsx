@@ -2,7 +2,7 @@
 
 
 import { listenAuthState, loginWithEmail, logout } from "@/app/lib/auth";
-import { deleteDocument, getDocuments, listenDocuments, setDocument } from "@/app/lib/firestore";
+import { deleteDocument, getDocuments, listenDocuments } from "@/app/lib/firestore";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Calendar from "react-calendar";
 import AdminPopupSettings from "./AdminPopupSettings";
@@ -2053,12 +2053,21 @@ export const AdminComponent = () => {
                 )));
             }
 
-            await setDocument("reservas-admin-status", reservaId, {
-                estado: nextEstado,
-                bookingNumber: booking?.bookingNumber || "",
-                productId: getBookingProductId(booking) || "",
-                startTime: getBookingStartTime(booking) || "",
+            const token = await user.getIdToken();
+            const response = await fetch("/api/admin/booking-status", {
+                method: "PUT",
+                headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+                cache: "no-store",
+                body: JSON.stringify({
+                    id: reservaId,
+                    estado: nextEstado,
+                    bookingNumber: booking?.bookingNumber || "",
+                    productId: getBookingProductId(booking) || "",
+                    startTime: getBookingStartTime(booking) || "",
+                }),
             });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data?.error || "No se pudo guardar el estado de la reserva.");
 
             setStoredReservaStatus(reservaId, nextEstado);
             setReservaStatuses((currentStatuses) => ({
@@ -2076,7 +2085,7 @@ export const AdminComponent = () => {
                 ...currentStatuses,
                 [reservaId]: nextEstado,
             }));
-            setReservasError(`La reserva quedo en estado ${nextEstado} en este navegador, pero Firestore no permitio guardarla para otros dispositivos.`);
+            setReservasError(`La reserva quedo en estado ${nextEstado} en este navegador, pero no se pudo sincronizar con los otros dispositivos.`);
         } finally {
             setSavingReservaId("");
             setActiveReservaActionsId("");

@@ -4,6 +4,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { getAdminDb } from "@/app/lib/firebaseAdmin";
 import { requestBookeo } from "@/app/lib/bookeoClient";
 import { getBookeoBookingSnapshot, saveBookeoBookingSnapshot } from "@/app/lib/bookeoBookingSnapshots";
+import { runBookingTransaction, setBookingDocument, deleteBookingDocument, commitBookingMutations } from './bookingChangeJournal.mjs';
 
 const COLLECTION = "whatsapp-booking-confirmations";
 const AUTOMATED_REPLY_COLLECTION = "whatsapp-automated-replies";
@@ -187,6 +188,11 @@ const normalizePhone = (rawPhone, { international = false } = {}) => {
 
 const bookingDocumentId = (bookingNumber) => createHash("sha256").update(bookingNumber).digest("hex");
 
+const setConfirmation = (bookingNumber, data) => {
+    const db = getAdminDb();
+    return setBookingDocument(db, db.collection(COLLECTION).doc(bookingDocumentId(bookingNumber)), data, { merge: true }, 'whatsapp-confirmation');
+};
+
 const getSendingPhone = async (booking) => {
     const snapshot = await getBookeoBookingSnapshot(getBookingNumber(booking));
     return snapshot?.phoneOverride
@@ -204,7 +210,7 @@ export const updateBookingPhone = async (bookingNumber, rawPhone) => {
     if (getBookingNumber(booking) !== bookingNumber) throw photoError("Reserva no encontrada.", 404);
     await saveBookeoBookingSnapshot(booking);
     const db = getAdminDb();
-    await db.runTransaction(async (transaction) => {
+    await runBookingTransaction(db, async (transaction) => {
         const ref = db.collection(COLLECTION).doc(bookingDocumentId(bookingNumber));
         const confirmation = (await transaction.get(ref)).data();
         if (["sending", "auto_canceling"].includes(confirmation?.status)) {
@@ -325,7 +331,7 @@ export const sendBookingPhoto = async (bookingNumber, photo) => {
     if (!/^\d{8,15}$/.test(phone)) throw photoError("La reserva no tiene un teléfono válido.");
     const ref = db.collection("whatsapp-booking-photos").doc(bookingDocumentId(bookingNumber));
     const attemptId = randomUUID();
-    await db.runTransaction(async (transaction) => {
+    await runBookingTransaction(db, async (transaction) => {
         const previous = (await transaction.get(ref)).data();
         if (previous && previous.status !== "error" && previous.deliveryStatus !== "failed") {
             throw photoError("Esta reserva ya tiene una foto enviada o un envío pendiente de verificar.", 409);
@@ -358,7 +364,7 @@ export const sendBookingPhoto = async (bookingNumber, photo) => {
             const code = media.error?.code ? ` (código ${media.error.code})` : "";
             throw new Error(`Meta rechazó la subida de la foto${code}: ${reason}. No se envió el mensaje.`);
         }
-        await ref.set({ mediaId: media.id }, { merge: true });
+        await setBookingDocument(db, ref, { mediaId: media.id }, { merge: true }, 'whatsapp-photo');
         messageRequestStarted = true;
         const response = await fetch(`${baseUrl}/messages`, {
             method: "POST", headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
@@ -375,7 +381,7 @@ export const sendBookingPhoto = async (bookingNumber, photo) => {
         definitelyRejected = !response.ok && Boolean(payload.error) && response.status < 500;
         if (!response.ok || !payload.messages?.[0]?.id) throw new Error(payload.error?.message || "No se pudo confirmar el envío.");
         const result = { bookingNumber, status: "sent", messageId: payload.messages[0].id, sentAt: Date.now() };
-        await db.runTransaction(async (transaction) => {
+        await runBookingTransaction(db, async (transaction) => {
             if ((await transaction.get(ref)).data()?.attemptId === attemptId) {
                 transaction.set(ref, result, { merge: true });
             }
@@ -397,14 +403,14 @@ export const sendBookingPhoto = async (bookingNumber, photo) => {
                 lastError: `La foto fue enviada, pero no se pudo confirmar el envío de la recomendación: ${error.message}`,
             };
         }
-        await ref.set(recommendation, { merge: true });
+        await setBookingDocument(db, ref, recommendation, { merge: true }, 'whatsapp-photo');
         return { ...result, ...recommendation };
     } catch (error) {
         const uncertain = messageRequestStarted && !definitelyRejected;
         const lastError = uncertain
             ? "No se pudo confirmar el envío. Verificá la conversación antes de intentar otro envío."
             : error.message;
-        await db.runTransaction(async (transaction) => {
+        await runBookingTransaction(db, async (transaction) => {
             const current = (await transaction.get(ref)).data();
             if (current?.attemptId === attemptId && current.status === "sending") {
                 transaction.set(ref, { status: uncertain ? "unknown" : "error", lastError }, { merge: true });
@@ -463,11 +469,11 @@ export const sendConfirmationTemplate = async (booking) => {
     if (isConfirmationExcluded(booking)) return { bookingNumber, sent: false, reason: "event_booking" };
 
     const skipCanceledBooking = async () => {
-        await getAdminDb().collection(COLLECTION).doc(bookingDocumentId(bookingNumber)).set({
+        await setConfirmation(bookingNumber, {
             bookingNumber,
             status: "cancelado",
             skippedAt: Date.now(),
-        }, { merge: true });
+        });
         return { bookingNumber, sent: false, reason: "booking_canceled" };
     };
 
@@ -478,9 +484,9 @@ export const sendConfirmationTemplate = async (booking) => {
         throw new Error(`No se pudo verificar el estado actual de la reserva ${bookingNumber}.`);
     }
     if (isConfirmationExcluded(currentBooking)) {
-        await getAdminDb().collection(COLLECTION).doc(bookingDocumentId(bookingNumber)).set({
+        await setConfirmation(bookingNumber, {
             bookingNumber, status: "excluded", skippedAt: Date.now(),
-        }, { merge: true });
+        });
         return { bookingNumber, sent: false, reason: "event_booking" };
     }
     const adminStatus = await getAdminDb().collection("reservas-admin-status").doc(bookingNumber).get();
@@ -488,9 +494,9 @@ export const sendConfirmationTemplate = async (booking) => {
         return skipCanceledBooking();
     }
     if (adminStatus.data()?.estado === "confirmado") {
-        await getAdminDb().collection(COLLECTION).doc(bookingDocumentId(bookingNumber)).set({
+        await setConfirmation(bookingNumber, {
             bookingNumber, status: "confirmado", skippedAt: Date.now(),
-        }, { merge: true });
+        });
         return { bookingNumber, sent: false, reason: "booking_confirmed" };
     }
 
@@ -521,7 +527,7 @@ export const sendConfirmationTemplate = async (booking) => {
     });
 
     const sentAt = Date.now();
-    await getAdminDb().collection(COLLECTION).doc(bookingDocumentId(bookingNumber)).set({
+    await setConfirmation(bookingNumber, {
         bookingNumber,
         customerName,
         startTime: getBookingStartTime(booking),
@@ -530,7 +536,7 @@ export const sendConfirmationTemplate = async (booking) => {
         messageId: messageId || "",
         status: "sent",
         sentAt,
-    }, { merge: true });
+    });
 
     return { bookingNumber, messageId, sent: true };
 };
@@ -624,7 +630,7 @@ export const sendAutomatedReply = async (message) => {
 
     const ref = getAdminDb().collection(AUTOMATED_REPLY_COLLECTION)
         .doc(bookingDocumentId(incomingMessageId));
-    const claimed = await getAdminDb().runTransaction(async (transaction) => {
+    const claimed = await runBookingTransaction(getAdminDb(), async (transaction) => {
         const snapshot = await transaction.get(ref);
         if (snapshot.exists) return false;
 
@@ -645,7 +651,7 @@ export const sendAutomatedReply = async (message) => {
             templateName: AUTOMATED_REPLY_TEMPLATE_NAME,
             parameters: [],
         });
-        await ref.set({
+        await setBookingDocument(getAdminDb(), ref, {
             ...reservationContext,
             incomingText: getIncomingMessageText(message),
             incomingType: message?.type || "unknown",
@@ -657,7 +663,7 @@ export const sendAutomatedReply = async (message) => {
         }, { merge: true });
         return true;
     } catch (error) {
-        await ref.delete();
+        await deleteBookingDocument(getAdminDb(), ref, 'whatsapp-reply-failure');
         throw error;
     }
 };
@@ -667,7 +673,7 @@ export const claimConfirmation = async (booking, { resend = false } = {}) => {
     const bookingNumber = getBookingNumber(booking);
     const ref = getAdminDb().collection(COLLECTION).doc(bookingDocumentId(bookingNumber));
 
-    return getAdminDb().runTransaction(async (transaction) => {
+    return runBookingTransaction(getAdminDb(), async (transaction) => {
         const adminStatus = await transaction.get(
             getAdminDb().collection("reservas-admin-status").doc(bookingNumber),
         );
@@ -699,11 +705,11 @@ export const claimConfirmation = async (booking, { resend = false } = {}) => {
 };
 
 export const recordConfirmationError = async (bookingNumber, error) => {
-    await getAdminDb().collection(COLLECTION).doc(bookingDocumentId(bookingNumber)).set({
+    await setConfirmation(bookingNumber, {
         status: "error",
         lastError: error?.message || String(error || "Error desconocido"),
         lastErrorAt: Date.now(),
-    }, { merge: true });
+    });
 };
 
 export const findConfirmationByMessageId = async (messageId) => {
@@ -720,7 +726,7 @@ export const recordWhatsAppStatus = async (status) => {
             status.biz_opaque_callback_data || messageId).limit(1).get();
     if (!photos.empty) {
         const ref = photos.docs[0].ref;
-        await getAdminDb().runTransaction(async (transaction) => {
+        await runBookingTransaction(getAdminDb(), async (transaction) => {
             const current = (await transaction.get(ref)).data();
             if (status.biz_opaque_callback_data ? current?.attemptId !== status.biz_opaque_callback_data : current?.messageId !== messageId) return;
             const ranks = { sent: 1, failed: 2, delivered: 3, read: 4 };
@@ -740,7 +746,7 @@ export const recordWhatsAppStatus = async (status) => {
     const confirmation = await findConfirmationByMessageId(messageId);
     if (!confirmation) return;
 
-    await getAdminDb().runTransaction(async (transaction) => {
+    await runBookingTransaction(getAdminDb(), async (transaction) => {
         const current = (await transaction.get(confirmation.ref)).data();
         if (current?.messageId !== messageId) return;
         transaction.set(confirmation.ref, {
@@ -764,14 +770,12 @@ const updateAutomatedReplyBookingStatus = async (bookingNumber, bookingStatus) =
         .get();
     if (snapshot.empty) return;
 
-    const batch = db.batch();
-    snapshot.docs.forEach((replyDocument) => {
-        batch.set(replyDocument.ref, {
+    await commitBookingMutations(db, snapshot.docs.map(replyDocument => ({
+        kind: 'set', ref: replyDocument.ref, data: {
             bookingStatus,
             bookingStatusUpdatedAt: Date.now(),
-        }, { merge: true });
-    });
-    await batch.commit();
+        }, options: { merge: true },
+    })), 'whatsapp-reply-booking-status');
 };
 
 export const recordBookingAnswer = async (document, booking, answer) => {
@@ -779,7 +783,7 @@ export const recordBookingAnswer = async (document, booking, answer) => {
 
     if (answer === "confirmado") {
         const confirmedMessageId = await sendConfirmedTemplate(booking);
-        await document.ref.set({ confirmedMessageId }, { merge: true });
+        await setBookingDocument(getAdminDb(), document.ref, { confirmedMessageId }, { merge: true }, 'whatsapp-answer');
     }
 
     if (answer === "cancelado") {
@@ -794,11 +798,11 @@ export const recordBookingAnswer = async (document, booking, answer) => {
         });
 
         const cancellationMessageId = await sendCancellationTemplate(booking);
-        await document.ref.set({ cancellationMessageId }, { merge: true });
+        await setBookingDocument(getAdminDb(), document.ref, { cancellationMessageId }, { merge: true }, 'whatsapp-answer');
     }
 
     await Promise.all([
-        getAdminDb().collection("reservas-admin-status").doc(bookingNumber).set({
+        setBookingDocument(getAdminDb(), getAdminDb().collection("reservas-admin-status").doc(bookingNumber), {
             estado: answer,
             bookingNumber,
             productId: booking?.productId || booking?.product?.productId || booking?.product?.id || "",
@@ -806,7 +810,7 @@ export const recordBookingAnswer = async (document, booking, answer) => {
             source: "whatsapp",
             updatedAt: Date.now(),
         }, { merge: true }),
-        document.ref.set({ status: answer, answeredAt: Date.now() }, { merge: true }),
+        setBookingDocument(getAdminDb(), document.ref, { status: answer, answeredAt: Date.now() }, { merge: true }, 'whatsapp-answer'),
         updateAutomatedReplyBookingStatus(bookingNumber, answer),
     ]);
 };

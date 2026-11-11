@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { getAdminDb } from "./firebaseAdmin.js";
+import { runBookingTransaction, setBookingDocument } from './bookingChangeJournal.mjs';
 
 const CACHE_COLLECTION = "bookeo-api-cache";
 const META_DOCUMENT = "bookeo-api-cache-meta/state";
@@ -114,7 +115,8 @@ export const invalidateBookeoCache = async (namespaces = ["bookings", "slots"]) 
     namespaces.forEach((namespace) => {
         update[`${namespace}InvalidatedAt`] = now;
     });
-    await getAdminDb().doc(META_DOCUMENT).set(update, { merge: true });
+    const db = getAdminDb();
+    await setBookingDocument(db, db.doc(META_DOCUMENT), update, { merge: true }, 'bookeo-cache-invalidation');
     globalThis.__GAMEHOUSE_BOOKEO_GET_CACHE__?.clear();
 };
 
@@ -146,7 +148,7 @@ export const ensureBookeoCacheRevisionListener = () => {
 
 export const markBookeoWebhookProcessed = async (messageId) => {
     const ref = getAdminDb().doc(META_DOCUMENT);
-    return getAdminDb().runTransaction(async (transaction) => {
+    return runBookingTransaction(getAdminDb(), async (transaction) => {
         const snapshot = await transaction.get(ref);
         if (snapshot.data()?.lastWebhookMessageId === messageId) return false;
         transaction.set(ref, { lastWebhookMessageId: messageId, lastWebhookAt: Date.now() }, { merge: true });

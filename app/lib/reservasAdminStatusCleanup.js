@@ -1,4 +1,5 @@
 import { getAdminDb } from "@/app/lib/firebaseAdmin";
+import { commitBookingMutations } from './bookingChangeJournal.mjs';
 
 const COLLECTION = "reservas-admin-status";
 const RETENTION_MS = 24 * 60 * 60 * 1000;
@@ -14,9 +15,7 @@ export const cleanupOldReservasAdminStatuses = async (now = Date.now()) => {
 
     if (snapshot.empty) return { deleted: 0, cutoff };
 
-    const batch = db.batch();
-    snapshot.docs.forEach((document) => batch.delete(document.ref));
-    await batch.commit();
+    await commitBookingMutations(db, snapshot.docs.map(document => ({ kind: 'delete', ref: document.ref })), 'booking-status-cleanup');
 
     return { deleted: snapshot.size, cutoff };
 };

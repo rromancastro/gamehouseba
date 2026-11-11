@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { SourceTextModule, SyntheticModule } from "node:vm";
 import * as crypto from "node:crypto";
+import * as bookingJournal from '../app/lib/bookingChangeJournal.mjs';
 
 // Exercise the server modules without contacting Firestore, Bookeo or WhatsApp.
 async function setup() {
@@ -16,13 +17,17 @@ async function setup() {
     const db = {
         collection: (name) => ({ doc: (id) => ref(`${name}/${id}`) }),
         doc: ref,
-        runTransaction: async (run) => run({ get: (doc) => doc.get(), set: (doc, data) => doc.set(data) }),
+        runTransaction: async (run) => run({
+            get: (doc) => doc.get(), set: (doc, data) => doc.set(data),
+            create: (doc, data) => { if (records.has(doc.path)) throw Error('ALREADY_EXISTS'); return doc.set(data); },
+        }),
     };
     const mocks = {
         "@/app/lib/firebaseAdmin": { getAdminDb: () => db },
         "@/app/lib/bookeoClient": { requestBookeo: async () => booking },
         "node:crypto": crypto,
         "./bookingPhotoMessage": { isBarberPhotoBooking: () => false },
+        './bookingChangeJournal.mjs': bookingJournal,
     };
     const modules = new Map();
     async function load(name) {
@@ -58,6 +63,28 @@ test("corrected phone persists through polling and webhook synchronization", asy
     const snapshot = await snapshots.getBookeoBookingSnapshot("123");
     assert.equal(snapshot.customerPhone, result.phone);
     assert.equal(snapshot.customerPhoneKey, "541187654321");
+});
+
+test('enabled journal records phone/snapshot changes together and skips duplicate webhook events', async () => {
+    const previous = process.env.BOOKING_CHANGE_JOURNAL_ENABLED;
+    process.env.BOOKING_CHANGE_JOURNAL_ENABLED = 'true';
+    try {
+        const { api, snapshots, records, booking, confirmationPath } = await setup();
+        const journals = () => [...records.entries()].filter(([path]) => path.startsWith('booking-change-journal/')).map(([, value]) => value);
+        await api.updateBookingPhone('123', '5491187654321');
+        const correction = journals().find(entry => entry.mutationCount === 2);
+        assert.ok(correction);
+        assert.deepEqual(Object.values(correction.mutations).map(change => change.path).sort(), [confirmationPath, 'bookeo-booking-snapshots/123'].sort());
+        assert.equal(records.get(confirmationPath).correctedPhone, '5491187654321');
+        assert.equal(await snapshots.processBookeoWebhookMessage({ item: booking }, 'event-journal'), true);
+        const beforeRetry = journals().length;
+        assert.equal(await snapshots.processBookeoWebhookMessage({ item: booking }, 'event-journal'), false);
+        assert.equal(journals().length, beforeRetry);
+        assert.equal((await snapshots.getBookeoBookingSnapshot('123')).phoneOverride, '5491187654321');
+    } finally {
+        if (previous === undefined) delete process.env.BOOKING_CHANGE_JOURNAL_ENABLED;
+        else process.env.BOOKING_CHANGE_JOURNAL_ENABLED = previous;
+    }
 });
 
 test("invalid phone and edits during sending are rejected", async () => {

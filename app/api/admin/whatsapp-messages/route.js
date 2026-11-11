@@ -1,4 +1,5 @@
 import { getAdminAuth, getAdminDb } from "@/app/lib/firebaseAdmin";
+import { commitBookingMutations } from '@/app/lib/bookingChangeJournal.mjs';
 
 const COLLECTION = "whatsapp-automated-replies";
 const PAGE_SIZE = 30;
@@ -31,15 +32,6 @@ const getCaseMessages = async ({ bookingNumber, phone }) => {
     return getAdminDb().collection(COLLECTION)
         .where(normalizedBookingNumber ? "bookingNumber" : "phone", "==", normalizedBookingNumber || normalizedPhone)
         .get();
-};
-
-const commitInBatches = async (documents, applyOperation) => {
-    const db = getAdminDb();
-    for (let offset = 0; offset < documents.length; offset += 450) {
-        const batch = db.batch();
-        documents.slice(offset, offset + 450).forEach((document) => applyOperation(batch, document));
-        await batch.commit();
-    }
 };
 
 export async function GET(req) {
@@ -134,13 +126,13 @@ export async function PATCH(req) {
         const snapshot = await getCaseMessages(body);
         if (!snapshot || snapshot.empty) return Response.json({ error: "Caso no encontrado." }, { status: 404 });
 
-        await commitInBatches(snapshot.docs, (batch, document) => {
-            batch.set(document.ref, {
+        await commitBookingMutations(getAdminDb(), snapshot.docs.map(document => ({
+            kind: 'set', ref: document.ref, data: {
                 reviewed: body.reviewed,
                 reviewedAt: body.reviewed ? Date.now() : null,
                 reviewedBy: body.reviewed ? admin.email || admin.uid : null,
-            }, { merge: true });
-        });
+            }, options: { merge: true },
+        })), 'whatsapp-admin-review');
 
         return Response.json({ updated: snapshot.size, reviewed: body.reviewed });
     } catch (error) {
@@ -157,7 +149,7 @@ export async function DELETE(req) {
         const body = await req.json();
         const snapshot = await getCaseMessages(body);
         if (!snapshot || snapshot.empty) return Response.json({ error: "Caso no encontrado." }, { status: 404 });
-        await commitInBatches(snapshot.docs, (batch, document) => batch.delete(document.ref));
+        await commitBookingMutations(getAdminDb(), snapshot.docs.map(document => ({ kind: 'delete', ref: document.ref })), 'whatsapp-admin-delete');
 
         return Response.json({ deleted: snapshot.size });
     } catch (error) {

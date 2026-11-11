@@ -4,14 +4,15 @@ import {readFile} from 'node:fs/promises';
 import {SourceTextModule,SyntheticModule} from 'node:vm';
 import {mergeBookingChanges} from '../app/lib/dashboard/bookingOverlay.mjs';
 import {mergeSlotsWithOccupiedSlots} from '../app/lib/availabilitySlots.mjs';
+import * as bookingJournal from '../app/lib/bookingChangeJournal.mjs';
 
 async function load(file,mocks) {
-  const module=new SourceTextModule(await readFile(new URL(file,import.meta.url),'utf8'));
-  await module.link(async name=>{
+  const loadedModule=new SourceTextModule(await readFile(new URL(file,import.meta.url),'utf8'));
+  await loadedModule.link(async name=>{
     const values=mocks[name];assert.ok(values,'Missing mock '+name);
     const mod=new SyntheticModule(Object.keys(values),function(){for(const [key,value] of Object.entries(values))this.setExport(key,value);});
     await mod.link(()=>{});await mod.evaluate();return mod;
-  });await module.evaluate();return module.namespace;
+  });await loadedModule.evaluate();return loadedModule.namespace;
 }
 const range={startTime:'2026-10-27T00:00:00-03:00',endTime:'2026-10-27T23:59:59-03:00',includeCanceled:'true'};
 const booking=(id,extra={})=>({bookingNumber:id,productId:'a',startTime:'2026-10-27T18:00:00-03:00',canceled:false,...extra});
@@ -32,7 +33,7 @@ test('webhook invalidations preserve bookings for 30 minutes and availability fo
  const now=Date.now();let entry={createdAt:now-1000,expiresAt:now+1799000,result:{requestedAt:now-1500}},meta={bookingsInvalidatedAt:now,slotsInvalidatedAt:now};
  const db={collection:()=>({doc:()=>({get:async()=>({exists:true,data:()=>entry})})}),doc:()=>({get:async()=>({data:()=>meta})})};
  try {
-  const cache=await load('../app/lib/bookeoCache.js',{'node:crypto':await import('node:crypto'),'./firebaseAdmin.js':{getAdminDb:()=>db}});
+  const cache=await load('../app/lib/bookeoCache.js',{'node:crypto':await import('node:crypto'),'./firebaseAdmin.js':{getAdminDb:()=>db},'./bookingChangeJournal.mjs':bookingJournal});
   assert.ok(await cache.readBookeoCache('/bookings',range,'bookings'));
   entry={...entry,expiresAt:now+299000};assert.ok(await cache.readBookeoCache('/availability/slots',range,'slots'));
   entry={...entry,expiresAt:now-1};assert.equal(await cache.readBookeoCache('/bookings',range,'bookings'),null);
@@ -53,15 +54,15 @@ test('live occupied slots override cached free slots; cancellations never reopen
 
 test('SQL overlay consumes durable changes without API calls, and refuses unavailable or incomplete sync',async()=>{
  let queue={processed:0,pending:0},fail=false,queries=0;
- const module=await load('../app/lib/dashboard/liveBookingSearch.mjs',{
+ const loadedModule=await load('../app/lib/dashboard/liveBookingSearch.mjs',{
   './database.mjs':{getDashboardDatabasePool:()=>({execute:async(sql,args)=>{queries++;assert.match(sql,/synced_at_utc >=/);assert.ok(args[0]);if(fail)throw Error('MYSQL_DOWN');return [[change(booking('2'))]];}})},
   './syncOutbox.mjs':{syncEnabled:()=>true,drainSyncOutbox:async()=>queue},
   './bookingOverlay.mjs':{mergeBookingChanges},
  });
  const result={ok:true,requestedAt:Date.now(),payload:{data:[booking('1')],info:{totalPages:1}}};
- assert.equal((await module.overlayBookingSearch(result,range)).payload.data.length,2);
- queue={pending:1};await assert.rejects(module.overlayBookingSearch(result,range),/PENDING/);assert.equal(queries,1);
- queue={pending:0};fail=true;await assert.rejects(module.overlayBookingSearch(result,range),/BOOKING_LIVE_DATA_UNAVAILABLE/);
+ assert.equal((await loadedModule.overlayBookingSearch(result,range)).payload.data.length,2);
+ queue={pending:1};await assert.rejects(loadedModule.overlayBookingSearch(result,range),/PENDING/);assert.equal(queries,1);
+ queue={pending:0};fail=true;await assert.rejects(loadedModule.overlayBookingSearch(result,range),/BOOKING_LIVE_DATA_UNAVAILABLE/);
 });
 
 test('admin re-reads after webhooks reuse all cached pages and overlay SQL changes, public output stays private',async()=>{
