@@ -216,7 +216,7 @@ Referencias: [Next.js self-hosting](https://nextjs.org/docs/app/guides/self-host
 
 ## 3. Migrar los módulos transaccionales
 
-La preparación está descrita en [el plan de estados de reservas y WhatsApp](booking-state-mysql-plan.md): API autenticada conservando Firestore y registro transaccional de los cambios del servidor, incluyendo borrados. Pasó 188 tests, build y pruebas reales del SDK en un emulador aislado. Sigue sin desplegar y con captura apagada por defecto. Faltan la cobertura de clientes/procesos antiguos, la réplica SQL y la coordinación del corte sin pausar reservas o pagos.
+La preparación está descrita en [el plan de estados de reservas y WhatsApp](booking-state-mysql-plan.md): API autenticada conservando Firestore, registro transaccional de cambios del servidor y aplicador SQL probado en `gamehouse_booking_state_test`. Pasó 194 tests, build y verificaciones reales del SDK y MySQL; se copiaron y compararon 4.137 documentos del respaldo inicial. Sigue sin desplegar y con captura apagada por defecto. Faltan la cobertura de clientes/procesos antiguos, el consumo en vivo, los repositorios y lecturas de la aplicación y la coordinación del corte sin pausar reservas o pagos.
 
 1. Estados de reservas, snapshots, WhatsApp y sus streams: conservar teléfonos corregidos, intentos, entregas, revisiones y deduplicación. También preservar los chats encontrados en producción aunque no tengan consumidores actuales.
 2. Gift cards y emails: mantener IDs y códigos originales, unicidad y trabajos pendientes; probar pagos/webhooks repetidos sin envíos reales.

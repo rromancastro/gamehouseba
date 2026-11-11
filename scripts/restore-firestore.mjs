@@ -89,7 +89,7 @@ function timestampKey(value) {
   return [String(seconds), (match[2] || '').padEnd(9, '0')];
 }
 const sorted = entries => entries.sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0);
-function canonicalFields(fields) {
+export function canonicalFields(fields) {
   if (!object(fields)) fail('INVALID_VALUE');
   return sorted(Object.entries(fields).map(([key, value]) => [key, canonicalValue(value)]));
 }

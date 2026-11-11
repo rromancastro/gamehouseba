@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { Firestore, FieldValue, Timestamp, GeoPoint } from 'firebase-admin/firestore';
 import { BOOKING_JOURNAL_COLLECTION, runBookingTransaction, setBookingDocument, deleteBookingDocument, commitBookingMutations } from '../app/lib/bookingChangeJournal.mjs';
+import { BOOKING_MIRROR_ROOTS, losslessJson } from './booking-mirror-model.mjs';
 
 const projectId = 'demo-gamehouse-journal', endpoint = 'http://127.0.0.1:8087';
 const root = `${endpoint}/v1/projects/${projectId}/databases/(default)/documents`;
@@ -25,6 +26,22 @@ try {
     integer: 9223372036854775807n, timestamp: new Timestamp(1700, 123456000), bytes: Buffer.from([0, 1, 255]),
     point: new GeoPoint(-34.6, -58.4), reference: db.doc('bookeo-booking-snapshots/original'),
   } });
+  const rawGet = async route => {
+    const response = await fetch(root + route, { headers: { Authorization: 'Bearer owner' }, signal: AbortSignal.timeout(10000) });
+    assert.equal(response.status, 200); return response.json();
+  };
+  const rawList = async collection => {
+    const documents = [], tokens = new Set(); let pageToken;
+    do {
+      const page = await rawGet('/' + collection + '?pageSize=500' + (pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : ''));
+      documents.push(...(page.documents || [])); pageToken = page.nextPageToken;
+      if (pageToken) { assert.ok(!tokens.has(pageToken)); tokens.add(pageToken); }
+      assert.ok(documents.length < 2000);
+    } while (pageToken);
+    return documents;
+  };
+  const initial = await rawGet('/reservas-admin-status/123');
+  const bootstrap = { projectId, databaseId: '(default)', readTime: initial.updateTime, roots: [...BOOKING_MIRROR_ROOTS], documents: [{ path: 'reservas-admin-status/123', fields: initial.fields, createTime: initial.createTime, updateTime: initial.updateTime }] };
   await setBookingDocument(db, status, { estado: 'confirmado', updatedAt: FieldValue.serverTimestamp() }, { merge: true }, 'emulator-status');
   const first = (await db.collection(BOOKING_JOURNAL_COLLECTION).get()).docs[0], source = await status.get();
   assert.equal(source.data().estado, 'confirmado');
@@ -74,12 +91,19 @@ try {
   await first.ref.update({ pending: false }); const acknowledged = await first.ref.get();
   assert.ok(acknowledged.createTime.isEqual(first.createTime));
   assert.equal((await db.collection(BOOKING_JOURNAL_COLLECTION).where('pending', '==', true).get()).size, 17);
+  const operations = await rawList(BOOKING_JOURNAL_COLLECTION), expectedDocuments = [];
+  assert.equal(operations.length, 18);
+  for (const collection of BOOKING_MIRROR_ROOTS) {
+    for (const doc of await rawList(collection)) expectedDocuments.push({ path: doc.name.split('/documents/')[1], fields: doc.fields || {} });
+  }
+  await writeFile('.env.audit/booking-journal-replay-fixture.json', losslessJson({ bootstrap, operations, expectedDocuments }), { mode: 0o600 });
   const result = { checkedAt: new Date().toISOString(), endpoint, projectId, productionWrites: 0, providerCalls: 0,
     entries: all.size, concurrentWrites: 12, bulkWrites: 451, serverTimestampVerified: true,
     int64Preserved: true, journalFailureRollbackVerified: true, sdkRetryOrderVerified: true, sourceVersionPreservedAfterAck: true };
   await writeFile('.env.audit/booking-journal-emulator-verification.json', JSON.stringify(result, null, 2), { mode: 0o600 });
   console.log(JSON.stringify(result));
 } catch (error) {
+  await writeFile('.env.audit/booking-journal-emulator-failure.json', JSON.stringify({ code: error.code, message: error.message, stack: error.stack }, null, 2), { mode: 0o600 });
   console.error('Verificacion local del registro detenida (' + (error.code || (/^[A-Z_]+$/.test(error.message) ? error.message : 'EMULATOR_CHECK_FAILED')) + ').');
   process.exitCode = 1;
 } finally { await db?.terminate(); }

@@ -1,6 +1,6 @@
 # Próxima etapa: estados de reservas y WhatsApp
 
-Preparación local al 11 de noviembre de 2026. Precios, descuento y popup ya usan SQL en producción. El resto del módulo descrito aquí todavía usa Firestore; no se creó otra tabla, no se cambiaron reglas y no se desplegó esta preparación.
+Preparación al 11 de noviembre de 2026. Precios, descuento y popup ya usan SQL en producción. El resto del módulo descrito aquí todavía usa Firestore. Se creó una base separada para verificar la réplica; no se agregaron tablas de este módulo en producción, no se cambiaron reglas y no se desplegó esta preparación.
 
 ## Primer cambio preparado
 
@@ -44,11 +44,25 @@ El emulador oficial aislado verificó el SDK real con 12 escrituras concurrentes
 
 El build conservó la evaluación del flag en ejecución y arrancó localmente con el flag activo después de compilarlo apagado. Los PUT de estados y GET de precios sin sesión devolvieron 401; estas comprobaciones HTTP no accedieron a datos de producción. No se aplicó una migración SQL adicional, no se publicó una regla nueva ni se activó captura en el VPS.
 
-## Reproducción SQL que todavía falta implementar
+## Réplica SQL de pruebas implementada
+
+El usuario creó `gamehouse_booking_state_test` en el VPS y dio permisos al usuario existente solamente sobre esa base. `scripts/booking-mirror-sql.mjs` comprueba `DATABASE()` antes de crear tablas, importar o reproducir cambios y rechaza la base de producción. El esquema está en `database/testing/booking-mirror.sql`, separado del migrador del dashboard para impedir una aplicación accidental durante sus migraciones normales.
+
+Es un modelo intermedio para verificar la copia y los cambios, no el backend que usa la aplicación. Almacena la ruta completa como bytes con una clave SHA-256 y comprueba posibles colisiones. Conserva campos tipados de Firestore en LONGTEXT con JSON válido: usar el tipo binario JSON de MySQL normalizaría números como `-0`. Las referencias no se remapean; los int64 siguen como cadenas, y las fechas de datos mantienen su representación y precisión. La metadata de creación/actualización de la copia se conserva como evidencia del snapshot, separada de la versión del último cambio reproducido.
+
+La importación requiere destino vacío, compara todos los campos y metadata y publica el estado listo al final de la misma transacción SQL. La reproducción ordena por la versión de creación del evento, deduplica por UUID y hash del contenido y aplica cambios, registro de operaciones y revisión en un único commit. Un UUID con contenido distinto o un evento antiguo todavía no aplicado provoca error y rollback. El merge reproduce mapas anidados, mapas vacíos que reemplazan contenido, arrays, campos con puntos y borrados. Los cambios de varios documentos de una operación se aplican juntos. El verificador no confirma eventos en Firestore y no invoca proveedores.
+
+Se ejecutaron pruebas reales sobre el MySQL del VPS: 18 operaciones producidas por el SDK del emulador, comparación de 454 documentos finales, cuatro casos adicionales de tipos/rutas, repetición sin duplicar, rechazo de contenido modificado, eventos fuera de orden y fallo forzado después de escribir documentos pero antes de insertar el registro de operación. Se verificó que el rollback restauró todos los datos. También se comprobó `-0`, int64 máximo, case y espacios finales en IDs, y un documento hijo sin crear su padre ausente. Solo esa fixture demo se eliminó al finalizar, tras comprobar base, proyecto y rutas; nunca se vacía una copia real importada.
+
+Después se importaron y compararon **4.137 documentos** del respaldo inicial verificado, cuyo readTime es `2026-11-11T14:38:34Z`. Incluye los seis conjuntos activos y los chats/metadata históricos con sus subcolecciones. Es una copia histórica de prueba, no una réplica en vivo ni una base habilitada para la web. El resultado privado está en `.env.audit/booking-mirror-sql-verification.json`.
+
+La comprobación local se ejecutó con `node scripts/verify-booking-mirror-mysql.mjs RUTA_DEL_RESPALDO`. Requiere previamente la fixture privada creada por el emulador. Si ya existe una copia importada del mismo respaldo, la verifica sin sobrescribirla; si el destino corresponde a otra copia, se detiene. Ni el respaldo ni las fixtures privadas forman parte de Git. Las pruebas unitarias y regresiones suman 194 casos; la aplicación conserva la compilación verificada del registro.
+
+## Consumo en vivo que todavía falta implementar
 
 Antes de importar este bloque hay que desplegar y verificar la cobertura completa del registro. Cada modificación debe quedar junto con su operación en la misma transacción Firestore, incluyendo actualizaciones de varios documentos y borrados. Un listener o una escritura separada a SQL no brinda esa garantía.
 
-El consumidor SQL debe aplicar cada operación de forma idempotente, conservar su orden y confirmar el avance solo después del commit. Si falla SQL, el cambio sigue pendiente en el origen. La réplica no debe ejecutar envíos, cancelaciones ni consultas de reconstrucción a Bookeo. La metadata de caché que participa en las transacciones de snapshots necesita conservar esa coordinación; no debe separarse silenciosamente del cambio de reserva.
+El aplicador SQL ya prueba la idempotencia y el orden, pero falta conectar la lectura paginada consistente de pendientes y su confirmación después del commit. Si falla SQL, el cambio debe seguir pendiente en el origen. La réplica no debe ejecutar envíos, cancelaciones ni consultas de reconstrucción a Bookeo. La metadata de caché que participa en las transacciones de snapshots necesita conservar esa coordinación; no debe separarse silenciosamente del cambio de reserva.
 
 La versión de origen debe tomarse de la metadata `createTime` del documento del registro, conservando segundos y nanosegundos, no de su UUID ni de `recordedAt`. El serverTimestamp de REQUEST_TIME tiene precisión de milisegundos y no distingue todos los commits; la metadata de creación identifica el commit original. La prueba real comprobó su coincidencia con el updateTime del documento fuente y que no cambia al actualizar `pending`.
 
