@@ -50,9 +50,9 @@ test('activation is private, explicit and off by default; money never leaks SQL 
   assert.equal(pricing.estimateBookingPrice([{ cantidad: '3 Personas', precio: 35000.15 }], 3, { code: 'SOLO_EFECTIVO', perPerson: 3000.1 }).cashTotal, 96000.15);
 });
 
-test('price write policy preserves the deployed email semantics, including case and the existing staff pattern', () => {
-  for (const email of ['gamehouse@gmail.com', 'one@staff.com', 'one@staff.example']) assert.equal(model.canManagePrices(email), true);
-  for (const email of [undefined, 'Gamehouse@gmail.com', 'gamehouse@admin.com', 'one@STAFF.com', 'one@example.com']) assert.equal(model.canManagePrices(email), false);
+test('price write policy permits every authenticated account without depending on its email', () => {
+  for (const email of ['gamehouse@gmail.com', 'gamehouse@admin.com', 'one@staff.com', 'one@dev.com', 'one@example.com', undefined]) assert.equal(model.canManagePrices({ uid: 'authenticated-user', email }), true);
+  for (const identity of [undefined, null, {}, { email: 'gamehouse@admin.com' }, { uid: '' }, { uid: 123 }]) assert.equal(model.canManagePrices(identity), false);
   for (const value of [{ id: '../x', precio: 1 }, { id: 'a/b', precio: 1 }, { id: 'a', precio: 2, cantidad: 'other' }, { id: '', precio: 1 }]) assert.throws(() => model.validatePriceUpdate(value));
 });
 
@@ -111,14 +111,14 @@ test('separate workers observe the shared committed revision even without sharin
   assert.deepEqual(reads, ['mysql', 'mysql', 'mysql', 'mysql', 'firestore']);
 });
 
-async function pricesRoute({ email = 'gamehouse@gmail.com', revoked = false, paused = false, write = async () => {}, read = async () => [] } = {}) {
+async function pricesRoute({ email = 'gamehouse@gmail.com', uid = 'authenticated-user', revoked = false, paused = false, write = async () => {}, read = async () => [] } = {}) {
   const events = [];
   const route = await load('../app/api/admin/prices/route.js', {
     'next/cache': { revalidateTag: (...args) => events.push(args) },
     '@/app/lib/firebaseAdmin': { getAdminAuth: () => ({ verifyIdToken: async (_token, checkRevoked) => {
       assert.equal(checkRevoked, true);
       if (revoked) throw Error('revoked');
-      return { email };
+      return { uid, email };
     } }) },
     '@/app/lib/siteContentModel.mjs': { ...model, isSiteContentWritePaused: () => paused },
     '@/app/lib/siteContentServer': { getSiteContentContext: async () => ({ backend: 'mysql' }), readSitePrices: read, updateSitePrice: write },
@@ -129,14 +129,19 @@ async function pricesRoute({ email = 'gamehouse@gmail.com', revoked = false, pau
 const request = (body, authenticated = true) => new Request('http://test/api/admin/prices', {
   method: 'PUT', headers: { ...(authenticated ? { Authorization: 'Bearer fixture' } : {}), 'Content-Type': 'application/json' }, body: JSON.stringify(body),
 });
-test('admin prices enforces auth and write policy before storage and accepts public-price readers without write access', async () => {
-  for (const options of [{ email: 'other@example.com' }, { revoked: true }]) {
+test('admin prices rejects unauthenticated or revoked requests and permits all authenticated accounts to write', async () => {
+  for (const options of [{ uid: '' }, { revoked: true }]) {
     const { route } = await pricesRoute({ ...options, write: forbidden });
     assert.equal((await route.PUT(request({ id: 'a', precio: 35000 }))).status, options.revoked ? 401 : 403);
   }
   const { route } = await pricesRoute({ email: 'other@example.com', read: async () => [{ id: 'a', cantidad: '4 Personas', precio: 35000 }] });
   assert.equal((await route.PUT(request({}, false))).status, 401);
   assert.equal((await route.GET(request({}))).status, 200);
+  for (const email of ['gamehouse@admin.com', 'one@staff.com', 'one@dev.com', 'other@example.com']) {
+    let writes = 0;
+    const authorized = await pricesRoute({ email, write: async () => { writes++; } });
+    assert.equal((await authorized.route.PUT(request({ id: 'a', precio: 35000 }))).status, 200); assert.equal(writes, 1);
+  }
 });
 test('price writes validate payloads, return missing rows correctly and invalidate only after a successful write', async () => {
   let saved;

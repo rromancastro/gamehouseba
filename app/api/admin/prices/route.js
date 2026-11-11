@@ -10,7 +10,7 @@ async function authorize(req, write = false) {
   if (!header.startsWith('Bearer ')) return respond({ error: 'No autorizado.' }, 401);
   try {
     const token = await getAdminAuth().verifyIdToken(header.slice(7), true);
-    if (write && !canManagePrices(token.email)) return respond({ error: 'No tenés permisos para editar precios.' }, 403);
+    if (write && !canManagePrices(token)) return respond({ error: 'No tenés permisos para editar precios.' }, 403);
     return token;
   } catch { return respond({ error: 'Sesión inválida.' }, 401); }
 }

@@ -1,9 +1,9 @@
 export const getSiteContentBackend = () => process.env.SITE_CONTENT_MYSQL_ENABLED === 'true' ? 'mysql' : 'firestore';
 export const isSiteContentWritePaused = () => process.env.SITE_CONTENT_WRITES_PAUSED === 'true';
 
-// Match the deployed Firestore policy, independently of dashboard/button access.
-export const canManagePrices = email => typeof email === 'string' &&
-  (email === 'gamehouse@gmail.com' || /^.*@staff.*$/.test(email));
+// All authenticated accounts may write prices. Menu visibility is a separate
+// UI policy and retains its existing account restrictions.
+export const canManagePrices = identity => typeof identity?.uid === 'string' && identity.uid.length > 0;
 
 export class SiteContentError extends Error {
   constructor(code) { super(code); this.code = code; }
