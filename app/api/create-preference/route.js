@@ -1,15 +1,11 @@
 import { randomUUID } from "crypto";
 import { MercadoPagoConfig, Preference } from "mercadopago";
 import { getCachedPublicPrices } from "@/app/lib/publicPrices";
+import { parsePriceAmount as getPriceAmount, multiplyPrice } from '@/app/lib/bookingPricing.mjs';
 
 const GIFT_CARD_PLAYER_OPTIONS = new Set([2, 3, 4, 5, 6]);
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_REGEX = /^[a-zA-Z\u00C0-\u00FF\s]{3,}$/;
-
-const getPriceAmount = (value = "") => {
-    const digits = value.toString().replace(/[^\d]/g, "");
-    return Number(digits) || 0;
-};
 
 const getMercadoPagoAccessToken = () => {
     const accessToken = process.env.MP_ACCESS_TOKEN;
@@ -63,7 +59,7 @@ const getAllowedGiftCardOptions = async () => {
         const precioUnitario = getPriceAmount(precio.precio);
 
         if (GIFT_CARD_PLAYER_OPTIONS.has(cantidad) && precioUnitario) {
-            options.set(cantidad, cantidad * precioUnitario);
+            options.set(cantidad, multiplyPrice(precioUnitario, cantidad));
         }
 
         return options;

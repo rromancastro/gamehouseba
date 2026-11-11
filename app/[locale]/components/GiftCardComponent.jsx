@@ -8,6 +8,7 @@ import { RxCross1 } from "react-icons/rx";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { fetchPublicPrices } from "@/app/lib/publicPricesClient";
+import { parsePriceAmount as getPriceAmount, multiplyPrice } from '@/app/lib/bookingPricing.mjs';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_REGEX = /^[a-zA-Z\u00C0-\u00FF\s]{3,}$/;
@@ -19,11 +20,6 @@ const GIFT_CARD_PLAYER_OPTIONS = [
     { players: 5, fallbackAmount: 0 },
     { players: 6, fallbackAmount: 0 },
 ];
-
-const getPriceAmount = (value = "") => {
-    const digits = value.toString().replace(/[^\d]/g, "");
-    return Number(digits) || 0;
-};
 
 const formatPrice = (amount) => `$${amount.toLocaleString("es-AR")}`;
 
@@ -104,7 +100,7 @@ export const GiftCardComponent = () => {
 
             return {
                 ...option,
-                amount: unitPrice ? unitPrice * option.players : option.fallbackAmount,
+                amount: unitPrice ? multiplyPrice(unitPrice, option.players) : option.fallbackAmount,
             };
         });
     }, [preciosByPlayers]);

@@ -1,43 +1,20 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { getAdminDb } from "@/app/lib/firebaseAdmin";
+import { getSiteContentContext, readSitePrices, readSiteCashDiscount } from './siteContentServer';
 
-const PUBLIC_PRICES_TTL_SECONDS = 12 * 60 * 60;
+export const PUBLIC_PRICES_TAG = 'public-prices';
+const options = { revalidate: 43200, tags: [PUBLIC_PRICES_TAG] };
 
-export const getCachedPublicPrices = unstable_cache(
-    async () => {
-        const snapshot = await getAdminDb().collection("precios").get();
+// Both arguments form part of the Next cache key, including across PM2 workers.
+const cachedPrices = unstable_cache((backend, _revision) => readSitePrices(backend), ['public-prices-v2'], options);
+const cachedDiscount = unstable_cache((backend, _revision) => readSiteCashDiscount(backend), ['public-cash-discount-v2'], options);
 
-        return snapshot.docs.map((document) => {
-            const data = document.data();
-            return {
-                id: document.id,
-                cantidad: data.cantidad ?? "",
-                precio: data.precio ?? "",
-            };
-        });
-    },
-    ["public-prices-v1"],
-    { revalidate: PUBLIC_PRICES_TTL_SECONDS, tags: ["public-prices"] },
-);
-
-export const getCachedPublicCashDiscount = unstable_cache(
-    async () => {
-        const snapshot = await getAdminDb()
-            .collection("codigos_descuentos")
-            .where("codigo", "==", "SOLO_EFECTIVO")
-            .limit(1)
-            .get();
-        const data = snapshot.docs[0]?.data();
-        const perPerson = data?.descuento_por_jugador;
-
-        if (data?.codigo !== "SOLO_EFECTIVO" || typeof perPerson !== "number" || !Number.isFinite(perPerson) || perPerson <= 0) {
-            return null;
-        }
-
-        return { code: "SOLO_EFECTIVO", perPerson };
-    },
-    ["public-cash-discount-v1"],
-    { revalidate: PUBLIC_PRICES_TTL_SECONDS, tags: ["public-prices"] },
-);
+export async function getCachedPublicPrices() {
+    const { backend, revision } = await getSiteContentContext();
+    return cachedPrices(backend, revision);
+}
+export async function getCachedPublicCashDiscount() {
+    const { backend, revision } = await getSiteContentContext();
+    return cachedDiscount(backend, revision);
+}
 

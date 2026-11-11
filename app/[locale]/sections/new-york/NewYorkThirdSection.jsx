@@ -1,15 +1,11 @@
 "use client";
 
 import { fetchPublicPrices } from "@/app/lib/publicPricesClient";
+import { parsePriceAmount as getPriceAmount } from '@/app/lib/bookingPricing.mjs';
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
 const getPlayersAmount = (playersText = "") => Number(playersText.toString().match(/\d+/)?.[0]) || 0;
-
-const getPriceAmount = (value = "") => {
-    const digits = value.toString().replace(/[^\d]/g, "");
-    return Number(digits) || 0;
-};
 
 const formatUnitPrice = (amount, fallbackPrice, locale) => {
     if (!amount) return fallbackPrice;

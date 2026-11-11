@@ -191,6 +191,12 @@ La configuración existente de Firebase Admin debe estar disponible para verific
 
 ### Estado de la migración
 
+La preparación del traslado de Firestore a MySQL, los comandos de respaldo y los criterios de corte están en [la guía de ejecución](docs/firestore-mysql-runbook.md).
+
+El módulo de precios, descuento en efectivo y popup ya admite MySQL mediante `SITE_CONTENT_MYSQL_ENABLED=true`, apagado por defecto. Usa la migración `008_site_content.sql`, el pool existente y una revisión compartida para invalidar cachés entre procesos. El panel edita precios mediante una API autenticada y Firebase Auth continúa activo. `SITE_CONTENT_WRITES_PAUSED=true` permite pausar solo las ediciones de precios/popup durante el corte. Ambas variables son privadas del servidor.
+
+Se verificó la importación en `gamehouse_site_content_test` y la lectura por HTTP de una compilación de producción local. Producción todavía no fue activada. `npm run db:site-import -- RUTA` valida una copia sin escribir; consultar la guía antes de usar `--apply`. Las pruebas SQL de `npm run db:site-test -- RUTA` solo escriben en la base de prueba fija y restauran sus cambios al terminar.
+
 Los filtros y gráficos consultan los datos importados en MySQL. MySQL ya dispone del esquema inicial en el VPS. Las consultas de Bookeo y las escrituras actuales en Firestore siguen funcionando como antes. La lectura del dashboard y la sincronización compartida con MySQL están implementadas; para recibir eventos de producción hay que desplegar esta versión. El proyecto original permanece en `D:/Proyectos/dashboard-bookeo`.
 
 Validación de los controles de sesión sin conexiones externas:

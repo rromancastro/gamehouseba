@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createContext, SourceTextModule, SyntheticModule } from 'node:vm';
+import { SiteContentError } from '../app/lib/siteContentModel.mjs';
 
 const plain = value => JSON.parse(JSON.stringify(value));
 async function moduleAt(path, mocks = {}, globals = {}) {
@@ -28,15 +29,23 @@ async function pricesModule(discount) {
         limit(...args) { calls.push(['limit', ...args]); return this; },
         async get() { calls.push(['discount-read']); return { docs: discount == null ? [] : [{data: () => discount}] }; },
     };
-    const targetModule = await moduleAt('../app/lib/publicPrices.js', {
+    const source = await moduleAt('../app/lib/siteContentServer.js', {
         'server-only': {},
-        'next/cache': { unstable_cache: (fn, key, options) => { cache.push({key:plain(key),options:plain(options)}); return fn; } },
+        'firebase-admin/firestore': { FieldValue: { serverTimestamp() {} } },
+        './dashboard/database.mjs': { getDashboardDatabasePool: () => { throw Error('SQL must be unused'); } },
+        './siteContentModel.mjs': { getSiteContentBackend: () => 'firestore', SiteContentError },
+        './siteContentRepository.mjs': Object.fromEntries(['getSqlSiteRevision','listSqlPrices','readSqlCashDiscount','readSqlPopup','updateSqlPrice','writeSqlPopup'].map(key => [key, () => { throw Error('SQL must be unused'); }])),
         '@/app/lib/firebaseAdmin': { getAdminDb: () => ({ collection: name => {
             calls.push(['collection', name]);
             if (name === 'codigos_descuentos') return query;
             assert.equal(name, 'precios');
             return {get: async () => ({docs:[{id:'four',data:() => ({cantidad:4,precio:35000,privateField:'excluded'})}]})};
         }}) },
+    });
+    const targetModule = await moduleAt('../app/lib/publicPrices.js', {
+        'server-only': {},
+        'next/cache': { unstable_cache: (fn, key, options) => { cache.push({key:plain(key),options:plain(options)}); return fn; } },
+        './siteContentServer': source,
     });
     return { pricing: targetModule, calls, cache };
 }
@@ -64,6 +73,7 @@ test('prices endpoint preserves items and stays available when only the cash dis
     const items = [{id:'four',cantidad:4,precio:35000}];
     for (const discountFails of [false,true]) {
         const route = await moduleAt('../app/api/prices/route.js', {
+            '@/app/lib/siteContentModel.mjs': { getSiteContentBackend: () => 'firestore' },
             '@/app/lib/publicPrices': {
                 getCachedPublicPrices: async () => items,
                 getCachedPublicCashDiscount: async () => {
@@ -75,9 +85,10 @@ test('prices endpoint preserves items and stays available when only the cash dis
         const response = await route.GET();
         assert.equal(response.status,200);
         assert.deepEqual(await response.json(), {items,cashDiscount:discountFails ? null : {code:'SOLO_EFECTIVO',perPerson:3000}});
-        assert.match(response.headers.get('Cache-Control'),/s-maxage=43200/);
+        assert.equal(response.headers.get('Cache-Control'),'no-store');
     }
     const failed = await moduleAt('../app/api/prices/route.js', {
+        '@/app/lib/siteContentModel.mjs': { getSiteContentBackend: () => 'firestore' },
         '@/app/lib/publicPrices': {
             getCachedPublicPrices: async () => {throw Error('prices unavailable');},
             getCachedPublicCashDiscount: async () => null,
@@ -98,6 +109,7 @@ test('public pricing client adds sanitized cash details while keeping fetchPubli
     assert.deepEqual(plain(await client.fetchPublicPrices(signal)),items);
     assert.equal(calls.length,2);
     assert.ok(calls.every(call => call.url === '/api/prices' && call.options.signal === signal));
+    assert.ok(calls.every(call => call.options.cache === 'no-store'));
 });
 
 test('client handles old endpoint responses, malformed cash config and HTTP errors', async () => {

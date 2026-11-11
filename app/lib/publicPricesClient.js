@@ -1,5 +1,5 @@
 export const fetchPublicPricing = async (signal) => {
-    const response = await fetch("/api/prices", { signal });
+    const response = await fetch("/api/prices", { signal, cache: 'no-store' });
     const data = await response.json();
 
     if (!response.ok) {

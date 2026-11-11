@@ -1,7 +1,8 @@
 import { revalidateTag } from "next/cache";
 import { getAdminAuth } from "@/app/lib/firebaseAdmin";
 import { canManagePopup, validatePopupConfig } from "@/app/lib/popupConfig";
-import { getPopupDocument, readPopupConfig, POPUP_CACHE_TAG } from "@/app/lib/popupConfigServer";
+import { isSiteContentWritePaused } from '@/app/lib/siteContentModel.mjs';
+import { writePopupConfig, readPopupConfig, POPUP_CACHE_TAG } from "@/app/lib/popupConfigServer";
 
 async function authorize(req) {
     const header = req.headers.get("authorization") || "";
@@ -27,11 +28,12 @@ export async function GET(req) {
 export async function PUT(req) {
     const auth = await authorize(req);
     if (auth instanceof Response) return auth;
+    if (isSiteContentWritePaused()) return Response.json({ error: 'Estamos actualizando la configuración. Intentá nuevamente en un momento.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
     let config;
     try { config = validatePopupConfig(await req.json()); }
     catch (error) { return Response.json({ error: error.message }, { status: 400 }); }
     try {
-        await getPopupDocument().set({ ...config, updatedAt: new Date().toISOString(), updatedBy: auth.uid });
+        await writePopupConfig({ ...config, updatedAt: new Date().toISOString(), updatedBy: auth.uid });
         revalidateTag(POPUP_CACHE_TAG, { expire: 0 });
         return Response.json(config, { headers: { "Cache-Control": "no-store" } });
     } catch (error) {

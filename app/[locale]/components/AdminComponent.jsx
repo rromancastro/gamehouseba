@@ -2,7 +2,7 @@
 
 
 import { listenAuthState, loginWithEmail, logout } from "@/app/lib/auth";
-import { deleteDocument, getDocuments, listenDocuments, setDocument, updateDocument } from "@/app/lib/firestore";
+import { deleteDocument, getDocuments, listenDocuments, setDocument } from "@/app/lib/firestore";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Calendar from "react-calendar";
 import AdminPopupSettings from "./AdminPopupSettings";
@@ -1076,7 +1076,11 @@ export const AdminComponent = () => {
             try {
                 setIsLoadingPrecios(true);
                 setPreciosError("");
-                const docs = await getDocuments("precios");
+                const token = await user.getIdToken();
+                const response = await fetch('/api/admin/prices', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data?.error || 'No se pudieron cargar los precios.');
+                const docs = data.items;
 
                 if (isMounted) {
                     setPrecios(docs.map((doc) => ({
@@ -1961,9 +1965,14 @@ export const AdminComponent = () => {
             setPreciosError("");
             setPrecioSuccess("");
 
-            await updateDocument("precios", precio.id, {
-                precio: precioNumerico,
+            const token = await user.getIdToken();
+            const response = await fetch('/api/admin/prices', {
+                method: 'PUT',
+                headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: precio.id, precio: precioNumerico }),
             });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data?.error || 'No se pudo guardar el precio.');
 
             setPrecios((currentPrecios) => currentPrecios.map((currentPrecio) => {
                 if (currentPrecio.id !== precio.id) return currentPrecio;
@@ -2744,6 +2753,7 @@ export const AdminComponent = () => {
                                                                 id={`${precio.id}-${fieldName}`}
                                                                 type="number"
                                                                 min="1"
+                                                                step="0.01"
                                                                 value={precio[fieldName]}
                                                                 onChange={(e) => updatePrecioField(precio.id, fieldName, e.target.value)}
                                                             />

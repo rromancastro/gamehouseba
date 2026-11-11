@@ -1,10 +1,12 @@
 import { defaultLocale, getLocalizedPathname, locales } from "./routes";
+import { getCachedPublicPrices } from './publicPrices';
+import { connection } from 'next/server';
+import { getSiteContentBackend } from './siteContentModel.mjs';
+import { parsePriceAmount as getPriceAmount } from './bookingPricing.mjs';
 
 const fallbackSiteUrl = "https://gamehouseba.com";
 const defaultOpenGraphImage = "/og-image.jpg";
 const schemaSiteUrl = "https://www.gamehouseba.com";
-const firestoreProjectId = "game-house-5c6ee";
-const firestoreApiKey = "AIzaSyA49EVmJD7seMVKG1H6NlijnFjHwdrBRj0";
 
 const roomProductConfig = {
     operacionMedellin: {
@@ -508,11 +510,6 @@ export const buildBreadcrumbListJsonLd = (locale = defaultLocale, items = []) =>
     };
 };
 
-const getPriceAmount = (value = "") => {
-    const digits = value.toString().replace(/[^\d]/g, "");
-    return Number(digits) || 0;
-};
-
 const normalizePriceItems = (items = []) => {
     return items
         .map((item) => ({
@@ -540,49 +537,16 @@ const getOfferFromPrices = (items, url) => {
     };
 };
 
-const getFirestoreValue = (field) => {
-    if (!field) return "";
-
-    if ("stringValue" in field) return field.stringValue;
-    if ("integerValue" in field) return field.integerValue;
-    if ("doubleValue" in field) return field.doubleValue;
-
-    return "";
-};
-
-const fetchFirestorePrices = async () => {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 2000);
-
-    try {
-        const response = await fetch(
-            `https://firestore.googleapis.com/v1/projects/${firestoreProjectId}/databases/(default)/documents/precios?key=${firestoreApiKey}`,
-            {
-                signal: controller.signal,
-                next: {
-                    revalidate: 300,
-                },
-            }
-        );
-
-        if (!response.ok) return [];
-
-        const data = await response.json();
-
-        return (data.documents || []).map((document) => ({
-            cantidad: getFirestoreValue(document.fields?.cantidad),
-            precio: getFirestoreValue(document.fields?.precio),
-        }));
-    } catch {
-        return [];
-    } finally {
-        clearTimeout(timeout);
-    }
-};
-
 const getRoomOfferJsonLd = async (url, fallbackPrices = []) => {
-    const firestorePrices = await fetchFirestorePrices();
-    return getOfferFromPrices(firestorePrices, url) || getOfferFromPrices(fallbackPrices, url);
+    // Render price-bearing structured data at request time so another worker's
+    // committed revision cannot remain embedded in a static product page.
+    await connection();
+    try {
+        const prices = await getCachedPublicPrices();
+        return getOfferFromPrices(prices, url) || (getSiteContentBackend() === 'firestore' ? getOfferFromPrices(fallbackPrices, url) : null);
+    } catch {
+        return getSiteContentBackend() === 'firestore' ? getOfferFromPrices(fallbackPrices, url) : null;
+    }
 };
 
 const normalizeRoomName = (value = "") => {
