@@ -8,6 +8,7 @@ import { greenEnvironment } from '../scripts/site-content-green.mjs';
 import { renderConfigs, phaseFiles, applyConfiguration } from '../scripts/site-content-nginx.mjs';
 import { exportSnapshot } from '../scripts/backup-firestore.mjs';
 import { loadSiteContentSnapshot } from '../scripts/import-site-content.mjs';
+import { sameBlue, safeToRetire } from '../scripts/site-content-drain.mjs';
 
 const original = `server {
     server_name gamehouseba.com www.gamehouseba.com;
@@ -28,6 +29,25 @@ server {
     return 404;
 }
 `;
+test('retirement waits for the old nginx workers, all blue connections and a full idle minute', () => {
+  const ready = { oldWorkersPresent: false, blueConnections: false, idleSince: 1000, now: 61000 };
+  assert.equal(safeToRetire(ready), true);
+  assert.equal(safeToRetire({ ...ready, oldWorkersPresent: true }), false);
+  assert.equal(safeToRetire({ ...ready, blueConnections: true }), false);
+  assert.equal(safeToRetire({ ...ready, idleSince: undefined }), false);
+  assert.equal(safeToRetire({ ...ready, now: 60999 }), false);
+  assert.equal(safeToRetire({ ...ready, now: 0 }), false);
+});
+test('retirement refuses to target a restarted process, another id or a SQL process', () => {
+  const expected = { id: 0, pid: 123, uptime: 456 };
+  const actual = { name: 'game-house', pm_id: 0, pid: 123, pm2_env: { status: 'online', pm_uptime: 456, SITE_CONTENT_MYSQL_ENABLED: 'false' } };
+  assert.equal(sameBlue(expected, actual), true);
+  assert.equal(sameBlue(expected, { ...actual, pid: 124 }), false);
+  assert.equal(sameBlue(expected, { ...actual, pm_id: 4 }), false);
+  assert.equal(sameBlue(expected, { ...actual, name: 'game-house-green' }), false);
+  assert.equal(sameBlue(expected, { ...actual, pm2_env: { ...actual.pm2_env, SITE_CONTENT_MYSQL_ENABLED: 'true' } }), false);
+  assert.equal(sameBlue(expected, { ...actual, pm2_env: { ...actual.pm2_env, pm_uptime: 457 } }), false);
+});
 test('nginx changes only the proxy port and method gate, preserving streaming headers and TLS', () => {
   const configs = renderConfigs(original);
   assert.equal(configs.green, original.replace('127.0.0.1:3000', '127.0.0.1:3001'));

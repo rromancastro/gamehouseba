@@ -61,7 +61,7 @@ El exportador no respalda Firebase Authentication, reglas, índices, archivos de
 
 Referencias oficiales para la fecha de lectura y documentos padre ausentes: [listDocuments](https://docs.cloud.google.com/firestore/docs/reference/rest/v1/projects.databases.documents/list) y [listCollectionIds](https://firebase.google.com/docs/firestore/reference/rest/v1/projects.databases.documents/listCollectionIds). El servicio acepta fechas de lectura recientes; si la exportación supera esa ventana, debe fallar y repetirse completa, sin continuar con una fecha distinta.
 
-## 2. Precios, descuentos y popup: implementado, pendiente de activar
+## 2. Precios, descuentos y popup: SQL activo desde el 11 de noviembre de 2026
 
 La migración nueva `database/dashboard/008_site_content.sql` crea `site_prices`, `site_discount_codes`, `site_settings` y `site_content_state`. No modifica tablas históricas ni migraciones ya aplicadas. Los IDs se guardan como bytes UTF-8 con comparación exacta, los importes como DECIMAL y `cantidad` como texto. `source_fields` conserva el documento tipado original de la importación como evidencia; no representa los valores actuales después de una edición en SQL.
 
@@ -113,7 +113,7 @@ El primer intento con Turbopack en el VPS fue terminado por el OOM killer despu�
 
 Para este VPS se preparó `npm run build:vps`: usa Webpack, un compilador por proceso y optimizaciones de memoria, con un límite de 1024 MB para la generación vieja del heap de Node y un worker para recolectar páginas. Esto no es un límite de RAM total: las asignaciones nativas y otros procesos también consumen memoria. El comando exige una carpeta `.next-release-*` nueva para evitar reemplazar un build activo. No modifica swap ni la memoria de MySQL.
 
-La variante Webpack compiló correctamente en la prueba local y se verificó su arranque y la integración HTTP/SQL con la base de prueba. Las opciones utilizadas están descritas en la [guía oficial de memoria de Next.js](https://nextjs.org/docs/app/guides/memory-usage). El resultado en el VPS todavía requiere comprobación.
+La variante Webpack compiló correctamente en la prueba local y se verificó su arranque y la integración HTTP/SQL con la base de prueba. También compiló y arrancó correctamente en el VPS. Las opciones utilizadas están descritas en la [guía oficial de memoria de Next.js](https://nextjs.org/docs/app/guides/memory-usage).
 
 Después de actualizar el repositorio al commit publicado, este bloque Bash compila y reinicia solo si termina correctamente:
 
@@ -133,7 +133,7 @@ La compilación anterior permanece disponible. El reinicio de una instancia `for
 5. Aplicar la migración aditiva mediante `npm run db:migrate`. Importar la copia final en las tablas vacías con `node scripts/import-site-content.mjs RUTA_FINAL --database gamehouse_dashboard --apply` y verificar con `--verify-only`. El importador rechaza sobrescribir un destino con datos: si hubiera una preparación anterior, detenerse y revisar, no borrar tablas automáticamente.
 6. Con la pausa aún activa, configurar `SITE_CONTENT_MYSQL_ENABLED=true` en todos los procesos, reiniciarlos y comprobar precios, checkout, popup y SEO, además de purgar la caché HTTP previa. Recién entonces desactivar `SITE_CONTENT_WRITES_PAUSED` para admitir ediciones.
 
-No activar SQL solo cambiando la variable antes de importar. Después del corte, las ediciones deben pasar por los repositorios/API que incrementan la revisión; una edición SQL manual sin esa revisión puede dejar cachés antiguas. Si hubiera que volver a Firestore después de admitir escrituras SQL, reconciliar esas escrituras actuales, no usar `source_fields` como si fuera una copia al día. También invalidar la caché persistente de Next.js en todos los procesos y revisar las reglas antes de reanudar escrituras en Firestore; reiniciar un proceso no garantiza borrar esa caché. No se automatizó este corte ni su reversión.
+No activar SQL solo cambiando la variable antes de importar. Después del corte, las ediciones deben pasar por los repositorios/API que incrementan la revisión; una edición SQL manual sin esa revisión puede dejar cachés antiguas. Si hubiera que volver a Firestore después de admitir escrituras SQL, reconciliar esas escrituras actuales, no usar `source_fields` como si fuera una copia al día. También invalidar la caché persistente de Next.js en todos los procesos y revisar las reglas antes de reanudar escrituras en Firestore; reiniciar un proceso no garantiza borrar esa caché. Los helpers siguientes automatizan las fases de Nginx; no automatizan la reconciliación de escrituras posteriores.
 
 ### Corte con segunda instancia y recarga de Nginx
 
@@ -188,6 +188,25 @@ pm2 save
 `resume` elimina el gate temporal con otra recarga de Nginx, sin reiniciar el servidor SQL. Comprueba que los PUT sin sesión vuelven a devolver 401. Al drenar todos los workers antiguos de Nginx, retirar el proceso anterior y volver a guardar PM2. No detenerlo mientras conserve solicitudes o streams en curso. Revisar que solo la instancia elegida vuelva a arrancar al reiniciar el VPS.
 
 Si algo falla antes de `resume`, `sudo node scripts/site-content-nginx.mjs rollback` restaura el proxy original sin reiniciar Next; revisar/restaurar también las reglas antes de reanudar ediciones en Firestore. El helper rechaza rollback después de habilitar ediciones SQL: los cambios posteriores requieren reconciliación. `status` verifica que los archivos siguen coincidiendo con el plan. Ante error de validación se restauran los archivos previos; ante fallo de recuperación se informa explícitamente para intervención. Un fallo de prueba HTTP deja registrada la fase aplicada y conserva el gate cerrado mientras corresponda.
+
+Resultado real del corte: la migración 008 se aplicó después de confirmar un respaldo MySQL nuevo. Se importaron y compararon los siete documentos finales con destino vacío. Una segunda copia de Firestore comprobó que no hubo cambios tardíos, incluyendo los campos y las fechas de los documentos. El propietario publicó las dos restricciones de escritura y el helper verificó coincidencia exacta. La segunda instancia pasó a SQL, Nginx cambió de destino mediante recarga y se reabrieron las ediciones. Se verificaron por el dominio público precios, descuento, popup y ofertas del JSON-LD contra MySQL; los GET públicos devolvieron 200 y los PUT sin sesión volvieron a 401. El usuario confirmó que la lista administrativa de precios carga correctamente. La revisión inicial SQL quedó en 2. Reservas, pagos y los demás módulos siguen usando sus implementaciones anteriores.
+
+Se detectó un falso error en la primera comprobación del gate: el chequeo adicional de HTTP/puerto 80 no representaba el virtual host HTTPS. Las pruebas directas por TLS/SNI confirmaron los PUT 503 y los GET 200. Se corrigió el helper para usar solamente el virtual host HTTPS y las fases siguientes terminaron con esa verificación.
+
+### Retirar la instancia anterior cuando terminen las conexiones
+
+Tras reabrir las ediciones seguía vivo un worker antiguo de Nginx con conexiones pendientes. No forzar su cierre ni reiniciar la instancia Firestore para liberarlo. El helper de drenaje puede esperar en segundo plano:
+
+```bash
+sudo node scripts/site-content-drain.mjs arm
+node scripts/site-content-drain.mjs status
+```
+
+`arm` verifica que Nginx apunta a SQL, que la instancia SQL está online y que sus APIs responden. Guarda la identidad del proceso anterior (id, PID y fecha de arranque) y los PIDs/tiempos de inicio de los workers antiguos, para detectar reinicios o reutilización de PIDs. Conserva la definición anterior de PM2 en el respaldo privado de Nginx, con permisos 0600. Inicia `game-house-drain` en PM2, sin reiniciar los servidores ni guardar todavía un nuevo dump de PM2.
+
+El monitor consulta cada diez segundos. Solo retira `game-house` cuando desaparecieron aquellos workers y no existen conexiones al puerto 3000 durante un minuto completo. Antes de hacerlo vuelve a comprobar configuración, identidad del proceso e instancia SQL. Después guarda PM2, conservando la instancia `game-house-green` y las compilaciones. Si cambian la configuración o los procesos, se detiene para revisión en vez de intervenir sobre un proceso distinto. Puede permanecer esperando mientras un stream siga abierto; no aplica un tiempo límite que corte conexiones. Si el VPS reinicia antes de terminar esa espera, revisar el estado y rearmar el monitor: aún permanece el dump anterior que conservaba ambos procesos.
+
+El estado privado queda en `.env.audit/site-content-blue-drain.json`; `retired` y `pm2Saved: true` confirman el retiro. La copia de Firestore y sus datos originales se conservan. La suite del proyecto pasó 160 tests después de incorporar los guards del retiro; las 160 comprobaciones de reglas del emulador son una validación separada.
 
 Referencias: [Next.js self-hosting](https://nextjs.org/docs/app/guides/self-hosting), [propagación de reglas](https://firebase.google.com/docs/firestore/security/get-started), [pruebas con emulador](https://firebase.google.com/docs/firestore/security/test-rules-emulator).
 
