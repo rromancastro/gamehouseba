@@ -1,6 +1,6 @@
 # Ejecución de la migración de Firestore a MySQL
 
-Estado al 11 de noviembre de 2026: copias iniciales y restauraciones verificadas; primer módulo implementado y probado con MySQL. La activación sigue apagada y no se ejecutó la migración SQL en la base de producción.
+Estado al 11 de noviembre de 2026: respaldos iniciales y restauraciones verificados. Precios, descuento en efectivo y popup están activos en MySQL en producción, con ediciones habilitadas y panel verificado. El cambio de tráfico se realizó mediante una segunda instancia y recargas graduales de Nginx; los demás módulos conservan su almacenamiento anterior. La instancia anterior se conserva mientras terminen sus conexiones.
 
 ## 1. Respaldos y restauración de prueba
 
@@ -15,6 +15,8 @@ sudo bash scripts/backup-dashboard.sh
 El script imprime la ruta exacta del `.sql.gz` y genera un `.sha256` junto a él. Su política existente conserva aproximadamente 14 días. Verificar y restaurar en una base separada siguiendo [la guía de restauración](dashboard-production-review.md#probar-una-restauración-sin-tocar-producción). La verificación de compresión y checksum no sustituye esa prueba. Conservar una copia privada fuera del VPS, además de la cola `.data/dashboard-sync` y la configuración privada del servicio.
 
 El usuario confirmó esta ejecución en el VPS: `/var/backups/gamehouse-dashboard/dashboard-20261111T143537-414527.sql.gz`. Ejecutó el bloque de comprobación de checksum y restauración en una base nueva `gamehouse_restore_20261111_143537` y comunicó un resultado final de **21.316 reservas**, coincidente con la comprobación inicial de la base original. Esto acredita la recuperación del dump y ese conteo; no es una comparación campo por campo de todas las tablas. No conectar la aplicación ni sus tareas a esa base de prueba.
+
+Antes de aplicar la migración 008 se generó `/var/backups/gamehouse-dashboard/dashboard-20261111T164447-417423.sql.gz`. Después de activar SQL y reabrir las ediciones se generó `/var/backups/gamehouse-dashboard/dashboard-20261111T171847-418530.sql.gz`, que incluye las tablas nuevas. El script comprobó compresión y generó checksum en cada caso; no se realizó otra restauración de estos dos archivos.
 
 Para Firestore, usar las credenciales locales ya configuradas:
 
@@ -207,6 +209,8 @@ node scripts/site-content-drain.mjs status
 El monitor consulta cada diez segundos. Solo retira `game-house` cuando desaparecieron aquellos workers y no existen conexiones al puerto 3000 durante un minuto completo. Antes de hacerlo vuelve a comprobar configuración, identidad del proceso e instancia SQL. Después guarda PM2, conservando la instancia `game-house-green` y las compilaciones. Si cambian la configuración o los procesos, se detiene para revisión en vez de intervenir sobre un proceso distinto. Puede permanecer esperando mientras un stream siga abierto; no aplica un tiempo límite que corte conexiones. Si el VPS reinicia antes de terminar esa espera, revisar el estado y rearmar el monitor: aún permanece el dump anterior que conservaba ambos procesos.
 
 El estado privado queda en `.env.audit/site-content-blue-drain.json`; `retired` y `pm2Saved: true` confirman el retiro. La copia de Firestore y sus datos originales se conservan. La suite del proyecto pasó 160 tests después de incorporar los guards del retiro; las 160 comprobaciones de reglas del emulador son una validación separada.
+
+El usuario confirmó el monitor online como proceso PM2 4, con estado `waiting` por el worker 216035. La instancia SQL activa es PM2 3 (`game-house-green`); la anterior sigue online como PM2 0 hasta completar el drenaje. No dar por confirmado el retiro mientras el monitor siga esperando.
 
 Referencias: [Next.js self-hosting](https://nextjs.org/docs/app/guides/self-hosting), [propagación de reglas](https://firebase.google.com/docs/firestore/security/get-started), [pruebas con emulador](https://firebase.google.com/docs/firestore/security/test-rules-emulator).
 
