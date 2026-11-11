@@ -35,7 +35,7 @@ try {
   const sql = new SqlDocumentStore(wrapper, { projectId }), bridge = new ApplicationDataBridge(native, sql, { pollInterval: 50 });
   const ref = bridge.doc('gift-cards/payment-1');
   await ref.set({ count: 0, retained: { integer: 9223372036854775807n, stamp: new Timestamp(1700, 123456000), bytes: Buffer.from([0, 255]), reference: native.doc('gift-cards/ref') }, empty: {}, changed: FieldValue.serverTimestamp() });
-  await ref.set({ retained: { extra: true }, empty: {}, removed: 'yes' }, { merge: true });
+  await ref.set({ retained: { extra: true }, empty: {}, removed: 'yes', nestedCache: { data: [{ participants: { numbers: [{ number: 2 }] }, phones: [] }] } }, { merge: true });
   await ref.update({ 'retained.extra': FieldValue.delete(), changed: FieldValue.serverTimestamp(), removed: FieldValue.delete() });
   await Promise.all(Array.from({ length: 6 }, () => bridge.runTransaction(async tx => { const doc = await tx.get(ref); tx.update(ref, { count: doc.get('count') + 1n }); }, { maxAttempts: 20 })));
   assert.equal((await ref.get()).get('count'), 6n); tests.push('concurrent-source-transactions-and-lossless-full-images');

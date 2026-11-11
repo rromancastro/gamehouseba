@@ -40,7 +40,8 @@ export const getAdminDb = () => {
     if (process.env.SITE_CONTENT_MYSQL_ENABLED !== 'true') throw new Error('El contenido del sitio debe usar MySQL antes de migrar el resto.');
     const key = '__GAMEHOUSE_APPLICATION_' + backend.toUpperCase() + '__';
     if (!globalThis[key]) {
-        const account = getServiceAccount(), projectId = account.projectId || account.project_id;
+        const account = backend === 'bridge' ? getServiceAccount() : null;
+        const projectId = account ? account.projectId || account.project_id : process.env.DOCUMENT_DATA_PROJECT_ID;
         const sql = new SqlDocumentStore(getDashboardDatabasePool(), { projectId });
         globalThis[key] = backend === 'mysql' ? sql : new ApplicationDataBridge(getFirestore(getAdminApp()), sql);
     }

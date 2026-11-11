@@ -1,4 +1,5 @@
 import { getAdminAuth, getAdminDb } from "@/app/lib/firebaseAdmin";
+import { sharedSnapshot } from '@/app/lib/sharedSnapshot.mjs';
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -75,7 +76,7 @@ export async function GET(req) {
                     close();
                     return;
                 }
-                unsubscribe = query.onSnapshot((snapshot) => {
+                unsubscribe = sharedSnapshot(query, JSON.stringify(['whatsapp-confirmations', url.searchParams.get('kind'), startTime, endTime]), (snapshot) => {
                     if (!closed) controller.enqueue(encoder.encode(
                         `data: ${JSON.stringify({ items: getItems(snapshot) })}\n\n`,
                     ));

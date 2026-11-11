@@ -25,7 +25,7 @@ export function timestampFromWire(value) {
   if (!match) fail('INVALID_TIMESTAMP');
   return new Timestamp(Date.parse(match[1] + 'Z') / 1000, Number((match[2] || '').padEnd(9, '0')));
 }
-export function encodeValue(value, { now, referenceName, inArray = false, serverTimestamp } = {}) {
+export function encodeValue(value, { now, referenceName, inArray = false, parentArray = false, serverTimestamp } = {}) {
   if (value instanceof FieldValue) {
     if (inArray) fail('TRANSFORM_IN_ARRAY');
     if (value.isEqual(FieldValue.serverTimestamp()) && serverTimestamp) return serverTimestamp();
@@ -47,13 +47,13 @@ export function encodeValue(value, { now, referenceName, inArray = false, server
   if (value instanceof Timestamp) return { timestampValue: timestampWire(new Timestamp(value.seconds, Math.floor(value.nanoseconds / 1000) * 1000)) };
   if (value instanceof GeoPoint) return { geoPointValue: { latitude: value.latitude, longitude: value.longitude } };
   if (Buffer.isBuffer(value) || value instanceof Uint8Array) return { bytesValue: Buffer.from(value).toString('base64') };
-  if (Array.isArray(value)) { if (inArray) fail('NESTED_ARRAY'); return { arrayValue: { values: value.map(item => { const encoded = encodeValue(item, { now, referenceName, inArray: true, serverTimestamp }); if (encoded === DELETE_FIELD) fail('DELETE_IN_ARRAY'); return encoded; }) } }; }
+  if (Array.isArray(value)) { if (parentArray) fail('NESTED_ARRAY'); return { arrayValue: { values: value.map(item => { const encoded = encodeValue(item, { now, referenceName, inArray: true, parentArray: true, serverTimestamp }); if (encoded === DELETE_FIELD) fail('DELETE_IN_ARRAY'); return encoded; }) } }; }
   if (value && typeof value.path === 'string' && typeof value.get === 'function') return { referenceValue: referenceName(value) };
   if (plainObject(value)) return { mapValue: { fields: encodeFields(value, { now, referenceName, inArray, serverTimestamp }) } };
   fail('UNSUPPORTED_DOCUMENT_VALUE');
 }
 export function encodeFields(data, context, previous = {}, merge = false) {
-  if (!data || typeof data !== 'object' || Array.isArray(data)) fail('INVALID_DOCUMENT_DATA');
+  if (!plainObject(data)) fail('INVALID_DOCUMENT_DATA');
   const result = new Map(merge ? Object.entries(previous) : []);
   for (const [key, value] of Object.entries(data)) {
     let encoded;

@@ -13,15 +13,18 @@ import { loadApplicationSnapshot, prepareApplicationTables, importApplicationSna
 let pool;
 try {
   if (process.argv.length !== 3) throw Error('SNAPSHOT_REQUIRED');
-  const snapshot = await loadApplicationSnapshot(process.argv[2]);
-  nextEnv.loadEnvConfig(process.cwd(), undefined, { info() {}, error() {} }); process.env.MYSQL_DATABASE = 'gamehouse_booking_state_test';
+  const local = process.argv[2] === '--local';
+  const localSetup = local && JSON.parse(await readFile('.env.audit/local-sql-setup.json', 'utf8'));
+  const snapshot = await loadApplicationSnapshot(local ? localSetup.sourceSnapshot : process.argv[2]);
+  if (local) { const { localSqlEnvironment } = await import('./local-sql-env.mjs'); Object.assign(process.env, await localSqlEnvironment()); }
+  else { nextEnv.loadEnvConfig(process.cwd(), undefined, { info() {}, error() {} }); process.env.MYSQL_DATABASE = 'gamehouse_booking_state_test'; }
   pool = mysql.createPool({ ...getDashboardDatabaseConfig(), connectionLimit: 3 });
   const db = await pool.getConnection();
   try {
-    await prepareApplicationTables(db); const [[state]] = await db.query('SELECT * FROM app_data_state WHERE id=1');
-    if (!state.imported_at_utc) await importApplicationSnapshot(db, snapshot);
+    await prepareApplicationTables(db, { local }); const [[state]] = await db.query('SELECT * FROM app_data_state WHERE id=1');
+    if (!state.imported_at_utc) await importApplicationSnapshot(db, snapshot, { local });
     else if (state.snapshot_read_time !== snapshot.readTime || state.project_id !== snapshot.projectId) throw Error('EXISTING_APPLICATION_COPY');
-    await verifyApplicationSnapshot(db, snapshot);
+    await verifyApplicationSnapshot(db, snapshot, { unchangedOnly: local });
   } finally { db.release(); }
   const store = new SqlDocumentStore(pool, { projectId: snapshot.projectId, allowStandby: true, pollInterval: 50 });
   const prefix = `migration-test-${randomUUID()}/scope`, collection = store.collection(prefix + '/records');
@@ -37,7 +40,10 @@ try {
     const first = await collection.orderBy('receivedAt', 'desc').limit(2).get(); assert.deepEqual(first.docs.map(d => d.id), ['c', 'b']);
     assert.deepEqual((await collection.orderBy('receivedAt', 'desc').startAfter(first.docs.at(-1)).get()).docs.map(d => d.id), ['a']);
     assert.equal((await collection.where('startTime', '>=', '2026-11-11').get()).size, 3); result.tests.push('indexed-query-cursor-and-type-filter');
+    const nested = { result: { data: [{ participants: { numbers: [{ number: 2 }] }, phoneNumbers: [], other: [{ values: [1, 2] }] }] } };
+    const cache = collection.doc('nested-cache'); await cache.set(nested); assert.deepEqual((await cache.get()).data(), nested); result.tests.push('nested-bookeo-cache-roundtrip');
     const counter = collection.doc('counter'); await counter.set({ count: 0 });
+    assert.ok(Math.abs((await counter.get()).updateTime.toMillis() - Date.now()) < 5000, 'SQL timestamps must use the real UTC instant even with a non-UTC server timezone');
     await Promise.all(Array.from({ length: 10 }, () => store.runTransaction(async tx => { const old = await tx.get(counter); tx.update(counter, { count: old.data().count + 1 }); })));
     assert.equal((await counter.get()).data().count, 10); result.tests.push('ten-concurrent-transactions');
     await assert.rejects(store.runTransaction(async tx => { tx.update(counter, { count: 999 }); tx.create(collection.doc('a'), { wrong: true }); }), e => e.code === 6);
@@ -95,8 +101,8 @@ try {
     const owned = rows.map(row => row.document_path.toString('utf8')).filter(path => path.startsWith(prefix + '/'));
     for (let offset = 0; offset < owned.length; offset += 450) { const batch = store.batch(); for (const path of owned.slice(offset, offset + 450)) batch.delete(store.doc(path)); await batch.commit(); }
   }
-  const verified = await verifyApplicationSnapshot(pool, snapshot);
-  const report = { checkedAt: new Date().toISOString(), database: 'gamehouse_booking_state_test', snapshotReadTime: snapshot.readTime, historicalDocumentsVerified: verified, ...result, providerCalls: 0, productionWrites: 0, activated: false };
-  await writeFile('.env.audit/application-sql-verification.json', JSON.stringify(report, null, 2), { mode: 0o600 }); console.log(JSON.stringify(report));
+  const verified = await verifyApplicationSnapshot(pool, snapshot, { unchangedOnly: local });
+  const report = { checkedAt: new Date().toISOString(), host: local ? '127.0.0.1' : undefined, database: local ? 'gamehouse_local_sql' : 'gamehouse_booking_state_test', snapshotReadTime: snapshot.readTime, ...(local ? { unchangedBackupDocumentsVerified: verified } : { historicalDocumentsVerified: verified }), ...result, providerCalls: 0, productionWrites: 0, activated: false };
+  await writeFile(local ? '.env.audit/local-sql-verification.json' : '.env.audit/application-sql-verification.json', JSON.stringify(report, null, 2), { mode: 0o600 }); console.log(JSON.stringify(report));
 } catch (failure) { console.error('Validacion SQL detenida (' + (failure.code || (/^[A-Z_]+$/.test(failure.message) ? failure.message : 'SQL_CHECK_FAILED')) + ').'); process.exitCode = 1; }
 finally { await pool?.end(); }

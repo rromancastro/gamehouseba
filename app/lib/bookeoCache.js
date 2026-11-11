@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { getAdminDb } from "./firebaseAdmin.js";
 import { runBookingTransaction, setBookingDocument } from './bookingChangeJournal.mjs';
+import { sharedSnapshot } from './sharedSnapshot.mjs';
 
 const CACHE_COLLECTION = "bookeo-api-cache";
 const META_DOCUMENT = "bookeo-api-cache-meta/state";
@@ -121,7 +122,7 @@ export const invalidateBookeoCache = async (namespaces = ["bookings", "slots"]) 
 };
 
 export const listenBookeoCacheRevision = (onRevision, onError) => (
-    getAdminDb().doc(META_DOCUMENT).onSnapshot(
+    sharedSnapshot(getAdminDb().doc(META_DOCUMENT), 'doc:' + META_DOCUMENT,
         (snapshot) => onRevision(Number(snapshot.data()?.revision || 0)),
         onError,
     )

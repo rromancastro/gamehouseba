@@ -91,6 +91,7 @@ export class SqlDocumentStore {
   async runTransaction(execute) {
     const db = await this.pool.getConnection();
     try {
+      await db.query("SET time_zone = '+00:00'");
       await db.beginTransaction();
       const [[state]] = await db.query('SELECT * FROM app_data_state WHERE id=1 FOR UPDATE');
       if (state?.schema_version !== 1 || !state.imported_at_utc || !this.allowStandby && !state.authority_ready) throw error('SQL data store is not ready', 'DATA_STORE_NOT_READY');

@@ -5,6 +5,7 @@ import {SourceTextModule,SyntheticModule} from 'node:vm';
 import {mergeBookingChanges} from '../app/lib/dashboard/bookingOverlay.mjs';
 import {mergeSlotsWithOccupiedSlots} from '../app/lib/availabilitySlots.mjs';
 import * as bookingJournal from '../app/lib/bookingChangeJournal.mjs';
+import { sharedSnapshot } from '../app/lib/sharedSnapshot.mjs';
 
 async function load(file,mocks) {
   const loadedModule=new SourceTextModule(await readFile(new URL(file,import.meta.url),'utf8'));
@@ -33,7 +34,7 @@ test('webhook invalidations preserve bookings for 30 minutes and availability fo
  const now=Date.now();let entry={createdAt:now-1000,expiresAt:now+1799000,result:{requestedAt:now-1500}},meta={bookingsInvalidatedAt:now,slotsInvalidatedAt:now};
  const db={collection:()=>({doc:()=>({get:async()=>({exists:true,data:()=>entry})})}),doc:()=>({get:async()=>({data:()=>meta})})};
  try {
-  const cache=await load('../app/lib/bookeoCache.js',{'node:crypto':await import('node:crypto'),'./firebaseAdmin.js':{getAdminDb:()=>db},'./bookingChangeJournal.mjs':bookingJournal});
+  const cache=await load('../app/lib/bookeoCache.js',{'node:crypto':await import('node:crypto'),'./firebaseAdmin.js':{getAdminDb:()=>db},'./bookingChangeJournal.mjs':bookingJournal,'./sharedSnapshot.mjs':{sharedSnapshot}});
   assert.ok(await cache.readBookeoCache('/bookings',range,'bookings'));
   entry={...entry,expiresAt:now+299000};assert.ok(await cache.readBookeoCache('/availability/slots',range,'slots'));
   entry={...entry,expiresAt:now-1};assert.equal(await cache.readBookeoCache('/bookings',range,'bookings'),null);

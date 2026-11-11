@@ -30,6 +30,12 @@ test('merge and delete transforms preserve map semantics without altering input'
   assert.throws(() => encodeFields({ x: [{ nested: FieldValue.serverTimestamp() }] }, { now: Timestamp.now() }));
   assert.throws(() => encodeFields({ x: [[1]] }, {}));
 });
+test('Bookeo arrays nested through maps round trip while transforms inside arrays stay rejected', () => {
+  const input = { result: { data: [{ participants: { numbers: [{ number: 2 }] }, phoneNumbers: [], other: [{ values: [1, 2] }] }] } };
+  assert.deepEqual(decodeFields(encodeFields(input, {}), () => {}), input);
+  assert.throws(() => encodeFields({ result: [{ values: [{ at: FieldValue.serverTimestamp() }] }] }, { now: Timestamp.now() }), { code: 'TRANSFORM_IN_ARRAY' });
+  assert.throws(() => encodeFields(new Map(), {}), { code: 'INVALID_DOCUMENT_DATA' });
+});
 test('query compilation uses indexed fields, typed parameters and descending cursor tie breaks', () => {
   const store = new SqlDocumentStore({}, { projectId: 'test' });
   const cursor = { exists: true, ref: store.doc('whatsapp-automated-replies/c'), id: 'c', _fields: { receivedAt: encodeValue(200) } };

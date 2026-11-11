@@ -3,7 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/local-sql.mjs dev",
+    "dev:sql": "node scripts/local-sql.mjs dev",
+    "build:sql": "node scripts/local-sql.mjs build",
+    "start:sql": "node scripts/local-sql.mjs start",
+    "db:local-setup": "node scripts/setup-local-sql.mjs",
+    "db:local-test": "node --experimental-vm-modules scripts/verify-application-sql.mjs --local",
     "build": "next build",
     "build:vps": "node scripts/build-vps.mjs",
     "start": "next start",

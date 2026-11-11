@@ -26,16 +26,25 @@ export async function loadApplicationSnapshot(directory) {
   if (new Set(documents.map(d => d.path)).size !== documents.length) throw Error('DUPLICATE_SOURCE_PATH');
   return { projectId: manifest.projectId, databaseId: manifest.databaseId, readTime: manifest.readTime, documents };
 }
-export async function prepareApplicationTables(db, { production = false } = {}) {
+async function assertDestination(db, { production = false, local = false } = {}) {
+  if (production && local) throw Error('AMBIGUOUS_DATA_DESTINATION');
   const [[name]] = await db.query('SELECT DATABASE() AS db');
-  if (name.db !== (production ? 'gamehouse_dashboard' : 'gamehouse_booking_state_test')) throw Error('UNEXPECTED_DATA_DATABASE');
+  const expected = local ? 'gamehouse_local_sql' : production ? 'gamehouse_dashboard' : 'gamehouse_booking_state_test';
+  if (name.db !== expected) throw Error('UNEXPECTED_DATA_DATABASE');
+  if (local) {
+    const config = db.connection?.config || db.config;
+    if (config?.host !== '127.0.0.1' || Number(config.port) !== 3306) throw Error('LOCAL_DATABASE_CONNECTION_REQUIRED');
+  }
+}
+export async function prepareApplicationTables(db, options = {}) {
+  await assertDestination(db, options);
   const sql = await readFile(new URL('../database/dashboard/009_application_data.sql', import.meta.url), 'utf8');
   for (const statement of sql.replace(/^--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean)) await db.query(statement);
 }
-export async function verifyApplicationSnapshot(db, snapshot) {
-  const [rows] = await db.query('SELECT document_path,fields_json,create_seconds,create_nanos,update_seconds,update_nanos FROM app_data_documents');
-  const selected = rows.filter(row => APPLICATION_ROOTS.includes(row.document_path.toString('utf8').split('/')[0]));
-  if (selected.length !== snapshot.documents.length) throw Error('APPLICATION_COUNT_MISMATCH');
+export async function verifyApplicationSnapshot(db, snapshot, { unchangedOnly = false } = {}) {
+  const [rows] = await db.query('SELECT document_path,fields_json,create_seconds,create_nanos,update_seconds,update_nanos,revision FROM app_data_documents');
+  const selected = rows.filter(row => APPLICATION_ROOTS.includes(row.document_path.toString('utf8').split('/')[0]) && (!unchangedOnly || Number(row.revision) === 0));
+  if (!unchangedOnly && selected.length !== snapshot.documents.length) throw Error('APPLICATION_COUNT_MISMATCH');
   const byPath = new Map(snapshot.documents.map(doc => [doc.path, doc]));
   for (const row of selected) {
     const doc = byPath.get(row.document_path.toString('utf8'));
@@ -45,9 +54,8 @@ export async function verifyApplicationSnapshot(db, snapshot) {
   }
   return selected.length;
 }
-export async function importApplicationSnapshot(db, snapshot, { production = false } = {}) {
-  const [[database]] = await db.query('SELECT DATABASE() AS db');
-  if (database.db !== (production ? 'gamehouse_dashboard' : 'gamehouse_booking_state_test')) throw Error('UNEXPECTED_DATA_DATABASE');
+export async function importApplicationSnapshot(db, snapshot, options = {}) {
+  await assertDestination(db, options);
   await db.beginTransaction();
   try {
     const [[state]] = await db.query('SELECT * FROM app_data_state WHERE id=1 FOR UPDATE');

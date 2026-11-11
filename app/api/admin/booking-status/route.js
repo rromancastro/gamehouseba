@@ -17,7 +17,7 @@ export async function GET(req) {
   try {
     const query = getAdminDb().collection('reservas-admin-status').where('startTime', '>=', start).where('startTime', '<', end);
     const items = snapshot => snapshot.docs.map(doc => ({ id: doc.id, estado: doc.data().estado || 'pendiente' }));
-    return url.searchParams.get('stream') === 'true' ? adminDataStream(req, query, items) : respond({ items: items(await query.get()) });
+    return url.searchParams.get('stream') === 'true' ? adminDataStream(req, query, items, JSON.stringify(['booking-status', start, end])) : respond({ items: items(await query.get()) });
   } catch { return respond({ error: 'No se pudieron cargar los estados de las reservas.' }, 503); }
 }
 

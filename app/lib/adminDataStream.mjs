@@ -1,4 +1,6 @@
-export function adminDataStream(req, query, serialize) {
+import { sharedSnapshot } from './sharedSnapshot.mjs';
+
+export function adminDataStream(req, query, serialize, key) {
   const encoder = new TextEncoder(); let unsubscribe, heartbeat, lifetime, closed = false, close;
   const cleanup = () => { closed = true; clearInterval(heartbeat); clearTimeout(lifetime); unsubscribe?.(); req.signal.removeEventListener('abort', close); };
   const stream = new ReadableStream({
@@ -7,7 +9,7 @@ export function adminDataStream(req, query, serialize) {
       const send = payload => { if (!closed) controller.enqueue(encoder.encode(JSON.stringify(payload) + '\n')); };
       req.signal.addEventListener('abort', close, { once: true });
       if (req.signal.aborted) { close(); return; }
-      unsubscribe = query.onSnapshot(snapshot => send({ items: serialize(snapshot) }), () => { send({ error: 'Se interrumpió la sincronización. Reconectando…' }); close(); });
+      unsubscribe = sharedSnapshot(query, key, snapshot => send({ items: serialize(snapshot) }), () => { send({ error: 'Se interrumpió la sincronización. Reconectando…' }); close(); });
       heartbeat = setInterval(() => send({ heartbeat: true }), 25000);
       lifetime = setTimeout(close, 55000);
     },

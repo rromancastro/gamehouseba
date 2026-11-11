@@ -1,5 +1,6 @@
 import { getAdminAuth, getAdminDb } from "@/app/lib/firebaseAdmin";
 import { commitBookingMutations } from '@/app/lib/bookingChangeJournal.mjs';
+import { sharedSnapshot } from '@/app/lib/sharedSnapshot.mjs';
 
 const COLLECTION = "whatsapp-automated-replies";
 const PAGE_SIZE = 30;
@@ -62,10 +63,10 @@ export async function GET(req) {
                         if (!closed) controller.enqueue(encoder.encode(`${JSON.stringify(data)}\n`));
                     };
                     let initial = true;
-                    unsubscribe = getAdminDb().collection(COLLECTION)
+                    const query = getAdminDb().collection(COLLECTION)
                         .orderBy("receivedAt", "desc")
-                        .limit(PAGE_SIZE + 1)
-                        .onSnapshot((snapshot) => {
+                        .limit(PAGE_SIZE + 1);
+                    unsubscribe = sharedSnapshot(query, 'whatsapp-messages:latest:' + (PAGE_SIZE + 1), (snapshot) => {
                             const docs = snapshot.docs.slice(0, PAGE_SIZE);
                             const changes = initial ? docs : snapshot.docChanges()
                                 .filter((change) => change.type !== "removed")
