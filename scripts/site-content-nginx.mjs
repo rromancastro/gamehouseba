@@ -82,9 +82,8 @@ function protectDirectPort() {
 }
 async function pauseProbe(expected) {
   for (const route of ['/api/admin/prices', '/api/admin/popup']) {
-    const response = await fetch(`http://127.0.0.1${route}`, { method: 'PUT', headers: { Host: 'gamehouseba.com', 'Content-Type': 'application/json' }, body: '{}', redirect: 'manual', signal: AbortSignal.timeout(10000) });
-    // Port 80 is a Certbot redirect on this site; check TLS through nginx locally.
-    if (response.status !== expected && response.status !== 301 && response.status !== 302) fail('NGINX_GATE_PROBE_FAILED');
+    // Probe the actual HTTPS virtual host. Port 80 can select a different default
+    // server or redirect before the gate and is not evidence about HTTPS writes.
     // curl's resolve preserves TLS SNI and avoids any CDN or external DNS cache.
     let matched = false;
     for (let attempt = 0; attempt < 10; attempt++) {
