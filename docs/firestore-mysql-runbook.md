@@ -103,6 +103,21 @@ node scripts/verify-site-content-mysql.mjs RUTA_GENERADA --http http://127.0.0.1
 
 Las pruebas de checkout usan un proveedor simulado: no se generaron cobros ni comunicaciones reales. La suite completa pasó **150 tests** y el lint de los archivos afectados pasó. El resultado agregado está en `.env.audit/site-content-sql-verification.json`. Al finalizar se comprobó `firestore` como backend configurado y cero tablas de este módulo en `gamehouse_dashboard`.
 
+### Despliegue inicial con Firestore activo
+
+La web del VPS está administrada por PM2 como `game-house`, en una única instancia `fork`. Antes del corte a SQL, desplegar el código manteniendo ambas variables del módulo en `false`. Los procesos programados del dashboard no requieren cambios para esta publicación.
+
+`NEXT_BUILD_DIRECTORY` permite compilar en una carpeta nueva sin reemplazar el build que sirve el proceso activo. El mismo valor debe usarse al compilar y al reiniciar; `pm2 save` conserva la configuración. Las carpetas `.next-release-*` están excluidas de Git. No reutilizar una carpeta que esté siendo servida ni eliminar la compilación anterior antes de verificar el despliegue.
+
+Después de actualizar el repositorio al commit publicado, este bloque Bash compila y reinicia solo si termina correctamente:
+
+```bash
+release_dir=".next-release-$(git rev-parse --short HEAD)-$(date -u +%Y%m%dT%H%M%S)"
+test ! -e "$release_dir" && NEXT_BUILD_DIRECTORY="$release_dir" SITE_CONTENT_MYSQL_ENABLED=false SITE_CONTENT_WRITES_PAUSED=false npm run build && NEXT_BUILD_DIRECTORY="$release_dir" SITE_CONTENT_MYSQL_ENABLED=false SITE_CONTENT_WRITES_PAUSED=false pm2 restart game-house --update-env && pm2 save
+```
+
+La compilación anterior permanece disponible. El reinicio de una instancia `fork` puede producir una interrupción del servicio; no se garantiza un despliegue sin cortes. Este paso no ejecuta `db:migrate`, no importa datos en producción ni publica reglas de Firestore. Comprobar el panel y las APIs públicas antes de continuar.
+
 ### Corte de este módulo, todavía pendiente
 
 1. Desplegar el código nuevo con SQL apagado y comprobar acceso al panel con las cuentas existentes. Todos los procesos deben usar esta versión antes del corte.

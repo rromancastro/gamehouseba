@@ -128,6 +128,8 @@ const legacyRedirects = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Build a new release without replacing the files served by the live process.
+  distDir: process.env.NEXT_BUILD_DIRECTORY || '.next',
   experimental: {
     // Deliver route CSS with the HTML to avoid render-blocking stylesheet requests.
     inlineCss: true,
