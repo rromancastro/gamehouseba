@@ -135,6 +135,62 @@ La compilación anterior permanece disponible. El reinicio de una instancia `for
 
 No activar SQL solo cambiando la variable antes de importar. Después del corte, las ediciones deben pasar por los repositorios/API que incrementan la revisión; una edición SQL manual sin esa revisión puede dejar cachés antiguas. Si hubiera que volver a Firestore después de admitir escrituras SQL, reconciliar esas escrituras actuales, no usar `source_fields` como si fuera una copia al día. También invalidar la caché persistente de Next.js en todos los procesos y revisar las reglas antes de reanudar escrituras en Firestore; reiniciar un proceso no garantiza borrar esa caché. No se automatizó este corte ni su reversión.
 
+### Corte con segunda instancia y recarga de Nginx
+
+El VPS confirmó el build `f4df43b` en `.next-release-f4df43b-20261111T161247`, con Firestore activo y edición habilitada. Nginx apunta a `127.0.0.1:3000`. La siguiente operación evita reiniciar ese proceso mientras atiende tráfico. No requiere otra compilación.
+
+Preparar primero, sin pausar nada:
+
+```bash
+node scripts/site-content-green.mjs start-firestore
+sudo node scripts/site-content-nginx.mjs prepare
+```
+
+La segunda instancia PM2 se llama `game-house-green`, escucha únicamente en `127.0.0.1:3001` y utiliza el mismo build. Hereda el entorno operativo de `game-house`; durante esta prueba usa Firestore con sus propias ediciones deshabilitadas. Se comparan precios y popup con el proceso público. `prepare` guarda originales y propuestas bajo `/var/backups/gamehouse-site-cutover/`, sin aplicar cambios. El plan privado vive en `.env.audit/site-content-nginx-plan.json`. Los comandos rechazan configuración inesperada o cambios respecto del plan.
+
+Después de comprobar el respaldo de MySQL, las migraciones anteriores y la segunda instancia, iniciar la pausa autorizada:
+
+```bash
+sudo node scripts/site-content-nginx.mjs pause
+```
+
+Este paso instala un `map` temporal y una condición de retorno exclusivamente para los PUT de `/api/admin/prices` y `/api/admin/popup`. Valida con `nginx -t` antes de recargar y prueba la denegación por HTTPS local con SNI. Mantiene las ubicaciones, headers, streaming, TLS, reservas, pagos y lecturas. Como el proceso anterior escucha en todas las interfaces y UFW está inactivo, agrega únicamente una regla INPUT para rechazar conexiones externas al puerto 3000, tanto IPv4 como IPv6, conservando loopback. No activa UFW ni cambia políticas, SSH ni puertos 80/443. Estas reglas son temporales hasta retirar el proceso antiguo y no se guardan como configuración global del firewall.
+
+También bloquear las escrituras del SDK antiguo en las colecciones `precios` y `codigos_descuentos`, manteniendo sus lecturas y el resto de las reglas. `node scripts/site-content-rules.mjs prepare` lee las reglas actuales y guarda la propuesta privada; no la publica. La propuesta cambia exactamente las dos condiciones de escritura `isAdmin()` a `false`. El helper comprueba hashes, versión original y versión publicada. No modifica permisos IAM. Si el propietario publica esos dos cambios desde la consola de Firebase, `node scripts/site-content-rules.mjs adopt` comprueba que la versión desplegada coincide exactamente. `status` permite consultar el estado sin publicar. La operación `restore` requiere la versión congelada conocida y solo debe usarse antes de admitir ediciones SQL o después de reconciliarlas.
+
+La credencial disponible devolvió `PERMISSION_DENIED` para `firebaserules.rulesets.test`. Como alternativa, se probaron las reglas originales y propuestas en el emulador oficial aislado: **160 comprobaciones**, incluyendo usuarios anónimos, administradores, staff y otras cuentas, sobre precios, descuentos, gift cards, estados de reservas y configuración. La propuesta no cambió los permisos de las otras colecciones. El script `scripts/verify-site-rules-emulator.mjs` usa únicamente `127.0.0.1:8086`, el proyecto `demo-gamehouse-restore` y tokens simulados; no carga credenciales ni variables de producción. Requiere un emulador vacío y valida ambos conjuntos de reglas.
+
+Esperar la propagación de las reglas y el drenaje de escrituras en curso antes de tomar la copia final. Firebase documenta hasta un minuto para nuevas consultas y hasta diez minutos para listeners activos. No pausar reservas ni pagos durante esa espera. Una copia acotada reduce el tiempo de captura:
+
+```bash
+node scripts/backup-firestore.mjs --collections precios,codigos_descuentos,site-settings
+```
+
+Estas copias llevan manifiesto versión 2 con alcance explícito. Conservan los JSON originales y recorren todas las subcolecciones del alcance indicado. La verificación no presenta una copia parcial como respaldo de toda la base. El importador exige las tres colecciones del módulo si recibe una copia acotada. La prueba real previa a la pausa capturó y verificó siete documentos en once páginas. Conservar también el respaldo completo previamente restaurado.
+
+Aplicar la migración aditiva 008 y hacer la importación final en `gamehouse_dashboard`, sin ejecutar las pruebas que editan la base de prueba sobre producción. Verificar todos los campos y que el origen permanece igual al final de la captura. Entonces, mientras Nginx sigue apuntando al proceso anterior:
+
+```bash
+node scripts/site-content-green.mjs start-sql
+node scripts/site-content-green.mjs status
+sudo node scripts/site-content-nginx.mjs switch
+```
+
+`start-sql` reinicia únicamente la segunda instancia aislada; exige que el plan siga en `paused-blue`. Cambia sus flags a SQL activo y edición habilitada internamente. El gate externo continúa cerrado. `switch` exige SQL listo y datos públicos iguales; cambia solamente el destino del proxy de 3000 a 3001 y recarga Nginx de forma gradual. El proceso anterior permanece disponible para solicitudes y streams en curso. No se detienen workers ni se ejecutan reservas, cobros o envíos de prueba.
+
+Después de comprobar APIs, SEO y panel por el dominio público:
+
+```bash
+sudo node scripts/site-content-nginx.mjs resume
+pm2 save
+```
+
+`resume` elimina el gate temporal con otra recarga de Nginx, sin reiniciar el servidor SQL. Comprueba que los PUT sin sesión vuelven a devolver 401. Al drenar todos los workers antiguos de Nginx, retirar el proceso anterior y volver a guardar PM2. No detenerlo mientras conserve solicitudes o streams en curso. Revisar que solo la instancia elegida vuelva a arrancar al reiniciar el VPS.
+
+Si algo falla antes de `resume`, `sudo node scripts/site-content-nginx.mjs rollback` restaura el proxy original sin reiniciar Next; revisar/restaurar también las reglas antes de reanudar ediciones en Firestore. El helper rechaza rollback después de habilitar ediciones SQL: los cambios posteriores requieren reconciliación. `status` verifica que los archivos siguen coincidiendo con el plan. Ante error de validación se restauran los archivos previos; ante fallo de recuperación se informa explícitamente para intervención. Un fallo de prueba HTTP deja registrada la fase aplicada y conserva el gate cerrado mientras corresponda.
+
+Referencias: [Next.js self-hosting](https://nextjs.org/docs/app/guides/self-hosting), [propagación de reglas](https://firebase.google.com/docs/firestore/security/get-started), [pruebas con emulador](https://firebase.google.com/docs/firestore/security/test-rules-emulator).
+
 ## 3. Migrar los módulos transaccionales
 
 1. Estados de reservas, snapshots, WhatsApp y sus streams: conservar teléfonos corregidos, intentos, entregas, revisiones y deduplicación. También preservar los chats encontrados en producción aunque no tengan consumidores actuales.

@@ -69,6 +69,35 @@ async function replacePage(directory, manifest, entry, raw) {
   await writeFile(path.join(directory, 'manifest.json'), JSON.stringify(manifest));
 }
 
+test('a scoped backup preserves raw discovery but reads only selected roots and all their descendants', async t => {
+  const directory = await temporary(t), { request, calls } = fixture();
+  const manifest = await exportSnapshot({ directory, projectId, readTime, request, rootCollections: ['items'] });
+  assert.equal(manifest.version, 2);
+  assert.deepEqual(manifest.scope, { rootCollections: ['items'] });
+  assert.equal(manifest.totals.documents, 3);
+  assert.equal(manifest.totals.missingDocuments, 1);
+  assert.equal(manifest.totals.collections, 2);
+  assert.ok(!calls.some(query => query.kind === 'documents' && query.collectionId === 'empty'));
+  assert.ok(calls.some(query => query.parent === missingName));
+  const discovery = manifest.pages.find(entry => entry.kind === 'collections' && entry.pageToken === 'root-next');
+  assert.equal(await readFile(path.join(directory, discovery.file), 'utf8'), '{"collectionIds":["empty"]}');
+  assert.deepEqual(await verifySnapshot(directory), manifest);
+});
+
+test('invalid scopes and manifests cannot masquerade as a complete unscoped backup', async t => {
+  for (const rootCollections of [[], ['a', 'a'], ['a/b'], 'items']) {
+    const directory = await temporary(t);
+    await assert.rejects(exportSnapshot({ directory, projectId, readTime, request: fixture().request, rootCollections }), /INVALID_SCOPE/);
+  }
+  const { directory, manifest } = await snapshot(t);
+  manifest.scope = { rootCollections: ['items'] };
+  await writeFile(path.join(directory, 'manifest.json'), JSON.stringify(manifest));
+  await assert.rejects(verifySnapshot(directory), /INVALID_MANIFEST/);
+  manifest.version = 2; manifest.scope = {};
+  await writeFile(path.join(directory, 'manifest.json'), JSON.stringify(manifest));
+  await assert.rejects(verifySnapshot(directory), /INVALID_MANIFEST/);
+});
+
 test('exports all pagination, empty documents and descendants of missing parents at one readTime', async t => {
   const { directory, manifest, calls } = await snapshot(t);
   assert.deepEqual(manifest.totals, { documents: 3, missingDocuments: 1, collections: 3, pages: 10 });

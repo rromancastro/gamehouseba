@@ -45,6 +45,7 @@ function sqlTime(value) {
 
 export async function loadSiteContentSnapshot(directory) {
   const manifest = await verifySnapshot(directory);
+  if (manifest.scope && JSON.stringify(manifest.scope.rootCollections) !== JSON.stringify(['codigos_descuentos', 'precios', 'site-settings'])) fail('INCOMPLETE_SITE_SCOPE');
   const root = `projects/${manifest.projectId}/databases/${manifest.databaseId}/documents`;
   const result = { prices: [], discounts: [], settings: [], readTime: manifest.readTime };
   for (const entry of manifest.pages.filter(entry => entry.kind === 'documents' && entry.parent === root && ['precios', 'codigos_descuentos', 'site-settings'].includes(entry.collectionId))) {

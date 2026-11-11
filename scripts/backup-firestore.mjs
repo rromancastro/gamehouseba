@@ -14,6 +14,11 @@ const rootName = (projectId, databaseId) => {
   if (!identifier(projectId) || !identifier(databaseId)) fail('INVALID_DATABASE');
   return `projects/${projectId}/databases/${databaseId}/documents`;
 };
+function normalizeScope(value) {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value) || !value.length || value.some(id => !identifier(id)) || new Set(value).size !== value.length) fail('INVALID_SCOPE');
+  return [...value].sort();
+}
 function parse(raw) {
   if (typeof raw !== 'string') fail('INVALID_PAGE');
   let value;
@@ -37,8 +42,9 @@ async function tokenWithinTimeout(credential) {
 
 // Parse only envelopes and resource names. Raw REST field values are never
 // reserialized: this preserves int64, nanoseconds, references and special doubles.
-function inspector(root) {
+function inspector(root, rootCollections) {
   const groups = new Map(), collections = new Set(), documents = new Set();
+  const listedCollections = new Set(), scope = rootCollections && new Set(rootCollections);
   const parents = new Set([root]);
   const totals = { documents: 0, missingDocuments: 0, collections: 0, pages: 0 };
   const key = ({ kind, parent, collectionId }) => JSON.stringify([kind, parent, collectionId || '']);
@@ -63,7 +69,9 @@ function inspector(root) {
       if (kind === 'collections') {
         if (!identifier(value)) fail('INVALID_COLLECTION');
         const name = `${parent}/${value}`;
-        if (collections.has(name)) fail('DUPLICATE_COLLECTION');
+        if (listedCollections.has(name)) fail('DUPLICATE_COLLECTION');
+        listedCollections.add(name);
+        if (parent === root && scope && !scope.has(value)) continue;
         collections.add(name); totals.collections++;
       } else {
         const prefix = `${parent}/${collectionId}/`;
@@ -94,16 +102,17 @@ function inspector(root) {
   return { page, finish, totals };
 }
 
-export async function exportSnapshot({ directory, projectId, databaseId = '(default)', readTime, request, maxDocuments = 20000 }) {
+export async function exportSnapshot({ directory, projectId, databaseId = '(default)', readTime, request, maxDocuments = 20000, rootCollections }) {
   const root = rootName(projectId, databaseId);
+  const scope = normalizeScope(rootCollections);
   if (!directory || typeof request !== 'function' || typeof readTime !== 'string' || !Number.isFinite(Date.parse(readTime)) ||
       !Number.isSafeInteger(maxDocuments) || maxDocuments < 1) fail('INVALID_OPTIONS');
   // An interrupted export remains private and has no completed manifest. Never
   // reuse its directory: an existing successful or partial export is immutable.
   await mkdir(directory, { mode: 0o700 });
-  const manifest = { format: FORMAT, version: 1, complete: true, projectId, databaseId, readTime,
+  const manifest = { format: FORMAT, version: scope ? 2 : 1, ...(scope ? { scope: { rootCollections: scope } } : {}), complete: true, projectId, databaseId, readTime,
     consistency: 'fixed-read-time', startedAt: new Date().toISOString(), pages: [] };
-  const inspect = inspector(root);
+  const inspect = inspector(root, scope);
   let nextPageNumber = 1;
   const pendingParents = [root];
   async function pages(context, consume) {
@@ -123,6 +132,7 @@ export async function exportSnapshot({ directory, projectId, databaseId = '(defa
   async function parentCollections(parent) {
     await pages({ kind: 'collections', parent }, async body => {
       for (const collectionId of body.collectionIds || []) {
+        if (parent === root && scope && !scope.includes(collectionId)) continue;
         await pages({ kind: 'documents', parent, collectionId }, async data => {
           // showMissing includes parents without data; their children still exist.
           for (const document of data.documents || []) pendingParents.push(document.name);
@@ -148,10 +158,12 @@ export async function exportSnapshot({ directory, projectId, databaseId = '(defa
 
 export async function verifySnapshot(directory) {
   const manifest = parse(await readFile(path.join(directory, 'manifest.json'), 'utf8'));
-  if (manifest.format !== FORMAT || manifest.version !== 1 || manifest.complete !== true ||
+  if (manifest.format !== FORMAT || ![1, 2].includes(manifest.version) || manifest.complete !== true ||
       manifest.consistency !== 'fixed-read-time' || typeof manifest.readTime !== 'string' || !Number.isFinite(Date.parse(manifest.readTime)) ||
       !Array.isArray(manifest.pages) || !manifest.totals) fail('INVALID_MANIFEST');
-  const inspect = inspector(rootName(manifest.projectId, manifest.databaseId)), files = new Set();
+  if (manifest.version === 1 && manifest.scope !== undefined || manifest.version === 2 && (!manifest.scope || Object.keys(manifest.scope).join(',') !== 'rootCollections' || !Array.isArray(manifest.scope.rootCollections))) fail('INVALID_MANIFEST');
+  const scope = manifest.version === 2 ? normalizeScope(manifest.scope.rootCollections) : undefined;
+  const inspect = inspector(rootName(manifest.projectId, manifest.databaseId), scope), files = new Set();
   for (const entry of manifest.pages) {
     if (!entry || !/^page-\d{6}\.json$/.test(entry.file) || files.has(entry.file) || entry.readTime !== manifest.readTime) fail('INVALID_MANIFEST');
     files.add(entry.file);
@@ -170,15 +182,17 @@ export async function verifySnapshot(directory) {
 
 async function main(args) {
   if (args.length === 1 && args[0] === '--help') {
-    console.log('Exportar: node scripts/backup-firestore.mjs\nVerificar sin red: node scripts/backup-firestore.mjs --verify RUTA\nCopia privada en .env.backups; datos y subcolecciones a un instante fijo, sin escribir Firestore.');
+    console.log('Exportar: node scripts/backup-firestore.mjs\nExportar un módulo: node scripts/backup-firestore.mjs --collections precios,codigos_descuentos,site-settings\nVerificar sin red: node scripts/backup-firestore.mjs --verify RUTA\nCopia privada en .env.backups; datos y subcolecciones a un instante fijo, sin escribir Firestore.');
     return;
   }
   if (args.length === 2 && args[0] === '--verify') {
     const manifest = await verifySnapshot(args[1]);
-    console.log(JSON.stringify({ verified: true, readTime: manifest.readTime, totals: manifest.totals }));
+    console.log(JSON.stringify({ verified: true, readTime: manifest.readTime, totals: manifest.totals, ...(manifest.scope ? { scope: manifest.scope } : {}) }));
     return;
   }
-  if (args.length) fail('INVALID_ARGUMENTS');
+  let rootCollections;
+  if (args.length === 2 && args[0] === '--collections') rootCollections = normalizeScope(args[1].split(','));
+  else if (args.length) fail('INVALID_ARGUMENTS');
   const [{ default: nextEnv }, { cert }] = await Promise.all([import('@next/env'), import('firebase-admin/app')]);
   nextEnv.loadEnvConfig(process.cwd(), undefined, { info() {}, error() {} });
   let account;
@@ -217,10 +231,10 @@ async function main(args) {
   const parentDirectory = path.resolve('.env.backups');
   await mkdir(parentDirectory, { recursive: true, mode: 0o700 });
   const directory = path.join(parentDirectory, `firestore-${readTime.replace(/[:.]/g, '-')}-${randomUUID()}`);
-  const manifest = await exportSnapshot({ directory, projectId, databaseId, readTime,
+  const manifest = await exportSnapshot({ directory, projectId, databaseId, readTime, rootCollections,
     request: async query => (await responseFor(query)).text() });
   await verifySnapshot(directory);
-  console.log(JSON.stringify({ verified: true, directory, readTime, totals: manifest.totals }));
+  console.log(JSON.stringify({ verified: true, directory, readTime, totals: manifest.totals, ...(manifest.scope ? { scope: manifest.scope } : {}) }));
 }
 
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
