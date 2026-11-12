@@ -97,7 +97,7 @@ export async function processExpenseNotifications({ id, limit = 5 } = {}) {
     const [claim] = await db.execute("UPDATE admin_expense_notifications SET state = 'sending', attempts = attempts + 1, locked_at = UTC_TIMESTAMP(3), updated_at = UTC_TIMESTAMP(3) WHERE expense_id = ? AND state = 'queued'", [row.expense_id]);
     if (!claim.affectedRows) continue;
     try {
-      const expense = await findExpense(row.expense_id);
+      const expense = await findExpense(row.expense_id, { includeDeleted: true });
       if (expense.status !== 'pending') { await db.execute("UPDATE admin_expense_notifications SET state = 'skipped', updated_at = UTC_TIMESTAMP(3) WHERE expense_id = ?", [expense.id]); continue; }
       const partner = PARTNERS.find(person => person.id === expense.approverId);
       const externalId = await (partner.channel === 'email' ? sendEmail(expense, partner) : sendWhatsApp(expense, partner));

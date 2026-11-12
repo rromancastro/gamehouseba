@@ -27,15 +27,20 @@ export default function AdminExpenses({ user }) {
     const token = await user.getIdToken();
     const response = await fetch(url, { ...options, headers: { ...options.headers, Authorization: `Bearer ${token}` }, cache: 'no-store' });
     const result = await response.json();
-    if (!response.ok) throw Error(result.error || 'No se pudo completar la operación.');
+    if (!response.ok) { const error = Error(result.error || 'No se pudo completar la operación.'); error.status = response.status; throw error; }
     return result;
   }, [user]);
-  const load = useCallback(async signal => {
+  const load = useCallback(async (signal, { includeSelected = true } = {}) => {
     const result = await request('/api/admin/expenses?' + new URLSearchParams(filters), { signal });
     setData(result);
-    if (selectedId) {
-      const detail = await request('/api/admin/expenses/' + selectedId, { signal });
-      setSelected(detail.expense);
+    if (selectedId && includeSelected) {
+      try {
+        const detail = await request('/api/admin/expenses/' + selectedId, { signal });
+        setSelected(detail.expense);
+      } catch (cause) {
+        if (cause.status !== 404) throw cause;
+        setSelected(null); setSelectedId('');
+      }
     }
   }, [request, filters, selectedId]);
 
@@ -83,9 +88,16 @@ export default function AdminExpenses({ user }) {
   async function action(actionName) {
     if (busy || !selected) return;
     if (actionName === 'retry-notification' && !window.confirm('Si el aviso anterior llegó, este reenvío puede duplicarlo. ¿Querés reenviarlo?')) return;
-    if (actionName !== 'retry-notification' && !window.confirm(actionName === 'pay' ? `¿Confirmás que ${person(paidBy)} realizó el pago de ${money(selected.amountCents)}?` : `¿Querés ${actionName === 'approve' ? 'aprobar' : 'rechazar'} esta solicitud de ${money(selected.amountCents)}?`)) return;
+    if (actionName !== 'retry-notification' && !window.confirm(actionName === 'delete' ? `¿Querés eliminar la solicitud de ${selected.provider} por ${money(selected.amountCents)}? Dejará de aparecer en la planilla.` : actionName === 'pay' ? `¿Confirmás que ${person(paidBy)} realizó el pago de ${money(selected.amountCents)}?` : `¿Querés ${actionName === 'approve' ? 'aprobar' : 'rechazar'} esta solicitud de ${money(selected.amountCents)}?`)) return;
     setBusy(true); setError(''); setNotice('');
     try {
+      if (actionName === 'delete') {
+        await request('/api/admin/expenses/' + selected.id, { method: 'DELETE' });
+        setSelected(null); setSelectedId(''); setNotice('Solicitud eliminada.');
+        const url = new URL(window.location.href); url.searchParams.delete('expense'); window.history.replaceState(null, '', url.pathname + url.search);
+        await load(undefined, { includeSelected: false });
+        return;
+      }
       const result = await request('/api/admin/expenses/' + selected.id, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: actionName, paidBy, paidDate }) });
       setSelected(result.expense); setNotice(actionName === 'retry-notification' ? 'Aviso agregado a la cola de envío.' : 'Operación registrada.');
       await load();
@@ -191,6 +203,7 @@ export default function AdminExpenses({ user }) {
         <label>Fecha del pago<input type="date" value={paidDate} min={selected.decision ? businessDate(new Date(selected.decision.at)) : selected.date} max={businessDate()} required onChange={event => setPaidDate(event.target.value)} /></label>
         <button className={styles.primary} disabled={busy}>Marcar como pagado</button>
       </form>}
+      {partner && <div className={styles.actions}><button className={styles.danger} disabled={busy} onClick={() => action('delete')}>Eliminar solicitud</button></div>}
     </section>}
   </main>;
 }

@@ -38,6 +38,15 @@ try {
     assert.equal((await findExpense(id)).payment.paidBy, 'flor');
   }
   const [[notification]] = await db.execute('SELECT COUNT(*) AS count, MAX(state) AS state FROM admin_expense_notifications WHERE expense_id = ?', [id]); assert.equal(Number(notification.count), 1); assert.equal(notification.state, 'held');
+  const beforeDelete = await findExpense(id);
+  const removed = await changeExpense(id, 'delete', ivan);
+  assert.equal(removed.deletion.previousStatus, beforeDelete.status); assert.equal(removed.deletion.actorId, 'ivan');
+  assert.equal((await listExpenses({ provider: input.provider })).items.length, 0);
+  assert.equal((await listExpenses({ provider: input.provider, status: 'deleted' })).items.length, 0);
+  await assert.rejects(findExpense(id), error => error.status === 404);
+  assert.equal((await findExpense(id, { includeDeleted: true })).status, 'deleted');
+  const [[cancelled]] = await db.execute('SELECT state FROM admin_expense_notifications WHERE expense_id = ?', [id]); assert.equal(cancelled.state, 'skipped');
+  await assert.rejects(changeExpense(id, 'pay', maca, { paidBy: 'flor', paidDate: businessDate() }), error => error.status === 404);
   console.log('Gastos SQL local: adjunto privado, envío idempotente, filtros, permisos y decisiones/pagos concurrentes OK. Sin notificaciones reales.');
 } finally {
   for (const id of ids) {

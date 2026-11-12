@@ -18,6 +18,8 @@ El módulo vive en `/es/admin`, con Firebase Auth existente, tablas MySQL propia
 
 Todos ven la planilla completa y sus adjuntos. Solo los cuatro empleados crean solicitudes. Solo el socio seleccionado autoriza o rechaza; cualquier socio registra el pago de una solicitud **aprobada**. La persona que pagó se elige entre las siete personas, y se registra separadamente al socio que cargó ese pago. No hay edición, cancelación, motivo de rechazo, pagos parciales ni sede.
 
+Cualquier socio también puede elegir «Eliminar solicitud» en el detalle, sin importar quién debía autorizar ni el estado de la solicitud. Se pide confirmación, se oculta de la planilla y de los pendientes de pago, y se detienen los avisos que todavía no se estén enviando. La eliminación es lógica: se conservan los datos, adjunto, decisión y pago previos, junto con el socio que eliminó, su correo y la fecha. Una solicitud eliminada no se puede aprobar, pagar, reenviar ni consultar desde su enlace normal. Los empleados no pueden eliminar. No requiere migración adicional: se utiliza el estado interno `deleted` y el historial JSON de las tablas existentes.
+
 Daniela puede aprobar/rechazar desde su WhatsApp aunque todavía no se haya configurado su correo. Las cuentas deben existir en Firebase Auth; este cambio no crea usuarios ni contraseñas. El dashboard analítico `/dashboard` tiene permisos independientes y no se modifica.
 
 ## Configuración del VPS (PM2)

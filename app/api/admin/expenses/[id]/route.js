@@ -22,3 +22,10 @@ export async function PATCH(req, context) {
     return respond({ expense: await changeExpense(id, input.action, identity, { paidBy: input.paidBy, paidDate: input.paidDate, channel: 'web' }) });
   } catch (error) { return expenseFailure(error); }
 }
+export async function DELETE(req, context) {
+  try {
+    const identity = await expenseIdentity(req);
+    if (identity.role !== 'partner') throw new ExpenseError('Solo los socios pueden eliminar solicitudes.', 403);
+    return respond({ expense: await changeExpense((await context.params).id, 'delete', identity) });
+  } catch (error) { return expenseFailure(error); }
+}

@@ -45,7 +45,11 @@ export function validateExpense(input, identity, now = new Date()) {
 }
 export function transitionExpense(expense, action, actor, input = {}, now = new Date()) {
   const at = now.toISOString();
-  if (actor?.role !== 'partner') throw new ExpenseError('Solo los socios pueden registrar decisiones o pagos.', 403);
+  if (actor?.role !== 'partner') throw new ExpenseError('Solo los socios pueden registrar decisiones, pagos o eliminaciones.', 403);
+  if (expense.status === 'deleted') throw new ExpenseError('La solicitud fue eliminada.', 404);
+  if (action === 'delete') {
+    return { ...expense, status: 'deleted', deletion: { previousStatus: expense.status, actorId: actor.id, name: actor.name, email: actor.email || null, at } };
+  }
   if (action === 'approve' || action === 'reject') {
     if (actor.id !== expense.approverId) throw new ExpenseError('Solo el socio seleccionado puede autorizar esta solicitud.', 403);
     if (expense.status !== 'pending') throw new ExpenseError('Esta solicitud ya fue resuelta.', 409);

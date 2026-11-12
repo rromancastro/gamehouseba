@@ -60,6 +60,40 @@ test('only chosen partner decides, no changes after resolution, only approved ex
   const rejected = model.transitionExpense(request, 'reject', maca);
   assert.throws(() => model.transitionExpense(rejected, 'pay', ivan), /gasto aprobado/);
 });
+test('every partner can record payment and delete requests; employees cannot; deleted history stays immutable', () => {
+  const approved = model.transitionExpense(pending(), 'approve', maca, {}, new Date('2026-11-12T15:00:00Z'));
+  for (const partner of PARTNERS) {
+    const actor = { ...partner, role: 'partner' };
+    const paid = model.transitionExpense(approved, 'pay', actor, { paidBy: 'flor', paidDate: '2026-11-12' }, new Date('2026-11-12T16:00:00Z'));
+    assert.equal(paid.payment.recordedBy, partner.id);
+    for (const expense of [pending(), approved, { ...pending(), status: 'rejected' }, paid]) {
+      const deleted = model.transitionExpense(expense, 'delete', actor);
+      assert.equal(deleted.status, 'deleted'); assert.equal(deleted.deletion.actorId, partner.id); assert.equal(deleted.deletion.previousStatus, expense.status);
+      assert.deepEqual(deleted.decision, expense.decision); assert.deepEqual(deleted.payment, expense.payment);
+      for (const action of ['approve', 'reject', 'pay', 'delete']) assert.throws(() => model.transitionExpense(deleted, action, actor), error => error.status === 404);
+      assert.throws(() => model.transitionExpense(expense, 'delete', employee), error => error.status === 403);
+    }
+  }
+  assert.throws(() => model.transitionExpense(approved, 'pay', employee), error => error.status === 403);
+});
+test('DELETE API rejects employees before storage and permits each partner', async () => {
+  let identity = employee, calls = 0;
+  const route = await load('../app/api/admin/expenses/[id]/route.js', {
+    '@/app/lib/expenses/auth': { expenseIdentity: async () => identity, expenseFailure: error => Response.json({ error: error.message }, { status: error.status || 500 }), expenseJson: async () => ({}) },
+    '@/app/lib/expenses/model.mjs': model,
+    '@/app/lib/expenses/repository.mjs': { findExpense: async () => pending(), publicExpense: value => value, changeExpense: async (id, action, actor) => { calls++; assert.equal(id, pending().id); return model.transitionExpense(pending(), action, actor); } },
+    '@/app/lib/expenses/notifications.mjs': { retryExpenseNotification: async () => {} },
+  });
+  const request = () => new Request('https://example.com/api/admin/expenses/' + pending().id, { method: 'DELETE' });
+  const context = { params: Promise.resolve({ id: pending().id }) };
+  assert.equal((await route.DELETE(request(), context)).status, 403); assert.equal(calls, 0);
+  for (const partner of PARTNERS) {
+    identity = { ...partner, role: 'partner' };
+    const response = await route.DELETE(request(), context);
+    assert.equal(response.status, 200); assert.equal((await response.json()).expense.deletion.actorId, partner.id);
+  }
+  assert.equal(calls, 3);
+});
 test('attachment signatures reject html masquerading as documents and body limits apply before parsing', async () => {
   assert.equal(attachmentType(Buffer.from('%PDF-1.7')).mime, 'application/pdf');
   assert.equal(attachmentType(Buffer.from([255, 216, 255, 0])).mime, 'image/jpeg');
@@ -90,8 +124,9 @@ test('WhatsApp checks sender, per-request token and chosen approver, acknowledge
   assert.equal(await notifications.handleExpenseWhatsAppMessage({ button: { payload: 'confirm_booking' } }), false);
 });
 test('notification worker selects one recipient, includes both buttons and all data, and never retries ambiguous delivery automatically', async () => {
-  for (const scenario of ['whatsapp', 'daniela', 'email', 'timeout']) {
+  for (const scenario of ['whatsapp', 'daniela', 'email', 'timeout', 'deleted']) {
     const expense = { ...pending(), ...(scenario === 'email' ? { approverId: 'ivan' } : scenario === 'daniela' ? { approverId: 'daniela' } : {}) };
+    if (scenario === 'deleted') expense.status = 'deleted';
     const statements = [], sent = [];
     const db = { execute: async (sql, values) => {
       statements.push({ sql, values });
@@ -116,7 +151,9 @@ test('notification worker selects one recipient, includes both buttons and all d
     });
     await notifications.processExpenseNotifications();
     const final = statements.at(-1);
-    if (scenario === 'timeout') {
+    if (scenario === 'deleted') {
+      assert.match(final.sql, /state = 'skipped'/); assert.equal(sent.length, 0);
+    } else if (scenario === 'timeout') {
       assert.equal(final.values[0], 1); // uncertain => no automatic retry
       assert.match(final.sql, /uncertain/); assert.equal(sent.length, 0);
     } else {
