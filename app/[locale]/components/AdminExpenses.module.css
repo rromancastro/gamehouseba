@@ -1,5 +1,6 @@
 .main { flex: 1; min-width: 0; width: 100%; padding: clamp(16px, 3vw, 40px); background: #f4f6f5; color: #172d27; font-family: Arial, sans-serif; }
 .main * { box-sizing: border-box; }
+.main :where(h1, h2, h3, h4, h5, h6, p, label, legend, li, a) { color: #000; }
 .main h1 { font-size: clamp(26px, 4vw, 36px); margin: 6px 0 10px; }
 .main h2 { font-size: 22px; margin: 0 0 12px; }
 .main p { line-height: 1.5; }
