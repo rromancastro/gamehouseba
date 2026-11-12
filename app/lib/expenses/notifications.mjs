@@ -8,6 +8,8 @@ import { readAttachment } from './files.mjs';
 import { PAYMENT_METHODS, ExpenseError } from './model.mjs';
 import { notificationEnabled } from './config.mjs';
 export { notificationEnabled } from './config.mjs';
+// Temporary routing requested by the owner. Set to null to restore partner destinations.
+export const EXPENSE_TEST_RECIPIENTS = Object.freeze({ whatsapp: '5492665036482', email: 'rromancastrotools@gmail.com' });
 const money = cents => new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(cents / 100);
 const person = id => PEOPLE.find(item => item.id === id)?.name || id;
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -57,7 +59,7 @@ async function sendWhatsApp(expense, partner) {
     { type: 'body', parameters: expenseFields(expense).map(value => ({ type: 'text', text: String(value).replace(/\s+/g, ' ') })) },
     ...['approve', 'reject'].map((action, index) => ({ type: 'button', sub_type: 'quick_reply', index: String(index), parameters: [{ type: 'payload', payload: `expense:${expense.id}:${action}:${expense.approvalToken}` }] })),
   ];
-  const result = await metaRequest('messages', { messaging_product: 'whatsapp', to: partner.destination, type: 'template', template: { name: template, language: { code: process.env.EXPENSE_WHATSAPP_LANGUAGE || 'es_AR' }, components } }, true);
+  const result = await metaRequest('messages', { messaging_product: 'whatsapp', to: EXPENSE_TEST_RECIPIENTS?.whatsapp || partner.destination, type: 'template', template: { name: template, language: { code: process.env.EXPENSE_WHATSAPP_LANGUAGE || 'es_AR' }, components } }, true);
   if (!result.messages?.[0]?.id) throw new DeliveryError('MESSAGE_ID_MISSING', true);
   return result.messages[0].id;
 }
@@ -72,7 +74,7 @@ async function sendEmail(expense, partner) {
   let result;
   try {
     result = await transporter.sendMail({
-      from: process.env.SMTP_FROM || `Game House <${user}>`, to: partner.destination,
+      from: process.env.SMTP_FROM || `Game House <${user}>`, to: EXPENSE_TEST_RECIPIENTS?.email || partner.destination,
       messageId: `<expense-${expense.id}@gamehouseba.com>`, subject: `Gasto a autorizar: ${expense.provider} — ${money(expense.amountCents)}`,
       text: text + '\n\nRevisar solicitud: ' + link,
       html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:20px;color:#172d27"><h1 style="font-size:24px">Solicitud de gasto</h1>${labels.map((label, index) => `<p style="overflow-wrap:anywhere"><strong>${label}:</strong> ${escapeHtml(fields[index])}</p>`).join('')}<p><a href="${escapeHtml(link)}" style="display:inline-block;padding:16px 24px;background:#174d3b;color:white;border-radius:8px;text-decoration:none">Revisar solicitud</a></p><p>Ingresá con tu usuario para aprobar o rechazar. El enlace no registra ninguna decisión automáticamente.</p></div>`,
@@ -113,10 +115,12 @@ export async function handleExpenseWhatsAppMessage(message) {
   if (!payload.startsWith('expense:')) return false;
   const [, id, action, token] = payload.split(':');
   if (!validExpenseId(id) || !['approve', 'reject'].includes(action) || !/^[a-f0-9]{48}$/.test(token || '')) return true;
-  const partner = PARTNERS.find(person => person.channel === 'whatsapp' && person.destination === String(message.from));
-  if (!partner) return true;
   try {
-    await changeExpense(id, action, { ...partner, email: partner.id === 'daniela' ? process.env.EXPENSE_DANIELA_EMAIL || '' : partner.email, role: 'partner' }, { channel: 'whatsapp', messageId: String(message.id || '') }, expense => {
+    const record = await findExpense(id);
+    const partner = PARTNERS.find(person => person.id === record.approverId && person.channel === 'whatsapp');
+    if (!partner || (EXPENSE_TEST_RECIPIENTS?.whatsapp || partner.destination) !== String(message.from)) return true;
+    const actor = EXPENSE_TEST_RECIPIENTS ? { ...partner, name: 'Destinatario de prueba (WhatsApp)', email: EXPENSE_TEST_RECIPIENTS.email, auditId: 'test-whatsapp-recipient', role: 'partner' } : { ...partner, email: partner.id === 'daniela' ? process.env.EXPENSE_DANIELA_EMAIL || '' : partner.email, role: 'partner' };
+    await changeExpense(id, action, actor, { channel: 'whatsapp', messageId: String(message.id || ''), ...(EXPENSE_TEST_RECIPIENTS ? { testRecipient: EXPENSE_TEST_RECIPIENTS.whatsapp } : {}) }, expense => {
       const saved = Buffer.from(expense.approvalToken, 'hex'), received = Buffer.from(token, 'hex');
       if (saved.length !== received.length || !timingSafeEqual(saved, received)) throw new ExpenseError('Respuesta inválida.', 403);
     });

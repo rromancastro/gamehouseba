@@ -2,6 +2,8 @@
 
 El módulo vive en `/es/admin`, con Firebase Auth existente, tablas MySQL propias y archivos privados en el VPS. No usa Firestore para gastos ni agrega un servicio de almacenamiento.
 
+**Destinos temporales de prueba:** todos los WhatsApp de gastos se redirigen a `5492665036482` y todos los emails de gastos a `rromancastrotools@gmail.com`, independientemente del socio elegido. Se configura en la constante `EXPENSE_TEST_RECIPIENTS` de `app/lib/expenses/notifications.mjs`; ponerla en `null` restaura los destinos originales. No afecta las automatizaciones de reservas ni los correos de gift cards. Las respuestas por WhatsApp del número de prueba funcionan para solicitudes dirigidas tanto a Macarena como a Daniela y quedan identificadas como una decisión de prueba, sin atribuirla al socio. El email conserva el enlace al admin y los permisos habituales del socio seleccionado. Las solicitudes y sus cambios de estado se guardan normalmente en la planilla: usar proveedor/concepto «PRUEBA» y no registrar pagos reales.
+
 ## Accesos
 
 | Persona | Cuenta | Apartados del admin |
