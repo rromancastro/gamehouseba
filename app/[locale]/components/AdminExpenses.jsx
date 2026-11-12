@@ -1,0 +1,196 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { EMPLOYEES, PARTNERS, PEOPLE } from '@/app/lib/adminPermissions.mjs';
+import { EXPENSE_STATUSES, PAYMENT_METHODS, businessDate } from '@/app/lib/expenses/model.mjs';
+import styles from './AdminExpenses.module.css';
+
+const money = cents => new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(cents / 100);
+const person = id => PEOPLE.find(item => item.id === id)?.name || '—';
+const stamp = value => value ? new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', dateStyle: 'short', timeStyle: 'short' }).format(new Date(value)) : '—';
+const dateLabel = value => value ? value.split('-').reverse().join('/') : '—';
+const notificationLabels = { held: 'Pausado al crear la solicitud', queued: 'En cola', sending: 'Enviando', sent: 'Enviado', failed: 'No se pudo enviar', uncertain: 'Envío sin confirmar', skipped: 'Solicitud ya resuelta' };
+const blank = () => ({ provider: '', concept: '', amount: '', approverId: '', paymentMethod: '', otherPayment: '', payerId: '', bank: { holder: '', taxId: '', account: '', alias: '' } });
+const emptyFilters = { from: '', to: '', employee: '', status: '', provider: '', page: 1 };
+
+export default function AdminExpenses({ user }) {
+  const [data, setData] = useState(null), [filters, setFilters] = useState(emptyFilters);
+  const [draftFilters, setDraftFilters] = useState(emptyFilters);
+  const [form, setForm] = useState(blank), [showForm, setShowForm] = useState(false);
+  const [selected, setSelected] = useState(null), [selectedId, setSelectedId] = useState('');
+  const [busy, setBusy] = useState(false), [loading, setLoading] = useState(true);
+  const [error, setError] = useState(''), [notice, setNotice] = useState('');
+  const [paidBy, setPaidBy] = useState(''), [paidDate, setPaidDate] = useState(businessDate);
+  const fileRef = useRef(null), requestKey = useRef(null), detailRef = useRef(null);
+
+  const request = useCallback(async (url, options = {}) => {
+    const token = await user.getIdToken();
+    const response = await fetch(url, { ...options, headers: { ...options.headers, Authorization: `Bearer ${token}` }, cache: 'no-store' });
+    const result = await response.json();
+    if (!response.ok) throw Error(result.error || 'No se pudo completar la operación.');
+    return result;
+  }, [user]);
+  const load = useCallback(async signal => {
+    const result = await request('/api/admin/expenses?' + new URLSearchParams(filters), { signal });
+    setData(result);
+    if (selectedId) {
+      const detail = await request('/api/admin/expenses/' + selectedId, { signal });
+      setSelected(detail.expense);
+    }
+  }, [request, filters, selectedId]);
+
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('expense');
+    if (id) setSelectedId(id);
+  }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true); setError('');
+    load(controller.signal).catch(cause => { if (cause.name !== 'AbortError') setError(cause.message); }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    const refresh = () => { if (!document.hidden) load(controller.signal).catch(() => {}); };
+    const timer = setInterval(refresh, 30000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => { controller.abort(); clearInterval(timer); document.removeEventListener('visibilitychange', refresh); };
+  }, [load]);
+  const paymentFormExpenseId = useRef('');
+  useEffect(() => {
+    if (selected && paymentFormExpenseId.current !== selected.id) {
+      paymentFormExpenseId.current = selected.id;
+      setPaidBy(selected.payerId); setPaidDate(businessDate());
+    }
+  }, [selected]);
+
+  const field = event => setForm(current => ({ ...current, [event.target.name]: event.target.value }));
+  const bankField = event => setForm(current => ({ ...current, bank: { ...current.bank, [event.target.name]: event.target.value } }));
+  const applyFilters = event => { event.preventDefault(); setFilters({ ...draftFilters, page: 1 }); };
+  async function submit(event) {
+    event.preventDefault(); if (busy) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      requestKey.current ||= crypto.randomUUID();
+      const body = new FormData(); body.set('data', JSON.stringify({ ...form, requestKey: requestKey.current }));
+      const file = fileRef.current?.files?.[0];
+      if (file?.size > 10 * 1024 * 1024) throw Error('El adjunto no puede superar los 10 MB.');
+      if (file) body.set('attachment', file);
+      const result = await request('/api/admin/expenses', { method: 'POST', body });
+      setSelected(result.expense); setSelectedId(result.expense.id);
+      setShowForm(false); setForm(blank()); requestKey.current = null;
+      setNotice(result.notificationsEnabled ? 'Solicitud registrada. El aviso al socio queda en la cola de envío.' : 'Solicitud registrada con el aviso pausado. No se enviará automáticamente al habilitar los avisos.');
+      await load();
+    } catch (cause) { setError(cause.message); }
+    finally { setBusy(false); }
+  }
+  async function action(actionName) {
+    if (busy || !selected) return;
+    if (actionName === 'retry-notification' && !window.confirm('Si el aviso anterior llegó, este reenvío puede duplicarlo. ¿Querés reenviarlo?')) return;
+    if (actionName !== 'retry-notification' && !window.confirm(actionName === 'pay' ? `¿Confirmás que ${person(paidBy)} realizó el pago de ${money(selected.amountCents)}?` : `¿Querés ${actionName === 'approve' ? 'aprobar' : 'rechazar'} esta solicitud de ${money(selected.amountCents)}?`)) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const result = await request('/api/admin/expenses/' + selected.id, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: actionName, paidBy, paidDate }) });
+      setSelected(result.expense); setNotice(actionName === 'retry-notification' ? 'Aviso agregado a la cola de envío.' : 'Operación registrada.');
+      await load();
+    } catch (cause) { setError(cause.message); await load().catch(() => {}); }
+    finally { setBusy(false); }
+  }
+  async function attachment() {
+    setBusy(true); setError('');
+    try {
+      const response = await fetch(`/api/admin/expenses/${selected.id}/attachment`, { headers: { Authorization: `Bearer ${await user.getIdToken()}` }, cache: 'no-store' });
+      if (!response.ok) throw Error('No se pudo descargar el adjunto.');
+      const url = URL.createObjectURL(await response.blob()), link = document.createElement('a');
+      link.href = url; link.download = selected.attachment.name; document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (cause) { setError(cause.message); }
+    finally { setBusy(false); }
+  }
+  function openExpense(expense) {
+    setSelected(expense); setSelectedId(expense.id); setError(''); setNotice('');
+    window.history.replaceState(null, '', '?expense=' + expense.id);
+    setTimeout(() => detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }
+  const partner = data?.identity?.role === 'partner';
+  return <main className={styles.main}>
+    <header className={styles.header}>
+      <div><p className={styles.eyebrow}>ADMINISTRACIÓN</p><h1>Solicitud de gasto</h1><p>Solicitudes, autorizaciones y pagos en un solo lugar.</p></div>
+      {data?.identity?.role === 'employee' && <button className={styles.primary} onClick={() => setShowForm(value => !value)} disabled={busy}>{showForm ? 'Cerrar formulario' : '+ Nueva solicitud'}</button>}
+    </header>
+    {error && <p className={styles.error} role="alert">{error}</p>}
+    {notice && <p className={styles.notice} role="status">{notice}</p>}
+    {data && !data.notificationsEnabled && <p className={styles.warning}>Los avisos automáticos todavía no están habilitados. Las solicitudes se guardan y los socios pueden resolverlas desde este panel.</p>}
+    {data && <div className={styles.summary}>
+      <div><span>Aprobados pendientes de pago</span><strong>{money(data.pendingPayment.amountCents)}</strong><span>{data.pendingPayment.count} solicitudes</span></div>
+      <button onClick={() => { const next = { ...emptyFilters, status: 'approved' }; setFilters(next); setDraftFilters(next); }}>Ver pendientes de pago</button>
+    </div>}
+    {showForm && <section className={styles.card}>
+      <h2>Nueva solicitud</h2><p>Fecha: {dateLabel(businessDate())} · Solicitante: {data?.identity?.name}. Una vez enviada, la solicitud no se puede modificar.</p>
+      <form onSubmit={submit} className={styles.form}>
+        <fieldset disabled={busy} className={styles.fields}>
+          <label>Proveedor<input name="provider" required maxLength={160} value={form.provider} onChange={field} autoComplete="organization" /></label>
+          <label>Importe (ARS)<input name="amount" required type="number" min="0.01" max="9999999999.99" step="0.01" inputMode="decimal" value={form.amount} onChange={field} /></label>
+          <label className={styles.full}>Concepto<textarea name="concept" required maxLength={1000} rows={3} value={form.concept} onChange={field} /></label>
+          <label>Quién debe autorizar<select name="approverId" required value={form.approverId} onChange={field}><option value="">Seleccionar socio</option>{PARTNERS.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <label>Forma de pago<select name="paymentMethod" required value={form.paymentMethod} onChange={field}><option value="">Seleccionar medio</option>{Object.entries(PAYMENT_METHODS).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
+          {form.paymentMethod === 'other' && <label>Especificá el medio<input name="otherPayment" required maxLength={120} value={form.otherPayment} onChange={field} /></label>}
+          <label>Quién realiza el pago<select name="payerId" required value={form.payerId} onChange={field}><option value="">Seleccionar persona</option>{PEOPLE.map(item => <option key={item.id} value={item.id}>{item.name}{form.paymentMethod ? ' · ' + PAYMENT_METHODS[form.paymentMethod] : ''}</option>)}</select></label>
+          {form.paymentMethod === 'transfer' && <fieldset className={styles.bank}><legend>Datos de la cuenta</legend>
+            <label>Nombre del titular<input name="holder" required maxLength={160} value={form.bank.holder} onChange={bankField} /></label>
+            <label>CUIT/CUIL<input name="taxId" required maxLength={20} inputMode="numeric" value={form.bank.taxId} onChange={bankField} /></label>
+            <label>CBU/CVU<input name="account" maxLength={22} inputMode="numeric" value={form.bank.account} onChange={bankField} required={!form.bank.alias} /></label>
+            <label>Alias<input name="alias" maxLength={20} value={form.bank.alias} onChange={bankField} required={!form.bank.account} /></label>
+            <p className={styles.full}>Completá CBU/CVU o alias; también podés indicar ambos.</p>
+          </fieldset>}
+          <label className={styles.full}>Adjunto (opcional)<input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" /><small>JPG, PNG, WebP o PDF. Hasta 10 MB.</small></label>
+        </fieldset>
+        <button className={styles.primary} disabled={busy}>{busy ? 'Guardando…' : 'Enviar solicitud'}</button>
+      </form>
+    </section>}
+    <section className={styles.card} aria-label="Planilla de solicitudes">
+      <form className={styles.filters} onSubmit={applyFilters}>
+        <label>Desde<input type="date" value={draftFilters.from} onChange={event => setDraftFilters({ ...draftFilters, from: event.target.value })} /></label>
+        <label>Hasta<input type="date" value={draftFilters.to} onChange={event => setDraftFilters({ ...draftFilters, to: event.target.value })} /></label>
+        <label>Empleado<select value={draftFilters.employee} onChange={event => setDraftFilters({ ...draftFilters, employee: event.target.value })}><option value="">Todos</option>{EMPLOYEES.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+        <label>Estado<select value={draftFilters.status} onChange={event => setDraftFilters({ ...draftFilters, status: event.target.value })}><option value="">Todos</option>{Object.entries(EXPENSE_STATUSES).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
+        <label>Proveedor<input maxLength={160} value={draftFilters.provider} onChange={event => setDraftFilters({ ...draftFilters, provider: event.target.value })} placeholder="Buscar proveedor" /></label>
+        <button type="submit" disabled={loading}>Filtrar</button><button type="button" onClick={() => { setFilters(emptyFilters); setDraftFilters(emptyFilters); }}>Limpiar</button>
+      </form>
+      {loading && <p role="status">Cargando solicitudes…</p>}
+      {!loading && data?.items.length === 0 && <p>No hay solicitudes con estos filtros.</p>}
+      <div className={styles.tableWrap} tabIndex={0} role="region" aria-label="Solicitudes de gasto. Podés desplazar la tabla horizontalmente."><table>
+        <thead><tr>{['Fecha / Solicitante', 'Proveedor / Concepto', 'Importe', 'Estado', 'Autoriza / Decisión', 'Forma de pago', 'Responsable / Pago', ''].map((name, index) => <th key={index} scope="col">{name || 'Detalle'}</th>)}</tr></thead>
+        <tbody>{data?.items.map(expense => <tr key={expense.id} className={expense.id === selectedId ? styles.selected : ''}>
+          <td>{dateLabel(expense.date)}<small>{expense.requesterName}</small></td><td>{expense.provider}<small className={styles.concept}>{expense.concept}</small></td>
+          <td className={styles.amount}>{money(expense.amountCents)}</td><td><span className={`${styles.badge} ${styles[expense.status]}`}>{EXPENSE_STATUSES[expense.status]}</span></td>
+          <td>{person(expense.approverId)}<small>{expense.decision ? `${expense.decision.name} · ${stamp(expense.decision.at)}` : 'Sin decisión'}</small></td>
+          <td>{PAYMENT_METHODS[expense.paymentMethod]}{expense.otherPayment && <small>{expense.otherPayment}</small>}</td>
+          <td>{person(expense.payment?.paidBy || expense.payerId)}<small>{expense.payment ? dateLabel(expense.payment.date) : 'Sin pagar'}</small></td>
+          <td><button onClick={() => openExpense(expense)}>Ver detalle</button></td>
+        </tr>)}</tbody>
+      </table></div>
+      <div className={styles.pagination}><button disabled={loading || filters.page <= 1} onClick={() => setFilters(current => ({ ...current, page: current.page - 1 }))}>Anterior</button><span>Página {filters.page}</span><button disabled={loading || !data?.hasMore} onClick={() => setFilters(current => ({ ...current, page: current.page + 1 }))}>Siguiente</button></div>
+    </section>
+    {selected && <section className={styles.card} ref={detailRef} aria-label="Detalle de la solicitud">
+      <div className={styles.header}><h2>Detalle de solicitud</h2><span className={`${styles.badge} ${styles[selected.status]}`}>{EXPENSE_STATUSES[selected.status]}</span></div>
+      <p className={styles.reference}>Referencia: {selected.id}</p>
+      <dl className={styles.details}>
+        {[
+          ['Fecha', dateLabel(selected.date)], ['Solicitante', selected.requesterName], ['Proveedor', selected.provider], ['Importe (ARS)', money(selected.amountCents)],
+          ['Concepto', selected.concept], ['Autoriza', person(selected.approverId)], ['Forma de pago', selected.otherPayment || PAYMENT_METHODS[selected.paymentMethod]], ['Responsable previsto', person(selected.payerId)],
+          ...(selected.bank ? [['Titular', selected.bank.holder], ['CUIT/CUIL', selected.bank.taxId], ['CBU/CVU', selected.bank.account || 'No informado'], ['Alias', selected.bank.alias || 'No informado']] : []),
+          ['Decisión registrada por', selected.decision?.name || 'Pendiente'], ['Fecha de decisión', stamp(selected.decision?.at)],
+          ...(selected.payment ? [['Pagado por', person(selected.payment.paidBy)], ['Fecha de pago', dateLabel(selected.payment.date)], ['Pago registrado por', selected.payment.recordedByName], ['Registro del pago', stamp(selected.payment.at)]] : []),
+        ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>
+      {selected.attachment && <button onClick={attachment} disabled={busy}>Descargar adjunto · {selected.attachment.name}</button>}
+      <p>Aviso al socio: {notificationLabels[selected.notification?.state] || 'En cola'}.</p>
+      {selected.notification?.state === 'uncertain' && <p className={styles.warning}>El envío no pudo confirmarse. Revisá si el socio recibió el aviso antes de reenviarlo.</p>}
+      {partner && data.notificationsEnabled && selected.status === 'pending' && ['held', 'failed', 'uncertain'].includes(selected.notification?.state) && <button disabled={busy} onClick={() => action('retry-notification')}>{selected.notification?.state === 'held' ? 'Enviar aviso al socio' : 'Reintentar aviso al socio'}</button>}
+      {partner && selected.status === 'pending' && selected.approverId === data.identity.id && <div className={styles.actions}><button className={styles.primary} disabled={busy} onClick={() => action('approve')}>Aprobar gasto</button><button className={styles.danger} disabled={busy} onClick={() => action('reject')}>Rechazar gasto</button></div>}
+      {partner && selected.status === 'approved' && <form className={styles.payment} onSubmit={event => { event.preventDefault(); action('pay'); }}>
+        <h3>Registrar pago</h3><p>Confirmá el pago realizado. Esta acción no ejecuta una transferencia.</p>
+        <label>Quién realizó el pago<select value={paidBy} onChange={event => setPaidBy(event.target.value)} required>{PEOPLE.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+        <label>Fecha del pago<input type="date" value={paidDate} min={selected.decision ? businessDate(new Date(selected.decision.at)) : selected.date} max={businessDate()} required onChange={event => setPaidDate(event.target.value)} /></label>
+        <button className={styles.primary} disabled={busy}>Marcar como pagado</button>
+      </form>}
+    </section>}
+  </main>;
+}

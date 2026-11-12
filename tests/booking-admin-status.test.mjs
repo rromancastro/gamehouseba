@@ -5,15 +5,17 @@ import { createContext, SourceTextModule, SyntheticModule } from 'node:vm';
 import { validateBookingStatusUpdate } from '../app/lib/bookingAdminStatus.mjs';
 import * as bookingJournal from '../app/lib/bookingChangeJournal.mjs';
 import { adminDataStream } from '../app/lib/adminDataStream.mjs';
+import { hasAdminPermission } from '../app/lib/adminPermissions.mjs';
 
 const update = { id: '123', estado: 'confirmado', bookingNumber: '123', productId: 'room-1', startTime: '2026-11-11T18:00:00Z' };
-async function route({ authFailure = false, writeFailure = false, identity = { uid: 'authenticated', email: 'ordinary@example.com' } } = {}) {
+async function route({ authFailure = false, writeFailure = false, identity = { uid: 'authenticated', email: 'flucero.gamehouse@gmail.com' } } = {}) {
   const calls = [], timestamps = [], record = { otherField: 'preserved' };
   const db = { collection(name) { assert.equal(name, 'reservas-admin-status'); return { doc(id) { assert.equal(id, update.id); return { async set(fields, options) {
     calls.push({ fields, options }); if (writeFailure) throw Object.assign(Error('private customer payload'), { code: 'UNAVAILABLE' });
     if (options.merge) Object.assign(record, fields);
   } }; } }; } };
   const mocks = {
+    '@/app/lib/adminPermissions.mjs': { hasAdminPermission },
     'firebase-admin/firestore': { FieldValue: { serverTimestamp: () => { const stamp = 'SERVER_TIMESTAMP'; timestamps.push(stamp); return stamp; } } },
     '@/app/lib/firebaseAdmin': { getAdminDb: () => db, getAdminAuth: () => ({ verifyIdToken: async (token, revoked) => {
       assert.equal(token, 'test-token'); assert.equal(revoked, true); if (authFailure) throw Error('revoked'); return identity;
@@ -48,14 +50,18 @@ test('unauthenticated and revoked requests cannot read or modify status document
     assert.equal(api.calls.length, 0); assert.equal(api.timestamps.length, 0);
   }
 });
-test('the existing any-authenticated-user policy is retained without price or WhatsApp role checks', async () => {
-  for (const identity of [{ uid: 'normal', email: 'ordinary@example.com' }, { uid: 'no-email' }]) {
+test('employees and Macarena can manage reservations while other partners cannot', async () => {
+  for (const identity of [{ uid: 'flor', email: 'flucero.gamehouse@gmail.com' }, { uid: 'emi', email: 'emilianotaffarel50@gmail.com' }, { uid: 'maca', email: 'gamehouse@admin.com' }]) {
     const api = await route({ identity }), response = await api.put(api.request());
     assert.equal(response.status, 200); assert.match(response.headers.get('cache-control'), /no-store/);
     assert.deepEqual(await response.json(), update);
     assert.equal(api.record.otherField, 'preserved'); assert.equal(api.record.updatedAt, 'SERVER_TIMESTAMP');
     assert.equal(api.record.id, undefined); assert.equal(api.record.estado, 'confirmado');
     assert.equal(api.calls.length, 1); assert.equal(api.calls[0].options.merge, true);
+  }
+  for (const identity of [{ uid: 'ivan', email: 'ivan.gamehouse1022@gmail.com' }, { uid: 'no-email' }]) {
+    const api = await route({ identity });
+    assert.equal((await api.put(api.request())).status, 403); assert.equal(api.calls.length, 0);
   }
 });
 test('malformed JSON, injected fields and invalid statuses are rejected before storage access', async () => {

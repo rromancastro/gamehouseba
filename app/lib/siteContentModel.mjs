@@ -1,9 +1,9 @@
+import { hasAdminPermission } from './adminPermissions.mjs';
 export const getSiteContentBackend = () => process.env.SITE_CONTENT_MYSQL_ENABLED === 'true' ? 'mysql' : 'firestore';
 export const isSiteContentWritePaused = () => process.env.SITE_CONTENT_WRITES_PAUSED === 'true';
 
-// All authenticated accounts may write prices. Menu visibility is a separate
-// UI policy and retains its existing account restrictions.
-export const canManagePrices = identity => typeof identity?.uid === 'string' && identity.uid.length > 0;
+// Menu and API share the same explicit price permissions.
+export const canManagePrices = identity => typeof identity?.uid === 'string' && identity.uid.length > 0 && hasAdminPermission(identity.email, 'precios');
 
 export class SiteContentError extends Error {
   constructor(code) { super(code); this.code = code; }

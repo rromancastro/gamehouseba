@@ -1,3 +1,4 @@
+import { handleExpenseWhatsAppMessage } from '@/app/lib/expenses/notifications.mjs';
 import { createHmac, timingSafeEqual } from "node:crypto";
 import {
     fetchBooking,
@@ -51,11 +52,16 @@ export async function POST(req) {
 
     await Promise.all(statuses.map(recordWhatsAppStatus));
 
+    const bookingMessages = [];
+    for (const message of messages) {
+        if (!await handleExpenseWhatsAppMessage(message)) bookingMessages.push(message);
+    }
+
     if (!isWhatsAppAutomationEnabled()) {
         return Response.json({ received: true, automationEnabled: false });
     }
 
-    for (const message of messages) {
+    for (const message of bookingMessages) {
         const answer = getAnswer(message);
         const contextMessageId = message?.context?.id;
         if (!answer) {

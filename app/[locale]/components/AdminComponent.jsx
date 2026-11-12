@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Calendar from "react-calendar";
 import AdminPopupSettings from "./AdminPopupSettings";
 import AdminReservasRoomHeader from "./AdminReservasRoomHeader";
-import { canManagePopup } from "@/app/lib/popupConfig";
+import AdminExpenses from "./AdminExpenses";
 import BookingPhotoButton from "./BookingPhotoButton";
 import BookingPhoneEditor from "./BookingPhoneEditor";
 import { FaWhatsapp } from "react-icons/fa";
@@ -969,14 +969,31 @@ export const AdminComponent = () => {
     const [bookeoSyncChangeCount, setBookeoSyncChangeCount] = useState(0);
     const lastBookeoSyncRevisionRef = useRef(null);
 
-    const userEmail = normalizeOptionText(user?.email || "");
-    const isAdminUser = userEmail.includes("@admin");
-    const isStaffUser = userEmail.includes("@staff");
-    const isDevUser = userEmail.includes("@dev");
-    const canSeeWhatsApp = userEmail === "flucero.gamehouse@gmail.com" || isAdminUser || isStaffUser || isDevUser;
-    const canSeePopup = canManagePopup(user?.email);
-    const canSeeGiftCards = Boolean(user);
-    const canSeePrecios = Boolean(user) && (isAdminUser || !isStaffUser);
+    const [access, setAccess] = useState(null);
+    const [accessError, setAccessError] = useState('');
+    const permissions = access && access.uid === user?.uid ? access.permissions : [];
+    const canSeeReservas = permissions.includes('reservas');
+    const canSeeWhatsApp = permissions.includes('whatsapp');
+    const canSeePopup = permissions.includes('popup');
+    const canSeeGiftCards = permissions.includes('gift-cards');
+    const canSeePrecios = permissions.includes('precios');
+    const canSeeExpenses = permissions.includes('expenses');
+
+    useEffect(() => {
+        if (!user) { setAccess(null); return; }
+        const controller = new AbortController();
+        setAccessError('');
+        (async () => {
+            const token = await user.getIdToken();
+            const response = await fetch('/api/admin/access', { headers: { Authorization: 'Bearer ' + token }, signal: controller.signal, cache: 'no-store' });
+            if (!response.ok) throw Error('No se pudieron verificar los permisos. Volv\u00e9 a ingresar.');
+            const result = await response.json();
+            setAccess({ ...result, uid: user.uid });
+            const expense = new URLSearchParams(window.location.search).get('expense');
+            setSettings(expense && result.permissions.includes('expenses') ? 'expenses' : result.permissions[0] || '');
+        })().catch(error => { if (error.name !== 'AbortError') setAccessError(error.message); });
+        return () => controller.abort();
+    }, [user]);
 
     useEffect(() => {
         const unsubscribe = listenAuthState((currentUser) => {
@@ -986,17 +1003,6 @@ export const AdminComponent = () => {
 
         return () => unsubscribe();
     }, []);
-
-    useEffect(() => {
-        if (!canSeeGiftCards && settings === "gift-cards") setSettings("reservas");
-        if (!canSeePopup && settings === "popup") setSettings("reservas");
-        if (!canSeePrecios && settings === "precios") {
-            setSettings("reservas");
-        }
-        if (!canSeeWhatsApp && settings === "whatsapp") {
-            setSettings("reservas");
-        }
-    }, [canSeeGiftCards, canSeePrecios, canSeeWhatsApp, canSeePopup, settings]);
 
     useEffect(() => {
         if (!user) {
@@ -1090,7 +1096,7 @@ export const AdminComponent = () => {
     useEffect(() => {
         whatsAppTabOpen.current = settings === "whatsapp";
         if (settings === "whatsapp" || !user) setHasNewWhatsAppMessages(false);
-    }, [settings, user]);
+    }, [canSeeReservas, settings, user]);
 
     useEffect(() => {
         if (!user || !canSeeWhatsApp) return;
@@ -1173,7 +1179,7 @@ export const AdminComponent = () => {
     }, [canSeeWhatsApp, user]);
 
     useEffect(() => {
-        if (!user) return;
+        if (!user || !canSeeReservas) return;
 
         const controller = new AbortController();
 
@@ -1201,10 +1207,10 @@ export const AdminComponent = () => {
         getBookeoProducts();
 
         return () => controller.abort();
-    }, [user]);
+    }, [canSeeReservas, user]);
 
     useEffect(() => {
-        if (!user) return;
+        if (!user || !canSeeReservas) return;
 
         const { startTime, endTime } = getFirestoreReservaStatusRange(reservasDate);
         const unsubscribe = listenBookingStatuses(
@@ -1228,10 +1234,10 @@ export const AdminComponent = () => {
         );
 
         return () => unsubscribe();
-    }, [reservasDate, user]);
+    }, [canSeeReservas, reservasDate, user]);
 
     useEffect(() => {
-        if (!user || settings !== "reservas") return;
+        if (!user || !canSeeReservas || settings !== "reservas") return;
 
         let isMounted = true;
         const controller = new AbortController();
@@ -1289,7 +1295,7 @@ export const AdminComponent = () => {
             controller.abort();
             if (reconnectTimer) window.clearTimeout(reconnectTimer);
         };
-    }, [settings, user]);
+    }, [canSeeReservas, settings, user]);
 
     useEffect(() => {
         if (!user || !canSeeWhatsApp || settings !== "reservas" || !reservasDate) return;
@@ -1475,7 +1481,7 @@ export const AdminComponent = () => {
     ), [reservasProducts]);
 
     useEffect(() => {
-        if (!user || !productIdsToFetchKey || !reservasDate) return;
+        if (!user || !canSeeReservas || !productIdsToFetchKey || !reservasDate) return;
 
         let isMounted = true;
         const controllers = new Set();
@@ -1536,7 +1542,7 @@ export const AdminComponent = () => {
             isMounted = false;
             controllers.forEach((controller) => controller.abort());
         };
-    }, [bookeoSyncChangeCount, productIdsToFetchKey, reservasDate, user]);
+    }, [canSeeReservas, bookeoSyncChangeCount, productIdsToFetchKey, reservasDate, user]);
 
     const reservasByCell = useMemo(() => {
         return bookeoBookings.reduce((acc, booking) => {
@@ -2538,12 +2544,13 @@ export const AdminComponent = () => {
                         <span>{user.email}</span>
                     </div>
                     <div className="adminAsideMenu">
-                        <button
+                        {canSeeExpenses && <button className={settings === "expenses" ? "active" : ""} onClick={() => setSettings("expenses")}>Solicitud de gasto</button>}
+                        {canSeeReservas && <button
                             className={settings === "reservas" ? "active" : ""}
                             onClick={() => setSettings("reservas")}
                         >
                             Reservas
-                        </button>
+                        </button>}
                         {canSeeGiftCards && <button
                             className={settings === "gift-cards" ? "active" : ""}
                             onClick={() => setSettings("gift-cards")}
@@ -2574,6 +2581,10 @@ export const AdminComponent = () => {
                         Cerrar sesion
                     </button>
                 </aside>
+                {accessError && <p role="alert">{accessError}</p>}
+                {!access && !accessError && <p role="status">Verificando permisos…</p>}
+                {access && permissions.length === 0 && <p>No tenés acceso al panel de administración.</p>}
+                {canSeeExpenses && settings === "expenses" && <AdminExpenses key={user.uid} user={user} />}
                 {canSeePopup && settings === "popup" && <AdminPopupSettings key={user.uid} user={user} />}
                 {
                     canSeeGiftCards && settings === "gift-cards" && (
@@ -2773,7 +2784,7 @@ export const AdminComponent = () => {
                 }
 
                 {
-                    settings == "reservas" && (
+                    canSeeReservas && settings == "reservas" && (
                         <div id="adminReservas">
                             <div className="adminReservasStickyMenu">
                                 <div className="adminReservasHeader">

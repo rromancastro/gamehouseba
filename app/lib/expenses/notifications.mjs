@@ -1,0 +1,135 @@
+import nodemailer from 'nodemailer';
+import sharp from 'sharp';
+import { timingSafeEqual } from 'node:crypto';
+import { getDashboardDatabasePool } from '../dashboard/database.mjs';
+import { PARTNERS, PEOPLE } from '../adminPermissions.mjs';
+import { findExpense, changeExpense, validExpenseId } from './repository.mjs';
+import { readAttachment } from './files.mjs';
+import { PAYMENT_METHODS, ExpenseError } from './model.mjs';
+import { notificationEnabled } from './config.mjs';
+export { notificationEnabled } from './config.mjs';
+const money = cents => new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(cents / 100);
+const person = id => PEOPLE.find(item => item.id === id)?.name || id;
+const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+export function expenseFields(expense) {
+  return [expense.id, expense.date, expense.requesterName, expense.provider, expense.concept, money(expense.amountCents), person(expense.approverId), PAYMENT_METHODS[expense.paymentMethod] + (expense.otherPayment ? ': ' + expense.otherPayment : ''), person(expense.payerId), expense.bank?.holder || 'No corresponde', expense.bank?.taxId || 'No corresponde', expense.bank?.account || 'No informado', expense.bank?.alias || 'No informado', expense.attachment?.name || 'Sin adjunto'];
+}
+export function expenseLink(expense) {
+  const base = new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://gamehouseba.com');
+  return new URL('/es/admin?expense=' + expense.id, base).href;
+}
+class DeliveryError extends Error {
+  constructor(code, uncertain = false, retryable = false) { super(code); this.uncertain = uncertain; this.retryable = retryable; }
+}
+async function metaRequest(suffix, body, isMessage = false) {
+  let response;
+  try {
+    response = await fetch(`https://graph.facebook.com/${process.env.WHATSAPP_GRAPH_VERSION || 'v23.0'}/${process.env.WHATSAPP_PHONE_NUMBER_ID}/${suffix}`, {
+      method: 'POST', headers: { Authorization: `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN}`, ...(body instanceof FormData ? {} : { 'Content-Type': 'application/json' }) },
+      body: body instanceof FormData ? body : JSON.stringify(body), signal: AbortSignal.timeout(25000),
+    });
+  } catch { throw new DeliveryError('NETWORK_ERROR', isMessage, !isMessage); }
+  if (!response.ok) throw new DeliveryError('META_HTTP_' + response.status, false, response.status === 429 || response.status >= 500);
+  try { return await response.json(); } catch { throw new DeliveryError('INVALID_META_RESPONSE', isMessage, !isMessage); }
+}
+async function sendWhatsApp(expense, partner) {
+  if (!process.env.WHATSAPP_ACCESS_TOKEN || !process.env.WHATSAPP_PHONE_NUMBER_ID) throw new DeliveryError('WHATSAPP_NOT_CONFIGURED');
+  let headerType = '', media;
+  if (expense.attachment) {
+    headerType = expense.attachment.mime === 'application/pdf' ? 'document' : 'image';
+  }
+  const template = headerType === 'document' ? process.env.EXPENSE_WHATSAPP_DOCUMENT_TEMPLATE : headerType === 'image' ? process.env.EXPENSE_WHATSAPP_IMAGE_TEMPLATE : process.env.EXPENSE_WHATSAPP_TEMPLATE;
+  if (!template) throw new DeliveryError('TEMPLATE_NOT_CONFIGURED');
+  if (expense.attachment) {
+    let bytes = await readAttachment(expense.attachment), mime = expense.attachment.mime;
+    if (headerType === 'image') {
+      bytes = await sharp(bytes, { limitInputPixels: 40000000 }).rotate().resize({ width: 2000, height: 2000, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer();
+      mime = 'image/jpeg';
+    }
+    const upload = new FormData(); upload.set('messaging_product', 'whatsapp'); upload.set('type', mime);
+    upload.set('file', new Blob([bytes], { type: mime }), headerType === 'document' ? 'comprobante.pdf' : 'comprobante.jpg');
+    const result = await metaRequest('media', upload);
+    if (!result.id) throw new DeliveryError('MEDIA_UPLOAD_FAILED');
+    media = { type: headerType, [headerType]: { id: result.id, ...(headerType === 'document' ? { filename: expense.attachment.name } : {}) } };
+  }
+  const components = [
+    ...(media ? [{ type: 'header', parameters: [media] }] : []),
+    { type: 'body', parameters: expenseFields(expense).map(value => ({ type: 'text', text: String(value).replace(/\s+/g, ' ') })) },
+    ...['approve', 'reject'].map((action, index) => ({ type: 'button', sub_type: 'quick_reply', index: String(index), parameters: [{ type: 'payload', payload: `expense:${expense.id}:${action}:${expense.approvalToken}` }] })),
+  ];
+  const result = await metaRequest('messages', { messaging_product: 'whatsapp', to: partner.destination, type: 'template', template: { name: template, language: { code: process.env.EXPENSE_WHATSAPP_LANGUAGE || 'es_AR' }, components } }, true);
+  if (!result.messages?.[0]?.id) throw new DeliveryError('MESSAGE_ID_MISSING', true);
+  return result.messages[0].id;
+}
+async function sendEmail(expense, partner) {
+  const { SMTP_USER: user, SMTP_PASS: pass } = process.env;
+  if (!user || !pass) throw new DeliveryError('SMTP_NOT_CONFIGURED');
+  const port = Number(process.env.SMTP_PORT || 465);
+  const transporter = nodemailer.createTransport({ host: process.env.SMTP_HOST || 'smtp.gmail.com', port, secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465, auth: { user, pass }, connectionTimeout: 15000, greetingTimeout: 15000, socketTimeout: 25000 });
+  const labels = ['Solicitud', 'Fecha', 'Solicitante', 'Proveedor', 'Concepto', 'Importe (ARS)', 'Autoriza', 'Forma de pago', 'Responsable del pago', 'Titular', 'CUIT/CUIL', 'CBU/CVU', 'Alias', 'Adjunto'];
+  const fields = expenseFields(expense), link = expenseLink(expense);
+  const text = labels.map((label, index) => `${label}: ${fields[index]}`).join('\n');
+  let result;
+  try {
+    result = await transporter.sendMail({
+      from: process.env.SMTP_FROM || `Game House <${user}>`, to: partner.destination,
+      messageId: `<expense-${expense.id}@gamehouseba.com>`, subject: `Gasto a autorizar: ${expense.provider} — ${money(expense.amountCents)}`,
+      text: text + '\n\nRevisar solicitud: ' + link,
+      html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:20px;color:#172d27"><h1 style="font-size:24px">Solicitud de gasto</h1>${labels.map((label, index) => `<p style="overflow-wrap:anywhere"><strong>${label}:</strong> ${escapeHtml(fields[index])}</p>`).join('')}<p><a href="${escapeHtml(link)}" style="display:inline-block;padding:16px 24px;background:#174d3b;color:white;border-radius:8px;text-decoration:none">Revisar solicitud</a></p><p>Ingresá con tu usuario para aprobar o rechazar. El enlace no registra ninguna decisión automáticamente.</p></div>`,
+      attachments: expense.attachment ? [{ filename: expense.attachment.name, content: await readAttachment(expense.attachment), contentType: expense.attachment.mime }] : [],
+    });
+  } catch (error) {
+    // SMTP timeouts may happen after acceptance: never resend those automatically.
+    throw new DeliveryError('SMTP_' + (['EAUTH', 'EENVELOPE', 'ECONNECTION', 'ETIMEDOUT'].includes(error.code) ? error.code : 'ERROR'), !['EAUTH', 'EENVELOPE', 'ECONNECTION'].includes(error.code), error.code === 'ECONNECTION');
+  } finally { transporter.close(); }
+  if (!result.accepted?.length) throw new DeliveryError('SMTP_NOT_ACCEPTED');
+  return result.messageId;
+}
+export async function processExpenseNotifications({ id, limit = 5 } = {}) {
+  if (!notificationEnabled()) return { disabled: true };
+  const db = getDashboardDatabasePool();
+  // A crashed sender may already have delivered a message. Require review instead of duplicating it.
+  await db.execute("UPDATE admin_expense_notifications SET state = 'uncertain', last_error = 'SENDER_INTERRUPTED', updated_at = UTC_TIMESTAMP(3) WHERE state = 'sending' AND locked_at < DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 10 MINUTE)");
+  const [rows] = await db.execute("SELECT expense_id FROM admin_expense_notifications WHERE state = 'queued' AND next_attempt_at <= UTC_TIMESTAMP(3)" + (id ? ' AND expense_id = ?' : '') + ' ORDER BY next_attempt_at LIMIT ' + Math.min(limit, 20), id ? [id] : []);
+  for (const row of rows) {
+    const [claim] = await db.execute("UPDATE admin_expense_notifications SET state = 'sending', attempts = attempts + 1, locked_at = UTC_TIMESTAMP(3), updated_at = UTC_TIMESTAMP(3) WHERE expense_id = ? AND state = 'queued'", [row.expense_id]);
+    if (!claim.affectedRows) continue;
+    try {
+      const expense = await findExpense(row.expense_id);
+      if (expense.status !== 'pending') { await db.execute("UPDATE admin_expense_notifications SET state = 'skipped', updated_at = UTC_TIMESTAMP(3) WHERE expense_id = ?", [expense.id]); continue; }
+      const partner = PARTNERS.find(person => person.id === expense.approverId);
+      const externalId = await (partner.channel === 'email' ? sendEmail(expense, partner) : sendWhatsApp(expense, partner));
+      await db.execute("UPDATE admin_expense_notifications SET state = 'sent', external_id = ?, last_error = NULL, updated_at = UTC_TIMESTAMP(3) WHERE expense_id = ?", [externalId, expense.id]);
+    } catch (error) {
+      // Unclassified failures can occur after delivery (e.g. DB outage).
+      const uncertain = !(error instanceof DeliveryError) || error.uncertain;
+      await db.execute("UPDATE admin_expense_notifications SET state = CASE WHEN ? THEN 'uncertain' WHEN ? AND attempts < 5 THEN 'queued' ELSE 'failed' END, last_error = ?, next_attempt_at = DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 5 MINUTE), updated_at = UTC_TIMESTAMP(3) WHERE expense_id = ?", [uncertain ? 1 : 0, error.retryable ? 1 : 0, error instanceof DeliveryError ? error.message : 'DELIVERY_UNCONFIRMED', row.expense_id]);
+    }
+  }
+  return { processed: rows.length };
+}
+export async function handleExpenseWhatsAppMessage(message) {
+  const payload = message?.button?.payload || message?.interactive?.button_reply?.id || '';
+  if (!payload.startsWith('expense:')) return false;
+  const [, id, action, token] = payload.split(':');
+  if (!validExpenseId(id) || !['approve', 'reject'].includes(action) || !/^[a-f0-9]{48}$/.test(token || '')) return true;
+  const partner = PARTNERS.find(person => person.channel === 'whatsapp' && person.destination === String(message.from));
+  if (!partner) return true;
+  try {
+    await changeExpense(id, action, { ...partner, email: partner.id === 'daniela' ? process.env.EXPENSE_DANIELA_EMAIL || '' : partner.email, role: 'partner' }, { channel: 'whatsapp', messageId: String(message.id || '') }, expense => {
+      const saved = Buffer.from(expense.approvalToken, 'hex'), received = Buffer.from(token, 'hex');
+      if (saved.length !== received.length || !timingSafeEqual(saved, received)) throw new ExpenseError('Respuesta inválida.', 403);
+    });
+  } catch (error) {
+    // Repeated Meta deliveries / double taps are acknowledged without changing a decision.
+    if (!(error instanceof ExpenseError) || ![403, 404, 409].includes(error.status)) throw error;
+  }
+  return true;
+}
+export async function retryExpenseNotification(id) {
+  if (!notificationEnabled()) throw new ExpenseError('Los avisos automáticos están desactivados.', 503);
+  const expense = await findExpense(id);
+  if (expense.status !== 'pending') throw new ExpenseError('La solicitud ya fue resuelta.', 409);
+  const [result] = await getDashboardDatabasePool().execute("UPDATE admin_expense_notifications SET state = 'queued', attempts = 0, next_attempt_at = UTC_TIMESTAMP(3), last_error = NULL, updated_at = UTC_TIMESTAMP(3) WHERE expense_id = ? AND state IN ('held', 'failed', 'uncertain')", [id]);
+  if (!result.affectedRows) throw new ExpenseError('El aviso ya está en proceso o fue enviado.', 409);
+}

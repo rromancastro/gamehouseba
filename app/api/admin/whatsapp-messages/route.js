@@ -1,3 +1,4 @@
+import { hasAdminPermission } from '@/app/lib/adminPermissions.mjs';
 import { getAdminAuth, getAdminDb } from "@/app/lib/firebaseAdmin";
 import { commitBookingMutations } from '@/app/lib/bookingChangeJournal.mjs';
 import { sharedSnapshot } from '@/app/lib/sharedSnapshot.mjs';
@@ -12,7 +13,7 @@ const authenticatePanelUser = async (req) => {
 
     const decodedToken = await getAdminAuth().verifyIdToken(token);
     const email = String(decodedToken.email || "").trim().toLowerCase();
-    return email === "flucero.gamehouse@gmail.com" || email.includes("@admin") || email.includes("@staff") || email.includes("@dev")
+    return hasAdminPermission(email, "whatsapp")
         ? decodedToken
         : null;
 };

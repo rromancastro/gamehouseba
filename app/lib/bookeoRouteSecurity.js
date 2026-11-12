@@ -1,3 +1,4 @@
+import { hasAdminPermission } from './adminPermissions.mjs';
 import { createHash } from "node:crypto";
 import { getAdminAuth, getAdminDb } from "@/app/lib/firebaseAdmin";
 
@@ -21,7 +22,7 @@ export const authenticateBookeoAdmin = async (req) => {
     try {
         const decodedToken = await getAdminAuth().verifyIdToken(token);
         const email = String(decodedToken.email || "").trim().toLowerCase();
-        return email === "flucero.gamehouse@gmail.com" || email.includes("@admin") || email.includes("@staff") || email.includes("@dev")
+        return hasAdminPermission(email, "reservas")
             ? decodedToken
             : null;
     } catch {

@@ -50,8 +50,9 @@ test('activation is private, explicit and off by default; money never leaks SQL 
   assert.equal(pricing.estimateBookingPrice([{ cantidad: '3 Personas', precio: 35000.15 }], 3, { code: 'SOLO_EFECTIVO', perPerson: 3000.1 }).cashTotal, 96000.15);
 });
 
-test('price write policy permits every authenticated account without depending on its email', () => {
-  for (const email of ['gamehouse@gmail.com', 'gamehouse@admin.com', 'one@staff.com', 'one@dev.com', 'one@example.com', undefined]) assert.equal(model.canManagePrices({ uid: 'authenticated-user', email }), true);
+test('price write policy permits Lucas, Emi and Macarena and excludes other employees and partners', () => {
+  for (const email of ['luksariel.lr@gmail.com', 'emilianotaffarel50@gmail.com', 'gamehouse@admin.com', 'one@dev.com']) assert.equal(model.canManagePrices({ uid: 'authenticated-user', email }), true);
+  for (const email of ['flucero.gamehouse@gmail.com', 'eventos@gamehouseba.com', 'ivan.gamehouse1022@gmail.com', 'one@staff.com', 'one@example.com', undefined]) assert.equal(model.canManagePrices({ uid: 'authenticated-user', email }), false);
   for (const identity of [undefined, null, {}, { email: 'gamehouse@admin.com' }, { uid: '' }, { uid: 123 }]) assert.equal(model.canManagePrices(identity), false);
   for (const value of [{ id: '../x', precio: 1 }, { id: 'a/b', precio: 1 }, { id: 'a', precio: 2, cantidad: 'other' }, { id: '', precio: 1 }]) assert.throws(() => model.validatePriceUpdate(value));
 });
@@ -111,7 +112,7 @@ test('separate workers observe the shared committed revision even without sharin
   assert.deepEqual(reads, ['mysql', 'mysql', 'mysql', 'mysql', 'firestore']);
 });
 
-async function pricesRoute({ email = 'gamehouse@gmail.com', uid = 'authenticated-user', revoked = false, paused = false, write = async () => {}, read = async () => [] } = {}) {
+async function pricesRoute({ email = 'luksariel.lr@gmail.com', uid = 'authenticated-user', revoked = false, paused = false, write = async () => {}, read = async () => [] } = {}) {
   const events = [];
   const route = await load('../app/api/admin/prices/route.js', {
     'next/cache': { revalidateTag: (...args) => events.push(args) },
@@ -129,18 +130,23 @@ async function pricesRoute({ email = 'gamehouse@gmail.com', uid = 'authenticated
 const request = (body, authenticated = true) => new Request('http://test/api/admin/prices', {
   method: 'PUT', headers: { ...(authenticated ? { Authorization: 'Bearer fixture' } : {}), 'Content-Type': 'application/json' }, body: JSON.stringify(body),
 });
-test('admin prices rejects unauthenticated or revoked requests and permits all authenticated accounts to write', async () => {
+test('admin prices rejects unauthenticated, revoked and unauthorized accounts for reads and writes', async () => {
   for (const options of [{ uid: '' }, { revoked: true }]) {
     const { route } = await pricesRoute({ ...options, write: forbidden });
     assert.equal((await route.PUT(request({ id: 'a', precio: 35000 }))).status, options.revoked ? 401 : 403);
   }
   const { route } = await pricesRoute({ email: 'other@example.com', read: async () => [{ id: 'a', cantidad: '4 Personas', precio: 35000 }] });
   assert.equal((await route.PUT(request({}, false))).status, 401);
-  assert.equal((await route.GET(request({}))).status, 200);
-  for (const email of ['gamehouse@admin.com', 'one@staff.com', 'one@dev.com', 'other@example.com']) {
+  assert.equal((await route.GET(request({}))).status, 403);
+  for (const email of ['luksariel.lr@gmail.com', 'emilianotaffarel50@gmail.com', 'gamehouse@admin.com', 'one@dev.com']) {
     let writes = 0;
     const authorized = await pricesRoute({ email, write: async () => { writes++; } });
     assert.equal((await authorized.route.PUT(request({ id: 'a', precio: 35000 }))).status, 200); assert.equal(writes, 1);
+  }
+  for (const email of ['ivan.gamehouse1022@gmail.com', 'flucero.gamehouse@gmail.com', 'eventos@gamehouseba.com']) {
+    const denied = await pricesRoute({ email, write: forbidden, read: forbidden });
+    assert.equal((await denied.route.PUT(request({ id: 'a', precio: 35000 }))).status, 403);
+    assert.equal((await denied.route.GET(request({}))).status, 403);
   }
 });
 test('price writes validate payloads, return missing rows correctly and invalidate only after a successful write', async () => {

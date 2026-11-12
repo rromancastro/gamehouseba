@@ -48,6 +48,10 @@ next-env.d.ts
 
 # Persistent dashboard sync queue (private booking data)
 /.data/dashboard-sync/
+/.data/expense-attachments/
+/.cache/expenses-*.log
+/.cache/expenses-package/
+/.cache/gamehouse-expenses.tar.gz*
 
 # Private spreadsheet extraction, import audits and backups
 /.cache/xls-import/

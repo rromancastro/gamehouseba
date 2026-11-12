@@ -1,0 +1,107 @@
+# Solicitud y autorización de gastos
+
+El módulo vive en `/es/admin`, con Firebase Auth existente, tablas MySQL propias y archivos privados en el VPS. No usa Firestore para gastos ni agrega un servicio de almacenamiento.
+
+## Accesos
+
+| Persona | Cuenta | Apartados del admin |
+| --- | --- | --- |
+| Flor | flucero.gamehouse@gmail.com | Reservas, Gift-Cards, WhatsApp, Popup, Gastos |
+| Emi | emilianotaffarel50@gmail.com | Los anteriores y Precios |
+| Vicky | eventos@gamehouseba.com | Reservas, Gift-Cards, WhatsApp, Popup, Gastos |
+| Lucas | luksariel.lr@gmail.com | Los anteriores y Precios |
+| Iván | ivan.gamehouse1022@gmail.com | Solo Gastos |
+| Macarena | gamehouse@admin.com | Reservas, Gift-Cards, WhatsApp, Popup, Precios y Gastos |
+| Daniela | `EXPENSE_DANIELA_EMAIL`, pendiente | Solo Gastos cuando se configure su cuenta |
+
+Todos ven la planilla completa y sus adjuntos. Solo los cuatro empleados crean solicitudes. Solo el socio seleccionado autoriza o rechaza; cualquier socio registra el pago de una solicitud **aprobada**. La persona que pagó se elige entre las siete personas, y se registra separadamente al socio que cargó ese pago. No hay edición, cancelación, motivo de rechazo, pagos parciales ni sede.
+
+Daniela puede aprobar/rechazar desde su WhatsApp aunque todavía no se haya configurado su correo. Las cuentas deben existir en Firebase Auth; este cambio no crea usuarios ni contraseñas. El dashboard analítico `/dashboard` tiene permisos independientes y no se modifica.
+
+## Configuración del VPS (PM2)
+
+1. Respaldar MySQL y aplicar `npm run db:migrate`. La nueva migración es `010_expense_requests.sql`, aditiva y sin cambios en tablas existentes.
+2. Definir una carpeta absoluta persistente fuera de `public` y de cualquier directorio de releases. Ejemplo: `/var/lib/gamehouse/expense-attachments`. Crear con propietario del usuario que ejecuta la web y el worker, permisos `0700`. Cada archivo se crea con `0600`. Incluir esta carpeta en el backup del VPS junto con MySQL.
+3. Agregar al entorno de **la web y el worker**:
+
+```dotenv
+EXPENSE_UPLOAD_DIR=/var/lib/gamehouse/expense-attachments
+EXPENSE_NOTIFICATIONS_ENABLED=false
+EXPENSE_DANIELA_EMAIL=
+EXPENSE_WHATSAPP_TEMPLATE=solicitud_gasto_v1
+EXPENSE_WHATSAPP_IMAGE_TEMPLATE=solicitud_gasto_imagen_v1
+EXPENSE_WHATSAPP_DOCUMENT_TEMPLATE=solicitud_gasto_documento_v1
+EXPENSE_WHATSAPP_LANGUAGE=es_AR
+NEXT_PUBLIC_SITE_URL=https://gamehouseba.com
+```
+
+Los nombres e idioma deben coincidir con las plantillas aprobadas. Se reutilizan `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, las variables `MYSQL_*` y `SMTP_HOST/PORT/SECURE/USER/PASS/FROM` actuales. El número emisor es el mismo de confirmaciones. `WHATSAPP_GRAPH_VERSION` es opcional y por defecto usa `v23.0`, como la integración existente.
+
+4. El proxy Nginx debe permitir formularios de 10 MB más metadatos: `client_max_body_size 12m;`. La aplicación limita el adjunto a 10 MB y el formulario a 10 MB + 128 KB, incluso sin Content-Length.
+5. Compilar con el procedimiento PM2 de releases actual. No ejecutar scripts históricos de cambios de puerto sin verificar primero el proceso activo. Mantener `EXPENSE_UPLOAD_DIR` estable en los nuevos procesos y en las restauraciones.
+6. Cuando las plantillas estén aprobadas y revisados SMTP/WhatsApp, cambiar `EXPENSE_NOTIFICATIONS_ENABLED=true`, reiniciar la web con el entorno actualizado e iniciar `pm2 start ecosystem.expenses.config.cjs --update-env`. El worker y la web deben usar el mismo cwd, base MySQL y carpeta de adjuntos. Guardar procesos con `pm2 save`.
+7. Probar con una solicitud real por cada autorizante y cada variante de adjunto. Verificar recepción, decisiones y registro de pago antes de anunciarlo como habilitado.
+
+Los avisos se crean en la misma transacción que la solicitud. Un worker consulta la cola cada 15 segundos. No se notifican aprobaciones, rechazos ni pagos a otras personas. Si el envío falla definitivamente, un socio puede reintentarlo en el detalle. Ante un timeout que pueda haber ocurrido después de entregar el mensaje, se muestra «Envío sin confirmar» y no se duplica automáticamente. Un worker interrumpido queda en revisión tras 10 minutos. El estado «Enviado» indica aceptación por Meta/SMTP, no lectura ni garantía de recepción final.
+
+Las solicitudes creadas con `EXPENSE_NOTIFICATIONS_ENABLED=false` guardan el aviso en estado `held` (pausado). Habilitar los avisos no libera esos mensajes: un socio debe elegir «Enviar aviso al socio» para cada solicitud pendiente que corresponda. Esto permite probar el circuito sin enviar avisos antiguos cuando se active el worker.
+
+## Paquete para el proceso actual `game-house-data`
+
+`node scripts/package-expenses-release.mjs` prepara `.cache/gamehouse-expenses.tar.gz`, sin archivos `.env`, credenciales, bases de datos, adjuntos ni cambios ajenos al módulo. Incluye un manifiesto de hashes antes/después y normaliza los saltos de línea a LF para conservar los checksums de la migración en Linux.
+
+El instalador se ejecuta en el VPS desde la carpeta donde se extraiga ese paquete:
+
+```sh
+node scripts/deploy-expenses-vps.mjs prepare
+node scripts/deploy-expenses-vps.mjs activate --enable-notifications
+node scripts/deploy-expenses-vps.mjs status
+```
+
+`prepare` exige que `game-house-data` esté online en `/var/www/gamehouseba`, usando SQL como autoridad, compara los archivos contra la base revisada y se detiene si encuentra diferencias. Respalda MySQL, conserva intacto el código/build activo, prepara una copia aislada en `/var/www/gamehouse-expenses-*`, reutiliza las dependencias instaladas y el almacenamiento local persistente, compila, aplica **solo** la migración 010 y arranca la web nueva en loopback:3004 con avisos desactivados. No importa ni reemplaza datos de SQL y no consulta Firestore.
+
+`activate --enable-notifications` exige que la preparación haya terminado y que la configuración original siga igual. Habilita avisos con los nombres aprobados y `es_AR`, verifica credenciales presentes, cambia únicamente el upstream de Nginx hacia el nuevo proceso, permite adjuntos de 10 MB y arranca el worker. Conserva `game-house-data` online para revertir el tráfico si falla la verificación. No retira ese proceso automáticamente. El estado queda en `/var/backups/gamehouse-expenses/deployment.json`; el respaldo, entorno y log de build se guardan en una subcarpeta privada del mismo directorio. El estado `sent` sigue significando aceptación por el proveedor; se debe verificar una solicitud por autorizante desde un celular antes de retirar la versión anterior.
+
+No ejecutar `activate` si `prepare` devuelve un error. Compartir solo el código de error y, si corresponde, los nombres de archivos que requieren revisión; nunca el contenido de `runtime-env.json` ni `.env`.
+
+Los enlaces del correo son de navegación, nunca ejecutan una aprobación. El socio debe ingresar a su cuenta. Las respuestas de WhatsApp requieren firma válida del webhook, número del socio elegido y token aleatorio por solicitud. Las filas se bloquean en transacción para impedir decisiones contradictorias o pagos duplicados. Los eventos de gastos se procesan independientemente del interruptor de automatización de reservas.
+
+## Plantillas de WhatsApp
+
+Crear tres variantes con el mismo cuerpo y dos botones **QUICK_REPLY** en este orden: `Aprobar` y `Rechazar`. Solicitar categoría Utility; la clasificación y aprobación corresponden a Meta.
+
+- `solicitud_gasto_v1`: sin encabezado multimedia, para solicitudes sin adjunto.
+- `solicitud_gasto_imagen_v1`: encabezado IMAGE. JPG/PNG/WebP se envían como JPEG normalizado; se conserva el original privado.
+- `solicitud_gasto_documento_v1`: encabezado DOCUMENT para PDF.
+
+El adjunto viaja en el mismo mensaje de plantilla, sin un segundo mensaje. La carga del medio utiliza la API autenticada de Meta, nunca una URL pública del VPS.
+
+```text
+Solicitud de gasto {{1}}
+Fecha: {{2}}
+Solicitante: {{3}}
+Proveedor: {{4}}
+Concepto: {{5}}
+Importe (ARS): {{6}}
+Autoriza: {{7}}
+Forma de pago: {{8}}
+Responsable del pago: {{9}}
+Titular: {{10}}
+CUIT/CUIL: {{11}}
+CBU/CVU: {{12}}
+Alias: {{13}}
+Adjunto: {{14}}
+Seleccioná Aprobar o Rechazar para registrar tu decisión.
+```
+
+Destinos: Macarena `5491136662157`, Daniela `5491150299822`. Iván recibe email en `ivan.gamehouse1022@gmail.com` con todos los datos, adjunto opcional y botón «Revisar solicitud». Los datos bancarios se envían al autorizante como parte de la solicitud.
+
+## Verificación local
+
+```sh
+node --experimental-vm-modules --test tests/expenses.test.mjs tests/site-content.test.mjs tests/booking-phone.test.mjs
+node scripts/verify-expenses-local.mjs
+npm run build:sql
+```
+
+La prueba SQL exige la configuración local existente (`127.0.0.1/gamehouse_local_sql`), crea solo las tablas de gastos, usa registros identificados por UUID y elimina únicamente sus registros y archivos temporales. Las notificaciones quedan desactivadas en el modo local.

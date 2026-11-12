@@ -1,3 +1,4 @@
+import { hasAdminPermission } from '@/app/lib/adminPermissions.mjs';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getAdminAuth, getAdminDb } from '@/app/lib/firebaseAdmin';
 import { validateBookingStatusUpdate } from '@/app/lib/bookingAdminStatus.mjs';
@@ -10,7 +11,8 @@ const respond = (body, status = 200) => Response.json(body, { status, headers: {
 export async function GET(req) {
   const header = req.headers.get('authorization') || '';
   if (!header.startsWith('Bearer ') || !header.slice(7).trim()) return respond({ error: 'No autorizado.' }, 401);
-  try { await getAdminAuth().verifyIdToken(header.slice(7), true); }
+  try { const identity = await getAdminAuth().verifyIdToken(header.slice(7), true);
+    if (!hasAdminPermission(identity.email, 'reservas')) return respond({ error: 'No autorizado.' }, 403); }
   catch { return respond({ error: 'Sesión inválida.' }, 401); }
   const url = new URL(req.url), start = url.searchParams.get('startTime'), end = url.searchParams.get('endTime');
   if (!start || !end || !Number.isFinite(Date.parse(start)) || !Number.isFinite(Date.parse(end)) || Date.parse(end) <= Date.parse(start) || Date.parse(end) - Date.parse(start) > 32 * 86400000) return respond({ error: 'Rango de fechas inválido.' }, 400);
@@ -25,9 +27,8 @@ export async function PUT(req) {
   const header = req.headers.get('authorization') || '';
   if (!header.startsWith('Bearer ') || !header.slice(7).trim()) return respond({ error: 'No autorizado.' }, 401);
   try {
-    // The deployed reservas-admin-status rule permits every authenticated user.
-    // Keep that policy here; price, popup and WhatsApp roles differ.
-    await getAdminAuth().verifyIdToken(header.slice(7), true);
+    const identity = await getAdminAuth().verifyIdToken(header.slice(7), true);
+    if (!hasAdminPermission(identity.email, 'reservas')) return respond({ error: 'No autorizado.' }, 403);
   } catch { return respond({ error: 'Sesión inválida.' }, 401); }
 
   let update;

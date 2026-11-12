@@ -1,3 +1,4 @@
+import { hasAdminPermission } from '@/app/lib/adminPermissions.mjs';
 import { getAdminAuth } from "@/app/lib/firebaseAdmin";
 import { resendBookingConfirmation, updateBookingPhone } from "@/app/lib/whatsappBookingConfirmation";
 
@@ -8,7 +9,7 @@ async function handle(req, resend) {
         const token = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
         const user = await getAdminAuth().verifyIdToken(token);
         const email = String(user.email || "").trim().toLowerCase();
-        if (email !== "flucero.gamehouse@gmail.com" && !["@admin", "@staff", "@dev"].some((role) => email.includes(role))) {
+        if (!hasAdminPermission(email, "whatsapp")) {
             return Response.json({ error: "No autorizado." }, { status: 403 });
         }
     } catch {

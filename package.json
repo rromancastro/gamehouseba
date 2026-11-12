@@ -9,7 +9,7 @@
     "start:sql": "node scripts/local-sql.mjs start",
     "db:local-setup": "node scripts/setup-local-sql.mjs",
     "db:local-test": "node --experimental-vm-modules scripts/verify-application-sql.mjs --local",
-    "build": "next build",
+    "build": "node --max-old-space-size=1024 node_modules/next/dist/bin/next build --webpack",
     "build:vps": "node scripts/build-vps.mjs",
     "start": "next start",
     "lint": "eslint",
@@ -50,7 +50,8 @@
     "react-dom": "19.2.3",
     "react-icons": "^5.6.0",
     "react-intersection-observer": "^10.0.3",
-    "sass": "^1.105.0"
+    "sass": "^1.105.0",
+    "sharp": "0.35.4"
   },
   "devDependencies": {
     "eslint": "^9",

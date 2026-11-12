@@ -1,12 +1,7 @@
+import { hasAdminPermission } from '@/app/lib/adminPermissions.mjs';
 import { getAdminAuth, getAdminDb } from "@/app/lib/firebaseAdmin";
 
-const normalizeEmail = (email = "") => email.toString().trim().toLowerCase();
-
-const isAllowedAdminPanelEmail = (email = "") => {
-    const normalizedEmail = normalizeEmail(email);
-
-    return isAllowedGiftCardDelete(email) || normalizedEmail === "flucero.gamehouse@gmail.com" || normalizedEmail.includes("@admin") || normalizedEmail.includes("@staff");
-};
+const isAllowedAdminPanelEmail = email => hasAdminPermission(email, 'gift-cards');
 
 // Preserve the exact policy previously enforced by the client Firestore rule.
 const isAllowedGiftCardDelete = (email = '') => email === 'gamehouse@gmail.com' || /^.*@staff.*$/.test(email);
@@ -82,7 +77,7 @@ export async function DELETE(req) {
     let identity;
     try { identity = await getAdminAuth().verifyIdToken(token, true); }
     catch { return Response.json({ error: 'Sesión inválida.' }, { status: 401 }); }
-    if (!isAllowedGiftCardDelete(identity.email)) return Response.json({ error: 'No tenes permisos para eliminar esta gift card.' }, { status: 403 });
+    if (!hasAdminPermission(identity.email, 'gift-cards') || !isAllowedGiftCardDelete(identity.email)) return Response.json({ error: 'No tenes permisos para eliminar esta gift card.' }, { status: 403 });
     let id;
     try { ({ id } = await req.json()); } catch {}
     if (typeof id !== 'string' || !id || id.includes('/') || id === '.' || id === '..' || new TextEncoder().encode(id).length > 1500) return Response.json({ error: 'Identificador inválido.' }, { status: 400 });

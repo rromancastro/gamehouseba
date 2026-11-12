@@ -5,12 +5,12 @@ import { getSiteContentContext, readSitePrices, updateSitePrice } from '@/app/li
 import { PUBLIC_PRICES_TAG } from '@/app/lib/publicPrices';
 
 const respond = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
-async function authorize(req, write = false) {
+async function authorize(req) {
   const header = req.headers.get('authorization') || '';
   if (!header.startsWith('Bearer ')) return respond({ error: 'No autorizado.' }, 401);
   try {
     const token = await getAdminAuth().verifyIdToken(header.slice(7), true);
-    if (write && !canManagePrices(token)) return respond({ error: 'No tenés permisos para editar precios.' }, 403);
+    if (!canManagePrices(token)) return respond({ error: 'No tenés permisos para editar precios.' }, 403);
     return token;
   } catch { return respond({ error: 'Sesión inválida.' }, 401); }
 }
@@ -26,7 +26,7 @@ export async function GET(req) {
   }
 }
 export async function PUT(req) {
-  const auth = await authorize(req, true);
+  const auth = await authorize(req);
   if (auth instanceof Response) return auth;
   if (isSiteContentWritePaused()) return respond({ error: 'Estamos actualizando la configuración. Intentá nuevamente en un momento.' }, 503);
   let price;

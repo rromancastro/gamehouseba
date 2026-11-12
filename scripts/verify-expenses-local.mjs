@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { readFile, rmdir } from 'node:fs/promises';
+import path from 'node:path';
+import { localSqlEnvironment } from './local-sql-env.mjs';
+import { getDashboardDatabasePool } from '../app/lib/dashboard/database.mjs';
+import { adminIdentity } from '../app/lib/adminPermissions.mjs';
+import { validateExpense, businessDate } from '../app/lib/expenses/model.mjs';
+import { createExpense, findExpense, listExpenses, changeExpense, publicExpense } from '../app/lib/expenses/repository.mjs';
+import { saveAttachment, readAttachment, removeAttachment } from '../app/lib/expenses/files.mjs';
+Object.assign(process.env, await localSqlEnvironment());
+assert.equal(process.env.MYSQL_HOST, '127.0.0.1'); assert.equal(process.env.MYSQL_DATABASE, 'gamehouse_local_sql');
+const directory = path.resolve('.cache/expense-test-' + randomUUID());
+process.env.EXPENSE_UPLOAD_DIR = directory;
+const db = getDashboardDatabasePool(), ids = new Set(); let attachment;
+try {
+  const migration = await readFile(new URL('../database/dashboard/010_expense_requests.sql', import.meta.url), 'utf8');
+  for (const sql of migration.split(';').map(value => value.trim()).filter(Boolean)) await db.query(sql);
+  const actor = adminIdentity('flucero.gamehouse@gmail.com'), maca = adminIdentity('gamehouse@admin.com'), ivan = adminIdentity('ivan.gamehouse1022@gmail.com');
+  const input = validateExpense({ provider: 'Prueba ' + randomUUID(), concept: 'Solo verificación local', amount: '123.45', approverId: 'macarena', payerId: 'flor', paymentMethod: 'cash' }, actor);
+  attachment = await saveAttachment(new File([Buffer.from('%PDF-1.7\nlocal test')], 'presupuesto.pdf', { type: 'application/pdf' }));
+  assert.equal((await readAttachment(attachment)).toString(), '%PDF-1.7\nlocal test');
+  const key = randomUUID();
+  const [one, two] = await Promise.all([createExpense(input, key, attachment), createExpense(input, key, attachment)]);
+  ids.add(one.expense.id); ids.add(two.expense.id);
+  assert.equal(one.expense.id, two.expense.id); assert.equal(Number(one.created) + Number(two.created), 1);
+  const id = one.expense.id;
+  assert.equal(publicExpense(one.expense).approvalToken, undefined); assert.equal(publicExpense(one.expense).attachment.key, undefined);
+  assert.equal((await listExpenses({ provider: input.provider })).items.length, 1);
+  await assert.rejects(changeExpense(id, 'pay', ivan, { paidBy: 'flor', paidDate: businessDate() }), /gasto aprobado/);
+  await assert.rejects(changeExpense(id, 'approve', ivan), /socio seleccionado/);
+  const decisions = await Promise.allSettled([changeExpense(id, 'approve', maca), changeExpense(id, 'reject', maca)]);
+  assert.equal(decisions.filter(item => item.status === 'fulfilled').length, 1);
+  assert.equal(decisions.filter(item => item.status === 'rejected')[0].reason.status, 409);
+  if ((await findExpense(id)).status === 'approved') {
+    const payments = await Promise.allSettled([changeExpense(id, 'pay', ivan, { paidBy: 'flor', paidDate: businessDate() }), changeExpense(id, 'pay', maca, { paidBy: 'flor', paidDate: businessDate() })]);
+    assert.equal(payments.filter(item => item.status === 'fulfilled').length, 1);
+    assert.equal((await findExpense(id)).payment.paidBy, 'flor');
+  }
+  const [[notification]] = await db.execute('SELECT COUNT(*) AS count, MAX(state) AS state FROM admin_expense_notifications WHERE expense_id = ?', [id]); assert.equal(Number(notification.count), 1); assert.equal(notification.state, 'held');
+  console.log('Gastos SQL local: adjunto privado, envío idempotente, filtros, permisos y decisiones/pagos concurrentes OK. Sin notificaciones reales.');
+} finally {
+  for (const id of ids) {
+    await db.execute('DELETE FROM admin_expense_notifications WHERE expense_id = ?', [id]);
+    await db.execute('DELETE FROM admin_expense_requests WHERE id = ?', [id]);
+  }
+  if (attachment) await removeAttachment(attachment);
+  await rmdir(directory).catch(error => { if (error.code !== 'ENOENT') throw error; });
+  await db.end();
+}
