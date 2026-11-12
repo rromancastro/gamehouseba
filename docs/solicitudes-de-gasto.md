@@ -2,7 +2,7 @@
 
 El módulo vive en `/es/admin`, con Firebase Auth existente, tablas MySQL propias y archivos privados en el VPS. No usa Firestore para gastos ni agrega un servicio de almacenamiento.
 
-**Destinos temporales de prueba:** todos los WhatsApp de gastos se redirigen a `5492665036482` y todos los emails de gastos a `rromancastrotools@gmail.com`, independientemente del socio elegido. Se configura en la constante `EXPENSE_TEST_RECIPIENTS` de `app/lib/expenses/notifications.mjs`; ponerla en `null` restaura los destinos originales. No afecta las automatizaciones de reservas ni los correos de gift cards. Las respuestas por WhatsApp del número de prueba funcionan para solicitudes dirigidas tanto a Macarena como a Daniela y quedan identificadas como una decisión de prueba, sin atribuirla al socio. El email conserva el enlace al admin y los permisos habituales del socio seleccionado. Las solicitudes y sus cambios de estado se guardan normalmente en la planilla: usar proveedor/concepto «PRUEBA» y no registrar pagos reales.
+**Destinos reales activos:** Macarena recibe WhatsApp en `5491136662157`, Daniela en `5491150299822` e Iván recibe email en `ivan.gamehouse1022@gmail.com`. La redirección de prueba está desactivada (`EXPENSE_TEST_RECIPIENTS = null`). Cada respuesta de WhatsApp debe provenir del número del socio elegido; el número de prueba anterior ya no puede autorizar. No se modifica el historial de pruebas que ya se haya registrado.
 
 ## Accesos
 
@@ -14,13 +14,13 @@ El módulo vive en `/es/admin`, con Firebase Auth existente, tablas MySQL propia
 | Lucas | luksariel.lr@gmail.com | Los anteriores y Precios |
 | Iván | ivan.gamehouse1022@gmail.com | Solo Gastos |
 | Macarena | gamehouse@admin.com | Reservas, Gift-Cards, WhatsApp, Popup, Precios y Gastos |
-| Daniela | `EXPENSE_DANIELA_EMAIL`, pendiente | Solo Gastos cuando se configure su cuenta |
+| Daniela | difrancesco.daniela@gmail.com | Solo Gastos |
 
 Todos ven la planilla completa y sus adjuntos. Solo los cuatro empleados crean solicitudes. Solo el socio seleccionado autoriza o rechaza; cualquier socio registra el pago de una solicitud **aprobada**. La persona que pagó se elige entre las siete personas, y se registra separadamente al socio que cargó ese pago. No hay edición, cancelación, motivo de rechazo, pagos parciales ni sede.
 
 Cualquier socio también puede elegir «Eliminar solicitud» en el detalle, sin importar quién debía autorizar ni el estado de la solicitud. Se pide confirmación, se oculta de la planilla y de los pendientes de pago, y se detienen los avisos que todavía no se estén enviando. La eliminación es lógica: se conservan los datos, adjunto, decisión y pago previos, junto con el socio que eliminó, su correo y la fecha. Una solicitud eliminada no se puede aprobar, pagar, reenviar ni consultar desde su enlace normal. Los empleados no pueden eliminar. No requiere migración adicional: se utiliza el estado interno `deleted` y el historial JSON de las tablas existentes.
 
-Daniela puede aprobar/rechazar desde su WhatsApp aunque todavía no se haya configurado su correo. Las cuentas deben existir en Firebase Auth; este cambio no crea usuarios ni contraseñas. El dashboard analítico `/dashboard` tiene permisos independientes y no se modifica.
+La cuenta de Daniela se reconoce por `difrancesco.daniela@gmail.com`; una variable `EXPENSE_DANIELA_EMAIL` vacía utiliza ese correo por defecto. Las cuentas deben existir en Firebase Auth; este cambio no crea usuarios ni contraseñas. El dashboard analítico `/dashboard` tiene permisos independientes y no se modifica.
 
 ## Configuración del VPS (PM2)
 

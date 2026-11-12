@@ -7,7 +7,7 @@ export const EMPLOYEES = Object.freeze([
 export const PARTNERS = Object.freeze([
   { id: 'ivan', name: 'Iván', email: 'ivan.gamehouse1022@gmail.com', channel: 'email', destination: 'ivan.gamehouse1022@gmail.com' },
   { id: 'macarena', name: 'Macarena', email: 'gamehouse@admin.com', channel: 'whatsapp', destination: '5491136662157' },
-  { id: 'daniela', name: 'Daniela', email: '', channel: 'whatsapp', destination: '5491150299822' },
+  { id: 'daniela', name: 'Daniela', email: 'difrancesco.daniela@gmail.com', channel: 'whatsapp', destination: '5491150299822' },
 ]);
 export const PEOPLE = [...EMPLOYEES, ...PARTNERS];
 export const normalizeEmail = value => String(value || '').trim().toLowerCase();
@@ -16,7 +16,7 @@ export function adminIdentity(email, danielaEmail = '') {
   if (!normalized) return null;
   const employee = EMPLOYEES.find(person => person.email === normalized);
   if (employee) return { ...employee, role: 'employee' };
-  const partner = PARTNERS.find(person => (person.id === 'daniela' ? normalizeEmail(danielaEmail) : person.email) === normalized);
+  const partner = PARTNERS.find(person => (person.id === 'daniela' ? normalizeEmail(danielaEmail) || person.email : person.email) === normalized);
   return partner ? { ...partner, email: normalized, role: 'partner' } : null;
 }
 export function adminPermissions(email, danielaEmail = '') {

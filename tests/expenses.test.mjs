@@ -29,6 +29,8 @@ test('employees receive agreed menus, Macarena all sections, other partners only
   }
   assert.deepEqual(adminPermissions('gamehouse@admin.com'), ['reservas', 'gift-cards', 'whatsapp', 'popup', 'precios', 'expenses']);
   assert.deepEqual(adminPermissions('ivan.gamehouse1022@gmail.com'), ['expenses']);
+  assert.deepEqual(adminPermissions('difrancesco.daniela@gmail.com'), ['expenses']);
+  assert.equal(adminIdentity('difrancesco.daniela@gmail.com', '').id, 'daniela');
   assert.deepEqual(adminPermissions('daniela@example.com', 'daniela@example.com'), ['expenses']);
   assert.equal(adminIdentity(' DANIELA@example.com ', 'daniela@example.com').id, 'daniela');
   assert.equal(adminIdentity('impostor@admin.evil.example'), null);
@@ -111,16 +113,18 @@ test('WhatsApp checks sender, per-request token and chosen approver, acknowledge
     './files.mjs': { readAttachment: async () => {} }, './model.mjs': model,
     './config.mjs': { notificationEnabled },
   });
-  const message = { id: 'wamid.reply', from: '5492665036482', button: { payload: `expense:${current.id}:approve:${current.approvalToken}` } };
+  const message = { id: 'wamid.reply', from: '5491136662157', button: { payload: `expense:${current.id}:approve:${current.approvalToken}` } };
   assert.equal(await notifications.handleExpenseWhatsAppMessage({ ...message, from: '5491100000000' }), true); assert.equal(saves, 0);
-  await notifications.handleExpenseWhatsAppMessage({ ...message, from: '5491136662157' }); assert.equal(saves, 0);
+  await notifications.handleExpenseWhatsAppMessage({ ...message, from: '5492665036482' }); assert.equal(saves, 0);
+  await notifications.handleExpenseWhatsAppMessage({ ...message, from: '5491150299822' }); assert.equal(saves, 0);
   await notifications.handleExpenseWhatsAppMessage({ ...message, button: { payload: `expense:${current.id}:approve:${'b'.repeat(48)}` } }); assert.equal(saves, 0);
   await notifications.handleExpenseWhatsAppMessage(message); assert.equal(saves, 1); assert.equal(current.status, 'approved'); assert.equal(current.decision.channel, 'whatsapp');
-  assert.equal(current.decision.actorId, 'test-whatsapp-recipient'); assert.equal(current.decision.testMode, true); assert.equal(current.decision.testRecipient, '5492665036482'); assert.equal(current.decision.selectedApproverId, 'macarena');
+  assert.equal(current.decision.actorId, 'macarena'); assert.equal(current.decision.testMode, undefined); assert.equal(current.decision.email, 'gamehouse@admin.com');
   await notifications.handleExpenseWhatsAppMessage(message); assert.equal(saves, 1);
   current = { ...pending(), approverId: 'daniela' };
-  await notifications.handleExpenseWhatsAppMessage({ ...message, button: { payload: `expense:${current.id}:reject:${current.approvalToken}` } });
-  assert.equal(saves, 2); assert.equal(current.status, 'rejected'); assert.equal(current.decision.selectedApproverId, 'daniela');
+  await notifications.handleExpenseWhatsAppMessage(message); assert.equal(saves, 1);
+  await notifications.handleExpenseWhatsAppMessage({ ...message, from: '5491150299822', button: { payload: `expense:${current.id}:reject:${current.approvalToken}` } });
+  assert.equal(saves, 2); assert.equal(current.status, 'rejected'); assert.equal(current.decision.actorId, 'daniela'); assert.equal(current.decision.email, 'difrancesco.daniela@gmail.com');
   assert.equal(await notifications.handleExpenseWhatsAppMessage({ button: { payload: 'confirm_booking' } }), false);
 });
 test('notification worker selects one recipient, includes both buttons and all data, and never retries ambiguous delivery automatically', async () => {
@@ -159,14 +163,14 @@ test('notification worker selects one recipient, includes both buttons and all d
     } else {
       assert.match(final.sql, /state = 'sent'/); assert.equal(sent.length, 1);
       if (scenario === 'whatsapp' || scenario === 'daniela') {
-        assert.equal(sent[0].to, '5492665036482');
+        assert.equal(sent[0].to, scenario === 'daniela' ? '5491150299822' : '5491136662157');
         const components = sent[0].template.components;
         assert.equal(components[0].parameters.length, 14);
         assert.equal(components[0].parameters[3].text, expense.provider);
         assert.match(components[1].parameters[0].payload, /:approve:/);
         assert.match(components[2].parameters[0].payload, /:reject:/);
       } else {
-        assert.equal(sent[0].to, 'rromancastrotools@gmail.com');
+        assert.equal(sent[0].to, 'ivan.gamehouse1022@gmail.com');
         assert.match(sent[0].html, /Revisar solicitud/);
         assert.ok(sent[0].text.includes('/es/admin?expense=' + expense.id));
         assert.doesNotMatch(sent[0].html, /action=approve/);

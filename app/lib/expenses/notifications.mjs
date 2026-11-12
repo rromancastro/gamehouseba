@@ -8,8 +8,8 @@ import { readAttachment } from './files.mjs';
 import { PAYMENT_METHODS, ExpenseError } from './model.mjs';
 import { notificationEnabled } from './config.mjs';
 export { notificationEnabled } from './config.mjs';
-// Temporary routing requested by the owner. Set to null to restore partner destinations.
-export const EXPENSE_TEST_RECIPIENTS = Object.freeze({ whatsapp: '5492665036482', email: 'rromancastrotools@gmail.com' });
+// Production routing: use each selected partner's real destination.
+export const EXPENSE_TEST_RECIPIENTS = null;
 const money = cents => new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(cents / 100);
 const person = id => PEOPLE.find(item => item.id === id)?.name || id;
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -119,7 +119,7 @@ export async function handleExpenseWhatsAppMessage(message) {
     const record = await findExpense(id);
     const partner = PARTNERS.find(person => person.id === record.approverId && person.channel === 'whatsapp');
     if (!partner || (EXPENSE_TEST_RECIPIENTS?.whatsapp || partner.destination) !== String(message.from)) return true;
-    const actor = EXPENSE_TEST_RECIPIENTS ? { ...partner, name: 'Destinatario de prueba (WhatsApp)', email: EXPENSE_TEST_RECIPIENTS.email, auditId: 'test-whatsapp-recipient', role: 'partner' } : { ...partner, email: partner.id === 'daniela' ? process.env.EXPENSE_DANIELA_EMAIL || '' : partner.email, role: 'partner' };
+    const actor = EXPENSE_TEST_RECIPIENTS ? { ...partner, name: 'Destinatario de prueba (WhatsApp)', email: EXPENSE_TEST_RECIPIENTS.email, auditId: 'test-whatsapp-recipient', role: 'partner' } : { ...partner, email: partner.id === 'daniela' ? process.env.EXPENSE_DANIELA_EMAIL || partner.email : partner.email, role: 'partner' };
     await changeExpense(id, action, actor, { channel: 'whatsapp', messageId: String(message.id || ''), ...(EXPENSE_TEST_RECIPIENTS ? { testRecipient: EXPENSE_TEST_RECIPIENTS.whatsapp } : {}) }, expense => {
       const saved = Buffer.from(expense.approvalToken, 'hex'), received = Buffer.from(token, 'hex');
       if (saved.length !== received.length || !timingSafeEqual(saved, received)) throw new ExpenseError('Respuesta inválida.', 403);
