@@ -119,12 +119,14 @@ async function migrate(require, env, directory) {
     if (Number(authority?.authority_ready) !== 1) fail('MYSQL_AUTHORITY_NOT_READY');
     const [[result]] = await db.execute('SELECT GET_LOCK(?, 10) AS acquired', [lock]);
     if (Number(result.acquired) !== 1) fail('MIGRATION_LOCK_UNAVAILABLE'); locked = true;
-    const file = '010_expense_requests.sql', sql = await readFile(path.join(directory, 'database/dashboard', file), 'utf8');
-    const [[existing]] = await db.execute('SELECT checksum FROM dashboard_schema_migrations WHERE version = ?', [file]);
-    if (existing && existing.checksum !== digest(sql)) fail('EXPENSE_MIGRATION_CHECKSUM_CHANGED');
-    if (!existing) {
-      for (const statement of sql.split(';').map(item => item.trim()).filter(Boolean)) await db.query(statement);
-      await db.execute('INSERT INTO dashboard_schema_migrations (version, checksum, applied_at_utc) VALUES (?, ?, UTC_TIMESTAMP(3))', [file, digest(sql)]);
+    for (const file of ['010_expense_requests.sql', '011_expense_numbers.sql']) {
+      const sql = await readFile(path.join(directory, 'database/dashboard', file), 'utf8');
+      const [[existing]] = await db.execute('SELECT checksum FROM dashboard_schema_migrations WHERE version = ?', [file]);
+      if (existing && existing.checksum !== digest(sql)) fail('EXPENSE_MIGRATION_CHECKSUM_CHANGED');
+      if (!existing) {
+        for (const statement of sql.split(';').map(item => item.trim()).filter(Boolean)) await db.query(statement);
+        await db.execute('INSERT INTO dashboard_schema_migrations (version, checksum, applied_at_utc) VALUES (?, ?, UTC_TIMESTAMP(3))', [file, digest(sql)]);
+      }
     }
     const [[counts]] = await db.query("SELECT (SELECT COUNT(*) FROM admin_expense_requests) AS requests, (SELECT COUNT(*) FROM admin_expense_notifications WHERE state IN ('queued','sending')) AS queued");
     return { requests: Number(counts.requests), queued: Number(counts.queued) };

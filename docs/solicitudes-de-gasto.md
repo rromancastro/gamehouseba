@@ -2,6 +2,17 @@
 
 El módulo vive en `/es/admin`, con Firebase Auth existente, tablas MySQL propias y archivos privados en el VPS. No usa Firestore para gastos ni agrega un servicio de almacenamiento.
 
+Las solicitudes tienen un número global incremental (1, 2, 3…) visible en la planilla, el detalle, la confirmación de carga y los avisos de WhatsApp/email. La migración `011_expense_numbers.sql` numera las solicitudes existentes por fecha de creación (incluidas las eliminadas) y mantiene el UUID interno de enlaces y botones. MySQL asigna los números nuevos, incluso con cargas simultáneas. No se reutilizan ni renumeran al eliminar solicitudes, y los reintentos de una misma carga conservan su número. Puede haber saltos por solicitudes eliminadas o transacciones que no se completaron; no se promete numeración fiscal sin huecos.
+
+Para esta actualización, detener web y worker antes de aplicar la migración, compilar y volver a iniciarlos, evitando cargas con la versión vieja durante la asignación de números:
+
+```bash
+cd /var/www/gamehouseba
+git pull --ff-only origin main
+pm2 stop ecosystem.production.config.cjs
+npm run db:migrate && npm run build && pm2 restart ecosystem.production.config.cjs --update-env && pm2 save
+```
+
 **Destinos reales activos:** Macarena recibe WhatsApp en `5491136662157`, Daniela en `5491150299822` e Iván recibe email en `ivan.gamehouse1022@gmail.com`. La redirección de prueba está desactivada (`EXPENSE_TEST_RECIPIENTS = null`). Cada respuesta de WhatsApp debe provenir del número del socio elegido; el número de prueba anterior ya no puede autorizar. No se modifica el historial de pruebas que ya se haya registrado.
 
 ## Accesos

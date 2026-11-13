@@ -80,7 +80,7 @@ export default function AdminExpenses({ user }) {
       const result = await request('/api/admin/expenses', { method: 'POST', body });
       setSelected(result.expense); setSelectedId(result.expense.id);
       setSection('reports'); setForm(blank()); requestKey.current = null;
-      setNotice(result.notificationsEnabled ? 'Solicitud registrada. El aviso al socio queda en la cola de envío.' : 'Solicitud registrada con el aviso pausado. No se enviará automáticamente al habilitar los avisos.');
+      setNotice(result.notificationsEnabled ? `Solicitud ${result.expense.number} registrada. El aviso al socio queda en la cola de envío.` : `Solicitud ${result.expense.number} registrada con el aviso pausado. No se enviará automáticamente al habilitar los avisos.`);
       await load(undefined, { includeSelected: false });
     } catch (cause) { setError(cause.message); }
     finally { setBusy(false); }
@@ -172,8 +172,9 @@ export default function AdminExpenses({ user }) {
       {loading && <p role="status">Cargando solicitudes…</p>}
       {!loading && data?.items.length === 0 && <p>No hay solicitudes con estos filtros.</p>}
       <div className={styles.tableWrap} tabIndex={0} role="region" aria-label="Solicitudes de gasto. Podés desplazar la tabla horizontalmente."><table>
-        <thead><tr>{['Fecha / Solicitante', 'Proveedor / Concepto', 'Importe', 'Estado', 'Autoriza / Decisión', 'Forma de pago', 'Responsable / Pago', ''].map((name, index) => <th key={index} scope="col">{name || 'Detalle'}</th>)}</tr></thead>
+        <thead><tr>{['N.º', 'Fecha / Solicitante', 'Proveedor / Concepto', 'Importe', 'Estado', 'Autoriza / Decisión', 'Forma de pago', 'Responsable / Pago', ''].map((name, index) => <th key={index} scope="col">{name || 'Detalle'}</th>)}</tr></thead>
         <tbody>{data?.items.map(expense => <tr key={expense.id} className={expense.id === selectedId ? styles.selected : ''}>
+          <td className={styles.amount}>{expense.number || '—'}</td>
           <td>{dateLabel(expense.date)}<small>{expense.requesterName}</small></td><td>{expense.provider}<small className={styles.concept}>{expense.concept}</small></td>
           <td className={styles.amount}>{money(expense.amountCents)}</td><td><span className={`${styles.badge} ${styles[expense.status]}`}>{EXPENSE_STATUSES[expense.status]}</span></td>
           <td>{person(expense.approverId)}<small>{expense.decision ? `${expense.decision.name} · ${stamp(expense.decision.at)}` : 'Sin decisión'}</small></td>
@@ -185,8 +186,7 @@ export default function AdminExpenses({ user }) {
       <div className={styles.pagination}><button disabled={loading || filters.page <= 1} onClick={() => setFilters(current => ({ ...current, page: current.page - 1 }))}>Anterior</button><span>Página {filters.page}</span><button disabled={loading || !data?.hasMore} onClick={() => setFilters(current => ({ ...current, page: current.page + 1 }))}>Siguiente</button></div>
     </section>}
     {section === 'reports' && selected && <section className={styles.card} ref={detailRef} aria-label="Detalle de la solicitud">
-      <div className={styles.header}><h2>Detalle de solicitud</h2><span className={`${styles.badge} ${styles[selected.status]}`}>{EXPENSE_STATUSES[selected.status]}</span></div>
-      <p className={styles.reference}>Referencia: {selected.id}</p>
+      <div className={styles.header}><h2>Solicitud {selected.number || '—'}</h2><span className={`${styles.badge} ${styles[selected.status]}`}>{EXPENSE_STATUSES[selected.status]}</span></div>
       <dl className={styles.details}>
         {[
           ['Fecha', dateLabel(selected.date)], ['Solicitante', selected.requesterName], ['Proveedor', selected.provider], ['Importe (ARS)', money(selected.amountCents)],

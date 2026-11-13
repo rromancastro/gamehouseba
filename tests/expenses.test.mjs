@@ -10,7 +10,7 @@ const employee = { ...EMPLOYEES[0], role: 'employee' };
 const maca = { ...PARTNERS[1], role: 'partner' };
 const ivan = { ...PARTNERS[0], role: 'partner' };
 const fixture = overrides => ({ provider: 'Ferretería', concept: 'Materiales', amount: '45000.15', approverId: 'macarena', payerId: 'flor', paymentMethod: 'cash', ...overrides });
-const pending = () => ({ ...model.validateExpense(fixture(), employee), id: '6e04aa92-e482-46cc-b2bc-d45e7e54a606', status: 'pending', approvalToken: 'a'.repeat(48) });
+const pending = () => ({ ...model.validateExpense(fixture(), employee), id: '6e04aa92-e482-46cc-b2bc-d45e7e54a606', number: '17', status: 'pending', approvalToken: 'a'.repeat(48) });
 async function load(file, mocks, globals = {}) {
   const context = createContext({ Response, Request, URL, Buffer, FormData, Blob, AbortSignal, console, process: { env: {} }, ...globals });
   const target = new SourceTextModule(await readFile(new URL(file, import.meta.url), 'utf8'), { context });
@@ -205,11 +205,14 @@ test('notification worker selects one recipient, includes both buttons and all d
         assert.equal(sent[0].to, scenario === 'daniela' ? '5491150299822' : '5491136662157');
         const components = sent[0].template.components;
         assert.equal(components[0].parameters.length, 14);
+        assert.equal(components[0].parameters[0].text, '17');
         assert.equal(components[0].parameters[3].text, expense.provider);
         assert.match(components[1].parameters[0].payload, /:approve:/);
         assert.match(components[2].parameters[0].payload, /:reject:/);
       } else {
         assert.equal(sent[0].to, 'ivan.gamehouse1022@gmail.com');
+        assert.match(sent[0].subject, /Solicitud de gasto 17:/);
+        assert.match(sent[0].text, /Solicitud: 17/);
         assert.match(sent[0].html, /Revisar solicitud/);
         assert.ok(sent[0].text.includes('/es/admin?expense=' + expense.id));
         assert.doesNotMatch(sent[0].html, /action=approve/);

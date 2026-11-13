@@ -14,7 +14,7 @@ const money = cents => new Intl.NumberFormat('es-AR', { style: 'currency', curre
 const person = id => PEOPLE.find(item => item.id === id)?.name || id;
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 export function expenseFields(expense) {
-  return [expense.id, expense.date, expense.requesterName, expense.provider, expense.concept, money(expense.amountCents), person(expense.approverId), PAYMENT_METHODS[expense.paymentMethod] + (expense.otherPayment ? ': ' + expense.otherPayment : ''), person(expense.payerId), expense.bank?.holder || 'No corresponde', expense.bank?.taxId || 'No corresponde', expense.bank?.account || 'No informado', expense.bank?.alias || 'No informado', expense.attachment?.name || 'Sin adjunto'];
+  return [expense.number || expense.id, expense.date, expense.requesterName, expense.provider, expense.concept, money(expense.amountCents), person(expense.approverId), PAYMENT_METHODS[expense.paymentMethod] + (expense.otherPayment ? ': ' + expense.otherPayment : ''), person(expense.payerId), expense.bank?.holder || 'No corresponde', expense.bank?.taxId || 'No corresponde', expense.bank?.account || 'No informado', expense.bank?.alias || 'No informado', expense.attachment?.name || 'Sin adjunto'];
 }
 export function expenseLink(expense) {
   const base = new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://gamehouseba.com');
@@ -75,7 +75,7 @@ async function sendEmail(expense, partner) {
   try {
     result = await transporter.sendMail({
       from: process.env.SMTP_FROM || `Game House <${user}>`, to: EXPENSE_TEST_RECIPIENTS?.email || partner.destination,
-      messageId: `<expense-${expense.id}@gamehouseba.com>`, subject: `Gasto a autorizar: ${expense.provider} — ${money(expense.amountCents)}`,
+      messageId: `<expense-${expense.id}@gamehouseba.com>`, subject: `Solicitud de gasto ${expense.number || expense.id}: ${expense.provider} — ${money(expense.amountCents)}`,
       text: text + '\n\nRevisar solicitud: ' + link,
       html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:20px;color:#172d27"><h1 style="font-size:24px">Solicitud de gasto</h1>${labels.map((label, index) => `<p style="overflow-wrap:anywhere"><strong>${label}:</strong> ${escapeHtml(fields[index])}</p>`).join('')}<p><a href="${escapeHtml(link)}" style="display:inline-block;padding:16px 24px;background:#174d3b;color:white;border-radius:8px;text-decoration:none">Revisar solicitud</a></p><p>Ingresá con tu usuario para aprobar o rechazar. El enlace no registra ninguna decisión automáticamente.</p></div>`,
       attachments: expense.attachment ? [{ filename: expense.attachment.name, content: await readAttachment(expense.attachment), contentType: expense.attachment.mime }] : [],

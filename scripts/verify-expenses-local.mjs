@@ -14,16 +14,28 @@ const directory = path.resolve('.cache/expense-test-' + randomUUID());
 process.env.EXPENSE_UPLOAD_DIR = directory;
 const db = getDashboardDatabasePool(), ids = new Set(); let attachment;
 try {
-  const migration = await readFile(new URL('../database/dashboard/010_expense_requests.sql', import.meta.url), 'utf8');
-  for (const sql of migration.split(';').map(value => value.trim()).filter(Boolean)) await db.query(sql);
+  for (const name of ['010_expense_requests.sql', '011_expense_numbers.sql']) {
+    const migration = await readFile(new URL('../database/dashboard/' + name, import.meta.url), 'utf8');
+    for (const sql of migration.split(';').map(value => value.trim()).filter(Boolean)) await db.query(sql);
+  }
   const actor = adminIdentity('flucero.gamehouse@gmail.com'), maca = adminIdentity('gamehouse@admin.com'), ivan = adminIdentity('ivan.gamehouse1022@gmail.com');
   const input = validateExpense({ provider: 'Prueba ' + randomUUID(), concept: 'Solo verificación local', amount: '123.45', approverId: 'macarena', payerId: 'flor', paymentMethod: 'cash' }, actor);
+  const legacyId = randomUUID(), legacy = { ...input, id: legacyId, requestKey: randomUUID(), status: 'rejected', attachment: null, decision: null, payment: null };
+  await db.execute('INSERT INTO admin_expense_requests (id, request_key, requester_id, request_date, provider, status, approver_id, amount_cents, data, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))', [legacyId, legacy.requestKey, actor.id, input.date, 'Legacy ' + legacyId, legacy.status, input.approverId, input.amountCents, JSON.stringify(legacy)]); ids.add(legacyId);
+  const numbering = await readFile(new URL('../database/dashboard/011_expense_numbers.sql', import.meta.url), 'utf8');
+  const backfill = async () => { for (const sql of numbering.split(';').map(value => value.trim()).filter(Boolean)) await db.query(sql); };
+  await backfill(); const legacyNumber = (await findExpense(legacyId)).number;
+  assert.match(legacyNumber, /^[1-9]\d*$/); await backfill(); assert.equal((await findExpense(legacyId)).number, legacyNumber);
+  const parallel = await Promise.all([createExpense({ ...input, provider: 'Parallel A ' + randomUUID() }, randomUUID(), null), createExpense({ ...input, provider: 'Parallel B ' + randomUUID() }, randomUUID(), null)]);
+  for (const item of parallel) ids.add(item.expense.id);
+  assert.notEqual(parallel[0].expense.number, parallel[1].expense.number);
   attachment = await saveAttachment(new File([Buffer.from('%PDF-1.7\nlocal test')], 'presupuesto.pdf', { type: 'application/pdf' }));
   assert.equal((await readAttachment(attachment)).toString(), '%PDF-1.7\nlocal test');
   const key = randomUUID();
   const [one, two] = await Promise.all([createExpense(input, key, attachment), createExpense(input, key, attachment)]);
   ids.add(one.expense.id); ids.add(two.expense.id);
   assert.equal(one.expense.id, two.expense.id); assert.equal(Number(one.created) + Number(two.created), 1);
+  assert.match(one.expense.number, /^[1-9]\d*$/); assert.equal(one.expense.number, two.expense.number);
   const id = one.expense.id;
   assert.equal(publicExpense(one.expense).approvalToken, undefined); assert.equal(publicExpense(one.expense).attachment.key, undefined);
   assert.equal((await listExpenses({ provider: input.provider }, actor)).items.length, 1);
@@ -35,6 +47,7 @@ try {
   const ownSummary = (await listExpenses({}, actor)).pendingPayment;
   const partnerInput = validateExpense({ ...input, amount: '123.45', provider: 'Socio ' + randomUUID() }, ivan);
   const partnerRequest = await createExpense(partnerInput, randomUUID(), null); ids.add(partnerRequest.expense.id);
+  assert.ok(BigInt(partnerRequest.expense.number) > BigInt(one.expense.number));
   await changeExpense(partnerRequest.expense.id, 'approve', maca);
   assert.deepEqual((await listExpenses({}, actor)).pendingPayment, ownSummary);
   assert.equal((await listExpenses({ provider: partnerInput.provider }, maca)).items.length, 1);
@@ -57,6 +70,7 @@ try {
   const [[notification]] = await db.execute('SELECT COUNT(*) AS count, MAX(state) AS state FROM admin_expense_notifications WHERE expense_id = ?', [id]); assert.equal(Number(notification.count), 1); assert.equal(notification.state, 'held');
   const beforeDelete = await findExpense(id);
   const removed = await changeExpense(id, 'delete', ivan);
+  assert.equal(removed.number, one.expense.number);
   assert.equal(removed.deletion.previousStatus, beforeDelete.status); assert.equal(removed.deletion.actorId, 'ivan');
   assert.equal((await listExpenses({ provider: input.provider }, actor)).items.length, 0);
   assert.equal((await listExpenses({ provider: input.provider, status: 'deleted' }, maca)).items.length, 0);
@@ -64,10 +78,11 @@ try {
   assert.equal((await findExpense(id, { includeDeleted: true })).status, 'deleted');
   const [[cancelled]] = await db.execute('SELECT state FROM admin_expense_notifications WHERE expense_id = ?', [id]); assert.equal(cancelled.state, 'skipped');
   await assert.rejects(changeExpense(id, 'pay', maca, { paidBy: 'flor', paidDate: businessDate() }), error => error.status === 404);
-  console.log('Gastos SQL local: adjunto privado, envío idempotente, filtros, permisos y decisiones/pagos concurrentes OK. Sin notificaciones reales.');
+  console.log('Gastos SQL local: numeración única, migración de existentes, adjunto privado, filtros, permisos y decisiones/pagos concurrentes OK. Sin notificaciones reales.');
 } finally {
   for (const id of ids) {
     await db.execute('DELETE FROM admin_expense_notifications WHERE expense_id = ?', [id]);
+    await db.execute('DELETE FROM admin_expense_numbers WHERE expense_id = ?', [id]);
     await db.execute('DELETE FROM admin_expense_requests WHERE id = ?', [id]);
   }
   if (attachment) await removeAttachment(attachment);

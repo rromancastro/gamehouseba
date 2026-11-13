@@ -11,7 +11,7 @@ const files = [
   'app/api/admin/access/route.js', 'app/api/admin/expenses/route.js', 'app/api/admin/expenses/[id]/route.js', 'app/api/admin/expenses/[id]/attachment/route.js',
   'app/api/admin/booking-phone/route.js', 'app/api/admin/booking-status/route.js', 'app/api/admin/gift-cards/route.js', 'app/api/admin/prices/route.js',
   'app/api/admin/whatsapp-confirmations/route.js', 'app/api/admin/whatsapp-messages/route.js', 'app/api/admin/whatsapp-photos/route.js', 'app/api/whatsapp-webhook/route.js',
-  'database/dashboard/010_expense_requests.sql', 'ecosystem.expenses.config.cjs', 'scripts/process-expense-notifications.mjs', 'scripts/deploy-expenses-vps.mjs', 'docs/solicitudes-de-gasto.md',
+  'database/dashboard/010_expense_requests.sql', 'database/dashboard/011_expense_numbers.sql', 'ecosystem.expenses.config.cjs', 'scripts/process-expense-notifications.mjs', 'scripts/deploy-expenses-vps.mjs', 'docs/solicitudes-de-gasto.md',
 ];
 const normalize = contents => contents.replace(/\r\n/g, '\n');
 const digest = contents => createHash('sha256').update(normalize(contents)).digest('hex');
