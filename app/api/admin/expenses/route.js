@@ -10,14 +10,13 @@ export async function GET(req) {
   try {
     const identity = await expenseIdentity(req), filters = Object.fromEntries(new URL(req.url).searchParams);
     for (const key of ['from', 'to']) if (filters[key] && !/^\d{4}-\d{2}-\d{2}$/.test(filters[key])) throw new ExpenseError('Fecha inválida.');
-    return respond({ ...await listExpenses(filters), identity, notificationsEnabled: notificationEnabled() });
+    return respond({ ...await listExpenses(filters, identity), identity, notificationsEnabled: notificationEnabled() });
   } catch (error) { return expenseFailure(error); }
 }
 export async function POST(req) {
   let attachment, persisted = false;
   try {
     const identity = await expenseIdentity(req);
-    if (identity.role !== 'employee') throw new ExpenseError('Solo los empleados pueden cargar solicitudes.', 403);
     const form = await limitedFormData(req);
     let input;
     try { input = JSON.parse(form.get('data')); } catch { throw new ExpenseError('Datos de solicitud inválidos.'); }

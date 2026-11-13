@@ -18,7 +18,8 @@ export function amountCents(value) {
   return cents;
 }
 export function validateExpense(input, identity, now = new Date()) {
-  if (identity?.role !== 'employee' || !EMPLOYEES.some(person => person.id === identity.id)) throw new ExpenseError('Solo los empleados pueden cargar solicitudes.', 403);
+  const allowed = identity?.role === 'employee' ? EMPLOYEES : identity?.role === 'partner' ? PARTNERS : [];
+  if (!allowed.some(person => person.id === identity.id)) throw new ExpenseError('No tenés permisos para cargar solicitudes.', 403);
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new ExpenseError('Datos inválidos.');
   if (!PARTNERS.some(person => person.id === input.approverId)) throw new ExpenseError('Seleccioná quién debe autorizar.');
   if (!PEOPLE.some(person => person.id === input.payerId)) throw new ExpenseError('Seleccioná quién realizará el pago.');
@@ -43,9 +44,12 @@ export function validateExpense(input, identity, now = new Date()) {
   }
   return result;
 }
+export const canViewExpense = (expense, identity) => identity?.role === 'partner' || (identity?.role === 'employee' && expense?.requesterId === identity.id);
+export const canRecordExpensePayment = (expense, identity) => expense?.status === 'approved' && (identity?.role === 'partner' || (identity?.role === 'employee' && expense.requesterId === identity.id && expense.paymentMethod === 'cash'));
 export function transitionExpense(expense, action, actor, input = {}, now = new Date()) {
   const at = now.toISOString();
-  if (actor?.role !== 'partner') throw new ExpenseError('Solo los socios pueden registrar decisiones, pagos o eliminaciones.', 403);
+  const employeeCashPayment = actor?.role === 'employee' && action === 'pay' && expense.requesterId === actor.id && expense.paymentMethod === 'cash';
+  if (actor?.role !== 'partner' && !employeeCashPayment) throw new ExpenseError('No tenés permisos para realizar esta operación.', 403);
   if (expense.status === 'deleted') throw new ExpenseError('La solicitud fue eliminada.', 404);
   if (action === 'delete') {
     return { ...expense, status: 'deleted', deletion: { previousStatus: expense.status, actorId: actor.id, name: actor.name, email: actor.email || null, at } };
@@ -57,9 +61,11 @@ export function transitionExpense(expense, action, actor, input = {}, now = new 
   }
   if (action === 'pay') {
     if (expense.status !== 'approved') throw new ExpenseError('Solo se puede registrar el pago de un gasto aprobado y pendiente de pago.', 409);
-    if (!PEOPLE.some(person => person.id === input.paidBy)) throw new ExpenseError('Seleccioná quién realizó el pago.');
+    if (employeeCashPayment && input.paidBy && input.paidBy !== actor.id) throw new ExpenseError('Solo podés registrar tu propio pago en efectivo.', 403);
+    const paidBy = employeeCashPayment ? actor.id : input.paidBy;
+    if (!PEOPLE.some(person => person.id === paidBy)) throw new ExpenseError('Seleccioná quién realizó el pago.');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(input.paidDate || '') || Number.isNaN(Date.parse(input.paidDate + 'T12:00:00Z')) || new Date(input.paidDate + 'T12:00:00Z').toISOString().slice(0, 10) !== input.paidDate || input.paidDate < businessDate(new Date(expense.decision.at)) || input.paidDate > businessDate(now)) throw new ExpenseError('La fecha de pago debe estar entre la aprobación y hoy.');
-    return { ...expense, status: 'paid', payment: { date: input.paidDate, paidBy: input.paidBy, recordedBy: actor.id, recordedByName: actor.name, recordedByEmail: actor.email, at } };
+    return { ...expense, status: 'paid', payment: { date: input.paidDate, paidBy, recordedBy: actor.id, recordedByName: actor.name, recordedByEmail: actor.email, at } };
   }
   throw new ExpenseError('Acción inválida.');
 }

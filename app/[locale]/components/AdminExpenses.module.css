@@ -6,6 +6,8 @@
 .main p { line-height: 1.5; }
 .eyebrow { letter-spacing: .12em; font-size: 11px; font-weight: bold; color: #536c62; }
 .header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.sections { display: flex; gap: 10px; margin-bottom: 22px; }
+.sections button { flex: 0 1 160px; }
 .main .header h1, .main .header p { color: #000; }
 .main button { min-height: 44px; padding: 10px 16px; border: 1px solid #c9d7d0; border-radius: 8px; background: white; color: #173e30; font-size: 14px; cursor: pointer; font-weight: 600; }
 .main button:disabled { opacity: .55; cursor: wait; }

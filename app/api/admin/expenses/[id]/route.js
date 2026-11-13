@@ -6,7 +6,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const respond = data => Response.json(data, { headers: { 'Cache-Control': 'private, no-store' } });
 export async function GET(req, context) {
-  try { await expenseIdentity(req); return respond({ expense: publicExpense(await findExpense((await context.params).id)) }); }
+  try { const identity = await expenseIdentity(req); return respond({ expense: publicExpense(await findExpense((await context.params).id, { identity })) }); }
   catch (error) { return expenseFailure(error); }
 }
 export async function PATCH(req, context) {

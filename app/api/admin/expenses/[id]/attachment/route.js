@@ -5,8 +5,8 @@ import { readAttachment } from '@/app/lib/expenses/files.mjs';
 export const runtime = 'nodejs';
 export async function GET(req, context) {
   try {
-    await expenseIdentity(req);
-    const expense = await findExpense((await context.params).id);
+    const identity = await expenseIdentity(req);
+    const expense = await findExpense((await context.params).id, { identity });
     if (!expense.attachment) throw new ExpenseError('Sin adjunto.', 404);
     return new Response(await readAttachment(expense.attachment), { headers: {
       'Content-Type': expense.attachment.mime,

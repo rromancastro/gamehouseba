@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { EMPLOYEES, PARTNERS, PEOPLE } from '@/app/lib/adminPermissions.mjs';
-import { EXPENSE_STATUSES, PAYMENT_METHODS, businessDate } from '@/app/lib/expenses/model.mjs';
+import { PARTNERS, PEOPLE } from '@/app/lib/adminPermissions.mjs';
+import { EXPENSE_STATUSES, PAYMENT_METHODS, businessDate, canRecordExpensePayment } from '@/app/lib/expenses/model.mjs';
 import styles from './AdminExpenses.module.css';
 
 const money = cents => new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(cents / 100);
@@ -16,7 +16,7 @@ const emptyFilters = { from: '', to: '', employee: '', status: '', provider: '',
 export default function AdminExpenses({ user }) {
   const [data, setData] = useState(null), [filters, setFilters] = useState(emptyFilters);
   const [draftFilters, setDraftFilters] = useState(emptyFilters);
-  const [form, setForm] = useState(blank), [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState(blank), [section, setSection] = useState('reports');
   const [selected, setSelected] = useState(null), [selectedId, setSelectedId] = useState('');
   const [busy, setBusy] = useState(false), [loading, setLoading] = useState(true);
   const [error, setError] = useState(''), [notice, setNotice] = useState('');
@@ -61,9 +61,9 @@ export default function AdminExpenses({ user }) {
   useEffect(() => {
     if (selected && paymentFormExpenseId.current !== selected.id) {
       paymentFormExpenseId.current = selected.id;
-      setPaidBy(selected.payerId); setPaidDate(businessDate());
+      setPaidBy(data?.identity?.role === 'employee' ? data.identity.id : selected.payerId); setPaidDate(businessDate());
     }
-  }, [selected]);
+  }, [selected, data?.identity]);
 
   const field = event => setForm(current => ({ ...current, [event.target.name]: event.target.value }));
   const bankField = event => setForm(current => ({ ...current, bank: { ...current.bank, [event.target.name]: event.target.value } }));
@@ -79,9 +79,9 @@ export default function AdminExpenses({ user }) {
       if (file) body.set('attachment', file);
       const result = await request('/api/admin/expenses', { method: 'POST', body });
       setSelected(result.expense); setSelectedId(result.expense.id);
-      setShowForm(false); setForm(blank()); requestKey.current = null;
+      setSection('reports'); setForm(blank()); requestKey.current = null;
       setNotice(result.notificationsEnabled ? 'Solicitud registrada. El aviso al socio queda en la cola de envío.' : 'Solicitud registrada con el aviso pausado. No se enviará automáticamente al habilitar los avisos.');
-      await load();
+      await load(undefined, { includeSelected: false });
     } catch (cause) { setError(cause.message); }
     finally { setBusy(false); }
   }
@@ -124,16 +124,19 @@ export default function AdminExpenses({ user }) {
   return <main className={styles.main}>
     <header className={styles.header}>
       <div><p className={styles.eyebrow}>ADMINISTRACIÓN</p><h1>Solicitud de gasto</h1><p>Solicitudes, autorizaciones y pagos en un solo lugar.</p></div>
-      {data?.identity?.role === 'employee' && <button className={styles.primary} onClick={() => setShowForm(value => !value)} disabled={busy}>{showForm ? 'Cerrar formulario' : '+ Nueva solicitud'}</button>}
     </header>
+    <nav className={styles.sections} aria-label="Secciones de gastos">
+      <button aria-pressed={section === 'reports'} className={section === 'reports' ? styles.primary : ''} disabled={busy} onClick={() => setSection('reports')}>Reportes</button>
+      <button aria-pressed={section === 'create'} className={section === 'create' ? styles.primary : ''} disabled={busy || !data?.identity} onClick={() => setSection('create')}>Cargar</button>
+    </nav>
     {error && <p className={styles.error} role="alert">{error}</p>}
     {notice && <p className={styles.notice} role="status">{notice}</p>}
     {data && !data.notificationsEnabled && <p className={styles.warning}>Los avisos automáticos todavía no están habilitados. Las solicitudes se guardan y los socios pueden resolverlas desde este panel.</p>}
-    {data && <div className={styles.summary}>
+    {data && section === 'reports' && <div className={styles.summary}>
       <div><span>Aprobados pendientes de pago</span><strong>{money(data.pendingPayment.amountCents)}</strong><span>{data.pendingPayment.count} solicitudes</span></div>
       <button onClick={() => { const next = { ...emptyFilters, status: 'approved' }; setFilters(next); setDraftFilters(next); }}>Ver pendientes de pago</button>
     </div>}
-    {showForm && <section className={styles.card}>
+    {section === 'create' && data?.identity && <section className={styles.card}>
       <h2>Nueva solicitud</h2><p>Fecha: {dateLabel(businessDate())} · Solicitante: {data?.identity?.name}. Una vez enviada, la solicitud no se puede modificar.</p>
       <form onSubmit={submit} className={styles.form}>
         <fieldset disabled={busy} className={styles.fields}>
@@ -156,11 +159,12 @@ export default function AdminExpenses({ user }) {
         <button className={styles.primary} disabled={busy}>{busy ? 'Guardando…' : 'Enviar solicitud'}</button>
       </form>
     </section>}
-    <section className={styles.card} aria-label="Planilla de solicitudes">
+    {section === 'reports' && <section className={styles.card} aria-label="Planilla de solicitudes">
+      <h2>{partner ? 'Todas las solicitudes' : 'Mis solicitudes'}</h2>
       <form className={styles.filters} onSubmit={applyFilters}>
         <label>Desde<input type="date" value={draftFilters.from} onChange={event => setDraftFilters({ ...draftFilters, from: event.target.value })} /></label>
         <label>Hasta<input type="date" value={draftFilters.to} onChange={event => setDraftFilters({ ...draftFilters, to: event.target.value })} /></label>
-        <label>Empleado<select value={draftFilters.employee} onChange={event => setDraftFilters({ ...draftFilters, employee: event.target.value })}><option value="">Todos</option>{EMPLOYEES.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+        {partner && <label>Solicitante<select value={draftFilters.employee} onChange={event => setDraftFilters({ ...draftFilters, employee: event.target.value })}><option value="">Todos</option>{PEOPLE.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
         <label>Estado<select value={draftFilters.status} onChange={event => setDraftFilters({ ...draftFilters, status: event.target.value })}><option value="">Todos</option>{Object.entries(EXPENSE_STATUSES).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
         <label>Proveedor<input maxLength={160} value={draftFilters.provider} onChange={event => setDraftFilters({ ...draftFilters, provider: event.target.value })} placeholder="Buscar proveedor" /></label>
         <button type="submit" disabled={loading}>Filtrar</button><button type="button" onClick={() => { setFilters(emptyFilters); setDraftFilters(emptyFilters); }}>Limpiar</button>
@@ -179,8 +183,8 @@ export default function AdminExpenses({ user }) {
         </tr>)}</tbody>
       </table></div>
       <div className={styles.pagination}><button disabled={loading || filters.page <= 1} onClick={() => setFilters(current => ({ ...current, page: current.page - 1 }))}>Anterior</button><span>Página {filters.page}</span><button disabled={loading || !data?.hasMore} onClick={() => setFilters(current => ({ ...current, page: current.page + 1 }))}>Siguiente</button></div>
-    </section>
-    {selected && <section className={styles.card} ref={detailRef} aria-label="Detalle de la solicitud">
+    </section>}
+    {section === 'reports' && selected && <section className={styles.card} ref={detailRef} aria-label="Detalle de la solicitud">
       <div className={styles.header}><h2>Detalle de solicitud</h2><span className={`${styles.badge} ${styles[selected.status]}`}>{EXPENSE_STATUSES[selected.status]}</span></div>
       <p className={styles.reference}>Referencia: {selected.id}</p>
       <dl className={styles.details}>
@@ -197,9 +201,9 @@ export default function AdminExpenses({ user }) {
       {selected.notification?.state === 'uncertain' && <p className={styles.warning}>El envío no pudo confirmarse. Revisá si el socio recibió el aviso antes de reenviarlo.</p>}
       {partner && data.notificationsEnabled && selected.status === 'pending' && ['held', 'failed', 'uncertain'].includes(selected.notification?.state) && <button disabled={busy} onClick={() => action('retry-notification')}>{selected.notification?.state === 'held' ? 'Enviar aviso al socio' : 'Reintentar aviso al socio'}</button>}
       {partner && selected.status === 'pending' && selected.approverId === data.identity.id && <div className={styles.actions}><button className={styles.primary} disabled={busy} onClick={() => action('approve')}>Aprobar gasto</button><button className={styles.danger} disabled={busy} onClick={() => action('reject')}>Rechazar gasto</button></div>}
-      {partner && selected.status === 'approved' && <form className={styles.payment} onSubmit={event => { event.preventDefault(); action('pay'); }}>
+      {canRecordExpensePayment(selected, data?.identity) && <form className={styles.payment} onSubmit={event => { event.preventDefault(); action('pay'); }}>
         <h3>Registrar pago</h3><p>Confirmá el pago realizado. Esta acción no ejecuta una transferencia.</p>
-        <label>Quién realizó el pago<select value={paidBy} onChange={event => setPaidBy(event.target.value)} required>{PEOPLE.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+        <label>Quién realizó el pago<select value={paidBy} onChange={event => setPaidBy(event.target.value)} required disabled={!partner}>{(partner ? PEOPLE : [data.identity]).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
         <label>Fecha del pago<input type="date" value={paidDate} min={selected.decision ? businessDate(new Date(selected.decision.at)) : selected.date} max={businessDate()} required onChange={event => setPaidDate(event.target.value)} /></label>
         <button className={styles.primary} disabled={busy}>Marcar como pagado</button>
       </form>}

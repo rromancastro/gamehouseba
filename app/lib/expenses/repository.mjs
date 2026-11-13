@@ -1,6 +1,6 @@
 import { randomUUID, randomBytes } from 'node:crypto';
 import { getDashboardDatabasePool } from '../dashboard/database.mjs';
-import { ExpenseError, transitionExpense } from './model.mjs';
+import { ExpenseError, transitionExpense, canViewExpense } from './model.mjs';
 import { notificationEnabled } from './config.mjs';
 const decode = row => row && ({ ...(typeof row.data === 'string' ? JSON.parse(row.data) : row.data), notification: row.notification_state ? { state: row.notification_state, error: row.last_error || null, attempts: row.attempts } : undefined });
 export const validExpenseId = id => /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id || '');
@@ -10,11 +10,12 @@ export function publicExpense(expense) {
   if (data.attachment) { const { key: _key, ...attachment } = data.attachment; data.attachment = attachment; }
   return data;
 }
-export async function findExpense(id, { includeDeleted = false } = {}) {
+export async function findExpense(id, { includeDeleted = false, identity } = {}) {
   if (!validExpenseId(id)) throw new ExpenseError('Solicitud inválida.', 404);
   const [rows] = await getDashboardDatabasePool().execute('SELECT e.data, n.state AS notification_state, n.last_error, n.attempts FROM admin_expense_requests e LEFT JOIN admin_expense_notifications n ON n.expense_id = e.id WHERE e.id = ?', [id]);
   if (!rows[0]) throw new ExpenseError('No se encontró la solicitud.', 404);
   const expense = decode(rows[0]);
+  if (identity && !canViewExpense(expense, identity)) throw new ExpenseError('No se encontró la solicitud.', 404);
   if (expense.status === 'deleted' && !includeDeleted) throw new ExpenseError('La solicitud fue eliminada.', 404);
   return expense;
 }
@@ -39,9 +40,13 @@ export async function createExpense(data, requestKey, attachment) {
     throw error;
   } finally { connection.release(); }
 }
-export async function listExpenses(filters) {
+export async function listExpenses(filters, identity) {
+  if (!['employee', 'partner'].includes(identity?.role)) throw new ExpenseError('No tenés permisos para consultar solicitudes.', 403);
   const where = ["e.status <> 'deleted'"], values = [];
+  const employee = identity.role === 'employee';
+  if (employee) { where.push('e.requester_id = ?'); values.push(identity.id); }
   for (const [parameter, column] of [['status', 'e.status'], ['employee', 'e.requester_id']]) {
+    if (parameter === 'employee' && employee) continue;
     if (filters[parameter]) { where.push(column + ' = ?'); values.push(filters[parameter]); }
   }
   if (filters.from) { where.push('e.request_date >= ?'); values.push(filters.from); }
@@ -50,7 +55,7 @@ export async function listExpenses(filters) {
   const page = Math.max(1, Math.min(Number.parseInt(filters.page) || 1, 100000)), clause = where.length ? ' WHERE ' + where.join(' AND ') : '';
   const db = getDashboardDatabasePool();
   const [rows] = await db.execute('SELECT e.data, n.state AS notification_state, n.last_error, n.attempts FROM admin_expense_requests e LEFT JOIN admin_expense_notifications n ON n.expense_id = e.id' + clause + ' ORDER BY e.created_at DESC, e.id DESC LIMIT 51 OFFSET ' + ((page - 1) * 50), values);
-  const [[summary]] = await db.execute("SELECT COUNT(*) AS count, COALESCE(SUM(amount_cents), 0) AS cents FROM admin_expense_requests WHERE status = 'approved'");
+  const [[summary]] = await db.execute("SELECT COUNT(*) AS count, COALESCE(SUM(amount_cents), 0) AS cents FROM admin_expense_requests WHERE status = 'approved'" + (employee ? ' AND requester_id = ?' : ''), employee ? [identity.id] : []);
   return { items: rows.slice(0, 50).map(row => publicExpense(decode(row))), page, hasMore: rows.length > 50, pendingPayment: { count: Number(summary.count), amountCents: Number(summary.cents) } };
 }
 export async function changeExpense(id, action, actor, input = {}, verify) {

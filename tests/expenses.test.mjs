@@ -45,11 +45,12 @@ test('server owns date and requester, validates money and transfer alternatives'
   assert.ok(model.validateExpense(fixture({ paymentMethod: 'transfer', bank: { ...bank, account: '1'.repeat(22), alias: '' } }), employee));
   for (const invalid of [{ ...bank, account: '', alias: '' }, { ...bank, taxId: '123' }, { ...bank, account: '123' }]) assert.throws(() => model.validateExpense(fixture({ paymentMethod: 'transfer', bank: invalid }), employee));
   assert.throws(() => model.validateExpense(fixture({ paymentMethod: 'other', otherPayment: '' }), employee));
-  assert.throws(() => model.validateExpense(fixture(), maca), /Solo los empleados/);
+  for (const partner of PARTNERS) assert.equal(model.validateExpense(fixture(), { ...partner, role: 'partner' }).requesterId, partner.id);
+  assert.throws(() => model.validateExpense(fixture(), { id: 'unknown', role: 'employee' }), error => error.status === 403);
 });
 test('only chosen partner decides, no changes after resolution, only approved expenses can be paid once', () => {
   const request = pending();
-  assert.throws(() => model.transitionExpense(request, 'approve', employee), /Solo los socios/);
+  assert.throws(() => model.transitionExpense(request, 'approve', employee), error => error.status === 403);
   assert.throws(() => model.transitionExpense(request, 'approve', ivan), /socio seleccionado/);
   assert.throws(() => model.transitionExpense(request, 'pay', ivan), /gasto aprobado/);
   const approved = model.transitionExpense(request, 'approve', maca, {}, new Date('2026-11-12T15:00:00Z'));
@@ -62,7 +63,7 @@ test('only chosen partner decides, no changes after resolution, only approved ex
   const rejected = model.transitionExpense(request, 'reject', maca);
   assert.throws(() => model.transitionExpense(rejected, 'pay', ivan), /gasto aprobado/);
 });
-test('every partner can record payment and delete requests; employees cannot; deleted history stays immutable', () => {
+test('every partner can record payments and delete; employees cannot delete; deleted history stays immutable', () => {
   const approved = model.transitionExpense(pending(), 'approve', maca, {}, new Date('2026-11-12T15:00:00Z'));
   for (const partner of PARTNERS) {
     const actor = { ...partner, role: 'partner' };
@@ -76,7 +77,25 @@ test('every partner can record payment and delete requests; employees cannot; de
       assert.throws(() => model.transitionExpense(expense, 'delete', employee), error => error.status === 403);
     }
   }
-  assert.throws(() => model.transitionExpense(approved, 'pay', employee), error => error.status === 403);
+  assert.equal(model.transitionExpense(approved, 'pay', employee, { paidBy: 'flor', paidDate: '2026-11-12' }, new Date('2026-11-12T16:00:00Z')).payment.recordedBy, 'flor');
+});
+test('employee visibility and cash payments are limited to their own approved requests', () => {
+  const emi = { ...EMPLOYEES[1], role: 'employee' }, request = pending();
+  const approved = model.transitionExpense(request, 'approve', maca, {}, new Date('2026-11-12T15:00:00Z'));
+  assert.equal(model.canViewExpense(request, employee), true); assert.equal(model.canViewExpense(request, emi), false);
+  for (const partner of PARTNERS) assert.equal(model.canViewExpense(request, { ...partner, role: 'partner' }), true);
+  assert.equal(model.canRecordExpensePayment(approved, employee), true); assert.equal(model.canRecordExpensePayment(approved, emi), false);
+  assert.equal(model.canRecordExpensePayment(request, employee), false);
+  for (const paymentMethod of ['transfer', 'other']) {
+    const other = { ...approved, paymentMethod };
+    assert.equal(model.canRecordExpensePayment(other, employee), false);
+    assert.throws(() => model.transitionExpense(other, 'pay', employee, { paidBy: 'flor', paidDate: '2026-11-12' }), error => error.status === 403);
+  }
+  assert.throws(() => model.transitionExpense(approved, 'pay', emi, { paidBy: 'emi', paidDate: '2026-11-12' }), error => error.status === 403);
+  assert.throws(() => model.transitionExpense(approved, 'pay', employee, { paidBy: 'ivan', paidDate: '2026-11-12' }), error => error.status === 403);
+  assert.throws(() => model.transitionExpense(request, 'pay', employee, { paidDate: '2026-11-12' }), error => error.status === 409);
+  const paid = model.transitionExpense(approved, 'pay', employee, { paidDate: '2026-11-12' }, new Date('2026-11-12T16:00:00Z'));
+  assert.equal(paid.payment.paidBy, 'flor'); assert.equal(paid.payment.recordedBy, 'flor');
 });
 test('DELETE API rejects employees before storage and permits each partner', async () => {
   let identity = employee, calls = 0;
@@ -95,6 +114,26 @@ test('DELETE API rejects employees before storage and permits each partner', asy
     assert.equal(response.status, 200); assert.equal((await response.json()).expense.deletion.actorId, partner.id);
   }
   assert.equal(calls, 3);
+});
+test('detail and attachment endpoints always check the authenticated requester scope', async () => {
+  const emi = { ...EMPLOYEES[1], role: 'employee' }, record = { ...pending(), attachment: { name: 'presupuesto.pdf', mime: 'application/pdf' } };
+  let identity = emi, reads = 0;
+  const mocks = {
+    '@/app/lib/expenses/auth': { expenseIdentity: async () => identity, expenseFailure: error => Response.json({ error: error.message }, { status: error.status || 500 }), expenseJson: async () => ({}) },
+    '@/app/lib/expenses/model.mjs': model,
+    '@/app/lib/expenses/repository.mjs': { findExpense: async (_id, options) => { assert.equal(options.identity, identity); if (!model.canViewExpense(record, identity)) throw new model.ExpenseError('No encontrada.', 404); return record; }, publicExpense: value => ({ requesterId: value.requesterId }), changeExpense: async () => {} },
+    '@/app/lib/expenses/notifications.mjs': { retryExpenseNotification: async () => {} },
+    '@/app/lib/expenses/files.mjs': { readAttachment: async () => { reads++; return Buffer.from('%PDF-1.7'); } },
+  };
+  for (const file of ['../app/api/admin/expenses/[id]/route.js', '../app/api/admin/expenses/[id]/attachment/route.js']) {
+    const route = await load(file, mocks), context = { params: Promise.resolve({ id: record.id }) };
+    identity = emi; reads = 0;
+    assert.equal((await route.GET(new Request('https://test'), context)).status, 404); assert.equal(reads, 0);
+    identity = employee;
+    assert.equal((await route.GET(new Request('https://test'), context)).status, 200);
+    identity = maca;
+    assert.equal((await route.GET(new Request('https://test'), context)).status, 200);
+  }
 });
 test('attachment signatures reject html masquerading as documents and body limits apply before parsing', async () => {
   assert.equal(attachmentType(Buffer.from('%PDF-1.7')).mime, 'application/pdf');
