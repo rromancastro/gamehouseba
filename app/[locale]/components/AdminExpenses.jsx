@@ -125,10 +125,10 @@ export default function AdminExpenses({ user }) {
     <header className={styles.header}>
       <div><p className={styles.eyebrow}>ADMINISTRACIÓN</p><h1>Solicitud de gasto</h1><p>Solicitudes, autorizaciones y pagos en un solo lugar.</p></div>
     </header>
-    <nav className={styles.sections} aria-label="Secciones de gastos">
+    <div className={styles.sections} role="group" aria-label="Secciones de gastos">
       <button aria-pressed={section === 'reports'} className={section === 'reports' ? styles.primary : ''} disabled={busy} onClick={() => setSection('reports')}>Reportes</button>
       <button aria-pressed={section === 'create'} className={section === 'create' ? styles.primary : ''} disabled={busy || !data?.identity} onClick={() => setSection('create')}>Cargar</button>
-    </nav>
+    </div>
     {error && <p className={styles.error} role="alert">{error}</p>}
     {notice && <p className={styles.notice} role="status">{notice}</p>}
     {data && !data.notificationsEnabled && <p className={styles.warning}>Los avisos automáticos todavía no están habilitados. Las solicitudes se guardan y los socios pueden resolverlas desde este panel.</p>}
