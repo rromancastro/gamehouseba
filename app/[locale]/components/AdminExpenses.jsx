@@ -173,7 +173,7 @@ export default function AdminExpenses({ user }) {
       {!loading && data?.items.length === 0 && <p>No hay solicitudes con estos filtros.</p>}
       <div className={styles.tableWrap} tabIndex={0} role="region" aria-label="Solicitudes de gasto. Podés desplazar la tabla horizontalmente."><table>
         <thead><tr>{['N.º', 'Fecha / Solicitante', 'Proveedor / Concepto', 'Importe', 'Estado', 'Autoriza / Decisión', 'Forma de pago', 'Responsable / Pago', ''].map((name, index) => <th key={index} scope="col">{name || 'Detalle'}</th>)}</tr></thead>
-        <tbody>{data?.items.map(expense => <tr key={expense.id} className={expense.id === selectedId ? styles.selected : ''}>
+        <tbody>{data?.items.map(expense => <tr key={expense.id} data-status={expense.status} className={expense.id === selectedId ? styles.selected : ''}>
           <td className={styles.amount}>{expense.number || '—'}</td>
           <td>{dateLabel(expense.date)}<small>{expense.requesterName}</small></td><td>{expense.provider}<small className={styles.concept}>{expense.concept}</small></td>
           <td className={styles.amount}>{money(expense.amountCents)}</td><td><span className={`${styles.badge} ${styles[expense.status]}`}>{EXPENSE_STATUSES[expense.status]}</span></td>
@@ -185,7 +185,7 @@ export default function AdminExpenses({ user }) {
       </table></div>
       <div className={styles.pagination}><button disabled={loading || filters.page <= 1} onClick={() => setFilters(current => ({ ...current, page: current.page - 1 }))}>Anterior</button><span>Página {filters.page}</span><button disabled={loading || !data?.hasMore} onClick={() => setFilters(current => ({ ...current, page: current.page + 1 }))}>Siguiente</button></div>
     </section>}
-    {section === 'reports' && selected && <section className={styles.card} ref={detailRef} aria-label="Detalle de la solicitud">
+    {section === 'reports' && selected && <section className={styles.card} data-status={selected.status} ref={detailRef} aria-label="Detalle de la solicitud">
       <div className={styles.header}><h2>Solicitud {selected.number || '—'}</h2><span className={`${styles.badge} ${styles[selected.status]}`}>{EXPENSE_STATUSES[selected.status]}</span></div>
       <dl className={styles.details}>
         {[
