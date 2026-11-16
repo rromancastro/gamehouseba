@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS admin_expense_payment_notifications LIKE admin_expense_notifications;

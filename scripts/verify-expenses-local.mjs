@@ -14,7 +14,7 @@ const directory = path.resolve('.cache/expense-test-' + randomUUID());
 process.env.EXPENSE_UPLOAD_DIR = directory;
 const db = getDashboardDatabasePool(), ids = new Set(); let attachment;
 try {
-  for (const name of ['010_expense_requests.sql', '011_expense_numbers.sql']) {
+  for (const name of ['010_expense_requests.sql', '011_expense_numbers.sql', '012_expense_payment_notifications.sql']) {
     const migration = await readFile(new URL('../database/dashboard/' + name, import.meta.url), 'utf8');
     for (const sql of migration.split(';').map(value => value.trim()).filter(Boolean)) await db.query(sql);
   }
@@ -68,6 +68,19 @@ try {
     assert.equal((await findExpense(id)).payment.paidBy, 'flor');
   }
   const [[notification]] = await db.execute('SELECT COUNT(*) AS count, MAX(state) AS state FROM admin_expense_notifications WHERE expense_id = ?', [id]); assert.equal(Number(notification.count), 1); assert.equal(notification.state, 'held');
+  const notices = async expenseId => (await db.execute('SELECT state FROM admin_expense_payment_notifications WHERE expense_id = ?', [expenseId]))[0];
+  assert.equal((await notices(cashRequest.expense.id)).length, 0);
+  for (const approver of [maca, ivan, adminIdentity('difrancesco.daniela@gmail.com')]) {
+    const transfer = await createExpense(validateExpense({ ...input, amount: '123.45', provider: 'Transfer test ' + randomUUID(), paymentMethod: 'transfer', approverId: approver.id, payerId: 'ivan', bank: { holder: 'Titular', taxId: '20123456789', alias: 'cuenta.prueba' } }, actor), randomUUID(), null);
+    ids.add(transfer.expense.id);
+    assert.equal((await notices(transfer.expense.id)).length, 0);
+    await changeExpense(transfer.expense.id, 'approve', approver);
+    assert.equal((await notices(transfer.expense.id))[0].state, 'held');
+    await assert.rejects(changeExpense(transfer.expense.id, 'approve', approver), error => error.status === 409);
+    assert.equal((await notices(transfer.expense.id)).length, 1);
+    await changeExpense(transfer.expense.id, approver.id === 'ivan' ? 'delete' : 'pay', ivan, { paidBy: 'ivan', paidDate: businessDate() });
+    assert.equal((await notices(transfer.expense.id))[0].state, 'skipped');
+  }
   const beforeDelete = await findExpense(id);
   const removed = await changeExpense(id, 'delete', ivan);
   assert.equal(removed.number, one.expense.number);
@@ -81,6 +94,7 @@ try {
   console.log('Gastos SQL local: numeración única, migración de existentes, adjunto privado, filtros, permisos y decisiones/pagos concurrentes OK. Sin notificaciones reales.');
 } finally {
   for (const id of ids) {
+    await db.execute('DELETE FROM admin_expense_payment_notifications WHERE expense_id = ?', [id]);
     await db.execute('DELETE FROM admin_expense_notifications WHERE expense_id = ?', [id]);
     await db.execute('DELETE FROM admin_expense_numbers WHERE expense_id = ?', [id]);
     await db.execute('DELETE FROM admin_expense_requests WHERE id = ?', [id]);

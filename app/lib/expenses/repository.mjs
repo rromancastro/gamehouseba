@@ -74,6 +74,11 @@ export async function changeExpense(id, action, actor, input = {}, verify) {
     if (verify) verify(expense);
     const updated = transitionExpense(expense, action, actor, input);
     await connection.execute('UPDATE admin_expense_requests SET status = ?, data = ?, updated_at = UTC_TIMESTAMP(3) WHERE id = ?', [updated.status, JSON.stringify(updated), id]);
+    // Approval and payment notice are committed together; repeated decisions cannot enqueue twice.
+    if (action === 'approve' && updated.paymentMethod === 'transfer') {
+      await connection.execute('INSERT INTO admin_expense_payment_notifications (expense_id, state, next_attempt_at, updated_at) VALUES (?, ?, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))', [id, notificationEnabled() ? 'queued' : 'held']);
+    }
+    if (action === 'pay' || action === 'delete') await connection.execute("UPDATE admin_expense_payment_notifications SET state = 'skipped', last_error = NULL, updated_at = UTC_TIMESTAMP(3) WHERE expense_id = ? AND state IN ('queued', 'held', 'failed', 'uncertain')", [id]);
     if (action === 'delete') await connection.execute("UPDATE admin_expense_notifications SET state = 'skipped', last_error = NULL, updated_at = UTC_TIMESTAMP(3) WHERE expense_id = ? AND state IN ('queued', 'held', 'failed', 'uncertain')", [id]);
     await connection.commit(); return publicExpense(updated);
   } catch (error) { await connection.rollback(); throw error; }

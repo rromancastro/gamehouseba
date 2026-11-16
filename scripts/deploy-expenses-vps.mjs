@@ -119,7 +119,7 @@ async function migrate(require, env, directory) {
     if (Number(authority?.authority_ready) !== 1) fail('MYSQL_AUTHORITY_NOT_READY');
     const [[result]] = await db.execute('SELECT GET_LOCK(?, 10) AS acquired', [lock]);
     if (Number(result.acquired) !== 1) fail('MIGRATION_LOCK_UNAVAILABLE'); locked = true;
-    for (const file of ['010_expense_requests.sql', '011_expense_numbers.sql']) {
+    for (const file of ['010_expense_requests.sql', '011_expense_numbers.sql', '012_expense_payment_notifications.sql']) {
       const sql = await readFile(path.join(directory, 'database/dashboard', file), 'utf8');
       const [[existing]] = await db.execute('SELECT checksum FROM dashboard_schema_migrations WHERE version = ?', [file]);
       if (existing && existing.checksum !== digest(sql)) fail('EXPENSE_MIGRATION_CHECKSUM_CHANGED');

@@ -63,21 +63,25 @@ async function sendWhatsApp(expense, partner) {
   if (!result.messages?.[0]?.id) throw new DeliveryError('MESSAGE_ID_MISSING', true);
   return result.messages[0].id;
 }
-async function sendEmail(expense, partner) {
+async function sendEmail(expense, partner, paymentNotice = false) {
   const { SMTP_USER: user, SMTP_PASS: pass } = process.env;
   if (!user || !pass) throw new DeliveryError('SMTP_NOT_CONFIGURED');
   const port = Number(process.env.SMTP_PORT || 465);
   const transporter = nodemailer.createTransport({ host: process.env.SMTP_HOST || 'smtp.gmail.com', port, secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465, auth: { user, pass }, connectionTimeout: 15000, greetingTimeout: 15000, socketTimeout: 25000 });
   const labels = ['Solicitud', 'Fecha', 'Solicitante', 'Proveedor', 'Concepto', 'Importe (ARS)', 'Autoriza', 'Forma de pago', 'Responsable del pago', 'Titular', 'CUIT/CUIL', 'CBU/CVU', 'Alias', 'Adjunto'];
   const fields = expenseFields(expense), link = expenseLink(expense);
+  const title = paymentNotice ? 'Transferencia aprobada pendiente de pago' : 'Solicitud de gasto';
+  const button = paymentNotice ? 'Ver gasto y registrar pago' : 'Revisar solicitud';
+  const instruction = paymentNotice ? 'Realizá la transferencia y luego ingresá al panel para marcar la solicitud como pagada. El enlace no registra el pago automáticamente.' : 'Ingresá con tu usuario para aprobar o rechazar. El enlace no registra ninguna decisión automáticamente.';
+  const approval = paymentNotice ? 'Aprobado por: ' + (expense.decision?.name || person(expense.approverId)) + '. Fecha de aprobación: ' + (expense.decision?.at || '') : '';
   const text = labels.map((label, index) => `${label}: ${fields[index]}`).join('\n');
   let result;
   try {
     result = await transporter.sendMail({
       from: process.env.SMTP_FROM || `Game House <${user}>`, to: EXPENSE_TEST_RECIPIENTS?.email || partner.destination,
-      messageId: `<expense-${expense.id}@gamehouseba.com>`, subject: `Solicitud de gasto ${expense.number || expense.id}: ${expense.provider} — ${money(expense.amountCents)}`,
-      text: text + '\n\nRevisar solicitud: ' + link,
-      html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:20px;color:#172d27"><h1 style="font-size:24px">Solicitud de gasto</h1>${labels.map((label, index) => `<p style="overflow-wrap:anywhere"><strong>${label}:</strong> ${escapeHtml(fields[index])}</p>`).join('')}<p><a href="${escapeHtml(link)}" style="display:inline-block;padding:16px 24px;background:#174d3b;color:white;border-radius:8px;text-decoration:none">Revisar solicitud</a></p><p>Ingresá con tu usuario para aprobar o rechazar. El enlace no registra ninguna decisión automáticamente.</p></div>`,
+      messageId: `<expense-${paymentNotice ? 'payment-' : ''}${expense.id}@gamehouseba.com>`, subject: `${paymentNotice ? title : 'Solicitud de gasto'} ${expense.number || expense.id}: ${expense.provider} — ${money(expense.amountCents)}`,
+      text: [title, approval, text, instruction, button + ': ' + link].filter(Boolean).join('\n\n'),
+      html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:20px;color:#172d27"><h1 style="font-size:24px">${title}</h1><p>${escapeHtml(approval)}</p>${labels.map((label, index) => `<p style="overflow-wrap:anywhere"><strong>${label}:</strong> ${escapeHtml(fields[index])}</p>`).join('')}<p><a href="${escapeHtml(link)}" style="display:inline-block;padding:16px 24px;background:#174d3b;color:white;border-radius:8px;text-decoration:none">${button}</a></p><p>${instruction}</p></div>`,
       attachments: expense.attachment ? [{ filename: expense.attachment.name, content: await readAttachment(expense.attachment), contentType: expense.attachment.mime }] : [],
     });
   } catch (error) {
@@ -87,25 +91,32 @@ async function sendEmail(expense, partner) {
   if (!result.accepted?.length) throw new DeliveryError('SMTP_NOT_ACCEPTED');
   return result.messageId;
 }
-export async function processExpenseNotifications({ id, limit = 5 } = {}) {
+export async function processExpenseNotifications(options = {}) {
   if (!notificationEnabled()) return { disabled: true };
+  const approval = await processNotificationQueue(options, false);
+  const payment = await processNotificationQueue(options, true);
+  return { processed: approval.processed + payment.processed };
+}
+async function processNotificationQueue({ id, limit = 5 }, paymentNotice) {
+  if (!notificationEnabled()) return { disabled: true };
+  const table = paymentNotice ? 'admin_expense_payment_notifications' : 'admin_expense_notifications';
   const db = getDashboardDatabasePool();
   // A crashed sender may already have delivered a message. Require review instead of duplicating it.
-  await db.execute("UPDATE admin_expense_notifications SET state = 'uncertain', last_error = 'SENDER_INTERRUPTED', updated_at = UTC_TIMESTAMP(3) WHERE state = 'sending' AND locked_at < DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 10 MINUTE)");
-  const [rows] = await db.execute("SELECT expense_id FROM admin_expense_notifications WHERE state = 'queued' AND next_attempt_at <= UTC_TIMESTAMP(3)" + (id ? ' AND expense_id = ?' : '') + ' ORDER BY next_attempt_at LIMIT ' + Math.min(limit, 20), id ? [id] : []);
+  await db.execute(`UPDATE ${table} SET state = 'uncertain', last_error = 'SENDER_INTERRUPTED', updated_at = UTC_TIMESTAMP(3) WHERE state = 'sending' AND locked_at < DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 10 MINUTE)`);
+  const [rows] = await db.execute(`SELECT expense_id FROM ${table} WHERE state = 'queued' AND next_attempt_at <= UTC_TIMESTAMP(3)` + (id ? ' AND expense_id = ?' : '') + ' ORDER BY next_attempt_at LIMIT ' + Math.min(limit, 20), id ? [id] : []);
   for (const row of rows) {
-    const [claim] = await db.execute("UPDATE admin_expense_notifications SET state = 'sending', attempts = attempts + 1, locked_at = UTC_TIMESTAMP(3), updated_at = UTC_TIMESTAMP(3) WHERE expense_id = ? AND state = 'queued'", [row.expense_id]);
+    const [claim] = await db.execute(`UPDATE ${table} SET state = 'sending', attempts = attempts + 1, locked_at = UTC_TIMESTAMP(3), updated_at = UTC_TIMESTAMP(3) WHERE expense_id = ? AND state = 'queued'`, [row.expense_id]);
     if (!claim.affectedRows) continue;
     try {
       const expense = await findExpense(row.expense_id, { includeDeleted: true });
-      if (expense.status !== 'pending') { await db.execute("UPDATE admin_expense_notifications SET state = 'skipped', updated_at = UTC_TIMESTAMP(3) WHERE expense_id = ?", [expense.id]); continue; }
-      const partner = PARTNERS.find(person => person.id === expense.approverId);
-      const externalId = await (partner.channel === 'email' ? sendEmail(expense, partner) : sendWhatsApp(expense, partner));
-      await db.execute("UPDATE admin_expense_notifications SET state = 'sent', external_id = ?, last_error = NULL, updated_at = UTC_TIMESTAMP(3) WHERE expense_id = ?", [externalId, expense.id]);
+      if (paymentNotice ? expense.status !== 'approved' || expense.paymentMethod !== 'transfer' : expense.status !== 'pending') { await db.execute(`UPDATE ${table} SET state = 'skipped', updated_at = UTC_TIMESTAMP(3) WHERE expense_id = ?`, [expense.id]); continue; }
+      const partner = PARTNERS.find(person => person.id === (paymentNotice ? 'ivan' : expense.approverId));
+      const externalId = await (paymentNotice || partner.channel === 'email' ? sendEmail(expense, partner, paymentNotice) : sendWhatsApp(expense, partner));
+      await db.execute(`UPDATE ${table} SET state = 'sent', external_id = ?, last_error = NULL, updated_at = UTC_TIMESTAMP(3) WHERE expense_id = ?`, [externalId, expense.id]);
     } catch (error) {
       // Unclassified failures can occur after delivery (e.g. DB outage).
       const uncertain = !(error instanceof DeliveryError) || error.uncertain;
-      await db.execute("UPDATE admin_expense_notifications SET state = CASE WHEN ? THEN 'uncertain' WHEN ? AND attempts < 5 THEN 'queued' ELSE 'failed' END, last_error = ?, next_attempt_at = DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 5 MINUTE), updated_at = UTC_TIMESTAMP(3) WHERE expense_id = ?", [uncertain ? 1 : 0, error.retryable ? 1 : 0, error instanceof DeliveryError ? error.message : 'DELIVERY_UNCONFIRMED', row.expense_id]);
+      await db.execute(`UPDATE ${table} SET state = CASE WHEN ? THEN 'uncertain' WHEN ? AND attempts < 5 THEN 'queued' ELSE 'failed' END, last_error = ?, next_attempt_at = DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 5 MINUTE), updated_at = UTC_TIMESTAMP(3) WHERE expense_id = ?`, [uncertain ? 1 : 0, error.retryable ? 1 : 0, error instanceof DeliveryError ? error.message : 'DELIVERY_UNCONFIRMED', row.expense_id]);
     }
   }
   return { processed: rows.length };

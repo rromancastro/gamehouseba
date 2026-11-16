@@ -167,17 +167,22 @@ test('WhatsApp checks sender, per-request token and chosen approver, acknowledge
   assert.equal(await notifications.handleExpenseWhatsAppMessage({ button: { payload: 'confirm_booking' } }), false);
 });
 test('notification worker selects one recipient, includes both buttons and all data, and never retries ambiguous delivery automatically', async () => {
-  for (const scenario of ['whatsapp', 'daniela', 'email', 'timeout', 'deleted']) {
+  for (const scenario of ['whatsapp', 'daniela', 'email', 'timeout', 'deleted', 'payment-macarena', 'payment-daniela', 'payment-ivan', 'payment-cash', 'payment-paid', 'payment-rejected', 'payment-timeout']) {
     const expense = { ...pending(), ...(scenario === 'email' ? { approverId: 'ivan' } : scenario === 'daniela' ? { approverId: 'daniela' } : {}) };
+    const paymentNotice = scenario.startsWith('payment-');
     if (scenario === 'deleted') expense.status = 'deleted';
+    if (paymentNotice) Object.assign(expense, { status: 'approved', paymentMethod: 'transfer', approverId: scenario.slice(8), decision: { name: 'Socio', at: '2026-11-16T12:00:00Z' }, bank: { holder: 'Titular', taxId: '20123456789', alias: 'cuenta.prueba' } });
+    if (scenario === 'payment-cash') expense.paymentMethod = 'cash';
+    if (scenario === 'payment-paid') expense.status = 'paid';
+    if (scenario === 'payment-rejected') expense.status = 'rejected';
     const statements = [], sent = [];
     const db = { execute: async (sql, values) => {
       statements.push({ sql, values });
-      if (sql.startsWith('SELECT expense_id')) return [[{ expense_id: expense.id }]];
+      if (sql.startsWith('SELECT expense_id')) return [sql.includes('admin_expense_payment_notifications') === paymentNotice ? [{ expense_id: expense.id }] : []];
       return [{ affectedRows: 1 }];
     } };
     const notifications = await load('../app/lib/expenses/notifications.mjs', {
-      nodemailer: { default: { createTransport: () => ({ sendMail: async mail => { sent.push(mail); return { accepted: [mail.to], messageId: 'smtp-id' }; }, close() {} }) } },
+      nodemailer: { default: { createTransport: () => ({ sendMail: async mail => { if (scenario === 'payment-timeout') throw Object.assign(new Error('timeout'), { code: 'ETIMEDOUT' }); sent.push(mail); return { accepted: [mail.to], messageId: 'smtp-id' }; }, close() {} }) } },
       sharp: { default: () => { throw Error('No image expected'); } }, 'node:crypto': { timingSafeEqual: () => false },
       '../dashboard/database.mjs': { getDashboardDatabasePool: () => db },
       '../adminPermissions.mjs': { PARTNERS, PEOPLE: [...EMPLOYEES, ...PARTNERS] },
@@ -193,10 +198,10 @@ test('notification worker selects one recipient, includes both buttons and all d
       },
     });
     await notifications.processExpenseNotifications();
-    const final = statements.at(-1);
-    if (scenario === 'deleted') {
+    const final = statements.filter(item => item.sql.startsWith('UPDATE') && item.values?.at(-1) === expense.id).at(-1);
+    if (['deleted', 'payment-cash', 'payment-paid', 'payment-rejected'].includes(scenario)) {
       assert.match(final.sql, /state = 'skipped'/); assert.equal(sent.length, 0);
-    } else if (scenario === 'timeout') {
+    } else if (scenario === 'timeout' || scenario === 'payment-timeout') {
       assert.equal(final.values[0], 1); // uncertain => no automatic retry
       assert.match(final.sql, /uncertain/); assert.equal(sent.length, 0);
     } else {
@@ -211,9 +216,10 @@ test('notification worker selects one recipient, includes both buttons and all d
         assert.match(components[2].parameters[0].payload, /:reject:/);
       } else {
         assert.equal(sent[0].to, 'ivan.gamehouse1022@gmail.com');
-        assert.match(sent[0].subject, /Solicitud de gasto 17:/);
+        assert.match(sent[0].subject, paymentNotice ? /Transferencia aprobada pendiente de pago 17:/ : /Solicitud de gasto 17:/);
         assert.match(sent[0].text, /Solicitud: 17/);
-        assert.match(sent[0].html, /Revisar solicitud/);
+        assert.match(sent[0].html, paymentNotice ? /Ver gasto y registrar pago/ : /Revisar solicitud/);
+        if (paymentNotice) { assert.match(sent[0].text, /cuenta.prueba/); assert.match(sent[0].html, /Aprobado por: Socio/); assert.doesNotMatch(sent[0].html, /para aprobar o rechazar/); }
         assert.ok(sent[0].text.includes('/es/admin?expense=' + expense.id));
         assert.doesNotMatch(sent[0].html, /action=approve/);
       }

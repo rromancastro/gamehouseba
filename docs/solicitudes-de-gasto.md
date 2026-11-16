@@ -122,3 +122,9 @@ npm run build:sql
 ```
 
 La prueba SQL exige la configuración local existente (`127.0.0.1/gamehouse_local_sql`), crea solo las tablas de gastos, usa registros identificados por UUID y elimina únicamente sus registros y archivos temporales. Las notificaciones quedan desactivadas en el modo local.
+
+## Aviso de transferencias aprobadas
+
+Al aprobar un gasto por transferencia, desde el panel o WhatsApp, se encola un email a Iván (ivan.gamehouse1022@gmail.com), independientemente del socio autorizante. Incluye datos bancarios, autorizante, fecha y enlace para registrar el pago después de realizarlo. Conserva el aviso inicial al socio elegido. No aplica a efectivo, otros medios ni rechazos; pagar o eliminar antes del envío descarta el aviso pendiente. No genera avisos retroactivos para aprobaciones anteriores al cambio.
+
+La migración `012_expense_payment_notifications.sql` crea una cola independiente. Aprobación y aviso se guardan en la misma transacción, con un registro por solicitud. El worker existente procesa ambas colas y no reenvía automáticamente entregas inciertas. Con avisos desactivados los registros quedan en `held`, igual que los de autorización; requieren revisión operativa antes de reencolarlos.
