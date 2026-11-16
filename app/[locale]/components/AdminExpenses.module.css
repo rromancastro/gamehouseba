@@ -37,14 +37,18 @@
 .concept { max-width: 230px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .amount { white-space: nowrap; font-weight: bold; }
 .selected { background: #f1f8f4; box-shadow: inset 3px 0 0 #174d3b; }
-.main tr[data-status="pending"], .card[data-status="pending"] { background: #fff7d6; }
-.main tr[data-status="approved"], .card[data-status="approved"] { background: #e4f4e8; }
+.main tr[data-status="pending"], .card[data-status="pending"] { background: #ffe681; }
+.main tr[data-status="approved"], .card[data-status="approved"] { background: #fff; }
+.main tr[data-status="paid"], .card[data-status="paid"] { background: #a7e3b3; }
 .main tr[data-status="rejected"], .card[data-status="rejected"] { background: #fde7e7; }
+.main tr[data-status] > td { background: inherit; }
 .badge { display: inline-block; font-size: 12px; font-weight: bold; padding: 7px 10px; border-radius: 7px; line-height: 1.4; }
-.pending { background: #fff3d3; color: #785600; }
-.approved { background: #e0f0e6; color: #1b5a35; }
+.pending { background: #ffce32; color: #493500; }
+.approved { background: #fff; color: #172d27; border: 1px solid #b7c6be; }
+.approvalCheck { color: #146c35; font-size: 16px; margin-right: 5px; }
+.paymentDue { display: block; color: #944300; font-size: 13px; margin-top: 3px; }
 .rejected { background: #fce5e5; color: #922d2d; }
-.paid { background: #e4edf8; color: #24548b; }
+.paid { background: #146c35; color: #fff; }
 .pagination { display: flex; justify-content: flex-end; align-items: center; gap: 14px; margin-top: 20px; font-size: 14px; }
 .details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .details div { border-bottom: 1px solid #edf1ee; padding-bottom: 12px; min-width: 0; }

@@ -1,5 +1,5 @@
 import { EMPLOYEES, PARTNERS, PEOPLE } from '../adminPermissions.mjs';
-export const EXPENSE_STATUSES = { pending: 'Pendiente', approved: 'Aprobado / Pendiente de pago', rejected: 'Rechazado', paid: 'Pagado' };
+export const EXPENSE_STATUSES = { pending: 'Pendiente de aprobación', approved: 'Aprobado / Pendiente de pago', rejected: 'Rechazado', paid: 'Pagado' };
 export const PAYMENT_METHODS = { cash: 'Efectivo', transfer: 'Transferencia', other: 'Otro medio' };
 export class ExpenseError extends Error {
   constructor(message, status = 400) { super(message); this.status = status; }

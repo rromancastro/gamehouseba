@@ -13,6 +13,12 @@ const notificationLabels = { held: 'Pausado al crear la solicitud', queued: 'En 
 const blank = () => ({ provider: '', concept: '', amount: '', approverId: '', paymentMethod: '', otherPayment: '', payerId: '', bank: { holder: '', taxId: '', account: '', alias: '' } });
 const emptyFilters = { from: '', to: '', employee: '', status: '', provider: '', page: 1 };
 
+function ExpenseStatus({ status }) {
+  return <span className={`${styles.badge} ${styles[status]}`}>
+    {status === 'approved' ? <><span className={styles.approvalCheck} aria-hidden="true">✓</span>Aprobado<strong className={styles.paymentDue}>/ Pendiente de pago</strong></> : EXPENSE_STATUSES[status]}
+  </span>;
+}
+
 export default function AdminExpenses({ user }) {
   const [data, setData] = useState(null), [filters, setFilters] = useState(emptyFilters);
   const [draftFilters, setDraftFilters] = useState(emptyFilters);
@@ -186,7 +192,7 @@ export default function AdminExpenses({ user }) {
         <tbody>{data?.items.map(expense => <tr key={expense.id} data-status={expense.status} className={expense.id === selectedId ? styles.selected : ''}>
           <td className={styles.amount}>{expense.number || '—'}</td>
           <td>{dateLabel(expense.date)}<small>{expense.requesterName}</small></td><td>{expense.provider}<small className={styles.concept}>{expense.concept}</small></td>
-          <td className={styles.amount}>{money(expense.amountCents)}</td><td><span className={`${styles.badge} ${styles[expense.status]}`}>{EXPENSE_STATUSES[expense.status]}</span></td>
+          <td className={styles.amount}>{money(expense.amountCents)}</td><td><ExpenseStatus status={expense.status} /></td>
           <td>{person(expense.approverId)}<small>{expense.decision ? `${expense.decision.name} · ${stamp(expense.decision.at)}` : 'Sin decisión'}</small></td>
           <td>{PAYMENT_METHODS[expense.paymentMethod]}{expense.otherPayment && <small>{expense.otherPayment}</small>}</td>
           <td>{person(expense.payment?.paidBy || expense.payerId)}<small>{expense.payment ? dateLabel(expense.payment.date) : 'Sin pagar'}</small></td>
@@ -196,7 +202,7 @@ export default function AdminExpenses({ user }) {
       <div className={styles.pagination}><button disabled={loading || filters.page <= 1} onClick={() => setFilters(current => ({ ...current, page: current.page - 1 }))}>Anterior</button><span>Página {filters.page}</span><button disabled={loading || !data?.hasMore} onClick={() => setFilters(current => ({ ...current, page: current.page + 1 }))}>Siguiente</button></div>
     </section>}
     {section === 'reports' && selected && <section className={styles.card} data-status={selected.status} ref={detailRef} aria-label="Detalle de la solicitud">
-      <div className={styles.header}><h2>Solicitud {selected.number || '—'}</h2><span className={`${styles.badge} ${styles[selected.status]}`}>{EXPENSE_STATUSES[selected.status]}</span></div>
+      <div className={styles.header}><h2>Solicitud {selected.number || '—'}</h2><ExpenseStatus status={selected.status} /></div>
       <dl className={styles.details}>
         {[
           ['Fecha', dateLabel(selected.date)], ['Solicitante', selected.requesterName], ['Proveedor', selected.provider], ['Importe (ARS)', money(selected.amountCents)],
