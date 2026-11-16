@@ -12,7 +12,7 @@ Object.assign(process.env, await localSqlEnvironment());
 assert.equal(process.env.MYSQL_HOST, '127.0.0.1'); assert.equal(process.env.MYSQL_DATABASE, 'gamehouse_local_sql');
 const directory = path.resolve('.cache/expense-test-' + randomUUID());
 process.env.EXPENSE_UPLOAD_DIR = directory;
-const db = getDashboardDatabasePool(), ids = new Set(); let attachment;
+const db = getDashboardDatabasePool(), ids = new Set(); let attachment, receipt;
 try {
   for (const name of ['010_expense_requests.sql', '011_expense_numbers.sql', '012_expense_payment_notifications.sql']) {
     const migration = await readFile(new URL('../database/dashboard/' + name, import.meta.url), 'utf8');
@@ -55,7 +55,12 @@ try {
   const cashInput = validateExpense({ ...input, amount: '123.45', provider: 'Efectivo ' + randomUUID(), payerId: 'emi' }, emi);
   const cashRequest = await createExpense(cashInput, randomUUID(), null); ids.add(cashRequest.expense.id);
   await changeExpense(cashRequest.expense.id, 'approve', maca);
-  const employeePayment = await changeExpense(cashRequest.expense.id, 'pay', emi, { paidBy: 'emi', paidDate: businessDate() });
+  await assert.rejects(changeExpense(cashRequest.expense.id, 'pay', emi, { paidBy: 'emi', paidDate: businessDate() }), /foto/);
+  receipt = await saveAttachment(new File([Buffer.from([255, 216, 255, 0])], 'ticket.jpg', { type: 'image/jpeg' }));
+  const employeePayment = await changeExpense(cashRequest.expense.id, 'pay', emi, { receipt, paidBy: 'emi', paidDate: businessDate() });
+  assert.equal(employeePayment.payment.receipt.key, undefined);
+  assert.equal((await findExpense(cashRequest.expense.id)).payment.receipt.key, receipt.key);
+  assert.equal((await readAttachment((await findExpense(cashRequest.expense.id)).payment.receipt)).length, 4);
   assert.equal(employeePayment.payment.recordedBy, 'emi'); assert.equal(employeePayment.payment.paidBy, 'emi');
   await assert.rejects(changeExpense(id, 'pay', ivan, { paidBy: 'flor', paidDate: businessDate() }), /gasto aprobado/);
   await assert.rejects(changeExpense(id, 'approve', ivan), /socio seleccionado/);
@@ -100,6 +105,7 @@ try {
     await db.execute('DELETE FROM admin_expense_requests WHERE id = ?', [id]);
   }
   if (attachment) await removeAttachment(attachment);
+  if (receipt) await removeAttachment(receipt);
   await rmdir(directory).catch(error => { if (error.code !== 'ENOENT') throw error; });
   await db.end();
 }

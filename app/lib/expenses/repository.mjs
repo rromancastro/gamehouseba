@@ -8,6 +8,7 @@ export function publicExpense(expense) {
   if (!expense) return null;
   const { approvalToken: _token, requestKey: _requestKey, ...data } = expense;
   if (data.attachment) { const { key: _key, ...attachment } = data.attachment; data.attachment = attachment; }
+  if (data.payment?.receipt) { const { key: _key, ...receipt } = data.payment.receipt; data.payment = { ...data.payment, receipt }; }
   return data;
 }
 export async function findExpense(id, { includeDeleted = false, identity } = {}) {
@@ -64,6 +65,7 @@ export async function listExpenses(filters, identity) {
 export async function changeExpense(id, action, actor, input = {}, verify) {
   if (!validExpenseId(id)) throw new ExpenseError('Solicitud inválida.', 404);
   const connection = await getDashboardDatabasePool().getConnection();
+  let commitAttempted = false;
   try {
     await connection.beginTransaction();
     const [[row]] = await connection.execute('SELECT data FROM admin_expense_requests WHERE id = ? FOR UPDATE', [id]);
@@ -80,7 +82,8 @@ export async function changeExpense(id, action, actor, input = {}, verify) {
     }
     if (action === 'pay' || action === 'delete') await connection.execute("UPDATE admin_expense_payment_notifications SET state = 'skipped', last_error = NULL, updated_at = UTC_TIMESTAMP(3) WHERE expense_id = ? AND state IN ('queued', 'held', 'failed', 'uncertain')", [id]);
     if (action === 'delete') await connection.execute("UPDATE admin_expense_notifications SET state = 'skipped', last_error = NULL, updated_at = UTC_TIMESTAMP(3) WHERE expense_id = ? AND state IN ('queued', 'held', 'failed', 'uncertain')", [id]);
+    commitAttempted = true;
     await connection.commit(); return publicExpense(updated);
-  } catch (error) { await connection.rollback(); throw error; }
+  } catch (error) { await connection.rollback().catch(() => {}); if (commitAttempted) error.mayHaveCommitted = true; throw error; }
   finally { connection.release(); }
 }

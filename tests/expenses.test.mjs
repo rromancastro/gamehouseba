@@ -10,6 +10,7 @@ const employee = { ...EMPLOYEES[0], role: 'employee' };
 const maca = { ...PARTNERS[1], role: 'partner' };
 const ivan = { ...PARTNERS[0], role: 'partner' };
 const fixture = overrides => ({ provider: 'Ferretería', concept: 'Materiales', amount: '45000.15', approverId: 'macarena', payerId: 'flor', paymentMethod: 'cash', ...overrides });
+const receipt = { key: 'b96ab304-b16f-4ba2-aeef-71b5b90966fb.jpg', mime: 'image/jpeg', name: 'ticket.jpg', size: 4 };
 const pending = () => ({ ...model.validateExpense(fixture(), employee), id: '6e04aa92-e482-46cc-b2bc-d45e7e54a606', number: '17', status: 'pending', approvalToken: 'a'.repeat(48) });
 async function load(file, mocks, globals = {}) {
   const context = createContext({ Response, Request, URL, Buffer, FormData, Blob, AbortSignal, console, process: { env: {} }, ...globals });
@@ -77,7 +78,7 @@ test('every partner can record payments and delete; employees cannot delete; del
       assert.throws(() => model.transitionExpense(expense, 'delete', employee), error => error.status === 403);
     }
   }
-  assert.equal(model.transitionExpense(approved, 'pay', employee, { paidBy: 'flor', paidDate: '2026-11-12' }, new Date('2026-11-12T16:00:00Z')).payment.recordedBy, 'flor');
+  assert.equal(model.transitionExpense(approved, 'pay', employee, { receipt, paidBy: 'flor', paidDate: '2026-11-12' }, new Date('2026-11-12T16:00:00Z')).payment.recordedBy, 'flor');
 });
 test('employee visibility and cash payments are limited to their own approved requests', () => {
   const emi = { ...EMPLOYEES[1], role: 'employee' }, request = pending();
@@ -93,9 +94,13 @@ test('employee visibility and cash payments are limited to their own approved re
   }
   assert.throws(() => model.transitionExpense(approved, 'pay', emi, { paidBy: 'emi', paidDate: '2026-11-12' }), error => error.status === 403);
   assert.throws(() => model.transitionExpense(approved, 'pay', employee, { paidBy: 'ivan', paidDate: '2026-11-12' }), error => error.status === 403);
-  assert.throws(() => model.transitionExpense(request, 'pay', employee, { paidDate: '2026-11-12' }), error => error.status === 409);
-  const paid = model.transitionExpense(approved, 'pay', employee, { paidDate: '2026-11-12' }, new Date('2026-11-12T16:00:00Z'));
+  assert.throws(() => model.transitionExpense(request, 'pay', employee, { receipt, paidDate: '2026-11-12' }), error => error.status === 409);
+  assert.throws(() => model.transitionExpense(approved, 'pay', employee, { paidDate: '2026-11-12' }), /foto/);
+  assert.throws(() => model.transitionExpense({ ...approved, attachment: receipt }, 'pay', employee, { paidDate: '2026-11-12' }), /foto/);
+  assert.throws(() => model.transitionExpense(approved, 'pay', employee, { receipt: { ...receipt, mime: 'application/pdf' }, paidDate: '2026-11-12' }), /foto/);
+  const paid = model.transitionExpense(approved, 'pay', employee, { receipt, paidDate: '2026-11-12' }, new Date('2026-11-12T16:00:00Z'));
   assert.equal(paid.payment.paidBy, 'flor'); assert.equal(paid.payment.recordedBy, 'flor');
+  assert.deepEqual(paid.payment.receipt, receipt);
 });
 test('DELETE API rejects employees before storage and permits each partner', async () => {
   let identity = employee, calls = 0;
@@ -104,6 +109,7 @@ test('DELETE API rejects employees before storage and permits each partner', asy
     '@/app/lib/expenses/model.mjs': model,
     '@/app/lib/expenses/repository.mjs': { findExpense: async () => pending(), publicExpense: value => value, changeExpense: async (id, action, actor) => { calls++; assert.equal(id, pending().id); return model.transitionExpense(pending(), action, actor); } },
     '@/app/lib/expenses/notifications.mjs': { retryExpenseNotification: async () => {} },
+    '@/app/lib/expenses/files.mjs': { limitedFormData, saveAttachment: async () => {}, removeAttachment: async () => {} },
   });
   const request = () => new Request('https://example.com/api/admin/expenses/' + pending().id, { method: 'DELETE' });
   const context = { params: Promise.resolve({ id: pending().id }) };
@@ -116,14 +122,14 @@ test('DELETE API rejects employees before storage and permits each partner', asy
   assert.equal(calls, 3);
 });
 test('detail and attachment endpoints always check the authenticated requester scope', async () => {
-  const emi = { ...EMPLOYEES[1], role: 'employee' }, record = { ...pending(), attachment: { name: 'presupuesto.pdf', mime: 'application/pdf' } };
+  const emi = { ...EMPLOYEES[1], role: 'employee' }, record = { ...pending(), attachment: { name: 'presupuesto.pdf', mime: 'application/pdf' }, payment: { receipt } };
   let identity = emi, reads = 0;
   const mocks = {
     '@/app/lib/expenses/auth': { expenseIdentity: async () => identity, expenseFailure: error => Response.json({ error: error.message }, { status: error.status || 500 }), expenseJson: async () => ({}) },
     '@/app/lib/expenses/model.mjs': model,
     '@/app/lib/expenses/repository.mjs': { findExpense: async (_id, options) => { assert.equal(options.identity, identity); if (!model.canViewExpense(record, identity)) throw new model.ExpenseError('No encontrada.', 404); return record; }, publicExpense: value => ({ requesterId: value.requesterId }), changeExpense: async () => {} },
     '@/app/lib/expenses/notifications.mjs': { retryExpenseNotification: async () => {} },
-    '@/app/lib/expenses/files.mjs': { readAttachment: async () => { reads++; return Buffer.from('%PDF-1.7'); } },
+    '@/app/lib/expenses/files.mjs': { limitedFormData, saveAttachment: async () => {}, removeAttachment: async () => {}, readAttachment: async () => { reads++; return Buffer.from('%PDF-1.7'); } },
   };
   for (const file of ['../app/api/admin/expenses/[id]/route.js', '../app/api/admin/expenses/[id]/attachment/route.js']) {
     const route = await load(file, mocks), context = { params: Promise.resolve({ id: record.id }) };
@@ -134,12 +140,66 @@ test('detail and attachment endpoints always check the authenticated requester s
     identity = maca;
     assert.equal((await route.GET(new Request('https://test'), context)).status, 200);
   }
+  const download = await load('../app/api/admin/expenses/[id]/attachment/route.js', mocks);
+  const context = { params: Promise.resolve({ id: record.id }) };
+  identity = emi; reads = 0;
+  assert.equal((await download.GET(new Request('https://test?kind=payment'), context)).status, 404); assert.equal(reads, 0);
+  for (const actor of [employee, maca]) {
+    identity = actor;
+    const response = await download.GET(new Request('https://test?kind=payment'), context);
+    assert.equal(response.status, 200); assert.equal(response.headers.get('content-type'), 'image/jpeg');
+  }
 });
 test('attachment signatures reject html masquerading as documents and body limits apply before parsing', async () => {
   assert.equal(attachmentType(Buffer.from('%PDF-1.7')).mime, 'application/pdf');
   assert.equal(attachmentType(Buffer.from([255, 216, 255, 0])).mime, 'image/jpeg');
   assert.throws(() => attachmentType(Buffer.from('<script>alert(1)</script>')));
   await assert.rejects(limitedFormData(new Request('https://test', { method: 'POST', headers: { 'content-length': String(11 * 1024 * 1024) }, body: 'x' })), /tamaño/);
+});
+
+test('cash payment API requires a new photo, ignores forged metadata and cleans up failed uploads', async () => {
+  const approved = model.transitionExpense(pending(), 'approve', maca);
+  let identity = employee, stored = 0, removed = 0, saved = 0, failure;
+  const route = await load('../app/api/admin/expenses/[id]/route.js', {
+    '@/app/lib/expenses/auth': { expenseIdentity: async () => identity, expenseFailure: error => Response.json({ error: error.message }, { status: error.status || 500 }), expenseJson: req => req.json() },
+    '@/app/lib/expenses/model.mjs': model,
+    '@/app/lib/expenses/repository.mjs': {
+      findExpense: async (_id, { identity: actor }) => { if (!model.canViewExpense(approved, actor)) throw new model.ExpenseError('No encontrada.', 404); return approved; },
+      publicExpense: value => value,
+      changeExpense: async (_id, action, actor, input) => { if (failure) throw failure; const result = model.transitionExpense(approved, action, actor, input); saved++; return result; },
+    },
+    '@/app/lib/expenses/notifications.mjs': { retryExpenseNotification: async () => {} },
+    '@/app/lib/expenses/files.mjs': {
+      limitedFormData,
+      saveAttachment: async file => { const type = attachmentType(Buffer.from(await file.arrayBuffer())); stored++; return { ...receipt, mime: type.mime }; },
+      removeAttachment: async () => { removed++; },
+    },
+  });
+  const context = { params: Promise.resolve({ id: approved.id }) }, url = 'https://test/api/admin/expenses/' + approved.id;
+  const data = { action: 'pay', paidDate: model.businessDate(), paidBy: 'flor' };
+  const multipart = (bytes, type = 'image/jpeg') => {
+    const body = new FormData(); body.set('data', JSON.stringify(data));
+    if (bytes) body.set('receipt', new Blob([bytes], { type }), 'ticket.jpg');
+    return new Request(url, { method: 'PATCH', body });
+  };
+  const forged = new Request(url, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...data, receipt }) });
+  assert.equal((await route.PATCH(forged, context)).status, 400); assert.equal(saved, 0);
+  assert.equal((await route.PATCH(multipart(), context)).status, 400);
+  assert.equal((await route.PATCH(multipart('%PDF-1.7', 'application/pdf'), context)).status, 400); assert.equal(removed, 1);
+  assert.equal((await route.PATCH(multipart('<html>'), context)).status, 400); assert.equal(saved, 0);
+  const photo = Buffer.from([255, 216, 255, 0]);
+  identity = { ...EMPLOYEES[1], role: 'employee' };
+  const before = stored;
+  assert.equal((await route.PATCH(multipart(photo), context)).status, 404); assert.equal(stored, before);
+  identity = employee;
+  failure = new model.ExpenseError('Ya pagado.', 409);
+  assert.equal((await route.PATCH(multipart(photo), context)).status, 409); assert.equal(removed, 2);
+  failure = Object.assign(new Error('Commit sin confirmar'), { mayHaveCommitted: true });
+  assert.equal((await route.PATCH(multipart(photo), context)).status, 500); assert.equal(removed, 2);
+  failure = null;
+  const response = await route.PATCH(multipart(photo), context);
+  assert.equal(response.status, 200); assert.equal(saved, 1);
+  assert.equal((await response.json()).expense.payment.receipt.name, 'ticket.jpg');
 });
 test('WhatsApp checks sender, per-request token and chosen approver, acknowledges duplicates', async () => {
   let current = pending(), saves = 0;

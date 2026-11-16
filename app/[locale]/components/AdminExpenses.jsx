@@ -22,6 +22,7 @@ export default function AdminExpenses({ user }) {
   const [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [paidBy, setPaidBy] = useState(''), [paidDate, setPaidDate] = useState(businessDate);
   const fileRef = useRef(null), requestKey = useRef(null), detailRef = useRef(null);
+  const receiptRef = useRef(null);
 
   const request = useCallback(async (url, options = {}) => {
     const token = await user.getIdToken();
@@ -98,19 +99,28 @@ export default function AdminExpenses({ user }) {
         await load(undefined, { includeSelected: false });
         return;
       }
-      const result = await request('/api/admin/expenses/' + selected.id, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: actionName, paidBy, paidDate }) });
+      const input = { action: actionName, paidBy, paidDate };
+      let options = { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) };
+      if (actionName === 'pay' && data.identity.role === 'employee' && selected.paymentMethod === 'cash') {
+        const file = receiptRef.current?.files?.[0];
+        if (!file) throw Error('Adjuntá una foto del ticket o comprobante para confirmar el pago.');
+        if (file.size > 10 * 1024 * 1024) throw Error('El comprobante no puede superar los 10 MB.');
+        const body = new FormData(); body.set('data', JSON.stringify(input)); body.set('receipt', file);
+        options = { method: 'PATCH', body };
+      }
+      const result = await request('/api/admin/expenses/' + selected.id, options);
       setSelected(result.expense); setNotice(actionName === 'retry-notification' ? 'Aviso agregado a la cola de envío.' : 'Operación registrada.');
       await load();
     } catch (cause) { setError(cause.message); await load().catch(() => {}); }
     finally { setBusy(false); }
   }
-  async function attachment() {
+  async function attachment(kind = 'request') {
     setBusy(true); setError('');
     try {
-      const response = await fetch(`/api/admin/expenses/${selected.id}/attachment`, { headers: { Authorization: `Bearer ${await user.getIdToken()}` }, cache: 'no-store' });
+      const response = await fetch(`/api/admin/expenses/${selected.id}/attachment${kind === 'payment' ? '?kind=payment' : ''}`, { headers: { Authorization: `Bearer ${await user.getIdToken()}` }, cache: 'no-store' });
       if (!response.ok) throw Error('No se pudo descargar el adjunto.');
       const url = URL.createObjectURL(await response.blob()), link = document.createElement('a');
-      link.href = url; link.download = selected.attachment.name; document.body.appendChild(link); link.click(); link.remove();
+      link.href = url; link.download = (kind === 'payment' ? selected.payment.receipt : selected.attachment).name; document.body.appendChild(link); link.click(); link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     } catch (cause) { setError(cause.message); }
     finally { setBusy(false); }
@@ -196,15 +206,17 @@ export default function AdminExpenses({ user }) {
           ...(selected.payment ? [['Pagado por', person(selected.payment.paidBy)], ['Fecha de pago', dateLabel(selected.payment.date)], ['Pago registrado por', selected.payment.recordedByName], ['Registro del pago', stamp(selected.payment.at)]] : []),
         ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
-      {selected.attachment && <button onClick={attachment} disabled={busy}>Descargar adjunto · {selected.attachment.name}</button>}
+      {selected.attachment && <button onClick={() => attachment()} disabled={busy}>Descargar adjunto · {selected.attachment.name}</button>}
+      {selected.payment?.receipt && <button onClick={() => attachment('payment')} disabled={busy}>Descargar comprobante de pago · {selected.payment.receipt.name}</button>}
       <p>Aviso al socio: {notificationLabels[selected.notification?.state] || 'En cola'}.</p>
       {selected.notification?.state === 'uncertain' && <p className={styles.warning}>El envío no pudo confirmarse. Revisá si el socio recibió el aviso antes de reenviarlo.</p>}
       {partner && data.notificationsEnabled && selected.status === 'pending' && ['held', 'failed', 'uncertain'].includes(selected.notification?.state) && <button disabled={busy} onClick={() => action('retry-notification')}>{selected.notification?.state === 'held' ? 'Enviar aviso al socio' : 'Reintentar aviso al socio'}</button>}
       {partner && selected.status === 'pending' && selected.approverId === data.identity.id && <div className={styles.actions}><button className={styles.primary} disabled={busy} onClick={() => action('approve')}>Aprobar gasto</button><button className={styles.danger} disabled={busy} onClick={() => action('reject')}>Rechazar gasto</button></div>}
-      {canRecordExpensePayment(selected, data?.identity) && <form className={styles.payment} onSubmit={event => { event.preventDefault(); action('pay'); }}>
+      {canRecordExpensePayment(selected, data?.identity) && <form key={selected.id} className={styles.payment} onSubmit={event => { event.preventDefault(); action('pay'); }}>
         <h3>Registrar pago</h3><p>Confirmá el pago realizado. Esta acción no ejecuta una transferencia.</p>
         <label>Quién realizó el pago<select value={paidBy} onChange={event => setPaidBy(event.target.value)} required disabled={!partner}>{(partner ? PEOPLE : [data.identity]).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
         <label>Fecha del pago<input type="date" value={paidDate} min={selected.decision ? businessDate(new Date(selected.decision.at)) : selected.date} max={businessDate()} required onChange={event => setPaidDate(event.target.value)} /></label>
+        {!partner && selected.paymentMethod === 'cash' && <label>Foto del ticket o comprobante (obligatoria)<input ref={receiptRef} type="file" accept="image/jpeg,image/png,image/webp" required disabled={busy} /><small>JPG, PNG o WebP. Hasta 10 MB. Se guarda como comprobante del pago.</small></label>}
         <button className={styles.primary} disabled={busy}>Marcar como pagado</button>
       </form>}
       {partner && <div className={styles.actions}><button className={styles.danger} disabled={busy} onClick={() => action('delete')}>Eliminar solicitud</button></div>}

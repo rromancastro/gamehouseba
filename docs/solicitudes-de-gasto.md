@@ -1,5 +1,7 @@
 # Solicitud y autorización de gastos
 
+Al registrar su propio gasto en efectivo como pagado, el empleado debe subir una nueva foto del ticket o comprobante (JPG, PNG o WebP, hasta 10 MB). El adjunto inicial de la solicitud no sustituye este comprobante. La API exige la foto y valida el archivo; se guarda en la carpeta privada persistente del VPS, asociado al pago, y se descarga desde el detalle con los mismos permisos de la solicitud. Los pagos registrados por socios conservan sus requisitos actuales. Los pagos históricos no cambian. No requiere migración SQL.
+
 El módulo vive en `/es/admin`, con Firebase Auth existente, tablas MySQL propias y archivos privados en el VPS. No usa Firestore para gastos ni agrega un servicio de almacenamiento.
 
 Las solicitudes tienen un número global incremental (1, 2, 3…) visible en la planilla, el detalle, la confirmación de carga y los avisos de WhatsApp/email. La migración `011_expense_numbers.sql` numera las solicitudes existentes por fecha de creación (incluidas las eliminadas) y mantiene el UUID interno de enlaces y botones. MySQL asigna los números nuevos, incluso con cargas simultáneas. No se reutilizan ni renumeran al eliminar solicitudes, y los reintentos de una misma carga conservan su número. Puede haber saltos por solicitudes eliminadas o transacciones que no se completaron; no se promete numeración fiscal sin huecos.

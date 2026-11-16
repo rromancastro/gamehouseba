@@ -7,10 +7,11 @@ export async function GET(req, context) {
   try {
     const identity = await expenseIdentity(req);
     const expense = await findExpense((await context.params).id, { identity });
-    if (!expense.attachment) throw new ExpenseError('Sin adjunto.', 404);
-    return new Response(await readAttachment(expense.attachment), { headers: {
-      'Content-Type': expense.attachment.mime,
-      'Content-Disposition': `attachment; filename="comprobante.${expense.attachment.mime === 'application/pdf' ? 'pdf' : expense.attachment.mime === 'image/png' ? 'png' : expense.attachment.mime === 'image/webp' ? 'webp' : 'jpg'}"`,
+    const attachment = new URL(req.url).searchParams.get('kind') === 'payment' ? expense.payment?.receipt : expense.attachment;
+    if (!attachment) throw new ExpenseError('Sin adjunto.', 404);
+    return new Response(await readAttachment(attachment), { headers: {
+      'Content-Type': attachment.mime,
+      'Content-Disposition': `attachment; filename="comprobante.${attachment.mime === 'application/pdf' ? 'pdf' : attachment.mime === 'image/png' ? 'png' : attachment.mime === 'image/webp' ? 'webp' : 'jpg'}"`,
       'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff',
     } });
   } catch (error) { return expenseFailure(error); }
