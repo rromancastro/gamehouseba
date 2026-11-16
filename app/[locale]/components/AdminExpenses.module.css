@@ -38,7 +38,7 @@
 .amount { white-space: nowrap; font-weight: bold; }
 .selected { background: #f1f8f4; box-shadow: inset 3px 0 0 #174d3b; }
 .main tr[data-status="pending"], .card[data-status="pending"] { background: #ffe681; }
-.main tr[data-status="approved"], .card[data-status="approved"] { background: #fff; }
+.main tr[data-status="approved"], .card[data-status="approved"] { background: #ccecff; }
 .main tr[data-status="paid"], .card[data-status="paid"] { background: #a7e3b3; }
 .main tr[data-status="rejected"], .card[data-status="rejected"] { background: #fde7e7; }
 .main tr[data-status] > td { background: inherit; }
