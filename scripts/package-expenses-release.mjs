@@ -6,6 +6,7 @@ import path from 'node:path';
 const files = [
   'package.json', 'package-lock.json',
   'app/[locale]/components/AdminComponent.jsx', 'app/[locale]/components/AdminExpenses.jsx', 'app/[locale]/components/AdminExpenses.module.css',
+  'app/[locale]/components/ExpenseAttachment.jsx',
   'app/lib/adminPermissions.mjs', 'app/lib/bookeoRouteSecurity.js', 'app/lib/popupConfig.js', 'app/lib/siteContentModel.mjs',
   'app/lib/expenses/auth.js', 'app/lib/expenses/config.mjs', 'app/lib/expenses/files.mjs', 'app/lib/expenses/model.mjs', 'app/lib/expenses/notifications.mjs', 'app/lib/expenses/repository.mjs',
   'app/api/admin/access/route.js', 'app/api/admin/expenses/route.js', 'app/api/admin/expenses/[id]/route.js', 'app/api/admin/expenses/[id]/attachment/route.js',

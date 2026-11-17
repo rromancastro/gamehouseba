@@ -31,6 +31,20 @@ function ExpenseDecisionActions({ busy, onAction }) {
   </form>;
 }
 
+function ExpenseFileInput({ label, file, onChange, disabled, required = false }) {
+  const inputRef = useRef(null), cameraRef = useRef(null);
+  return <div className={styles.full}>
+    <label>{label}<input ref={inputRef} type="file" disabled={disabled} required={required && !file} onChange={event => onChange(event.target.files?.[0] || null)} /></label>
+    <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden disabled={disabled} aria-label={`Sacar foto: ${label}`} onChange={event => {
+      const photo = event.target.files?.[0];
+      if (photo) { if (inputRef.current) inputRef.current.value = ''; onChange(photo); }
+    }} />
+    <div className={styles.attachmentActions}><button type="button" disabled={disabled} onClick={() => { cameraRef.current.value = ''; cameraRef.current.click(); }}>Sacar foto</button></div>
+    {file && <small className={styles.reference}>Archivo seleccionado: {file.name}</small>}
+    <small>Cualquier formato, incluidas fotos HEIC/HEIF de la cámara y PDF. Hasta 10 MB.</small>
+  </div>;
+}
+
 export default function AdminExpenses({ user }) {
   const [data, setData] = useState(null), [filters, setFilters] = useState(emptyFilters);
   const [draftFilters, setDraftFilters] = useState(emptyFilters);
@@ -40,14 +54,15 @@ export default function AdminExpenses({ user }) {
   const [busy, setBusy] = useState(false), [loading, setLoading] = useState(true);
   const [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [paidBy, setPaidBy] = useState(''), [paidDate, setPaidDate] = useState(businessDate);
-  const fileRef = useRef(null), requestKey = useRef(null), detailRef = useRef(null);
-  const receiptRef = useRef(null);
+  const [attachmentFile, setAttachmentFile] = useState(null), [receiptFile, setReceiptFile] = useState(null);
+  const requestKey = useRef(null), detailRef = useRef(null);
 
   const request = useCallback(async (url, options = {}) => {
     const token = await user.getIdToken();
     const response = await fetch(url, { ...options, headers: { ...options.headers, Authorization: `Bearer ${token}` }, cache: 'no-store' });
-    const result = await response.json();
-    if (!response.ok) { const error = Error(result.error || 'No se pudo completar la operación.'); error.status = response.status; throw error; }
+    const result = await response.json().catch(() => null);
+    if (!response.ok) { const error = Error(result?.error || (response.status === 413 ? 'El servidor rechazó el archivo por su tamaño. Probá con uno más liviano.' : 'No se pudo completar la operación.')); error.status = response.status; throw error; }
+    if (!result) throw Error('El servidor devolvió una respuesta inesperada. Intentá nuevamente.');
     return result;
   }, [user]);
   const load = useCallback(async (signal, { includeSelected = true } = {}) => {
@@ -81,6 +96,7 @@ export default function AdminExpenses({ user }) {
   useEffect(() => {
     if (selected && paymentFormExpenseId.current !== selected.id) {
       paymentFormExpenseId.current = selected.id;
+      setReceiptFile(null);
       setPaidBy(data?.identity?.role === 'employee' ? data.identity.id : selected.payerId); setPaidDate(businessDate());
     }
   }, [selected, data?.identity]);
@@ -94,12 +110,12 @@ export default function AdminExpenses({ user }) {
     try {
       requestKey.current ||= crypto.randomUUID();
       const body = new FormData(); body.set('data', JSON.stringify({ ...form, requestKey: requestKey.current }));
-      const file = fileRef.current?.files?.[0];
+      const file = attachmentFile;
       if (file?.size > 10 * 1024 * 1024) throw Error('El adjunto no puede superar los 10 MB.');
       if (file) body.set('attachment', file);
       const result = await request('/api/admin/expenses', { method: 'POST', body });
       setSelected(result.expense); setSelectedId(result.expense.id);
-      setSection('reports'); setForm(blank()); requestKey.current = null;
+      setSection('reports'); setForm(blank()); setAttachmentFile(null); requestKey.current = null;
       setNotice(result.notificationsEnabled ? `Solicitud ${result.expense.number} registrada. El aviso al socio queda en la cola de envío.` : `Solicitud ${result.expense.number} registrada con el aviso pausado. No se enviará automáticamente al habilitar los avisos.`);
       await load(undefined, { includeSelected: false });
     } catch (cause) { setError(cause.message); }
@@ -121,8 +137,8 @@ export default function AdminExpenses({ user }) {
       const input = { action: actionName, paidBy, paidDate, ...(actionName === 'approve' ? { comment } : {}) };
       let options = { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) };
       if (actionName === 'pay' && data.identity.role === 'employee' && selected.paymentMethod === 'cash') {
-        const file = receiptRef.current?.files?.[0];
-        if (!file) throw Error('Adjuntá una foto del ticket o comprobante para confirmar el pago.');
+        const file = receiptFile;
+        if (!file) throw Error('Adjuntá el ticket o comprobante para confirmar el pago.');
         if (file.size > 10 * 1024 * 1024) throw Error('El comprobante no puede superar los 10 MB.');
         const body = new FormData(); body.set('data', JSON.stringify(input)); body.set('receipt', file);
         options = { method: 'PATCH', body };
@@ -186,7 +202,7 @@ export default function AdminExpenses({ user }) {
             <label>Alias<input name="alias" maxLength={20} value={form.bank.alias} onChange={bankField} required={!form.bank.account} /></label>
             <p className={styles.full}>Completá CBU/CVU o alias; también podés indicar ambos.</p>
           </fieldset>}
-          <label className={styles.full}>Adjunto (opcional)<input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" /><small>JPG, PNG, WebP o PDF. Hasta 10 MB.</small></label>
+          <ExpenseFileInput label="Adjunto (opcional)" file={attachmentFile} onChange={setAttachmentFile} disabled={busy} />
         </fieldset>
         <button className={styles.primary} disabled={busy}>{busy ? 'Guardando…' : 'Enviar solicitud'}</button>
       </form>
@@ -250,7 +266,7 @@ export default function AdminExpenses({ user }) {
         <h3>Registrar pago</h3><p>Confirmá el pago realizado. Esta acción no ejecuta una transferencia.</p>
         <label>Quién realizó el pago<select value={paidBy} onChange={event => setPaidBy(event.target.value)} required disabled={!partner}>{(partner ? PEOPLE : [data.identity]).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
         <label>Fecha del pago<input type="date" value={paidDate} min={selected.decision ? businessDate(new Date(selected.decision.at)) : selected.date} max={businessDate()} required onChange={event => setPaidDate(event.target.value)} /></label>
-        {!partner && selected.paymentMethod === 'cash' && <label>Foto del ticket o comprobante (obligatoria)<input ref={receiptRef} type="file" accept="image/jpeg,image/png,image/webp" required disabled={busy} /><small>JPG, PNG o WebP. Hasta 10 MB. Se guarda como comprobante del pago.</small></label>}
+        {!partner && selected.paymentMethod === 'cash' && <ExpenseFileInput label="Ticket o comprobante (obligatorio)" file={receiptFile} onChange={setReceiptFile} required disabled={busy} />}
         <button className={styles.primary} disabled={busy}>Marcar como pagado</button>
       </form>}
       {partner && <div className={styles.actions}><button className={styles.danger} disabled={busy} onClick={() => action('delete')}>Eliminar solicitud</button></div>}

@@ -26,11 +26,10 @@ export async function PATCH(req, context) {
       if (input.action !== 'pay') throw new ExpenseError('El comprobante corresponde al registro del pago.');
       const expense = await findExpense(id, { identity });
       const file = form.get('receipt');
-      if (!file || typeof file.arrayBuffer !== 'function' || !file.size) throw new ExpenseError('Adjuntá una foto del ticket o comprobante.');
+      if (!file || typeof file.arrayBuffer !== 'function' || !file.size) throw new ExpenseError('Adjuntá el ticket o comprobante.');
       // Check permissions and payment date before writing a file. Rechecked under the SQL lock.
       transitionExpense(expense, 'pay', identity, { ...payment, receipt: { key: 'preflight', mime: 'image/jpeg' } });
       receipt = await saveAttachment(file);
-      if (!['image/jpeg', 'image/png', 'image/webp'].includes(receipt.mime)) throw new ExpenseError('El comprobante de pago debe ser una foto JPG, PNG o WebP.');
       payment.receipt = receipt;
     }
     if (input.action === 'retry-notification') {

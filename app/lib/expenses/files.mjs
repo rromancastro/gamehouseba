@@ -8,7 +8,18 @@ export function attachmentType(bytes) {
   if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return { mime: 'image/jpeg', extension: 'jpg' };
   if (bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return { mime: 'image/png', extension: 'png' };
   if (bytes.subarray(0, 4).toString() === 'RIFF' && bytes.subarray(8, 12).toString() === 'WEBP') return { mime: 'image/webp', extension: 'webp' };
-  throw new ExpenseError('El adjunto debe ser una foto JPG, PNG, WebP o un PDF.');
+  if (['GIF87a', 'GIF89a'].includes(bytes.subarray(0, 6).toString())) return { mime: 'image/gif', extension: 'gif' };
+  if (bytes.subarray(0, 2).toString() === 'BM') return { mime: 'image/bmp', extension: 'bmp' };
+  if (['49492a00', '4d4d002a'].includes(bytes.subarray(0, 4).toString('hex'))) return { mime: 'image/tiff', extension: 'tif' };
+  if (bytes.length >= 16 && bytes.subarray(4, 8).toString() === 'ftyp') {
+    const end = Math.min(bytes.readUInt32BE(0), bytes.length, 256), brands = [bytes.subarray(8, 12).toString()];
+    for (let offset = 16; offset + 4 <= end; offset += 4) brands.push(bytes.subarray(offset, offset + 4).toString());
+    if (brands.some(brand => ['avif', 'avis'].includes(brand))) return { mime: 'image/avif', extension: 'avif' };
+    if (brands.some(brand => ['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'hevm', 'hevs'].includes(brand))) return { mime: 'image/heic', extension: 'heic' };
+    if (brands.some(brand => ['mif1', 'msf1'].includes(brand))) return { mime: 'image/heif', extension: 'heif' };
+  }
+  // Unknown formats are stored as opaque downloads, never rendered as active content.
+  return { mime: 'application/octet-stream', extension: 'bin' };
 }
 export function uploadDirectory() {
   const directory = path.resolve(process.env.EXPENSE_UPLOAD_DIR || '.data/expense-attachments');
@@ -18,7 +29,8 @@ export function uploadDirectory() {
   return directory;
 }
 export async function saveAttachment(file) {
-  if (!file || !file.size) return null;
+  if (!file) return null;
+  if (!file.size) throw new ExpenseError('El archivo está vacío. Elegí otro adjunto.');
   if (file.size > MAX_ATTACHMENT_BYTES) throw new ExpenseError('El adjunto no puede superar los 10 MB.', 413);
   const bytes = Buffer.from(await file.arrayBuffer()), type = attachmentType(bytes);
   const key = randomUUID() + '.' + type.extension;
@@ -27,7 +39,7 @@ export async function saveAttachment(file) {
   return { key, name: String(file.name).replace(/[\x00-\x1f\\/]/g, '_').slice(0, 160) || ('comprobante.' + type.extension), size: bytes.length, mime: type.mime };
 }
 function attachmentPath(attachment) {
-  if (!/^[a-f0-9-]{36}\.(pdf|jpg|png|webp)$/.test(attachment?.key || '')) throw new ExpenseError('Adjunto inválido.', 404);
+  if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.(pdf|jpg|png|webp|gif|bmp|tif|avif|heic|heif|bin)$/.test(attachment?.key || '')) throw new ExpenseError('Adjunto inválido.', 404);
   return path.join(uploadDirectory(), attachment.key);
 }
 export const readAttachment = attachment => readFile(attachmentPath(attachment));

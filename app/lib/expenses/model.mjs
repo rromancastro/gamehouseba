@@ -64,7 +64,7 @@ export function transitionExpense(expense, action, actor, input = {}, now = new 
   if (action === 'pay') {
     if (expense.status !== 'approved') throw new ExpenseError('Solo se puede registrar el pago de un gasto aprobado y pendiente de pago.', 409);
     if (employeeCashPayment && input.paidBy && input.paidBy !== actor.id) throw new ExpenseError('Solo podés registrar tu propio pago en efectivo.', 403);
-    if (employeeCashPayment && (!input.receipt?.key || !['image/jpeg', 'image/png', 'image/webp'].includes(input.receipt.mime))) throw new ExpenseError('Adjuntá una foto del ticket o comprobante para confirmar el pago en efectivo.');
+    if (employeeCashPayment && !input.receipt?.key) throw new ExpenseError('Adjuntá el ticket o comprobante para confirmar el pago en efectivo.');
     const paidBy = employeeCashPayment ? actor.id : input.paidBy;
     if (!PEOPLE.some(person => person.id === paidBy)) throw new ExpenseError('Seleccioná quién realizó el pago.');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(input.paidDate || '') || Number.isNaN(Date.parse(input.paidDate + 'T12:00:00Z')) || new Date(input.paidDate + 'T12:00:00Z').toISOString().slice(0, 10) !== input.paidDate || input.paidDate < businessDate(new Date(expense.decision.at)) || input.paidDate > businessDate(now)) throw new ExpenseError('La fecha de pago debe estar entre la aprobación y hoy.');

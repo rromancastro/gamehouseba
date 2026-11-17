@@ -1,16 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdtemp, rmdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { SourceTextModule, SyntheticModule, createContext } from 'node:vm';
 import { EMPLOYEES, PARTNERS, adminIdentity, adminPermissions } from '../app/lib/adminPermissions.mjs';
 import * as model from '../app/lib/expenses/model.mjs';
-import { attachmentType, limitedFormData } from '../app/lib/expenses/files.mjs';
+import { attachmentType, limitedFormData, saveAttachment, readAttachment, removeAttachment, MAX_ATTACHMENT_BYTES } from '../app/lib/expenses/files.mjs';
 import { notificationEnabled } from '../app/lib/expenses/config.mjs';
 const employee = { ...EMPLOYEES[0], role: 'employee' };
 const maca = { ...PARTNERS[1], role: 'partner' };
 const ivan = { ...PARTNERS[0], role: 'partner' };
 const fixture = overrides => ({ provider: 'Ferretería', concept: 'Materiales', amount: '45000.15', approverId: 'macarena', payerId: 'flor', paymentMethod: 'cash', ...overrides });
 const receipt = { key: 'b96ab304-b16f-4ba2-aeef-71b5b90966fb.jpg', mime: 'image/jpeg', name: 'ticket.jpg', size: 4 };
+const heicBytes = Buffer.from('00000018667479706865696300000000686569636d696631', 'hex');
 const pending = () => ({ ...model.validateExpense(fixture(), employee), id: '6e04aa92-e482-46cc-b2bc-d45e7e54a606', number: '17', status: 'pending', approvalToken: 'a'.repeat(48) });
 async function load(file, mocks, globals = {}) {
   const context = createContext({ Response, Request, URL, Buffer, FormData, Blob, AbortSignal, console, process: { env: {} }, ...globals });
@@ -144,9 +147,11 @@ test('employee visibility and cash payments are limited to their own approved re
   assert.throws(() => model.transitionExpense(approved, 'pay', emi, { paidBy: 'emi', paidDate: '2026-11-12' }), error => error.status === 403);
   assert.throws(() => model.transitionExpense(approved, 'pay', employee, { paidBy: 'ivan', paidDate: '2026-11-12' }), error => error.status === 403);
   assert.throws(() => model.transitionExpense(request, 'pay', employee, { receipt, paidDate: '2026-11-12' }), error => error.status === 409);
-  assert.throws(() => model.transitionExpense(approved, 'pay', employee, { paidDate: '2026-11-12' }), /foto/);
-  assert.throws(() => model.transitionExpense({ ...approved, attachment: receipt }, 'pay', employee, { paidDate: '2026-11-12' }), /foto/);
-  assert.throws(() => model.transitionExpense(approved, 'pay', employee, { receipt: { ...receipt, mime: 'application/pdf' }, paidDate: '2026-11-12' }), /foto/);
+  assert.throws(() => model.transitionExpense(approved, 'pay', employee, { paidDate: '2026-11-12' }), /comprobante/);
+  assert.throws(() => model.transitionExpense({ ...approved, attachment: receipt }, 'pay', employee, { paidDate: '2026-11-12' }), /comprobante/);
+  for (const mime of ['application/pdf', 'image/heic', 'application/octet-stream']) {
+    assert.equal(model.transitionExpense(approved, 'pay', employee, { receipt: { ...receipt, mime }, paidDate: '2026-11-12' }, new Date('2026-11-12T16:00:00Z')).status, 'paid');
+  }
   const paid = model.transitionExpense(approved, 'pay', employee, { receipt, paidDate: '2026-11-12' }, new Date('2026-11-12T16:00:00Z'));
   assert.equal(paid.payment.paidBy, 'flor'); assert.equal(paid.payment.recordedBy, 'flor');
   assert.deepEqual(paid.payment.receipt, receipt);
@@ -198,15 +203,53 @@ test('detail and attachment endpoints always check the authenticated requester s
     const response = await download.GET(new Request('https://test?kind=payment'), context);
     assert.equal(response.status, 200); assert.equal(response.headers.get('content-type'), 'image/jpeg');
   }
+  record.attachment = { name: 'comprobante "cámara".xlsx', mime: 'application/octet-stream' };
+  const opaque = await download.GET(new Request('https://test'), context);
+  assert.equal(opaque.headers.get('content-type'), 'application/octet-stream');
+  assert.match(opaque.headers.get('content-disposition'), /^attachment;/);
+  assert.ok(opaque.headers.get('content-disposition').includes(encodeURIComponent(record.attachment.name)));
+  assert.equal(opaque.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(opaque.headers.get('cache-control'), 'private, no-store');
 });
-test('attachment signatures reject html masquerading as documents and body limits apply before parsing', async () => {
+test('attachment signatures identify images and PDF; unknown and active formats remain opaque downloads', async () => {
   assert.equal(attachmentType(Buffer.from('%PDF-1.7')).mime, 'application/pdf');
   assert.equal(attachmentType(Buffer.from([255, 216, 255, 0])).mime, 'image/jpeg');
-  assert.throws(() => attachmentType(Buffer.from('<script>alert(1)</script>')));
+  assert.equal(attachmentType(heicBytes).mime, 'image/heic');
+  const compatibleBrand = Buffer.from(heicBytes); compatibleBrand.write('mif1', 8); compatibleBrand.write('heix', 16);
+  assert.equal(attachmentType(compatibleBrand).mime, 'image/heic');
+  compatibleBrand.write('mif1', 16);
+  assert.equal(attachmentType(compatibleBrand).mime, 'image/heif');
+  compatibleBrand.write('avif', 16);
+  assert.equal(attachmentType(compatibleBrand).mime, 'image/avif');
+  assert.equal(attachmentType(Buffer.from('GIF89a')).mime, 'image/gif');
+  for (const bytes of [Buffer.from('<script>alert(1)</script>'), Buffer.from('PK\x03\x04document'), Buffer.from('otro formato')]) {
+    assert.deepEqual(attachmentType(bytes), { mime: 'application/octet-stream', extension: 'bin' });
+  }
   await assert.rejects(limitedFormData(new Request('https://test', { method: 'POST', headers: { 'content-length': String(11 * 1024 * 1024) }, body: 'x' })), /tamaño/);
 });
 
-test('cash payment API requires a new photo, ignores forged metadata and cleans up failed uploads', async () => {
+test('private storage preserves any file format and filename, enforces size and prevents path traversal', async () => {
+  const previous = process.env.EXPENSE_UPLOAD_DIR, directory = await mkdtemp(path.join(tmpdir(), 'gamehouse-attachments-'));
+  process.env.EXPENSE_UPLOAD_DIR = directory;
+  const stored = [];
+  try {
+    for (const [name, bytes, mime] of [['cámara.HEIC', heicBytes, 'image/heic'], ['ticket.pdf', Buffer.from('%PDF-1.7'), 'application/pdf'], ['planilla.xlsx', Buffer.from('PK\x03\x04'), 'application/octet-stream'], ['foto.jpg', Buffer.from('<script>untrusted</script>'), 'application/octet-stream']]) {
+      const file = await saveAttachment(new File([bytes], name, { type: 'image/jpeg' }));
+      stored.push(file);
+      assert.equal(file.mime, mime); assert.equal(file.name, name);
+      assert.deepEqual(await readAttachment(file), bytes);
+    }
+    await assert.rejects(saveAttachment(new File([], 'empty.heic')), /vacío/);
+    await assert.rejects(saveAttachment(new File([new Uint8Array(MAX_ATTACHMENT_BYTES + 1)], 'large.heic')), error => error.status === 413);
+    assert.throws(() => readAttachment({ key: '../outside.bin' }), error => error.status === 404);
+    assert.throws(() => readAttachment({ key: 'a'.repeat(36) + '.bin' }), error => error.status === 404);
+  } finally {
+    try { for (const file of stored) await removeAttachment(file); await rmdir(directory); }
+    finally { if (previous === undefined) delete process.env.EXPENSE_UPLOAD_DIR; else process.env.EXPENSE_UPLOAD_DIR = previous; }
+  }
+});
+
+test('cash payment API requires a new receipt in any format, ignores forged metadata and cleans up failed uploads', async () => {
   const approved = model.transitionExpense(pending(), 'approve', maca);
   let identity = employee, stored = 0, removed = 0, saved = 0, failure;
   const route = await load('../app/api/admin/expenses/[id]/route.js', {
@@ -234,21 +277,24 @@ test('cash payment API requires a new photo, ignores forged metadata and cleans 
   const forged = new Request(url, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...data, receipt }) });
   assert.equal((await route.PATCH(forged, context)).status, 400); assert.equal(saved, 0);
   assert.equal((await route.PATCH(multipart(), context)).status, 400);
-  assert.equal((await route.PATCH(multipart('%PDF-1.7', 'application/pdf'), context)).status, 400); assert.equal(removed, 1);
-  assert.equal((await route.PATCH(multipart('<html>'), context)).status, 400); assert.equal(saved, 0);
   const photo = Buffer.from([255, 216, 255, 0]);
   identity = { ...EMPLOYEES[1], role: 'employee' };
   const before = stored;
   assert.equal((await route.PATCH(multipart(photo), context)).status, 404); assert.equal(stored, before);
   identity = employee;
   failure = new model.ExpenseError('Ya pagado.', 409);
-  assert.equal((await route.PATCH(multipart(photo), context)).status, 409); assert.equal(removed, 2);
+  assert.equal((await route.PATCH(multipart(photo), context)).status, 409); assert.equal(removed, 1);
   failure = Object.assign(new Error('Commit sin confirmar'), { mayHaveCommitted: true });
-  assert.equal((await route.PATCH(multipart(photo), context)).status, 500); assert.equal(removed, 2);
+  assert.equal((await route.PATCH(multipart(photo), context)).status, 500); assert.equal(removed, 1);
   failure = null;
   const response = await route.PATCH(multipart(photo), context);
   assert.equal(response.status, 200); assert.equal(saved, 1);
   assert.equal((await response.json()).expense.payment.receipt.name, 'ticket.jpg');
+  for (const [bytes, mime] of [[heicBytes, 'image/heic'], ['%PDF-1.7', 'application/pdf'], ['<html>', 'application/octet-stream']]) {
+    const accepted = await route.PATCH(multipart(bytes, 'image/jpeg'), context);
+    assert.equal(accepted.status, 200); assert.equal((await accepted.json()).expense.payment.receipt.mime, mime);
+  }
+  assert.equal(saved, 4);
 });
 test('WhatsApp checks sender, per-request token and chosen approver, acknowledges duplicates', async () => {
   let current = pending(), saves = 0;
@@ -276,9 +322,11 @@ test('WhatsApp checks sender, per-request token and chosen approver, acknowledge
   assert.equal(await notifications.handleExpenseWhatsAppMessage({ button: { payload: 'confirm_booking' } }), false);
 });
 test('notification worker selects one recipient, includes both buttons and all data, and never retries ambiguous delivery automatically', async () => {
-  for (const scenario of ['whatsapp', 'daniela', 'email', 'timeout', 'deleted', 'payment-macarena', 'payment-daniela', 'payment-ivan', 'payment-cash', 'payment-paid', 'payment-rejected', 'payment-timeout']) {
-    const expense = { ...pending(), ...(scenario === 'email' ? { approverId: 'ivan' } : scenario === 'daniela' ? { approverId: 'daniela' } : {}) };
+  for (const scenario of ['whatsapp', 'whatsapp-heic', 'whatsapp-bin', 'whatsapp-bad-image', 'daniela', 'email', 'email-bin', 'timeout', 'deleted', 'payment-macarena', 'payment-daniela', 'payment-ivan', 'payment-cash', 'payment-paid', 'payment-rejected', 'payment-timeout']) {
+    const expense = { ...pending(), ...(scenario.startsWith('email') ? { approverId: 'ivan' } : scenario === 'daniela' ? { approverId: 'daniela' } : {}) };
     const paymentNotice = scenario.startsWith('payment-');
+    if (scenario.startsWith('whatsapp-')) expense.attachment = { name: 'comprobante.' + scenario.slice(9), mime: scenario === 'whatsapp-heic' ? 'image/heic' : scenario === 'whatsapp-bin' ? 'application/octet-stream' : 'image/jpeg' };
+    if (scenario === 'email-bin') expense.attachment = { name: 'comprobante.xlsx', mime: 'application/octet-stream' };
     if (scenario === 'deleted') expense.status = 'deleted';
     if (paymentNotice) Object.assign(expense, { status: 'approved', paymentMethod: 'transfer', approverId: scenario.slice(8), decision: { name: 'Socio', at: '2026-11-16T12:00:00Z' }, bank: { holder: 'Titular', taxId: '20123456789', alias: 'cuenta.prueba' } });
     if (scenario === 'payment-cash') expense.paymentMethod = 'cash';
@@ -296,7 +344,7 @@ test('notification worker selects one recipient, includes both buttons and all d
       '../dashboard/database.mjs': { getDashboardDatabasePool: () => db },
       '../adminPermissions.mjs': { PARTNERS, PEOPLE: [...EMPLOYEES, ...PARTNERS] },
       './repository.mjs': { validExpenseId: () => true, findExpense: async () => expense, changeExpense: async () => {} },
-      './files.mjs': { readAttachment: async () => { throw Error('No attachment expected'); } }, './model.mjs': model,
+      './files.mjs': { readAttachment: async () => { if (scenario === 'whatsapp-bad-image') return Buffer.from('bad image'); throw Error('No attachment expected'); } }, './model.mjs': model,
       './config.mjs': { notificationEnabled: () => true },
     }, {
       process: { env: { EXPENSE_NOTIFICATIONS_ENABLED: 'true', WHATSAPP_ACCESS_TOKEN: 'test-token', WHATSAPP_PHONE_NUMBER_ID: 'test-number', EXPENSE_WHATSAPP_TEMPLATE: 'solicitud_gasto_v1', SMTP_USER: 'test', SMTP_PASS: 'test' } },
@@ -315,7 +363,7 @@ test('notification worker selects one recipient, includes both buttons and all d
       assert.match(final.sql, /uncertain/); assert.equal(sent.length, 0);
     } else {
       assert.match(final.sql, /state = 'sent'/); assert.equal(sent.length, 1);
-      if (scenario === 'whatsapp' || scenario === 'daniela') {
+      if (scenario === 'whatsapp' || scenario.startsWith('whatsapp-') || scenario === 'daniela') {
         assert.equal(sent[0].to, scenario === 'daniela' ? '5491150299822' : '5491136662157');
         const components = sent[0].template.components;
         assert.equal(components[0].parameters.length, 14);
@@ -323,6 +371,11 @@ test('notification worker selects one recipient, includes both buttons and all d
         assert.equal(components[0].parameters[3].text, expense.provider);
         assert.match(components[1].parameters[0].payload, /:approve:/);
         assert.match(components[2].parameters[0].payload, /:reject:/);
+        if (expense.attachment) {
+          assert.equal(sent[0].template.name, 'solicitud_gasto_v1');
+          assert.equal(components.some(item => item.type === 'header'), false);
+          assert.ok(components[0].parameters[13].text.includes('/es/admin?expense=' + expense.id));
+        }
       } else {
         assert.equal(sent[0].to, 'ivan.gamehouse1022@gmail.com');
         assert.match(sent[0].subject, paymentNotice ? /Transferencia aprobada pendiente de pago 17:/ : /Solicitud de gasto 17:/);
@@ -331,6 +384,7 @@ test('notification worker selects one recipient, includes both buttons and all d
         if (paymentNotice) { assert.match(sent[0].text, /cuenta.prueba/); assert.match(sent[0].html, /Aprobado por: Socio/); assert.doesNotMatch(sent[0].html, /para aprobar o rechazar/); }
         assert.ok(sent[0].text.includes('/es/admin?expense=' + expense.id));
         assert.doesNotMatch(sent[0].html, /action=approve/);
+        if (scenario === 'email-bin') { assert.equal(sent[0].attachments.length, 0); assert.match(sent[0].text, /comprobante.xlsx/); }
       }
     }
   }

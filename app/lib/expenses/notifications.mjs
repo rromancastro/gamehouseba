@@ -38,25 +38,34 @@ async function sendWhatsApp(expense, partner) {
   if (!process.env.WHATSAPP_ACCESS_TOKEN || !process.env.WHATSAPP_PHONE_NUMBER_ID) throw new DeliveryError('WHATSAPP_NOT_CONFIGURED');
   let headerType = '', media;
   if (expense.attachment) {
-    headerType = expense.attachment.mime === 'application/pdf' ? 'document' : 'image';
+    headerType = expense.attachment.mime === 'application/pdf' ? 'document' : ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'image/tiff'].includes(expense.attachment.mime) ? 'image' : '';
+  }
+  if (expense.attachment && headerType) {
+    let bytes = await readAttachment(expense.attachment), mime = expense.attachment.mime;
+    if (headerType === 'image') {
+      try {
+        bytes = await sharp(bytes, { limitInputPixels: 40000000 }).rotate().resize({ width: 2000, height: 2000, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer();
+        mime = 'image/jpeg';
+      } catch {
+        // The request remains reviewable even if a photo cannot be decoded for WhatsApp.
+        headerType = '';
+      }
+    }
+    if (headerType) {
+      const upload = new FormData(); upload.set('messaging_product', 'whatsapp'); upload.set('type', mime);
+      upload.set('file', new Blob([bytes], { type: mime }), headerType === 'document' ? 'comprobante.pdf' : 'comprobante.jpg');
+      const result = await metaRequest('media', upload);
+      if (!result.id) throw new DeliveryError('MEDIA_UPLOAD_FAILED');
+      media = { type: headerType, [headerType]: { id: result.id, ...(headerType === 'document' ? { filename: expense.attachment.name } : {}) } };
+    }
   }
   const template = headerType === 'document' ? process.env.EXPENSE_WHATSAPP_DOCUMENT_TEMPLATE : headerType === 'image' ? process.env.EXPENSE_WHATSAPP_IMAGE_TEMPLATE : process.env.EXPENSE_WHATSAPP_TEMPLATE;
   if (!template) throw new DeliveryError('TEMPLATE_NOT_CONFIGURED');
-  if (expense.attachment) {
-    let bytes = await readAttachment(expense.attachment), mime = expense.attachment.mime;
-    if (headerType === 'image') {
-      bytes = await sharp(bytes, { limitInputPixels: 40000000 }).rotate().resize({ width: 2000, height: 2000, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer();
-      mime = 'image/jpeg';
-    }
-    const upload = new FormData(); upload.set('messaging_product', 'whatsapp'); upload.set('type', mime);
-    upload.set('file', new Blob([bytes], { type: mime }), headerType === 'document' ? 'comprobante.pdf' : 'comprobante.jpg');
-    const result = await metaRequest('media', upload);
-    if (!result.id) throw new DeliveryError('MEDIA_UPLOAD_FAILED');
-    media = { type: headerType, [headerType]: { id: result.id, ...(headerType === 'document' ? { filename: expense.attachment.name } : {}) } };
-  }
+  const fields = expenseFields(expense);
+  if (expense.attachment && !headerType) fields[13] += ' · Ver en el panel: ' + expenseLink(expense);
   const components = [
     ...(media ? [{ type: 'header', parameters: [media] }] : []),
-    { type: 'body', parameters: expenseFields(expense).map(value => ({ type: 'text', text: String(value).replace(/\s+/g, ' ') })) },
+    { type: 'body', parameters: fields.map(value => ({ type: 'text', text: String(value).replace(/\s+/g, ' ') })) },
     ...['approve', 'reject'].map((action, index) => ({ type: 'button', sub_type: 'quick_reply', index: String(index), parameters: [{ type: 'payload', payload: `expense:${expense.id}:${action}:${expense.approvalToken}` }] })),
   ];
   const result = await metaRequest('messages', { messaging_product: 'whatsapp', to: EXPENSE_TEST_RECIPIENTS?.whatsapp || partner.destination, type: 'template', template: { name: template, language: { code: process.env.EXPENSE_WHATSAPP_LANGUAGE || 'es_AR' }, components } }, true);
@@ -82,7 +91,7 @@ async function sendEmail(expense, partner, paymentNotice = false) {
       messageId: `<expense-${paymentNotice ? 'payment-' : ''}${expense.id}@gamehouseba.com>`, subject: `${paymentNotice ? title : 'Solicitud de gasto'} ${expense.number || expense.id}: ${expense.provider} — ${money(expense.amountCents)}`,
       text: [title, approval, text, instruction, button + ': ' + link].filter(Boolean).join('\n\n'),
       html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:20px;color:#172d27"><h1 style="font-size:24px">${title}</h1><p>${escapeHtml(approval)}</p>${labels.map((label, index) => `<p style="overflow-wrap:anywhere"><strong>${label}:</strong> ${escapeHtml(fields[index])}</p>`).join('')}<p><a href="${escapeHtml(link)}" style="display:inline-block;padding:16px 24px;background:#174d3b;color:white;border-radius:8px;text-decoration:none">${button}</a></p><p>${instruction}</p></div>`,
-      attachments: expense.attachment ? [{ filename: expense.attachment.name, content: await readAttachment(expense.attachment), contentType: expense.attachment.mime }] : [],
+      attachments: expense.attachment && expense.attachment.mime !== 'application/octet-stream' ? [{ filename: expense.attachment.name, content: await readAttachment(expense.attachment), contentType: expense.attachment.mime }] : [],
     });
   } catch (error) {
     // SMTP timeouts may happen after acceptance: never resend those automatically.
