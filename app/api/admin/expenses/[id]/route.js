@@ -21,7 +21,7 @@ export async function PATCH(req, context) {
     else input = await expenseJson(req);
     if (!input || typeof input !== 'object') throw new ExpenseError('Solicitud inválida.');
     // Never accept a storage key or attachment metadata supplied in JSON.
-    const payment = { paidBy: input.paidBy, paidDate: input.paidDate, channel: 'web' };
+    const payment = { paidBy: input.paidBy, paidDate: input.paidDate, channel: 'web', ...(input.action === 'approve' ? { comment: input.comment } : {}) };
     if (form) {
       if (input.action !== 'pay') throw new ExpenseError('El comprobante corresponde al registro del pago.');
       const expense = await findExpense(id, { identity });

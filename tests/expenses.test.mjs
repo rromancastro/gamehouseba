@@ -64,6 +64,55 @@ test('only chosen partner decides, no changes after resolution, only approved ex
   const rejected = model.transitionExpense(request, 'reject', maca);
   assert.throws(() => model.transitionExpense(rejected, 'pay', ivan), /gasto aprobado/);
 });
+test('approval comments are optional, validated and preserved after payment', () => {
+  const request = pending(), at = new Date('2026-11-12T15:00:00Z');
+  for (const input of [{}, { comment: '' }, { comment: '  \n  ' }]) {
+    const approved = model.transitionExpense(request, 'approve', maca, input, at);
+    assert.equal(approved.status, 'approved'); assert.equal(approved.decision.comment, undefined);
+  }
+  const approved = model.transitionExpense(request, 'approve', maca, { comment: '  Comprar materiales\nGuardar el ticket.  ' }, at);
+  assert.equal(approved.decision.comment, 'Comprar materiales\nGuardar el ticket.');
+  const paid = model.transitionExpense(approved, 'pay', ivan, { paidBy: 'flor', paidDate: '2026-11-12', comment: 'No reemplazar' }, at);
+  assert.deepEqual(paid.decision, approved.decision);
+  assert.equal(model.transitionExpense(request, 'approve', maca, { comment: 'a'.repeat(1000) }, at).decision.comment.length, 1000);
+  for (const comment of ['a'.repeat(1001), null, 42, {}, ['texto']]) {
+    assert.throws(() => model.transitionExpense(request, 'approve', maca, { comment }, at), error => error.status === 400 && /Comentario de aprobación/.test(error.message));
+  }
+  assert.equal(model.transitionExpense(request, 'reject', maca, { comment: 'Solo al aprobar' }, at).decision.comment, undefined);
+  assert.throws(() => model.transitionExpense(approved, 'approve', maca, { comment: 'Editar' }, at), error => error.status === 409);
+});
+
+test('approval API saves the optional comment with the authenticated decision', async () => {
+  let identity = maca, current = pending(), saves = 0;
+  const route = await load('../app/api/admin/expenses/[id]/route.js', {
+    '@/app/lib/expenses/auth': { expenseIdentity: async () => identity, expenseFailure: error => Response.json({ error: error.message }, { status: error.status || 500 }), expenseJson: req => req.json() },
+    '@/app/lib/expenses/model.mjs': model,
+    '@/app/lib/expenses/repository.mjs': {
+      findExpense: async () => current, publicExpense: value => value,
+      changeExpense: async (_id, action, actor, input) => { const updated = model.transitionExpense(current, action, actor, input); current = updated; saves++; return updated; },
+    },
+    '@/app/lib/expenses/notifications.mjs': { retryExpenseNotification: async () => {} },
+    '@/app/lib/expenses/files.mjs': { limitedFormData, saveAttachment: async () => {}, removeAttachment: async () => {} },
+  });
+  const url = 'https://test/api/admin/expenses/' + current.id, context = { params: Promise.resolve({ id: current.id }) };
+  const approve = data => route.PATCH(new Request(url, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'approve', ...data }) }), context);
+  for (const actor of [employee, ivan]) {
+    identity = actor; assert.equal((await approve({ comment: 'Sin permiso' })).status, 403);
+  }
+  assert.equal(saves, 0); identity = maca;
+  assert.equal((await approve({ comment: 'x'.repeat(1001) })).status, 400); assert.equal(saves, 0);
+  const response = await approve({ comment: '  Aprobado para mantenimiento.\nConservar factura.  ', channel: 'whatsapp', actorId: 'ivan' });
+  assert.equal(response.status, 200);
+  const decision = (await response.json()).expense.decision;
+  assert.equal(decision.comment, 'Aprobado para mantenimiento.\nConservar factura.');
+  assert.equal(decision.actorId, maca.id); assert.equal(decision.channel, 'web');
+  const detail = await route.GET(new Request(url), context);
+  assert.equal((await detail.json()).expense.decision.comment, decision.comment);
+  assert.equal((await approve({ comment: 'Cambiar comentario' })).status, 409); assert.equal(saves, 1);
+  current = pending();
+  assert.equal((await approve({})).status, 200); assert.equal(current.decision.comment, undefined);
+});
+
 test('every partner can record payments and delete; employees cannot delete; deleted history stays immutable', () => {
   const approved = model.transitionExpense(pending(), 'approve', maca, {}, new Date('2026-11-12T15:00:00Z'));
   for (const partner of PARTNERS) {

@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { PARTNERS, PEOPLE } from '@/app/lib/adminPermissions.mjs';
-import { EXPENSE_STATUSES, PAYMENT_METHODS, businessDate, canRecordExpensePayment } from '@/app/lib/expenses/model.mjs';
+import { APPROVAL_COMMENT_MAX_LENGTH, EXPENSE_STATUSES, PAYMENT_METHODS, businessDate, canRecordExpensePayment } from '@/app/lib/expenses/model.mjs';
+import ExpenseAttachment, { AttachmentPreview } from './ExpenseAttachment';
 import styles from './AdminExpenses.module.css';
 
 const money = cents => new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(cents / 100);
@@ -19,11 +20,23 @@ function ExpenseStatus({ status }) {
   </span>;
 }
 
+function ExpenseDecisionActions({ busy, onAction }) {
+  const [comment, setComment] = useState('');
+  return <form className={styles.approval} onSubmit={event => { event.preventDefault(); onAction('approve', comment); }}>
+    <label>Comentario al aprobar (opcional)
+      <textarea name="approvalComment" rows={3} maxLength={APPROVAL_COMMENT_MAX_LENGTH} value={comment} disabled={busy} onChange={event => setComment(event.target.value)} />
+      <small>Hasta {APPROVAL_COMMENT_MAX_LENGTH} caracteres. Quedará visible en el detalle de la solicitud.</small>
+    </label>
+    <div className={styles.actions}><button type="submit" className={styles.primary} disabled={busy}>Aprobar gasto</button><button type="button" className={styles.danger} disabled={busy} onClick={() => onAction('reject')}>Rechazar gasto</button></div>
+  </form>;
+}
+
 export default function AdminExpenses({ user }) {
   const [data, setData] = useState(null), [filters, setFilters] = useState(emptyFilters);
   const [draftFilters, setDraftFilters] = useState(emptyFilters);
   const [form, setForm] = useState(blank), [section, setSection] = useState('reports');
   const [selected, setSelected] = useState(null), [selectedId, setSelectedId] = useState('');
+  const [tablePreview, setTablePreview] = useState(null);
   const [busy, setBusy] = useState(false), [loading, setLoading] = useState(true);
   const [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [paidBy, setPaidBy] = useState(''), [paidDate, setPaidDate] = useState(businessDate);
@@ -92,7 +105,7 @@ export default function AdminExpenses({ user }) {
     } catch (cause) { setError(cause.message); }
     finally { setBusy(false); }
   }
-  async function action(actionName) {
+  async function action(actionName, comment = '') {
     if (busy || !selected) return;
     if (actionName === 'retry-notification' && !window.confirm('Si el aviso anterior llegó, este reenvío puede duplicarlo. ¿Querés reenviarlo?')) return;
     if (actionName !== 'retry-notification' && !window.confirm(actionName === 'delete' ? `¿Querés eliminar la solicitud de ${selected.provider} por ${money(selected.amountCents)}? Dejará de aparecer en la planilla.` : actionName === 'pay' ? `¿Confirmás que ${person(paidBy)} realizó el pago de ${money(selected.amountCents)}?` : `¿Querés ${actionName === 'approve' ? 'aprobar' : 'rechazar'} esta solicitud de ${money(selected.amountCents)}?`)) return;
@@ -105,7 +118,7 @@ export default function AdminExpenses({ user }) {
         await load(undefined, { includeSelected: false });
         return;
       }
-      const input = { action: actionName, paidBy, paidDate };
+      const input = { action: actionName, paidBy, paidDate, ...(actionName === 'approve' ? { comment } : {}) };
       let options = { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) };
       if (actionName === 'pay' && data.identity.role === 'employee' && selected.paymentMethod === 'cash') {
         const file = receiptRef.current?.files?.[0];
@@ -135,6 +148,9 @@ export default function AdminExpenses({ user }) {
     setSelected(expense); setSelectedId(expense.id); setError(''); setNotice('');
     window.history.replaceState(null, '', '?expense=' + expense.id);
     setTimeout(() => detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }
+  function toggleTablePreview(expenseId, kind) {
+    setTablePreview(current => current?.expenseId === expenseId && current.kind === kind ? null : { expenseId, kind });
   }
   const partner = data?.identity?.role === 'partner';
   return <main className={styles.main}>
@@ -188,16 +204,27 @@ export default function AdminExpenses({ user }) {
       {loading && <p role="status">Cargando solicitudes…</p>}
       {!loading && data?.items.length === 0 && <p>No hay solicitudes con estos filtros.</p>}
       <div className={styles.tableWrap} tabIndex={0} role="region" aria-label="Solicitudes de gasto. Podés desplazar la tabla horizontalmente."><table>
-        <thead><tr>{['N.º', 'Fecha / Solicitante', 'Proveedor / Concepto', 'Importe', 'Estado', 'Autoriza / Decisión', 'Forma de pago', 'Responsable / Pago', ''].map((name, index) => <th key={index} scope="col">{name || 'Detalle'}</th>)}</tr></thead>
-        <tbody>{data?.items.map(expense => <tr key={expense.id} data-status={expense.status} className={expense.id === selectedId ? styles.selected : ''}>
+        <thead><tr>{['N.º', 'Fecha / Solicitante', 'Proveedor / Concepto', 'Importe', 'Estado', 'Autoriza / Decisión', 'Forma de pago', 'Responsable / Pago', 'Acciones'].map((name, index) => <th key={index} scope="col">{name}</th>)}</tr></thead>
+        <tbody>{data?.items.map(expense => <Fragment key={expense.id}><tr data-status={expense.status} className={expense.id === selectedId ? styles.selected : ''}>
           <td className={styles.amount}>{expense.number || '—'}</td>
           <td>{dateLabel(expense.date)}<small>{expense.requesterName}</small></td><td>{expense.provider}<small className={styles.concept}>{expense.concept}</small></td>
           <td className={styles.amount}>{money(expense.amountCents)}</td><td><ExpenseStatus status={expense.status} /></td>
           <td>{person(expense.approverId)}<small>{expense.decision ? `${expense.decision.name} · ${stamp(expense.decision.at)}` : 'Sin decisión'}</small></td>
           <td>{PAYMENT_METHODS[expense.paymentMethod]}{expense.otherPayment && <small>{expense.otherPayment}</small>}</td>
           <td>{person(expense.payment?.paidBy || expense.payerId)}<small>{expense.payment ? dateLabel(expense.payment.date) : 'Sin pagar'}</small></td>
-          <td><button onClick={() => openExpense(expense)}>Ver detalle</button></td>
-        </tr>)}</tbody>
+          <td><div className={styles.tableActions}>
+            {expense.attachment && <button type="button" disabled={busy} aria-expanded={tablePreview?.expenseId === expense.id && tablePreview.kind === 'request'} aria-controls={`expense-preview-${expense.id}`} onClick={() => toggleTablePreview(expense.id, 'request')}>{tablePreview?.expenseId === expense.id && tablePreview.kind === 'request' ? 'Ocultar adjunto' : 'Ver adjunto'}</button>}
+            {expense.payment?.receipt && <button type="button" disabled={busy} aria-expanded={tablePreview?.expenseId === expense.id && tablePreview.kind === 'payment'} aria-controls={`expense-preview-${expense.id}`} onClick={() => toggleTablePreview(expense.id, 'payment')}>{tablePreview?.expenseId === expense.id && tablePreview.kind === 'payment' ? 'Ocultar comprobante' : 'Ver comprobante'}</button>}
+            <button type="button" onClick={() => openExpense(expense)}>Ver detalle</button>
+          </div></td>
+        </tr>
+        {tablePreview?.expenseId === expense.id && (tablePreview.kind === 'payment' ? expense.payment?.receipt : expense.attachment) && <tr><td colSpan={9}>
+          <section id={`expense-preview-${expense.id}`} className={styles.tableAttachmentPreview} aria-label={`Adjunto de la solicitud ${expense.number || ''}`}>
+            <div className={styles.header}><div><h3>{tablePreview.kind === 'payment' ? 'Comprobante de pago' : 'Adjunto'} · Solicitud {expense.number || '—'}</h3><p className={styles.attachmentName}>{(tablePreview.kind === 'payment' ? expense.payment.receipt : expense.attachment).name}</p></div><button type="button" onClick={() => setTablePreview(null)}>Cerrar vista previa</button></div>
+            <AttachmentPreview key={`${expense.id}:${tablePreview.kind}`} user={user} expenseId={expense.id} kind={tablePreview.kind} attachment={tablePreview.kind === 'payment' ? expense.payment.receipt : expense.attachment} />
+          </section>
+        </td></tr>}
+        </Fragment>)}</tbody>
       </table></div>
       <div className={styles.pagination}><button disabled={loading || filters.page <= 1} onClick={() => setFilters(current => ({ ...current, page: current.page - 1 }))}>Anterior</button><span>Página {filters.page}</span><button disabled={loading || !data?.hasMore} onClick={() => setFilters(current => ({ ...current, page: current.page + 1 }))}>Siguiente</button></div>
     </section>}
@@ -209,15 +236,16 @@ export default function AdminExpenses({ user }) {
           ['Concepto', selected.concept], ['Autoriza', person(selected.approverId)], ['Forma de pago', selected.otherPayment || PAYMENT_METHODS[selected.paymentMethod]], ['Responsable previsto', person(selected.payerId)],
           ...(selected.bank ? [['Titular', selected.bank.holder], ['CUIT/CUIL', selected.bank.taxId], ['CBU/CVU', selected.bank.account || 'No informado'], ['Alias', selected.bank.alias || 'No informado']] : []),
           ['Decisión registrada por', selected.decision?.name || 'Pendiente'], ['Fecha de decisión', stamp(selected.decision?.at)],
+          ...(selected.decision?.comment ? [['Comentario de aprobación', selected.decision.comment]] : []),
           ...(selected.payment ? [['Pagado por', person(selected.payment.paidBy)], ['Fecha de pago', dateLabel(selected.payment.date)], ['Pago registrado por', selected.payment.recordedByName], ['Registro del pago', stamp(selected.payment.at)]] : []),
         ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
-      {selected.attachment && <button onClick={() => attachment()} disabled={busy}>Descargar adjunto · {selected.attachment.name}</button>}
-      {selected.payment?.receipt && <button onClick={() => attachment('payment')} disabled={busy}>Descargar comprobante de pago · {selected.payment.receipt.name}</button>}
+      {selected.attachment && <ExpenseAttachment key={`${selected.id}:request`} user={user} expenseId={selected.id} attachment={selected.attachment} disabled={busy} onDownload={() => attachment()} />}
+      {selected.payment?.receipt && <ExpenseAttachment key={`${selected.id}:payment`} user={user} expenseId={selected.id} attachment={selected.payment.receipt} kind="payment" disabled={busy} onDownload={() => attachment('payment')} />}
       <p>Aviso al socio: {notificationLabels[selected.notification?.state] || 'En cola'}.</p>
       {selected.notification?.state === 'uncertain' && <p className={styles.warning}>El envío no pudo confirmarse. Revisá si el socio recibió el aviso antes de reenviarlo.</p>}
       {partner && data.notificationsEnabled && selected.status === 'pending' && ['held', 'failed', 'uncertain'].includes(selected.notification?.state) && <button disabled={busy} onClick={() => action('retry-notification')}>{selected.notification?.state === 'held' ? 'Enviar aviso al socio' : 'Reintentar aviso al socio'}</button>}
-      {partner && selected.status === 'pending' && selected.approverId === data.identity.id && <div className={styles.actions}><button className={styles.primary} disabled={busy} onClick={() => action('approve')}>Aprobar gasto</button><button className={styles.danger} disabled={busy} onClick={() => action('reject')}>Rechazar gasto</button></div>}
+      {partner && selected.status === 'pending' && selected.approverId === data.identity.id && <ExpenseDecisionActions key={selected.id} busy={busy} onAction={action} />}
       {canRecordExpensePayment(selected, data?.identity) && <form key={selected.id} className={styles.payment} onSubmit={event => { event.preventDefault(); action('pay'); }}>
         <h3>Registrar pago</h3><p>Confirmá el pago realizado. Esta acción no ejecuta una transferencia.</p>
         <label>Quién realizó el pago<select value={paidBy} onChange={event => setPaidBy(event.target.value)} required disabled={!partner}>{(partner ? PEOPLE : [data.identity]).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>

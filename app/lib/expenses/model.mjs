@@ -1,6 +1,7 @@
 import { EMPLOYEES, PARTNERS, PEOPLE } from '../adminPermissions.mjs';
 export const EXPENSE_STATUSES = { pending: 'Pendiente de aprobación', approved: 'Aprobado / Pendiente de pago', rejected: 'Rechazado', paid: 'Pagado' };
 export const PAYMENT_METHODS = { cash: 'Efectivo', transfer: 'Transferencia', other: 'Otro medio' };
+export const APPROVAL_COMMENT_MAX_LENGTH = 1000;
 export class ExpenseError extends Error {
   constructor(message, status = 400) { super(message); this.status = status; }
 }
@@ -57,7 +58,8 @@ export function transitionExpense(expense, action, actor, input = {}, now = new 
   if (action === 'approve' || action === 'reject') {
     if (actor.id !== expense.approverId) throw new ExpenseError('Solo el socio seleccionado puede autorizar esta solicitud.', 403);
     if (expense.status !== 'pending') throw new ExpenseError('Esta solicitud ya fue resuelta.', 409);
-    return { ...expense, status: action === 'approve' ? 'approved' : 'rejected', decision: { actorId: actor.auditId || actor.id, name: actor.name, email: actor.email || null, at, channel: input.channel || 'web', messageId: input.messageId || null, ...(input.testRecipient ? { testMode: true, testRecipient: input.testRecipient, selectedApproverId: expense.approverId } : {}) } };
+    const comment = action === 'approve' ? text(input.comment === undefined ? '' : input.comment, 'Comentario de aprobación', APPROVAL_COMMENT_MAX_LENGTH, true) : '';
+    return { ...expense, status: action === 'approve' ? 'approved' : 'rejected', decision: { actorId: actor.auditId || actor.id, name: actor.name, email: actor.email || null, at, channel: input.channel || 'web', messageId: input.messageId || null, ...(comment ? { comment } : {}), ...(input.testRecipient ? { testMode: true, testRecipient: input.testRecipient, selectedApproverId: expense.approverId } : {}) } };
   }
   if (action === 'pay') {
     if (expense.status !== 'approved') throw new ExpenseError('Solo se puede registrar el pago de un gasto aprobado y pendiente de pago.', 409);

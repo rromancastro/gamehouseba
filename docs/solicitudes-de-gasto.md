@@ -1,5 +1,9 @@
 # Solicitud y autorización de gastos
 
+La tabla permite elegir «Ver adjunto» o «Ver comprobante» directamente en cada fila, sin abrir el detalle: la vista previa aparece debajo de esa solicitud. El detalle también permite consultar imágenes y PDF sin guardarlos en el dispositivo. La vista previa usa la misma descarga autenticada y conserva los permisos de la solicitud; no publica enlaces a los archivos. Se puede ocultar el visor o usar la opción de descarga desde el detalle. Los PDF también pueden abrirse en otra pestaña si el navegador no los muestra dentro del panel.
+
+El socio seleccionado puede escribir un comentario opcional de hasta 1000 caracteres antes de elegir «Aprobar gasto» en el panel. Se guarda junto con la decisión y queda visible en el detalle para el solicitante y los socios, incluso después del pago. No se puede editar una vez aprobada. Las aprobaciones desde WhatsApp continúan sin comentario. No requiere migración SQL: se guarda en el historial JSON existente.
+
 Al registrar su propio gasto en efectivo como pagado, el empleado debe subir una nueva foto del ticket o comprobante (JPG, PNG o WebP, hasta 10 MB). El adjunto inicial de la solicitud no sustituye este comprobante. La API exige la foto y valida el archivo; se guarda en la carpeta privada persistente del VPS, asociado al pago, y se descarga desde el detalle con los mismos permisos de la solicitud. Los pagos registrados por socios conservan sus requisitos actuales. Los pagos históricos no cambian. No requiere migración SQL.
 
 El módulo vive en `/es/admin`, con Firebase Auth existente, tablas MySQL propias y archivos privados en el VPS. No usa Firestore para gastos ni agrega un servicio de almacenamiento.
