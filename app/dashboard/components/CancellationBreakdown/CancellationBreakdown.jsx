@@ -17,8 +17,8 @@ export function CancellationBreakdown({data,total}) {
           <span>{label}</span><b className={key==='recovered'?'positive':undefined}>{value.toLocaleString('es-AR')} ({total?Math.round(value/total*100):0}%)</b>
         </summary>
         <div className="cancellation-days">
-          <p>Por día de la semana del turno cancelado</p>
-          {days.some(day=>day.value>0)?days.map(day=><div key={day.label}><span>{day.label}</span><b>{day.value}</b></div>):<p>No hay cancelaciones en esta categoría.</p>}
+          <p>Por día de la semana del turno cancelado · % de esta categoría</p>
+          {days.some(day=>day.value>0)?days.map(day=><div key={day.label}><span>{day.label}</span><b>{day.value.toLocaleString('es-AR')} ({value?Math.round(day.value/value*100):0}%)</b></div>):<p>No hay cancelaciones en esta categoría.</p>}
         </div>
       </details>;
   };
