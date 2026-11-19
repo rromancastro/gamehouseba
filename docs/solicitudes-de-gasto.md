@@ -4,7 +4,9 @@ Se acepta cualquier formato de archivo, tanto en el adjunto inicial como en el c
 
 La tabla permite elegir «Ver adjunto» o «Ver comprobante» directamente en cada fila, sin abrir el detalle: la vista previa aparece debajo de esa solicitud. El detalle también permite consultar imágenes y PDF sin guardarlos en el dispositivo. La vista previa usa la misma descarga autenticada y conserva los permisos de la solicitud; no publica enlaces a los archivos. Se puede ocultar el visor o usar la opción de descarga desde el detalle. Los PDF también pueden abrirse en otra pestaña si el navegador no los muestra dentro del panel. Si una foto no se puede convertir para WhatsApp o su formato no se admite como multimedia, se envía la plantilla sin encabezado con un enlace al panel en el campo de adjunto. Se mantienen los botones de aprobación y rechazo.
 
-El socio seleccionado puede escribir un comentario opcional de hasta 1000 caracteres antes de elegir «Aprobar gasto» en el panel. Se guarda junto con la decisión y queda visible en el detalle para el solicitante y los socios, incluso después del pago. No se puede editar una vez aprobada. Las aprobaciones desde WhatsApp continúan sin comentario. No requiere migración SQL: se guarda en el historial JSON existente.
+El socio seleccionado puede escribir un comentario opcional de hasta 1000 caracteres antes de elegir «Aprobar gasto» en el panel. Se guarda junto con la decisión y queda visible en el detalle para el solicitante y los socios, incluso después del pago. No se puede editar una vez aprobada. En WhatsApp, «Aprobar» mantiene la aprobación directa sin comentario; «Aprobar con comentario» envía un mensaje que identifica el gasto y pide responder usando la función «Responder» de WhatsApp. Enviar esa respuesta aprueba el gasto y guarda el texto en el mismo historial. Tocar el botón solo no aprueba. Cada mensaje se vincula a su solicitud y al número del socio durante 24 horas; los textos sin esa referencia no aprueban gastos. Las respuestas duplicadas no cambian una decisión ya registrada.
+
+Para activar el botón nuevo: aplicar `npm run db:migrate` (incluye `013_expense_whatsapp_comments.sql`), desplegar el código y crear las tres variantes de plantilla con los botones `Aprobar`, `Rechazar`, `Aprobar con comentario`, en ese orden. Una vez aprobadas por Meta, configurar sus nombres en `EXPENSE_WHATSAPP_TEMPLATE`, `EXPENSE_WHATSAPP_IMAGE_TEMPLATE` y `EXPENSE_WHATSAPP_DOCUMENT_TEMPLATE`, y establecer `EXPENSE_WHATSAPP_COMMENTS_ENABLED=true` en la web y el worker, reiniciando ambos con el entorno actualizado. Usar nombres nuevos, por ejemplo las variantes `_v2`, para conservar las plantillas anteriores durante la transición. Sin esa variable, los envíos conservan los dos botones compatibles con las plantillas actuales. Los mensajes ya enviados no se modifican.
 
 Al registrar su propio gasto en efectivo como pagado, el empleado debe subir un nuevo ticket o comprobante en cualquier formato, hasta 10 MB. El adjunto inicial de la solicitud no sustituye este comprobante. La API exige el archivo; se guarda en la carpeta privada persistente del VPS, asociado al pago, y se descarga desde el detalle con los mismos permisos de la solicitud. Los pagos registrados por socios conservan sus requisitos actuales. Los pagos históricos no cambian. No requiere migración SQL.
 
@@ -93,7 +95,7 @@ Los enlaces del correo son de navegación, nunca ejecutan una aprobación. El so
 
 ## Plantillas de WhatsApp
 
-Crear tres variantes con el mismo cuerpo y dos botones **QUICK_REPLY** en este orden: `Aprobar` y `Rechazar`. Solicitar categoría Utility; la clasificación y aprobación corresponden a Meta.
+Crear tres variantes con el mismo cuerpo. Las variantes actuales tienen dos botones **QUICK_REPLY**: `Aprobar` y `Rechazar`. Para habilitar comentarios, crear variantes nuevas con tres botones **QUICK_REPLY** en este orden: `Aprobar`, `Rechazar`, `Aprobar con comentario`. Solicitar categoría Utility; la clasificación y aprobación corresponden a Meta.
 
 - `solicitud_gasto_v1`: sin encabezado multimedia, para solicitudes sin adjunto.
 - `solicitud_gasto_imagen_v1`: encabezado IMAGE. JPG/PNG/WebP se envían como JPEG normalizado; se conserva el original privado.
@@ -116,7 +118,7 @@ CUIT/CUIL: {{11}}
 CBU/CVU: {{12}}
 Alias: {{13}}
 Adjunto: {{14}}
-Seleccioná Aprobar o Rechazar para registrar tu decisión.
+Seleccioná Aprobar o Rechazar para registrar tu decisión, o Aprobar con comentario para escribirlo antes de aprobar.
 ```
 
 Destinos: Macarena `5491136662157`, Daniela `5491150299822`. Iván recibe email en `ivan.gamehouse1022@gmail.com` con todos los datos, adjunto opcional y botón «Revisar solicitud». Los datos bancarios se envían al autorizante como parte de la solicitud.

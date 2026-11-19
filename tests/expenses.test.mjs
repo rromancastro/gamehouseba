@@ -298,15 +298,21 @@ test('cash payment API requires a new receipt in any format, ignores forged meta
 });
 test('WhatsApp checks sender, per-request token and chosen approver, acknowledges duplicates', async () => {
   let current = pending(), saves = 0;
+  const prompts = new Map(), sent = [];
   const crypto = await import('node:crypto');
   const notifications = await load('../app/lib/expenses/notifications.mjs', {
     nodemailer: { default: {} }, sharp: { default: () => {} }, 'node:crypto': { timingSafeEqual: crypto.timingSafeEqual },
-    '../dashboard/database.mjs': { getDashboardDatabasePool: () => { throw Error('No SQL expected'); } },
+    '../dashboard/database.mjs': { getDashboardDatabasePool: () => ({ execute: async (sql, values) => {
+      if (sql.startsWith('INSERT INTO admin_expense_whatsapp_comments')) { prompts.set(values[0], { expense_id: values[1], sender: values[2], approval_token: values[3] }); return [{}]; }
+      assert.match(sql, /INTERVAL 24 HOUR/);
+      const prompt = prompts.get(values[0]);
+      return [[prompt?.sender === values[1] ? prompt : undefined]];
+    } }) },
     '../adminPermissions.mjs': { PARTNERS, PEOPLE: [...EMPLOYEES, ...PARTNERS] },
     './repository.mjs': { validExpenseId: id => id === current.id, findExpense: async () => current, changeExpense: async (id, action, actor, input, verify) => { assert.equal(id, current.id); verify(current); current = model.transitionExpense(current, action, actor, input); saves++; } },
     './files.mjs': { readAttachment: async () => {} }, './model.mjs': model,
     './config.mjs': { notificationEnabled },
-  });
+  }, { fetch: async (_url, options) => { sent.push(JSON.parse(options.body)); return Response.json({ messages: [{ id: 'prompt-' + sent.length }] }); } });
   const message = { id: 'wamid.reply', from: '5491136662157', button: { payload: `expense:${current.id}:approve:${current.approvalToken}` } };
   assert.equal(await notifications.handleExpenseWhatsAppMessage({ ...message, from: '5491100000000' }), true); assert.equal(saves, 0);
   await notifications.handleExpenseWhatsAppMessage({ ...message, from: '5492665036482' }); assert.equal(saves, 0);
@@ -320,12 +326,34 @@ test('WhatsApp checks sender, per-request token and chosen approver, acknowledge
   await notifications.handleExpenseWhatsAppMessage({ ...message, from: '5491150299822', button: { payload: `expense:${current.id}:reject:${current.approvalToken}` } });
   assert.equal(saves, 2); assert.equal(current.status, 'rejected'); assert.equal(current.decision.actorId, 'daniela'); assert.equal(current.decision.email, 'difrancesco.daniela@gmail.com');
   assert.equal(await notifications.handleExpenseWhatsAppMessage({ button: { payload: 'confirm_booking' } }), false);
+  current = pending();
+  const commentButton = { ...message, button: { payload: `expense:${current.id}:approve_comment:${current.approvalToken}` } };
+  await notifications.handleExpenseWhatsAppMessage({ ...commentButton, from: '5491150299822' });
+  await notifications.handleExpenseWhatsAppMessage({ ...commentButton, button: { payload: `expense:${current.id}:approve_comment:${'b'.repeat(48)}` } });
+  assert.equal(sent.length, 0);
+  await notifications.handleExpenseWhatsAppMessage(commentButton);
+  assert.equal(current.status, 'pending'); assert.equal(saves, 2);
+  assert.match(sent[0].text.body, /Solicitud de gasto 17/);
+  const reply = { from: message.from, id: 'comment-reply', context: { id: 'prompt-1' }, text: { body: '  Pedir factura.  ' } };
+  assert.equal(await notifications.handleExpenseWhatsAppMessage({ ...reply, context: undefined }), false);
+  assert.equal(await notifications.handleExpenseWhatsAppMessage({ ...reply, from: '5491150299822' }), false);
+  assert.equal(await notifications.handleExpenseWhatsAppMessage({ ...reply, context: { id: 'unknown' } }), false);
+  for (const body of ['', 'x'.repeat(1001)]) {
+    await notifications.handleExpenseWhatsAppMessage({ ...reply, text: { body } }); assert.equal(saves, 2);
+  }
+  await notifications.handleExpenseWhatsAppMessage(reply);
+  assert.equal(current.status, 'approved'); assert.equal(saves, 3);
+  assert.equal(current.decision.comment, 'Pedir factura.');
+  assert.equal(current.decision.channel, 'whatsapp');
+  await notifications.handleExpenseWhatsAppMessage(reply); assert.equal(saves, 3);
+  const sentCount = sent.length;
+  await notifications.handleExpenseWhatsAppMessage(commentButton); assert.equal(sent.length, sentCount);
 });
 test('notification worker selects one recipient, includes both buttons and all data, and never retries ambiguous delivery automatically', async () => {
-  for (const scenario of ['whatsapp', 'whatsapp-heic', 'whatsapp-bin', 'whatsapp-bad-image', 'daniela', 'email', 'email-bin', 'timeout', 'deleted', 'payment-macarena', 'payment-daniela', 'payment-ivan', 'payment-cash', 'payment-paid', 'payment-rejected', 'payment-timeout']) {
+  for (const scenario of ['whatsapp', 'whatsapp-comments', 'whatsapp-heic', 'whatsapp-bin', 'whatsapp-bad-image', 'daniela', 'email', 'email-bin', 'timeout', 'deleted', 'payment-macarena', 'payment-daniela', 'payment-ivan', 'payment-cash', 'payment-paid', 'payment-rejected', 'payment-timeout']) {
     const expense = { ...pending(), ...(scenario.startsWith('email') ? { approverId: 'ivan' } : scenario === 'daniela' ? { approverId: 'daniela' } : {}) };
     const paymentNotice = scenario.startsWith('payment-');
-    if (scenario.startsWith('whatsapp-')) expense.attachment = { name: 'comprobante.' + scenario.slice(9), mime: scenario === 'whatsapp-heic' ? 'image/heic' : scenario === 'whatsapp-bin' ? 'application/octet-stream' : 'image/jpeg' };
+    if (scenario.startsWith('whatsapp-') && scenario !== 'whatsapp-comments') expense.attachment = { name: 'comprobante.' + scenario.slice(9), mime: scenario === 'whatsapp-heic' ? 'image/heic' : scenario === 'whatsapp-bin' ? 'application/octet-stream' : 'image/jpeg' };
     if (scenario === 'email-bin') expense.attachment = { name: 'comprobante.xlsx', mime: 'application/octet-stream' };
     if (scenario === 'deleted') expense.status = 'deleted';
     if (paymentNotice) Object.assign(expense, { status: 'approved', paymentMethod: 'transfer', approverId: scenario.slice(8), decision: { name: 'Socio', at: '2026-11-16T12:00:00Z' }, bank: { holder: 'Titular', taxId: '20123456789', alias: 'cuenta.prueba' } });
@@ -347,7 +375,7 @@ test('notification worker selects one recipient, includes both buttons and all d
       './files.mjs': { readAttachment: async () => { if (scenario === 'whatsapp-bad-image') return Buffer.from('bad image'); throw Error('No attachment expected'); } }, './model.mjs': model,
       './config.mjs': { notificationEnabled: () => true },
     }, {
-      process: { env: { EXPENSE_NOTIFICATIONS_ENABLED: 'true', WHATSAPP_ACCESS_TOKEN: 'test-token', WHATSAPP_PHONE_NUMBER_ID: 'test-number', EXPENSE_WHATSAPP_TEMPLATE: 'solicitud_gasto_v1', SMTP_USER: 'test', SMTP_PASS: 'test' } },
+      process: { env: { EXPENSE_WHATSAPP_COMMENTS_ENABLED: scenario === 'whatsapp-comments' ? 'true' : 'false', EXPENSE_NOTIFICATIONS_ENABLED: 'true', WHATSAPP_ACCESS_TOKEN: 'test-token', WHATSAPP_PHONE_NUMBER_ID: 'test-number', EXPENSE_WHATSAPP_TEMPLATE: 'solicitud_gasto_v1', SMTP_USER: 'test', SMTP_PASS: 'test' } },
       fetch: async (url, options) => {
         if (scenario === 'timeout') throw new TypeError('connection reset');
         assert.match(url, /test-number\/messages$/);
@@ -371,6 +399,7 @@ test('notification worker selects one recipient, includes both buttons and all d
         assert.equal(components[0].parameters[3].text, expense.provider);
         assert.match(components[1].parameters[0].payload, /:approve:/);
         assert.match(components[2].parameters[0].payload, /:reject:/);
+        if (scenario === 'whatsapp-comments') { assert.equal(components[3].index, '2'); assert.match(components[3].parameters[0].payload, /:approve_comment:/); } else assert.equal(components.length, 3);
         if (expense.attachment) {
           assert.equal(sent[0].template.name, 'solicitud_gasto_v1');
           assert.equal(components.some(item => item.type === 'header'), false);

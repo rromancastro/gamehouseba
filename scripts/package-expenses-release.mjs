@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 
 const files = [
+  'database/dashboard/013_expense_whatsapp_comments.sql',
   'package.json', 'package-lock.json',
   'app/[locale]/components/AdminComponent.jsx', 'app/[locale]/components/AdminExpenses.jsx', 'app/[locale]/components/AdminExpenses.module.css',
   'app/[locale]/components/ExpenseAttachment.jsx',

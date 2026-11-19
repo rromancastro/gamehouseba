@@ -633,7 +633,10 @@ export function buildDashboardReport({
     charts: {
       weeks:weeklySales({records:scoped,year,month:monthNumber-1,today,nowUtc,coveredDate:covered}),
       elapsedDays: dates.filter(d=>d<=today).length,
-      reservations: dates.map(d => covered(d) ? active.filter(r=>r.date===d).length : null),
+      reservations: dates.map(d => {
+        const count = active.filter(r=>r.date===d).length;
+        return covered(d) || (d > today && count > 0) ? count : null;
+      }),
       labels: dates.map((d, i) => i + 1 + "/" + monthNumber),
       daily: dates.map((d) =>
         covered(d)

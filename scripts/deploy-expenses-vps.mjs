@@ -42,8 +42,9 @@ export function expenseEnvironment(base, build, uploadDirectory, enabled = false
   if (base.DOCUMENT_STORE_BACKEND !== 'mysql' || base.SITE_CONTENT_MYSQL_ENABLED !== 'true' || base.MYSQL_DATABASE !== 'gamehouse_dashboard' || base.LOCAL_SQL_MODE === 'true' || base.FIREBASE_AUTH_EMULATOR_HOST || base.FIRESTORE_EMULATOR_HOST) fail('ACTIVE_SQL_RUNTIME_REQUIRED');
   return { ...base, NODE_ENV: 'production', NEXT_BUILD_DIRECTORY: build, NEXT_LOW_MEMORY_BUILD: 'true',
     EXPENSE_UPLOAD_DIR: uploadDirectory, EXPENSE_NOTIFICATIONS_ENABLED: enabled ? 'true' : 'false',
-    EXPENSE_WHATSAPP_TEMPLATE: 'solicitud_gasto_v1', EXPENSE_WHATSAPP_IMAGE_TEMPLATE: 'solicitud_gasto_imagen_v1',
-    EXPENSE_WHATSAPP_DOCUMENT_TEMPLATE: 'solicitud_gasto_documento_v1', EXPENSE_WHATSAPP_LANGUAGE: 'es_AR' };
+    EXPENSE_WHATSAPP_TEMPLATE: base.EXPENSE_WHATSAPP_TEMPLATE || 'solicitud_gasto_v1', EXPENSE_WHATSAPP_IMAGE_TEMPLATE: base.EXPENSE_WHATSAPP_IMAGE_TEMPLATE || 'solicitud_gasto_imagen_v1',
+    EXPENSE_WHATSAPP_DOCUMENT_TEMPLATE: base.EXPENSE_WHATSAPP_DOCUMENT_TEMPLATE || 'solicitud_gasto_documento_v1', EXPENSE_WHATSAPP_LANGUAGE: base.EXPENSE_WHATSAPP_LANGUAGE || 'es_AR',
+    EXPENSE_WHATSAPP_COMMENTS_ENABLED: base.EXPENSE_WHATSAPP_COMMENTS_ENABLED === 'true' ? 'true' : 'false' };
 }
 async function atomic(file, contents) {
   const information = await stat(file), temporary = path.join(path.dirname(file), '.expenses-' + randomUUID());
@@ -119,7 +120,7 @@ async function migrate(require, env, directory) {
     if (Number(authority?.authority_ready) !== 1) fail('MYSQL_AUTHORITY_NOT_READY');
     const [[result]] = await db.execute('SELECT GET_LOCK(?, 10) AS acquired', [lock]);
     if (Number(result.acquired) !== 1) fail('MIGRATION_LOCK_UNAVAILABLE'); locked = true;
-    for (const file of ['010_expense_requests.sql', '011_expense_numbers.sql', '012_expense_payment_notifications.sql']) {
+    for (const file of ['010_expense_requests.sql', '011_expense_numbers.sql', '012_expense_payment_notifications.sql', '013_expense_whatsapp_comments.sql']) {
       const sql = await readFile(path.join(directory, 'database/dashboard', file), 'utf8');
       const [[existing]] = await db.execute('SELECT checksum FROM dashboard_schema_migrations WHERE version = ?', [file]);
       if (existing && existing.checksum !== digest(sql)) fail('EXPENSE_MIGRATION_CHECKSUM_CHANGED');
@@ -177,7 +178,7 @@ async function prepare() {
   for (const item of manifest.files) { const target = path.join(directory, item.path); await mkdir(path.dirname(target), { recursive: true }); await cp(path.join(packageRoot, item.path), target); }
   await mkdir(uploads, { recursive: true, mode: 0o700 });
   if (await realpath(uploads) !== uploads) fail('UPLOAD_DIRECTORY_SYMLINK_NOT_ALLOWED');
-  const settings = ['EXPENSE_UPLOAD_DIR', 'EXPENSE_NOTIFICATIONS_ENABLED', 'EXPENSE_WHATSAPP_TEMPLATE', 'EXPENSE_WHATSAPP_IMAGE_TEMPLATE', 'EXPENSE_WHATSAPP_DOCUMENT_TEMPLATE', 'EXPENSE_WHATSAPP_LANGUAGE'];
+  const settings = ['EXPENSE_UPLOAD_DIR', 'EXPENSE_NOTIFICATIONS_ENABLED', 'EXPENSE_WHATSAPP_TEMPLATE', 'EXPENSE_WHATSAPP_IMAGE_TEMPLATE', 'EXPENSE_WHATSAPP_DOCUMENT_TEMPLATE', 'EXPENSE_WHATSAPP_LANGUAGE', 'EXPENSE_WHATSAPP_COMMENTS_ENABLED'];
   let production = await readFile(path.join(directory, '.env.production'), 'utf8').catch(() => '');
   for (const key of settings) production = production.replace(new RegExp('^(?:export[ \\t]+)?' + key + '[ \\t]*=.*\\r?\\n?', 'gm'), '');
   production += '\n' + settings.map(key => key + '=' + env[key]).join('\n') + '\n';

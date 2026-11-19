@@ -19,6 +19,10 @@ test('expense release preserves SQL runtime and credentials and starts paused', 
   const env = expenseEnvironment(base, '.next-release-expenses-test', '/var/lib/gamehouse/expense-attachments');
   assert.equal(env.DOCUMENT_STORE_BACKEND, 'mysql'); assert.equal(env.WHATSAPP_ACCESS_TOKEN, base.WHATSAPP_ACCESS_TOKEN); assert.equal(env.SMTP_PASS, base.SMTP_PASS);
   assert.equal(env.EXPENSE_NOTIFICATIONS_ENABLED, 'false'); assert.equal(env.EXPENSE_WHATSAPP_LANGUAGE, 'es_AR');
+  assert.equal(env.EXPENSE_WHATSAPP_COMMENTS_ENABLED, 'false');
+  const comments = expenseEnvironment({ ...base, EXPENSE_WHATSAPP_COMMENTS_ENABLED: 'true', EXPENSE_WHATSAPP_TEMPLATE: 'gasto_v2', EXPENSE_WHATSAPP_IMAGE_TEMPLATE: 'imagen_v2', EXPENSE_WHATSAPP_DOCUMENT_TEMPLATE: 'pdf_v2' }, '.next-release-expenses-test', '/var/lib/gamehouse/expense-attachments');
+  assert.equal(comments.EXPENSE_WHATSAPP_COMMENTS_ENABLED, 'true');
+  assert.equal(comments.EXPENSE_WHATSAPP_TEMPLATE, 'gasto_v2'); assert.equal(comments.EXPENSE_WHATSAPP_IMAGE_TEMPLATE, 'imagen_v2'); assert.equal(comments.EXPENSE_WHATSAPP_DOCUMENT_TEMPLATE, 'pdf_v2');
   for (const changes of [{ DOCUMENT_STORE_BACKEND: 'firestore' }, { DOCUMENT_STORE_BACKEND: 'bridge' }, { MYSQL_DATABASE: 'gamehouse_local_sql' }, { LOCAL_SQL_MODE: 'true' }, { FIREBASE_AUTH_EMULATOR_HOST: 'localhost:9099' }]) assert.throws(() => expenseEnvironment({ ...base, ...changes }), /ACTIVE_SQL_RUNTIME_REQUIRED/);
 });
 test('proxy switch affects only expected upstream and sets attachment limit at serving location', () => {

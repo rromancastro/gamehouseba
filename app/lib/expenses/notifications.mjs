@@ -5,7 +5,7 @@ import { getDashboardDatabasePool } from '../dashboard/database.mjs';
 import { PARTNERS, PEOPLE } from '../adminPermissions.mjs';
 import { findExpense, changeExpense, validExpenseId } from './repository.mjs';
 import { readAttachment } from './files.mjs';
-import { PAYMENT_METHODS, ExpenseError } from './model.mjs';
+import { PAYMENT_METHODS, ExpenseError, APPROVAL_COMMENT_MAX_LENGTH } from './model.mjs';
 import { notificationEnabled } from './config.mjs';
 export { notificationEnabled } from './config.mjs';
 // Production routing: use each selected partner's real destination.
@@ -66,7 +66,7 @@ async function sendWhatsApp(expense, partner) {
   const components = [
     ...(media ? [{ type: 'header', parameters: [media] }] : []),
     { type: 'body', parameters: fields.map(value => ({ type: 'text', text: String(value).replace(/\s+/g, ' ') })) },
-    ...['approve', 'reject'].map((action, index) => ({ type: 'button', sub_type: 'quick_reply', index: String(index), parameters: [{ type: 'payload', payload: `expense:${expense.id}:${action}:${expense.approvalToken}` }] })),
+    ...['approve', 'reject', ...(process.env.EXPENSE_WHATSAPP_COMMENTS_ENABLED === 'true' ? ['approve_comment'] : [])].map((action, index) => ({ type: 'button', sub_type: 'quick_reply', index: String(index), parameters: [{ type: 'payload', payload: `expense:${expense.id}:${action}:${expense.approvalToken}` }] })),
   ];
   const result = await metaRequest('messages', { messaging_product: 'whatsapp', to: EXPENSE_TEST_RECIPIENTS?.whatsapp || partner.destination, type: 'template', template: { name: template, language: { code: process.env.EXPENSE_WHATSAPP_LANGUAGE || 'es_AR' }, components } }, true);
   if (!result.messages?.[0]?.id) throw new DeliveryError('MESSAGE_ID_MISSING', true);
@@ -131,19 +131,41 @@ async function processNotificationQueue({ id, limit = 5 }, paymentNotice) {
   return { processed: rows.length };
 }
 export async function handleExpenseWhatsAppMessage(message) {
-  const payload = message?.button?.payload || message?.interactive?.button_reply?.id || '';
+  let payload = message?.button?.payload || message?.interactive?.button_reply?.id || '';
+  let comment;
+  // Only a quoted reply to our comment prompt can authorize a request.
+  if (!payload && message?.context?.id && PARTNERS.some(person => person.channel === 'whatsapp' && person.destination === String(message.from))) {
+    const [[prompt]] = await getDashboardDatabasePool().execute('SELECT expense_id, approval_token FROM admin_expense_whatsapp_comments WHERE message_id = ? AND sender = ? AND created_at >= DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 24 HOUR)', [message.context.id, String(message.from)]);
+    if (prompt) {
+      comment = message.text?.body?.trim();
+      if (!comment || comment.length > APPROVAL_COMMENT_MAX_LENGTH) {
+        await metaRequest('messages', { messaging_product: 'whatsapp', to: String(message.from), type: 'text', text: { body: `El comentario debe tener entre 1 y ${APPROVAL_COMMENT_MAX_LENGTH} caracteres. Respondé al mensaje que solicita el comentario. El gasto todavía no se aprobó.` } }, true);
+        return true;
+      }
+      payload = `expense:${prompt.expense_id}:approve:${prompt.approval_token}`;
+    }
+  }
   if (!payload.startsWith('expense:')) return false;
   const [, id, action, token] = payload.split(':');
-  if (!validExpenseId(id) || !['approve', 'reject'].includes(action) || !/^[a-f0-9]{48}$/.test(token || '')) return true;
+  if (!validExpenseId(id) || !['approve', 'reject', 'approve_comment'].includes(action) || !/^[a-f0-9]{48}$/.test(token || '')) return true;
   try {
     const record = await findExpense(id);
     const partner = PARTNERS.find(person => person.id === record.approverId && person.channel === 'whatsapp');
     if (!partner || (EXPENSE_TEST_RECIPIENTS?.whatsapp || partner.destination) !== String(message.from)) return true;
-    const actor = EXPENSE_TEST_RECIPIENTS ? { ...partner, name: 'Destinatario de prueba (WhatsApp)', email: EXPENSE_TEST_RECIPIENTS.email, auditId: 'test-whatsapp-recipient', role: 'partner' } : { ...partner, email: partner.id === 'daniela' ? process.env.EXPENSE_DANIELA_EMAIL || partner.email : partner.email, role: 'partner' };
-    await changeExpense(id, action, actor, { channel: 'whatsapp', messageId: String(message.id || ''), ...(EXPENSE_TEST_RECIPIENTS ? { testRecipient: EXPENSE_TEST_RECIPIENTS.whatsapp } : {}) }, expense => {
+    const verify = expense => {
       const saved = Buffer.from(expense.approvalToken, 'hex'), received = Buffer.from(token, 'hex');
       if (saved.length !== received.length || !timingSafeEqual(saved, received)) throw new ExpenseError('Respuesta inválida.', 403);
-    });
+    };
+    if (action === 'approve_comment') {
+      verify(record);
+      if (record.status !== 'pending') return true;
+      const result = await metaRequest('messages', { messaging_product: 'whatsapp', to: String(message.from), type: 'text', text: { body: `Solicitud de gasto ${record.number || record.id} · ${record.provider} · ${money(record.amountCents)}\nRespondé a ESTE mensaje usando “Responder” con tu comentario (hasta ${APPROVAL_COMMENT_MAX_LENGTH} caracteres). Al enviarlo, se aprobará el gasto con ese comentario. Si no querés aprobarlo, no respondas. Válido por 24 horas.` } }, true);
+      if (!result.messages?.[0]?.id) throw new DeliveryError('MESSAGE_ID_MISSING', true);
+      await getDashboardDatabasePool().execute('INSERT INTO admin_expense_whatsapp_comments (message_id, expense_id, sender, approval_token, created_at) VALUES (?, ?, ?, ?, UTC_TIMESTAMP(3))', [result.messages[0].id, id, String(message.from), token]);
+      return true;
+    }
+    const actor = EXPENSE_TEST_RECIPIENTS ? { ...partner, name: 'Destinatario de prueba (WhatsApp)', email: EXPENSE_TEST_RECIPIENTS.email, auditId: 'test-whatsapp-recipient', role: 'partner' } : { ...partner, email: partner.id === 'daniela' ? process.env.EXPENSE_DANIELA_EMAIL || partner.email : partner.email, role: 'partner' };
+    await changeExpense(id, action, actor, { channel: 'whatsapp', messageId: String(message.id || ''), ...(comment ? { comment } : {}), ...(EXPENSE_TEST_RECIPIENTS ? { testRecipient: EXPENSE_TEST_RECIPIENTS.whatsapp } : {}) }, verify);
   } catch (error) {
     // Repeated Meta deliveries / double taps are acknowledged without changing a decision.
     if (!(error instanceof ExpenseError) || ![403, 404, 409].includes(error.status)) throw error;

@@ -35,6 +35,20 @@ test('daily summaries follow month and site and include scheduled reservations i
  const historical=buildDashboardReport({...input,query:{month:'2026-10'},now:new Date('2026-11-01T15:00:00Z')});assert.equal(historical.defaultSummaryDay,'2026-10-01');
 });
 
+test('daily chart includes known future reservations without complete import coverage',()=>{
+ const make=(date,extra={})=>({...base,start_time_utc:date+' 20:00:00.000',...extra});
+ const input={rows:[make('2026-10-27'),make('2026-10-27',{product_id:'b',product_name:'THE BARBER SHOP'}),make('2026-10-27',{canceled:1}),make('2026-10-27',{accepted:0}),make('2026-10-20'),make('2026-11-01')],products,runs,now:new Date('2026-10-23T15:00:00Z')};
+ const r=buildDashboardReport(input);
+ assert.equal(r.charts.reservations.length,31);
+ assert.equal(r.charts.reservations[26],2);
+ assert.equal(r.charts.reservations[0],0);
+ assert.equal(r.charts.reservations[19],null);
+ assert.equal(r.charts.reservations[27],null);
+ assert.equal(r.charts.elapsedDays,23);
+ assert.equal(r.charts.sold[26],null);
+ assert.equal(buildDashboardReport({...input,query:{site:'Recoleta'}}).charts.reservations[26],1);
+});
+
 test('daily scheduled billing excludes canceled and rejected records without changing monthly played billing',()=>{
  const future={...base,start_time_utc:'2026-10-10 22:00:00.000',total_gross:'121.00',promotion_name:'PUERTA'};
  const r=buildDashboardReport({rows:[future,{...future,total_gross:'242.00',promotion_name:null,no_show:1},{...future,canceled:1,total_gross:'999.00'},{...future,accepted:0,total_gross:'999.00'}],runs,products,now:new Date('2026-10-10T15:00:00Z')});
