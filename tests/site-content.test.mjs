@@ -234,6 +234,7 @@ test('SEO reads the same numeric prices as checkout and never publishes fallback
     './siteContentModel.mjs': { getSiteContentBackend: () => 'mysql' },
     './bookingPricing.mjs': pricing,
     'next/server': { connection: async () => dynamicCalls++ },
+    './siteIndexing.mjs': { getSiteIndexingMetadata: () => ({}) },
   }, { process: { env: {} } });
   const input = { roomKey: 'laGranEstafa', room: { title: 'Sala', description: 'Prueba' }, fallbackPrices: [{ cantidad: '3 Personas', precio: 99 }] };
   assert.equal((await seo.buildRoomProductJsonLd(input)).offers.lowPrice, 35000.15);

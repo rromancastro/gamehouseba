@@ -1,0 +1,371 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { SourceTextModule, SyntheticModule } from 'node:vm';
+import * as crypto from 'node:crypto';
+import * as policy from '../app/lib/bookingDepositPolicy.mjs';
+import * as depositConfig from '../app/lib/bookingDepositConfig.mjs';
+
+process.env.MP_ACCESS_TOKEN = 'unit-test-only';
+process.env.BOOKEO_API_KEY = 'unit-test-only';
+process.env.BOOKEO_SECRET_KEY = 'unit-test-only';
+
+async function setup({ localTest = false } = {}) {
+    const records = new Map(), calls = [], preferences = [], remote = [];
+    let payment, postError, preferenceError, sideEffectError, permissions = ['payments_rw_own'];
+    let sandboxUrl = 'https://sandbox.mercadopago.com.ar/checkout/v1/redirect';
+    const future = new Date(Date.now() + 2 * 86400_000);
+    while (future.getUTCDay() !== 6) future.setUTCDate(future.getUTCDate() + 1);
+    future.setUTCHours(23, 0, 0, 0);
+    const startTime = future.toISOString();
+    let availabilityTime = startTime;
+    const payload = { productId: 'room', eventId: 'event',
+        participants: { numbers: [{ peopleCategoryId: 'adults', number: 4 }] },
+        customer: { firstName: 'Juan', lastName: 'Perez', emailAddress: 'juan@example.com', phoneNumbers: [{ number: '+5491112345678' }] } };
+    const doc = (path) => ({ path,
+        get: async () => ({ exists: records.has(path), data: () => structuredClone(records.get(path)) }),
+        set: async (data, options) => records.set(path, structuredClone({ ...(options?.merge ? records.get(path) : {}), ...data })),
+    });
+    let tail = Promise.resolve();
+    const db = { collection: (name) => ({ doc: (id) => doc(`${name}/${id}`) }),
+        runTransaction: (run) => {
+            const result = tail.then(() => run({ get: (ref) => ref.get(), set: (ref, data, options) => ref.set(data, options) }));
+            tail = result.catch(() => {});
+            return result;
+        } };
+    const sideEffect = async () => { if (sideEffectError) throw sideEffectError; };
+    const mocks = {
+        'node:crypto': crypto,
+        'mercadopago': {
+            MercadoPagoConfig: class {},
+            Preference: class { async create({ body }) { preferences.push(body); if (preferenceError) throw preferenceError; return { id: 'preference', init_point: 'https://www.mercadopago.com/checkout', sandbox_init_point: sandboxUrl }; } },
+            Payment: class {
+                async get({ id }) { assert.equal(String(id), '123'); return payment; }
+                async search() { return { results: payment ? [payment] : [] }; }
+            },
+        },
+        '@/app/lib/firebaseAdmin': { getAdminDb: () => db },
+        '@/app/lib/bookingDepositBookeo': { isLocalBookingPaymentTest: () => localTest, requestDepositBookeo: async (path, options = {}) => {
+            calls.push({ path, ...options });
+            if (path === '/settings/apikeyinfo') return { permissions };
+            if (path === '/availability/matchingslots') return { data: [{ eventId: 'event', startTime: availabilityTime }] };
+            if (path === '/holds') return { id: 'hold', expiration: new Date(Date.now() + 600_000).toISOString() };
+            if (path.startsWith('/holds/')) return null;
+            if (path === '/bookings' && options.method === 'POST') {
+                const booking = { bookingNumber: '987', externalRef: options.body.externalRef, startTime,
+                    price: { totalGross: { amount: '100000', currency: 'ARS' }, totalPaid: { amount: options.body.initialPayments[0].amount.amount, currency: 'ARS' } } };
+                if (postError?.accepted) remote.push(booking);
+                if (postError) throw postError;
+                remote.push(booking);
+                return booking;
+            }
+            if (path === '/bookings') return { data: remote, info: { totalPages: 1 } };
+            throw Error('Unexpected Bookeo call: ' + path);
+        } },
+        '@/app/lib/bookeoCache': { invalidateBookeoCache: sideEffect },
+        '@/app/lib/bookeoBookingSnapshots': { saveBookeoBookingSnapshot: sideEffect },
+        './dashboard/syncOutbox.mjs': { captureBookeoResponse: async () => { await sideEffect(); return 0; } },
+        './dashboard/scheduleSync': { scheduleDashboardSync: () => {} },
+        './bookingDepositPolicy.mjs': policy,
+        './bookingDepositConfig.mjs': depositConfig,
+    };
+    const module = new SourceTextModule(await readFile(new URL('../app/lib/bookingDeposits.js', import.meta.url), 'utf8'));
+    await module.link(async (name) => {
+        assert.ok(mocks[name], 'Missing mock ' + name);
+        const values = mocks[name];
+        const dependency = new SyntheticModule(Object.keys(values), function () {
+            for (const [key, value] of Object.entries(values)) this.setExport(key, value);
+        });
+        await dependency.link(() => {}); await dependency.evaluate(); return dependency;
+    });
+    await module.evaluate();
+    const api = module.namespace;
+    async function create() {
+        const result = await api.createBookingDeposit(new Request('https://gamehouseba.com/api/bookeo'), payload, startTime);
+        const record = records.get('booking-deposits/' + result.reference);
+        payment = { id: 123, status: 'approved', transaction_amount: record.amount, currency_id: 'ARS', live_mode: !localTest,
+            external_reference: result.reference, metadata: { booking_deposit_reference: result.reference },
+            date_approved: new Date().toISOString() };
+        return { ...result, record, statusInput: { reference: result.reference, token: record.token, paymentId: '123' } };
+    }
+    return { api, create, records, calls, preferences, payload, startTime, remote,
+        setPayment: (extra) => { payment = { ...payment, ...extra }; },
+        setPostError: (error) => { postError = error; },
+        setPreferenceError: (error) => { preferenceError = error; },
+        setSideEffectError: (error) => { sideEffectError = error; },
+        setPermissions: (value) => { permissions = value; },
+        setAvailabilityTime: (value) => { availabilityTime = value; },
+        setSandboxUrl: (value) => { sandboxUrl = value; },
+    };
+}
+
+test('deposit policy uses Buenos Aires: every Saturday plus Sunday 01:00 and 01:15', () => {
+    for (const time of ['00:00', '01:00', '01:15', '12:00', '23:59']) assert.equal(policy.requiresBookingDeposit(`2026-11-28T${time}:00-03:00`), true);
+    for (const time of ['01:00', '01:15']) assert.equal(policy.requiresBookingDeposit(`2026-11-29T${time}:00-03:00`), true);
+    for (const time of ['00:00', '01:01', '01:30', '12:00']) assert.equal(policy.requiresBookingDeposit(`2026-11-29T${time}:00-03:00`), false);
+    assert.equal(policy.requiresBookingDeposit('2026-11-28T23:00:00+09:00'), true);
+    assert.equal(policy.requiresBookingDeposit('2026-11-28T01:00:00Z'), false);
+    assert.equal(policy.requiresBookingDeposit('invalid'), false);
+    assert.equal(policy.requiresBookingDeposit(undefined), false);
+});
+
+test('public payload strips forged payments, prices, credit and external references', () => {
+    const payload = policy.publicBookingPayload({ productId: 'room', eventId: 'event', startTime: 'fake',
+        initialPayments: [{ amount: 30000 }], priceAdjustments: [{}], externalRef: 'fake',
+        promotionCodeInput: 'DISCOUNT', options: [] });
+    assert.equal(payload.initialPayments, undefined); assert.equal(payload.externalRef, undefined);
+    assert.equal(payload.priceAdjustments, undefined); assert.equal(payload.startTime, undefined);
+    assert.equal(payload.promotionCodeInput, 'DISCOUNT');
+});
+
+test('server rejects an event with a forged date before creating checkout or booking', async () => {
+    const app = await setup();
+    await assert.rejects(app.api.resolvePublicBookingStart(app.payload, new Date(Date.parse(app.startTime) - 86400_000).toISOString()), /no está disponible/);
+    assert.equal(app.preferences.length, 0); assert.equal(app.calls.length, 1);
+    assert.equal(await app.api.resolvePublicBookingStart(app.payload, app.startTime), app.startTime);
+});
+
+test('checkout creates a 10 minute hold, charges 30000 ARS and never creates a booking', async () => {
+    const app = await setup();
+    const result = await app.create();
+    assert.equal(result.requiresDeposit, true); assert.equal(app.remote.length, 0);
+    assert.equal(app.calls.find((call) => call.path === '/holds').query.holdDurationSeconds, 600);
+    const preference = app.preferences[0];
+    assert.equal(preference.items[0].unit_price, 30000); assert.equal(preference.items[0].currency_id, 'ARS');
+    assert.equal(preference.binary_mode, true);
+    assert.match(preference.notification_url, /\/api\/booking-deposit-webhook$/);
+    assert.match(preference.back_urls.success, /\/es\/reservar\/pago\?/);
+    assert.equal(Date.parse(preference.expiration_date_to), result.expiresAt);
+    assert.ok(result.expiresAt < result.record.holdExpiresAt);
+});
+
+test('failed checkout creation releases its hold', async () => {
+    const app = await setup(); app.setPreferenceError(Error('MP unavailable'));
+    await assert.rejects(app.create(), /MP unavailable/);
+    assert.equal(app.calls.at(-1).path, '/holds/hold'); assert.equal(app.calls.at(-1).method, 'DELETE');
+});
+
+test('missing Bookeo payment permission blocks checkout before any payment or hold', async () => {
+    const app = await setup(); app.setPermissions(['bookings_rw_all', 'payments_r_all']);
+    await assert.rejects(app.create(), /permiso para registrar pagos/);
+    assert.equal(app.preferences.length, 0);
+    assert.equal(app.calls.some((call) => call.path === '/holds'), false);
+});
+
+test('only an approved payment creates a booking with initial payment, method, reference and note', async () => {
+    const app = await setup(); const result = await app.create();
+    app.setPayment({ status: 'pending' });
+    assert.equal((await app.api.confirmBookingDeposit('123')).status, 'pending'); assert.equal(app.remote.length, 0);
+    app.setPayment({ status: 'rejected' });
+    assert.equal((await app.api.confirmBookingDeposit('123')).status, 'rejected'); assert.equal(app.remote.length, 0);
+    app.setPayment({ status: 'approved' });
+    assert.equal((await app.api.confirmBookingDeposit('123')).status, 'confirmed');
+    const call = app.calls.find((call) => call.path === '/bookings' && call.method === 'POST');
+    assert.equal(call.body.externalRef, result.reference); assert.equal(call.query.previousHoldId, 'hold');
+    assert.equal(call.query.notifyCustomer, true);
+    const [paid] = call.body.initialPayments;
+    assert.equal(paid.amount.amount, '30000'); assert.equal(paid.amount.currency, 'ARS');
+    assert.equal(paid.paymentMethod, 'other'); assert.equal(paid.paymentMethodOther, 'Mercado Pago');
+    assert.match(paid.comment, /30\.000 ARS.*Mercado Pago.*123/);
+});
+
+test('wrong amount, currency, metadata, refunded payment and mismatched reference cannot confirm', async () => {
+    for (const extra of [{ transaction_amount: 1 }, { currency_id: 'USD' }, { metadata: {} }, { transaction_amount_refunded: 30000 }]) {
+        const app = await setup(); await app.create(); app.setPayment(extra);
+        await assert.rejects(app.api.confirmBookingDeposit('123'), /no corresponde|no coincide/); assert.equal(app.remote.length, 0);
+    }
+    const app = await setup(); await app.create();
+    await assert.rejects(app.api.confirmBookingDeposit('123', 'different'), /no corresponde/);
+});
+
+test('status requires the secret token and verifies payment even when return has no payment id', async () => {
+    const app = await setup(); const result = await app.create();
+    await assert.rejects(app.api.getBookingDepositStatus({ ...result.statusInput, token: 'wrong' }), /No se encontró/);
+    const status = await app.api.getBookingDepositStatus({ ...result.statusInput, paymentId: undefined });
+    assert.equal(status.status, 'confirmed'); assert.equal(status.amount, 30000);
+});
+
+test('duplicate/concurrent notifications and return visits create exactly one reservation/payment', async () => {
+    const app = await setup(); const result = await app.create();
+    const responses = await Promise.all(Array.from({ length: 5 }, () => app.api.confirmBookingDeposit('123')));
+    assert.ok(responses.some((response) => response.status === 'confirmed'));
+    assert.equal((await app.api.getBookingDepositStatus(result.statusInput)).status, 'confirmed');
+    assert.equal((await app.api.confirmBookingDeposit('123')).status, 'confirmed');
+    assert.equal(app.remote.length, 1);
+    assert.equal(app.calls.filter((call) => call.path === '/bookings' && call.method === 'POST').length, 1);
+});
+
+test('late approval reacquires the hold before creating the paid booking', async () => {
+    const app = await setup(); const result = await app.create();
+    app.records.set('booking-deposits/' + result.reference, { ...result.record, holdExpiresAt: Date.now() - 1 });
+    assert.equal((await app.api.confirmBookingDeposit('123')).status, 'confirmed');
+    assert.equal(app.calls.filter((call) => call.path === '/holds').length, 2);
+});
+
+test('an uncertain POST is reconciled by external reference without posting twice', async () => {
+    const app = await setup(); await app.create();
+    app.setPostError(Object.assign(Error('connection lost'), { accepted: true }));
+    await assert.rejects(app.api.confirmBookingDeposit('123'), /No vuelvas a pagar/);
+    assert.equal((await app.api.confirmBookingDeposit('123')).status, 'confirmed');
+    assert.equal(app.calls.filter((call) => call.path === '/bookings' && call.method === 'POST').length, 1);
+});
+
+test('an unresolved POST remains pending verification and never blindly creates a duplicate', async () => {
+    const app = await setup(); await app.create(); app.setPostError(Error('timeout'));
+    await assert.rejects(app.api.confirmBookingDeposit('123'), /No vuelvas a pagar/);
+    await assert.rejects(app.api.confirmBookingDeposit('123'), /No vuelvas a pagar/);
+    assert.equal(app.calls.filter((call) => call.path === '/bookings' && call.method === 'POST').length, 1);
+});
+
+test('cache/snapshot/dashboard failures after creation never lose the confirmed booking', async () => {
+    const app = await setup(); const result = await app.create(); app.setSideEffectError(Error('cache down'));
+    assert.equal((await app.api.confirmBookingDeposit('123')).status, 'confirmed');
+    assert.equal((await app.api.getBookingDepositStatus(result.statusInput)).booking.bookingNumber, '987');
+    assert.equal(app.remote.length, 1);
+});
+
+async function loadRoute(file, mocks) {
+    const module = new SourceTextModule(await readFile(new URL(file, import.meta.url), 'utf8'));
+    await module.link(async (name) => {
+        assert.ok(mocks[name], 'Missing mock ' + name);
+        const values = mocks[name];
+        const dependency = new SyntheticModule(Object.keys(values), function () {
+            for (const [key, value] of Object.entries(values)) this.setExport(key, value);
+        });
+        await dependency.link(() => {}); await dependency.evaluate(); return dependency;
+    });
+    await module.evaluate(); return module.namespace;
+}
+
+async function bookeoRoute(app) {
+    return loadRoute('../app/api/bookeo/route.js', {
+        '@/app/lib/bookingDeposits': app.api,
+        '@/app/lib/bookingDepositPolicy.mjs': policy,
+        '@/app/lib/dashboard/syncOutbox.mjs': { captureBookeoResponse: async () => 0, captureSlotResponse: async () => 0 },
+        '@/app/lib/dashboard/scheduleSync': { scheduleDashboardSync: () => {} },
+        '@/app/lib/dashboard/liveBookingSearch.mjs': { overlayBookingSearch: async (result) => result },
+        '@/app/lib/bookeoCache': { claimBookeoCacheRefresh: async () => true, ensureBookeoCacheRevisionListener: () => {},
+            invalidateBookeoCache: async () => {}, readBookeoCache: async () => null, releaseBookeoCacheRefresh: async () => {}, writeBookeoCache: async () => {} },
+        '@/app/lib/bookeoBookingSnapshots': { saveBookeoBookingSnapshot: async () => {} },
+        '@/app/lib/bookeoApiLogger': { logBookeoApiCall: () => {} },
+        '@/app/lib/bookeoRouteSecurity': { authenticateBookeoAdmin: async () => null, checkBookeoRateLimit: () => ({ allowed: true }),
+            checkSharedBookeoRateLimit: async () => ({ allowed: true }), rateLimitResponse: () => Response.json({}, { status: 429 }) },
+        '@/app/lib/bookingPhone': { getBookingPhoneError: () => '', normalizeBookingPhone: (value) => value },
+        'next/server': { after: () => {} },
+    });
+}
+
+test('public Bookeo endpoint redirects Saturday bookings to checkout and strips client payment claims', async () => {
+    const app = await setup(); const route = await bookeoRoute(app);
+    const response = await route.POST(new Request('https://gamehouseba.com/api/bookeo?notifyCustomer=true', {
+        method: 'POST', body: JSON.stringify({ action: 'booking', ...app.payload, bookingStartTime: app.startTime,
+            initialPayments: [{ amount: 'fake' }], externalRef: 'forged' }),
+    }));
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).requiresDeposit, true);
+    assert.equal(app.remote.length, 0);
+    const hold = app.calls.find((call) => call.path === '/holds');
+    assert.equal(hold.body.initialPayments, undefined); assert.equal(hold.body.externalRef, undefined);
+});
+
+test('weekday reservations keep direct Bookeo creation without charging a deposit', async () => {
+    const app = await setup(); const route = await bookeoRoute(app);
+    const weekday = new Date(Date.parse(app.startTime) + 2 * 86400_000).toISOString();
+    app.setAvailabilityTime(weekday);
+    const original = globalThis.fetch; const calls = [];
+    globalThis.fetch = async (url, options) => {
+        calls.push({ url: String(url), body: JSON.parse(options.body) });
+        return Response.json({ bookingNumber: 'weekday' });
+    };
+    try {
+        const response = await route.POST(new Request('https://gamehouseba.com/api/bookeo?notifyCustomer=true', {
+            method: 'POST', body: JSON.stringify({ action: 'booking', ...app.payload, bookingStartTime: weekday }),
+        }));
+        assert.equal(response.status, 200); assert.equal((await response.json()).bookingNumber, 'weekday');
+        assert.equal(app.preferences.length, 0); assert.equal(calls.length, 1);
+        assert.match(calls[0].url, /\/bookings\?/); assert.equal(calls[0].body.initialPayments, undefined);
+    } finally { globalThis.fetch = original; }
+});
+
+test('deposit webhook confirms through MP lookup and ignores unrelated notifications', async () => {
+    const app = await setup(); await app.create();
+    const route = await loadRoute('../app/api/booking-deposit-webhook/route.js', { '@/app/lib/bookingDeposits': app.api });
+    const request = (body) => new Request('https://gamehouseba.com/api/booking-deposit-webhook', { method: 'POST', body: JSON.stringify(body) });
+    assert.equal((await route.POST(request({ type: 'merchant_order', data: { id: 123 } }))).status, 200);
+    assert.equal(app.remote.length, 0);
+    app.setPayment({ status: 'pending' });
+    assert.equal((await route.POST(request({ type: 'payment', data: { id: 123 }, status: 'approved' }))).status, 200);
+    assert.equal(app.remote.length, 0);
+    app.setPayment({ status: 'approved' });
+    assert.equal((await route.POST(request({ type: 'payment', data: { id: 123 } }))).status, 200);
+    assert.equal(app.remote.length, 1);
+});
+
+test('SQL local reports disabled external actions before quota/Bookeo/MP calls', async () => {
+    const previous = process.env.LOCAL_SQL_MODE;
+    process.env.LOCAL_SQL_MODE = 'true';
+    try {
+        const app = await setup(); const route = await bookeoRoute(app);
+        const response = await route.POST(new Request('http://localhost:3000/api/bookeo', {
+            method: 'POST', body: JSON.stringify({ action: 'booking', ...app.payload, bookingStartTime: app.startTime }),
+        }));
+        assert.equal(response.status, 503);
+        assert.equal((await response.json()).code, 'LOCAL_EXTERNAL_ACTION_DISABLED');
+        assert.equal(app.calls.length, 0); assert.equal(app.preferences.length, 0);
+    } finally {
+        if (previous === undefined) delete process.env.LOCAL_SQL_MODE;
+        else process.env.LOCAL_SQL_MODE = previous;
+    }
+});
+
+test('local payment profile only exposes sandbox checkout and flags its simulated confirmation', async () => {
+    const app = await setup({ localTest: true }); const result = await app.create();
+    assert.match(result.checkout_url, /^https:\/\/sandbox\.mercadopago\.com\.ar\//);
+    const status = await app.api.getBookingDepositStatus(result.statusInput);
+    assert.equal(status.status, 'confirmed'); assert.equal(status.testMode, true);
+    assert.equal(app.calls.find((call) => call.path === '/bookings' && call.method === 'POST').body.startTime, app.startTime);
+});
+
+test('local payment profile rejects live payments and never falls back to a production checkout URL', async () => {
+    const app = await setup({ localTest: true }); await app.create(); app.setPayment({ live_mode: true });
+    await assert.rejects(app.api.confirmBookingDeposit('123'), /solo acepta pagos de prueba/);
+    assert.equal(app.remote.length, 0);
+    const invalid = await setup({ localTest: true }); invalid.setSandboxUrl('https://www.mercadopago.com/checkout');
+    await assert.rejects(invalid.create(), /requiere una URL de checkout sandbox/);
+});
+
+
+test('live Vercel trial charges its configured amount, returns to Vercel, and records only that amount in Bookeo', async () => {
+    const names = ['BOOKING_DEPOSIT_AMOUNT_ARS', 'BOOKING_DEPOSIT_CHECKOUT_MODE', 'MP_CHECKOUT_MODE', 'VERCEL', 'NEXT_PUBLIC_SITE_URL'];
+    const previous = Object.fromEntries(names.map((key) => [key, process.env[key]]));
+    Object.assign(process.env, { BOOKING_DEPOSIT_AMOUNT_ARS: '1', BOOKING_DEPOSIT_CHECKOUT_MODE: 'production', MP_CHECKOUT_MODE: 'test',
+        VERCEL: '1', NEXT_PUBLIC_SITE_URL: 'https://old-hosting.example.com' });
+    try {
+        const app = await setup(); const result = await app.create();
+        assert.equal(result.amount, 1); assert.equal(app.preferences[0].items[0].unit_price, 1);
+        assert.match(result.checkout_url, /^https:\/\/www\.mercadopago\.com\//);
+        assert.match(app.preferences[0].back_urls.success, /^https:\/\/gamehouseba\.com\//);
+        assert.equal(app.preferences[0].notification_url, 'https://gamehouseba.com/api/booking-deposit-webhook');
+        process.env.BOOKING_DEPOSIT_AMOUNT_ARS = '30000';
+        const status = await app.api.getBookingDepositStatus(result.statusInput);
+        assert.equal(status.status, 'confirmed'); assert.equal(status.amount, 1);
+        const payment = app.calls.find((call) => call.path === '/bookings' && call.method === 'POST').body.initialPayments[0];
+        assert.equal(payment.amount.amount, '1'); assert.match(payment.comment, /\$1 ARS/);
+        assert.doesNotMatch(payment.comment, /30\.000/);
+    } finally {
+        for (const name of names) { if (previous[name] === undefined) delete process.env[name]; else process.env[name] = previous[name]; }
+    }
+});
+
+test('live checkout cannot register a sandbox payment in real Bookeo', async () => {
+    const previous = process.env.BOOKING_DEPOSIT_CHECKOUT_MODE;
+    process.env.BOOKING_DEPOSIT_CHECKOUT_MODE = 'production';
+    try {
+        const app = await setup(); await app.create(); app.setPayment({ live_mode: false });
+        await assert.rejects(app.api.confirmBookingDeposit('123'), /requiere un pago real/);
+        assert.equal(app.remote.length, 0);
+    } finally {
+        if (previous === undefined) delete process.env.BOOKING_DEPOSIT_CHECKOUT_MODE;
+        else process.env.BOOKING_DEPOSIT_CHECKOUT_MODE = previous;
+    }
+});

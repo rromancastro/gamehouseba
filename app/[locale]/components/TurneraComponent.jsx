@@ -20,6 +20,9 @@ import { fetchPublicPricing } from "@/app/lib/publicPricesClient";
 import { getPriceForPlayers, parsePriceAmount } from "@/app/lib/bookingPricing.mjs";
 import { BookingPriceSimulator } from "./BookingPriceSimulator";
 import { mergeSlotsWithOccupiedSlots } from "@/app/lib/availabilitySlots.mjs";
+import { BOOKING_DEPOSIT_AMOUNT, formatBookingDepositAmount, requiresBookingDeposit } from "@/app/lib/bookingDepositPolicy.mjs";
+import { createBookeoRequestError, getBookeoErrorMessage, shouldRefreshBookingAvailability } from "@/app/lib/bookeoRequestErrors.mjs";
+import { getReservationCarouselImages as getSalaCarouselImages } from "@/app/lib/reservationCarouselImages.mjs";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_REGEX = /^[a-zA-Z\u00C0-\u00FF\s]{3,}$/;
@@ -184,23 +187,6 @@ const getPeopleCategoryId = (product, categories = []) => {
     return settingsCategory?.peopleCategoryId || settingsCategory?.id || null;
 };
 
-const getBookeoErrorMessage = (payload) => {
-    const details = payload?.details;
-
-    if (payload?.status === 429) {
-        return "Bookeo esta recibiendo demasiadas consultas. Reintentando en unos segundos.";
-    }
-
-    if (typeof details === "string") return details;
-    if (details?.message) return details.message;
-    if (details?.error) return details.error;
-    if (Array.isArray(details?.validationErrors)) {
-        return details.validationErrors.map((error) => error.message || error.code).filter(Boolean).join(" ");
-    }
-
-    return payload?.message || payload?.error || "No se pudo crear la reserva en Bookeo.";
-};
-
 const fetchAllBookeoPages = async (params, signal) => {
     const items = [];
     let pageNavigationToken = "";
@@ -221,9 +207,7 @@ const fetchAllBookeoPages = async (params, signal) => {
         const data = await response.json();
 
         if (!response.ok) {
-            const error = new Error(getBookeoErrorMessage(data));
-            error.status = data?.status || response.status;
-            throw error;
+            throw createBookeoRequestError(response, data);
         }
 
         items.push(...getArrayPayload(data));
@@ -240,13 +224,6 @@ const fetchAllBookeoPages = async (params, signal) => {
 const isBookeoRateLimitError = (error) => error?.status === 429 || String(error?.message || "").includes("429");
 
 const isPermissionDeniedError = (error) => error?.code === "permission-denied";
-
-const getSalaCarouselImages = (image = "") => {
-    if (!image) return ["/salas/operacion-medellin/1.avif"];
-
-    const basePath = image.replace(/\/\d+\.(png|avif)$/, "");
-    return [2, 3, 4].map((imageNumber) => `${basePath}/${imageNumber}.avif`);
-};
 
 const salaAliases = {
     operacionMedellin: [
@@ -1030,7 +1007,7 @@ const downloadReservationPdf = async ({
     doc.save(`reserva-game-house-${safeReservationNumber || "confirmada"}.pdf`);
 };
 
-export const TurneraComponent = () => {
+export const TurneraComponent = ({ bookingDepositAmount = BOOKING_DEPOSIT_AMOUNT } = {}) => {
     const locale = useLocale();
     const searchParams = useSearchParams();
     const pathname = usePathname();
@@ -1078,12 +1055,17 @@ export const TurneraComponent = () => {
     const [isCreatingBooking, setIsCreatingBooking] = useState(false);
     const [isApplyingDiscount, setIsApplyingDiscount] = useState(false);
     const [bookeoError, setBookeoError] = useState("");
+    const [bookingSubmitError, setBookingSubmitError] = useState('');
+    const [bookingRetrySeconds, setBookingRetrySeconds] = useState(0);
     const [bookingDateError, setBookingDateError] = useState("");
     const [availabilityRefreshVersion, setAvailabilityRefreshVersion] = useState(0);
     const cardsContainerRef = useRef(null);
     const choiceOptionsRef = useRef(null);
     const lastSuccessfulSlotsRef = useRef([]);
     const lastAvailabilityRefreshAtRef = useRef(0);
+    const availabilityRetryAtRef = useRef(0);
+    const bookingSubmissionRef = useRef(false);
+    const bookingFeedbackRef = useRef(null);
     const [discountMessage, setDiscountMessage] = useState("");
     const [createdBooking, setCreatedBooking] = useState(null);
     const [nombreApellido, setNombreApellido] = useState('');
@@ -1103,6 +1085,16 @@ export const TurneraComponent = () => {
         telefono: false,
         aceptaTerminos: false,
     });
+
+    useEffect(() => {
+        if (bookingRetrySeconds <= 0) return;
+        const timer = setTimeout(() => setBookingRetrySeconds((seconds) => Math.max(seconds - 1, 0)), 1000);
+        return () => clearTimeout(timer);
+    }, [bookingRetrySeconds]);
+
+    useEffect(() => {
+        if (bookingSubmitError) bookingFeedbackRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, [bookingSubmitError]);
 
     const requestedStep = bookingStepFromPath(pathname);
     const step = requestedStep === 3 ? (createdBooking ? 3 : 1)
@@ -1365,6 +1357,7 @@ export const TurneraComponent = () => {
     }, [openChoiceOption]);
 
     const selectedSlotRealDate = selectedSlot?.startTime ? new Date(selectedSlot.startTime) : fechaSeleccionada;
+    const requiresDeposit = requiresBookingDeposit(selectedSlot?.startTime);
     const selectedTimeLabel = formatSlotTimeLabel(selectedSlot?.startTime);
     const selectedDateLabel = formatSlotDate(selectedSlotRealDate, locale);
     const fallbackUnitPriceAmount = getPriceAmount(selectedSlot, parsePriceAmount(detail.price.unit));
@@ -1495,7 +1488,7 @@ export const TurneraComponent = () => {
 
             try {
                 setIsLoadingSlots(true);
-                setBookeoError("");
+                lastAvailabilityRefreshAtRef.current = Date.now();
 
                 const params = new URLSearchParams({ action: "publicSlots" });
                 const occupiedParams = new URLSearchParams({ action: "publicOccupiedSlots" });
@@ -1509,9 +1502,14 @@ export const TurneraComponent = () => {
 
                 lastSuccessfulSlotsRef.current = mergedSlots;
                 lastAvailabilityRefreshAtRef.current = Date.now();
+                availabilityRetryAtRef.current = 0;
                 setBookeoSlots(mergedSlots);
+                setBookeoError('');
             } catch (error) {
                 if (error.name !== "AbortError") {
+                    if (isBookeoRateLimitError(error)) {
+                        availabilityRetryAtRef.current = Date.now() + (error.retryAfter || 60) * 1000;
+                    }
                     if (isBookeoRateLimitError(error) && lastSuccessfulSlotsRef.current.length > 0) {
                         setBookeoSlots(lastSuccessfulSlotsRef.current);
                         return;
@@ -1532,7 +1530,9 @@ export const TurneraComponent = () => {
     useEffect(() => {
         const refreshWhenReturning = () => {
             if (document.visibilityState === "hidden") return;
+            if (Date.now() < availabilityRetryAtRef.current) return;
             if (Date.now() - lastAvailabilityRefreshAtRef.current < 60_000) return;
+            lastAvailabilityRefreshAtRef.current = Date.now();
             setAvailabilityRefreshVersion((version) => version + 1);
         };
 
@@ -1685,6 +1685,7 @@ export const TurneraComponent = () => {
     };
 
     const confirmBooking = async () => {
+        if (bookingSubmissionRef.current || bookingRetrySeconds > 0) return;
         const nombreInvalido = !NAME_REGEX.test(nombreApellido.trim());
         const apellidoInvalido = isMobile && !NAME_REGEX.test(apellido.trim());
         const emailInvalido = !EMAIL_REGEX.test(email.trim());
@@ -1797,8 +1798,9 @@ export const TurneraComponent = () => {
         }
 
         try {
+            bookingSubmissionRef.current = true;
             setIsCreatingBooking(true);
-            setBookeoError("");
+            setBookingSubmitError('');
             setCreatedBooking(null);
 
             const response = await fetch("/api/bookeo?notifyUsers=true&notifyCustomer=true", {
@@ -1806,20 +1808,27 @@ export const TurneraComponent = () => {
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify(bookingPayload),
+                body: JSON.stringify({ ...bookingPayload, bookingStartTime: selectedSlot.startTime, locale }),
             });
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(getBookeoErrorMessage(data));
+                throw createBookeoRequestError(response, data);
+            }
+
+            if (data.requiresDeposit && data.checkout_url) {
+                window.location.assign(data.checkout_url);
+                return;
             }
 
             setCreatedBooking(data);
             setStep(3);
         } catch (error) {
-            setBookeoError(error.message || "No se pudo crear la reserva en Bookeo.");
-            setAvailabilityRefreshVersion((version) => version + 1);
+            setBookingSubmitError(error.message || "No se pudo crear la reserva en Bookeo.");
+            if (isBookeoRateLimitError(error)) setBookingRetrySeconds(Math.ceil(error.retryAfter || 60));
+            if (shouldRefreshBookingAvailability(error)) setAvailabilityRefreshVersion((version) => version + 1);
         } finally {
+            bookingSubmissionRef.current = false;
             setIsCreatingBooking(false);
         }
     };
@@ -1939,7 +1948,7 @@ export const TurneraComponent = () => {
                             return (
                                 <article className="cardReservar" key={productId}>
                                     <div className="cardReservarFotosContainer">
-                                        <Image src={productImage} alt={productDisplayName || "foto sala"} width={400} height={400} />
+                                        <Image src={productImage} alt={productDisplayName || "foto sala"} width={400} height={400} unoptimized={productImage.startsWith('/reservas/salas/')} />
                                         <button
                                             type="button"
                                             aria-label="Imagen anterior"
@@ -2225,10 +2234,17 @@ export const TurneraComponent = () => {
                                 Acepto
                             </p>
                             {dataError.aceptaTerminos && <label className="turneraTermsError">{errors('required')}</label>}
-                            {!isMobile && <button onClick={confirmBooking} disabled={isCreatingBooking}>{roomCard.book}</button>}
+                            {bookingSubmitError && <p className="turneraBookingSubmitError" role="alert" ref={bookingFeedbackRef}>
+                                {bookingSubmitError}{bookingRetrySeconds > 0 && ` Podés volver a intentar en ${bookingRetrySeconds} segundos.`}
+                            </p>}
+                            {!isMobile && (requiresDeposit ? <div className="turneraDepositActions">
+                                <span id="bookingDepositNotice">Te redireccionaremos a MercadoPago para que abones una seña de {formatBookingDepositAmount(bookingDepositAmount)}</span>
+                                <button onClick={confirmBooking} disabled={isCreatingBooking || bookingRetrySeconds > 0} aria-describedby="bookingDepositNotice">{roomCard.book}</button>
+                            </div> : <button onClick={confirmBooking} disabled={isCreatingBooking || bookingRetrySeconds > 0}>{roomCard.book}</button>)}
+                            {isMobile && requiresDeposit && <span className="turneraDepositNotice" id="bookingDepositNotice">Te redireccionaremos a MercadoPago para que abones una seña de {formatBookingDepositAmount(bookingDepositAmount)}</span>}
                             {isMobile && <div>
                                 <button onClick={() => setStep(1)}>{detail.cancel}</button>
-                                <button onClick={confirmBooking} disabled={isCreatingBooking}>{roomCard.book}</button>
+                                <button onClick={confirmBooking} disabled={isCreatingBooking || bookingRetrySeconds > 0} aria-describedby={requiresDeposit ? "bookingDepositNotice" : undefined}>{roomCard.book}</button>
                             </div>}
                         </div>
                     </article>

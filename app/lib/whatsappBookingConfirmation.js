@@ -10,6 +10,7 @@ const COLLECTION = "whatsapp-booking-confirmations";
 const AUTOMATED_REPLY_COLLECTION = "whatsapp-automated-replies";
 const TARGET_ROOM_NAME = "GUARDIAN DE LA NOCHE";
 const CONFIRMATION_WINDOW_MS = 24 * 60 * 60 * 1000;
+const BOOKING_STABILITY_DELAY_MS = 5 * 60 * 1000;
 const DEFAULT_ROOM_WARNING = "Importante la sala no es apta para claustrofóbicos, embarazadas o menores de 14 años!! 🚨";
 const DEFAULT_FORM_LINK_1 = "https://forms.gle/SZxq324hVZ3KViFQ8";
 const DEFAULT_FORM_LINK_2 = "https://forms.gle/qjzhTzHP1G5eDi8o8";
@@ -38,6 +39,12 @@ export const getBookingNumber = (booking) => String(
 export const getBookingStartTime = (booking) => (
     booking?.startTime || booking?.event?.startTime || booking?.slot?.startTime || ""
 );
+
+const isBookingStableForConfirmation = (booking, now) => {
+    const changedAt = Math.max(...[booking.lastChangeTime, booking.lastUpdatedTime, booking.creationTime]
+        .map(value => Date.parse(value)).filter(Number.isFinite));
+    return !Number.isFinite(changedAt) || now - changedAt >= BOOKING_STABILITY_DELAY_MS;
+};
 
 const getBookingTime = (booking) => {
     const startTime = getBookingStartTime(booking);
@@ -174,6 +181,7 @@ const getPhone = (booking) => {
 
 const normalizePhone = (rawPhone, { international = false } = {}) => {
     let phone = String(rawPhone || "").replace(/\D/g, "");
+    if (!phone) return "";
     const defaultCountryCode = String(process.env.WHATSAPP_DEFAULT_COUNTRY_CODE || "54").replace(/\D/g, "");
 
     const hasInternationalPrefix = String(rawPhone || "").trim().startsWith("+") || phone.startsWith("00");
@@ -227,7 +235,9 @@ export const updateBookingPhone = async (bookingNumber, rawPhone) => {
 };
 
 export const resendBookingConfirmation = async (bookingNumber) => {
-    const booking = await requestBookeo(`/bookings/${encodeURIComponent(bookingNumber)}`);
+    const booking = await requestBookeo(`/bookings/${encodeURIComponent(bookingNumber)}`, {
+        query: { expandCustomer: "true" },
+    });
     if (getBookingNumber(booking) !== bookingNumber) throw photoError("Reserva no encontrada.", 404);
     if (isCanceled(booking) || isConfirmationExcluded(booking) || !(Date.parse(getBookingStartTime(booking)) > Date.now())) {
         throw photoError("Solo se pueden enviar confirmaciones de reservas futuras activas que no sean eventos.");
@@ -294,9 +304,11 @@ export const fetchUpcomingWhatsAppBookings = async (now = new Date()) => {
     const matchedBookings = [...uniqueBookings.values()].filter(
         (booking) => !isCanceled(booking) && !isConfirmationExcluded(booking)
             && new Date(getBookingStartTime(booking)).getTime() >= now.getTime()
-            && new Date(getBookingStartTime(booking)).getTime() <= end.getTime(),
+            && new Date(getBookingStartTime(booking)).getTime() <= end.getTime()
+            && isBookingStableForConfirmation(booking, now.getTime()),
     );
-    await Promise.all(matchedBookings.map((booking) => saveBookeoBookingSnapshot(booking)));
+    // Each snapshot opens a transaction; keep large batches within the shared SQL pool.
+    for (const booking of matchedBookings) await saveBookeoBookingSnapshot(booking);
 
     return matchedBookings;
 };
@@ -432,6 +444,9 @@ const getWhatsAppConfig = () => {
 };
 
 const sendWhatsAppTemplate = async ({ phone, templateName, parameters }) => {
+    if (!/^[1-9]\d{7,14}$/.test(String(phone || ""))) {
+        throw new Error("La reserva no tiene un teléfono válido con código de país.");
+    }
     const { accessToken, phoneNumberId } = getWhatsAppConfig();
     const components = parameters.length > 0
         ? [{
@@ -458,7 +473,15 @@ const sendWhatsAppTemplate = async ({ phone, templateName, parameters }) => {
         cache: "no-store",
     });
     const payload = await response.json();
-    if (!response.ok) throw new Error(payload?.error?.message || "WhatsApp rechazo el mensaje.");
+    if (!response.ok) {
+        const message = payload?.error?.message || "WhatsApp rechazo el mensaje.";
+        const details = payload?.error?.error_data?.details || "";
+        const error = new Error(details ? `${message}: ${details}` : message);
+        error.metaCode = payload?.error?.code || null;
+        error.metaDetails = details;
+        error.metaTraceId = payload?.error?.fbtrace_id || "";
+        throw error;
+    }
 
     return payload?.messages?.[0]?.id || "";
 };
@@ -479,7 +502,9 @@ export const sendConfirmationTemplate = async (booking) => {
 
     if (isCanceled(booking)) return skipCanceledBooking();
 
-    const currentBooking = await requestBookeo(`/bookings/${encodeURIComponent(bookingNumber)}`);
+    const currentBooking = await requestBookeo(`/bookings/${encodeURIComponent(bookingNumber)}`, {
+        query: { expandCustomer: "true" },
+    });
     if (!currentBooking || getBookingNumber(currentBooking) !== bookingNumber) {
         throw new Error(`No se pudo verificar el estado actual de la reserva ${bookingNumber}.`);
     }
@@ -500,11 +525,12 @@ export const sendConfirmationTemplate = async (booking) => {
         return { bookingNumber, sent: false, reason: "booking_confirmed" };
     }
 
-    const phone = await getSendingPhone(booking);
+    await saveBookeoBookingSnapshot(currentBooking);
+    const phone = await getSendingPhone(currentBooking);
     if (!phone) throw new Error(`La reserva ${bookingNumber} no tiene telefono.`);
 
-    const customerName = getCustomerName(booking);
-    const barberRoom = isBarberRoom(booking);
+    const customerName = getCustomerName(currentBooking);
+    const barberRoom = isBarberRoom(currentBooking);
     const templateName = barberRoom
         ? BARBER_CONFIRMATION_TEMPLATE_NAME
         : process.env.WHATSAPP_TEMPLATE_NAME;
@@ -514,14 +540,14 @@ export const sendConfirmationTemplate = async (booking) => {
         phone,
         templateName,
         parameters: barberRoom
-            ? [customerName, getBookingDate(booking), getBookingTime(booking)]
+            ? [customerName, getBookingDate(currentBooking), getBookingTime(currentBooking)]
             : [
                 customerName,
-                getBookingDate(booking),
-                getBookingTime(booking),
-                getWhatsAppRoomName(booking),
-                getRoomWarning(booking),
-                getMinorFormLink(booking),
+                getBookingDate(currentBooking),
+                getBookingTime(currentBooking),
+                getWhatsAppRoomName(currentBooking),
+                getRoomWarning(currentBooking),
+                getMinorFormLink(currentBooking),
                 process.env.WHATSAPP_FORM_LINK_2 || DEFAULT_FORM_LINK_2,
             ],
     });
@@ -530,8 +556,8 @@ export const sendConfirmationTemplate = async (booking) => {
     await setConfirmation(bookingNumber, {
         bookingNumber,
         customerName,
-        startTime: getBookingStartTime(booking),
-        roomName: getRoomName(booking),
+        startTime: getBookingStartTime(currentBooking),
+        roomName: getRoomName(currentBooking),
         phone,
         messageId: messageId || "",
         status: "sent",
@@ -694,6 +720,9 @@ export const claimConfirmation = async (booking, { resend = false } = {}) => {
             claimedAt: Date.now(),
             attemptCount: Number(snapshot.data()?.attemptCount || 0) + 1,
             lastError: "",
+            lastErrorCode: null,
+            lastErrorDetails: "",
+            lastErrorTraceId: "",
             messageId: "",
             sentAt: null,
             deliveryStatus: "",
@@ -708,6 +737,9 @@ export const recordConfirmationError = async (bookingNumber, error) => {
     await setConfirmation(bookingNumber, {
         status: "error",
         lastError: error?.message || String(error || "Error desconocido"),
+        lastErrorCode: error?.metaCode || null,
+        lastErrorDetails: error?.metaDetails || "",
+        lastErrorTraceId: error?.metaTraceId || "",
         lastErrorAt: Date.now(),
     });
 };

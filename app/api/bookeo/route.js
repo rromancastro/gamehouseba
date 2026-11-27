@@ -19,6 +19,10 @@ import {
 } from "@/app/lib/bookeoRouteSecurity";
 import { after } from "next/server";
 import { getBookingPhoneError, normalizeBookingPhone } from "@/app/lib/bookingPhone";
+import { createBookingDeposit, resolvePublicBookingStart } from "@/app/lib/bookingDeposits";
+import { publicBookingPayload, requiresBookingDeposit } from "@/app/lib/bookingDepositPolicy.mjs";
+
+export const maxDuration = 60;
 
 const BOOKEO_API_URL = "https://api.bookeo.com/v2";
 const bookeoGetCache = globalThis.__GAMEHOUSE_BOOKEO_GET_CACHE__ || new Map();
@@ -173,6 +177,7 @@ const bookeoFetch = async (path, { method = "GET", query, body, retries = 0, cap
             payload: {
                 error: "BOOKEO_THROTTLED",
                 status: 429,
+                rateLimitSource: 'bookeo',
                 retryAfter: Math.ceil((bookeoThrottleState.blockedUntil - Date.now()) / 1000),
             },
         };
@@ -267,6 +272,10 @@ const bookeoFetch = async (path, { method = "GET", query, body, retries = 0, cap
             payload: {
                 error: "BOOKEO_REQUEST_FAILED",
                 status: response.status,
+                ...(response.status === 429 ? {
+                    rateLimitSource: 'bookeo',
+                    retryAfter: Math.max(Math.ceil((bookeoThrottleState.blockedUntil - Date.now()) / 1000), 1),
+                } : {}),
                 details: data,
             },
         };
@@ -468,7 +477,8 @@ const aggregateBookeoPages = async (path, { query, ttlMs, staleTtlMs, namespace 
 };
 
 const handleBookeoResult = (result) => {
-    return jsonResponse(result.payload, result.status);
+    return jsonResponse(result.payload, result.status, result.status === 429
+        ? { 'Retry-After': String(result.payload?.retryAfter || 60) } : {});
 };
 
 const sanitizeOccupiedBookingsResult = (result) => {
@@ -693,7 +703,8 @@ export async function POST(req) {
             return jsonResponse({ error: "Accion POST de Bookeo no permitida." }, 400);
         }
 
-        const { action: _action, ...bookeoBody } = body;
+        const { action: _action, bookingStartTime, locale, ...rawBookeoBody } = body;
+        const bookeoBody = action === "booking" ? publicBookingPayload(rawBookeoBody) : rawBookeoBody;
 
         if (action === "matchingSlots" && !await authenticateBookeoAdmin(req)) {
             return jsonResponse({ error: "No autorizado." }, 401);
@@ -713,12 +724,27 @@ export async function POST(req) {
             return jsonResponse({ error: "Datos de retencion invalidos." }, 400);
         }
 
+        if (process.env.LOCAL_SQL_MODE === 'true' && (action === 'hold' || (action === 'booking' && process.env.LOCAL_BOOKING_PAYMENT_TEST !== 'true'))) {
+            return jsonResponse({
+                error: 'El entorno SQL local tiene desactivadas las reservas y los pagos externos. Para probar Mercado Pago se necesita un entorno con credenciales de prueba.',
+                code: 'LOCAL_EXTERNAL_ACTION_DISABLED', status: 503,
+            }, 503);
+        }
+
         if (action === "hold" || action === "booking") {
             const rateLimit = await checkSharedBookeoRateLimit(req, `public-${action}`, {
                 limit: action === "booking" ? 5 : 12,
                 windowMs: action === "booking" ? 10 * 60_000 : 5 * 60_000,
             });
             if (!rateLimit.allowed) return rateLimitResponse(rateLimit.retryAfter);
+        }
+
+        if (action === "booking") {
+            const startTime = await resolvePublicBookingStart(bookeoBody, bookingStartTime);
+            if (requiresBookingDeposit(startTime)) {
+                return jsonResponse(await createBookingDeposit(req, bookeoBody, startTime, locale));
+            }
+            if (process.env.LOCAL_SQL_MODE === 'true') return jsonResponse({ error: 'El perfil de pagos de prueba solo permite probar reservas con seña. Elegí un sábado o su trasnoche.' }, 400);
         }
 
         const result = await bookeoFetch(config.path, {
@@ -736,7 +762,10 @@ export async function POST(req) {
         }
         return handleBookeoResult(result);
     } catch (error) {
-        return jsonResponse({ error: error.message }, 500);
+        const status = error.status || 500;
+        return jsonResponse({ error: error.message, status, ...(status === 429 ? {
+            retryAfter: error.retryAfter || 60, rateLimitSource: 'bookeo',
+        } : {}) }, status, status === 429 ? { 'Retry-After': String(error.retryAfter || 60) } : {});
     }
 }
 

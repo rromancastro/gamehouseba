@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "node scripts/local-sql.mjs dev",
     "dev:sql": "node scripts/local-sql.mjs dev",
+    "dev:payments": "node scripts/local-sql.mjs dev --payments-test",
     "build:sql": "node scripts/local-sql.mjs build",
     "start:sql": "node scripts/local-sql.mjs start",
     "db:local-setup": "node scripts/setup-local-sql.mjs",

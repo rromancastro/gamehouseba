@@ -14,6 +14,13 @@ const getClientIp = (req) => (
 
 const rateLimitDocumentId = (scope, ip) => createHash("sha256").update(`${scope}:${ip}`).digest("hex");
 
+const isLocalDevelopment = (req) => {
+    if (process.env.NODE_ENV !== 'development') return false;
+    try {
+        return ['localhost', '127.0.0.1', '[::1]'].includes(new URL(req.url).hostname);
+    } catch { return false; }
+};
+
 export const authenticateBookeoAdmin = async (req) => {
     const authHeader = req.headers.get("authorization") || "";
     const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
@@ -32,7 +39,9 @@ export const authenticateBookeoAdmin = async (req) => {
 
 export const checkBookeoRateLimit = (req, scope, { limit, windowMs }) => {
     const now = Date.now();
-    const key = `${scope}:${getClientIp(req)}`;
+    const local = isLocalDevelopment(req);
+    const key = `${local ? 'local-development:' : ''}${scope}:${getClientIp(req)}`;
+    const effectiveLimit = local ? limit * 20 : limit;
     const current = rateLimitBuckets.get(key);
     const bucket = !current || current.resetAt <= now
         ? { count: 0, resetAt: now + windowMs }
@@ -49,12 +58,14 @@ export const checkBookeoRateLimit = (req, scope, { limit, windowMs }) => {
     }
 
     return {
-        allowed: bucket.count <= limit,
+        allowed: bucket.count <= effectiveLimit,
         retryAfter: Math.max(Math.ceil((bucket.resetAt - now) / 1000), 1),
     };
 };
 
 export const checkSharedBookeoRateLimit = async (req, scope, { limit, windowMs }) => {
+    // Local testing must not consume persisted production quotas for the "unknown" IP.
+    if (isLocalDevelopment(req)) return checkBookeoRateLimit(req, scope, { limit, windowMs });
     const now = Date.now();
     const ref = getAdminDb().collection("bookeo-api-rate-limits")
         .doc(rateLimitDocumentId(scope, getClientIp(req)));
@@ -76,6 +87,6 @@ export const checkSharedBookeoRateLimit = async (req, scope, { limit, windowMs }
 };
 
 export const rateLimitResponse = (retryAfter) => Response.json(
-    { error: "Demasiadas solicitudes. Intenta nuevamente en unos minutos.", status: 429, retryAfter },
+    { error: "Demasiadas solicitudes. Intenta nuevamente en unos minutos.", status: 429, retryAfter, rateLimitSource: 'application' },
     { status: 429, headers: { "Retry-After": String(retryAfter) } },
 );

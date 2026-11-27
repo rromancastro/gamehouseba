@@ -55,3 +55,9 @@ next-env.d.ts
 
 # Private spreadsheet extraction, import audits and backups
 /.cache/xls-import/
+
+# Original Drive downloads and temporary photo-conversion files
+/.cache/reservation-photos/
+
+# Temporary payment diagnostics
+/.cache/booking-payment-check/

@@ -6,7 +6,7 @@ import * as crypto from "node:crypto";
 import * as bookingJournal from '../app/lib/bookingChangeJournal.mjs';
 
 // Exercise the server modules without contacting Firestore, Bookeo or WhatsApp.
-async function setup() {
+async function setup({ expandCustomerOnly = false } = {}) {
     const records = new Map();
     let booking = { bookingNumber: "123", startTime: new Date(Date.now() + 3600000).toISOString(), customerPhone: "1112345678", customerName: "Cliente" };
     const ref = (path) => ({
@@ -24,7 +24,9 @@ async function setup() {
     };
     const mocks = {
         "@/app/lib/firebaseAdmin": { getAdminDb: () => db },
-        "@/app/lib/bookeoClient": { requestBookeo: async () => booking },
+        "@/app/lib/bookeoClient": { requestBookeo: async (_path, { query } = {}) => expandCustomerOnly && query?.expandCustomer !== "true"
+            ? { bookingNumber: booking.bookingNumber, startTime: booking.startTime, productName: booking.productName, title: booking.customerName }
+            : booking },
         "node:crypto": crypto,
         "./bookingPhotoMessage": { isBarberPhotoBooking: () => false },
         './bookingChangeJournal.mjs': bookingJournal,
@@ -122,6 +124,63 @@ test("manual resend rejects canceled and past bookings before claiming", async (
     await assert.rejects(api.resendBookingConfirmation("123"), /reservas futuras activas/);
     setBooking({ ...booking, startTime: "2020-01-01T00:00:00Z" });
     await assert.rejects(api.resendBookingConfirmation("123"), /reservas futuras activas/);
+});
+
+async function withMockMessages(run, response = { ok: true, json: async () => ({ messages: [{ id: "new-message" }] }) }) {
+    const previousFetch = globalThis.fetch;
+    const config = { WHATSAPP_ACCESS_TOKEN: "test-token", WHATSAPP_PHONE_NUMBER_ID: "test-number", WHATSAPP_TEMPLATE_NAME: "test-template" };
+    const previous = Object.fromEntries(Object.keys(config).map(key => [key, process.env[key]]));
+    const messages = [];
+    Object.assign(process.env, config);
+    globalThis.fetch = async (_url, options) => { messages.push(JSON.parse(options.body)); return response; };
+    try { await run(messages); } finally {
+        globalThis.fetch = previousFetch;
+        for (const [key, value] of Object.entries(previous)) {
+            if (value === undefined) delete process.env[key]; else process.env[key] = value;
+        }
+    }
+}
+
+test("manual resend expands the Bookeo customer before selecting the recipient", async () => {
+    const { api } = await setup({ expandCustomerOnly: true });
+    await withMockMessages(async messages => {
+        assert.equal((await api.resendBookingConfirmation("123")).sent, true);
+        assert.equal(messages.length, 1);
+        assert.equal(messages[0].to, "5491112345678");
+    });
+});
+
+test("missing and malformed booking phones never reach Meta", async () => {
+    await withMockMessages(async messages => {
+        for (const phone of ["", " ", "abc", "000", "1"]) {
+            const { api, booking, setBooking } = await setup();
+            const invalid = { ...booking, customerPhone: phone };
+            setBooking(invalid);
+            await assert.rejects(api.sendConfirmationTemplate(invalid), /tel[eé]fono/i);
+        }
+        assert.equal(messages.length, 0);
+    });
+});
+
+test("Meta rejection preserves its specific reason and trace for diagnosis", async () => {
+    const { api, booking, records, confirmationPath } = await setup();
+    const response = { ok: false, status: 400, json: async () => ({ error: {
+        code: 131009, message: "Parameter value is not valid", fbtrace_id: "test-trace",
+        error_data: { details: "Recipient phone number is invalid" },
+    } }) };
+    await withMockMessages(async messages => {
+        await api.claimConfirmation(booking);
+        let rejection;
+        try { await api.sendConfirmationTemplate(booking); } catch (error) { rejection = error; }
+        assert.ok(rejection);
+        await api.recordConfirmationError("123", rejection);
+        const saved = records.get(confirmationPath);
+        assert.match(saved.lastError, /Recipient phone number is invalid/);
+        assert.equal(saved.lastErrorCode, 131009);
+        assert.equal(saved.lastErrorDetails, "Recipient phone number is invalid");
+        assert.equal(saved.lastErrorTraceId, "test-trace");
+        assert.equal(messages.length, 1);
+    }, response);
 });
 
 for (const [input, expected] of [

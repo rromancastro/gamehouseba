@@ -58,6 +58,13 @@ template; other rooms use `WHATSAPP_TEMPLATE_NAME`. A customer can confirm
 or cancel using the template buttons. There is no automatic cancellation when a customer does
 not answer.
 
+Automatic runs defer bookings created or modified less than five minutes ago until
+a later run. Explicit manual resends do not wait for that delay. Immediately before
+sending, the server fetches the current booking and customer from Bookeo and uses
+that current date, time and room for both the message and its saved send record.
+An existing WhatsApp message is not automatically edited or resent after later
+changes in Bookeo.
+
 Configure these server-side environment variables:
 
 ```text
@@ -81,16 +88,33 @@ The template quick-reply button labels or payloads must contain `confirm` and `c
 respectively. Sent messages and answers are recorded in the Firestore collection
 `whatsapp-booking-confirmations`, preventing duplicate sends.
 
-On the Hostinger VPS, schedule the route with `crontab -e`. Replace the secret in the example
-with the same `CRON_SECRET` configured for the Next.js process:
+On the Hostinger VPS, first check the runner without calling the sending route:
 
-```cron
-*/30 * * * * curl --fail --silent --show-error --max-time 300 -H "Authorization: Bearer REPLACE_WITH_CRON_SECRET" https://gamehouseba.com/api/send-whatsapp-booking-confirmations >> /var/log/gamehouse-whatsapp-cron.log 2>&1
+```bash
+node scripts/run-whatsapp-confirmation-cron.mjs --check
 ```
 
+The runner loads the production `.env*` files on each invocation and never prints the
+secret. `--check` never sends a request. `--run` skips the request while
+`WHATSAPP_AUTOMATION_ENABLED` is false. It makes one request when enabled and does not
+automatically retry failures.
+
+Prepare `/etc/cron.d/gamehouse-whatsapp` as root, keeping the task commented until the
+application is verified and the old VPS task is disabled:
+
+```cron
+# */30 * * * * root /usr/bin/flock -n /run/lock/gamehouse-whatsapp-cron.lock /usr/bin/node /var/www/gamehouseba/scripts/run-whatsapp-confirmation-cron.mjs --run >> /var/log/gamehouse-whatsapp-cron.log 2>&1
+```
+
+The web process must use the same `CRON_SECRET` and automation flag as the files. After
+changing those files, load them with `pm2 restart ecosystem.production.config.cjs --only game-house --update-env`.
+Enable only one scheduler by uncommenting its job after verification.
+A task on an old VPS that calls the public domain still reaches whichever VPS serves that
+domain; moving the website does not move or disable the scheduler itself.
+
 The application must be running and accessible through `https://gamehouseba.com`. The cron
-output is written to `/var/log/gamehouse-whatsapp-cron.log`; make sure the user that owns the
-crontab can write to that file, or change it to a writable path.
+output is written to `/var/log/gamehouse-whatsapp-cron.log`. Keep the log private and writable
+by root. `flock` prevents overlapping runs on this VPS.
 
 ## Reservation photos via WhatsApp
 

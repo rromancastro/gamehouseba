@@ -3,6 +3,7 @@ import { getCachedPublicPrices } from './publicPrices';
 import { connection } from 'next/server';
 import { getSiteContentBackend } from './siteContentModel.mjs';
 import { parsePriceAmount as getPriceAmount } from './bookingPricing.mjs';
+import { getSiteIndexingMetadata } from './siteIndexing.mjs';
 
 const fallbackSiteUrl = "https://gamehouseba.com";
 const defaultOpenGraphImage = "/og-image.jpg";
@@ -303,6 +304,7 @@ export const getPageMetadata = (pathname, locale = defaultLocale) => {
 
     return {
         metadataBase: new URL(getSiteUrl()),
+        ...getSiteIndexingMetadata(),
         title: localized.title,
         description: localized.description,
         icons: {

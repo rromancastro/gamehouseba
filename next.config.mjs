@@ -1,4 +1,5 @@
 import createNextIntlPlugin from "next-intl/plugin";
+import { getSiteIndexingHeaders } from './app/lib/siteIndexing.mjs';
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.js");
 
@@ -138,6 +139,9 @@ const nextConfig = {
       webpackBuildWorker: true,
       webpackMemoryOptimizations: true,
     } : {}),
+  },
+  async headers() {
+    return getSiteIndexingHeaders();
   },
   async redirects() {
     return [

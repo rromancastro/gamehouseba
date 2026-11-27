@@ -84,6 +84,8 @@ test('admin re-reads after webhooks reuse all cached pages and overlay SQL chang
    '@/app/lib/bookeoRouteSecurity':{authenticateBookeoAdmin:async()=>authorized?{}:null,checkBookeoRateLimit:()=>({allowed:true}),checkSharedBookeoRateLimit:async()=>({allowed:true}),rateLimitResponse:()=>Response.json({},{status:429})},
    'next/server':{after:fn=>{void fn();}},
    '@/app/lib/bookingPhone':{getBookingPhoneError:()=>'',normalizeBookingPhone:v=>v},
+   '@/app/lib/bookingDeposits':{createBookingDeposit:async()=>{throw Error('Unexpected checkout');},resolvePublicBookingStart:async()=>{throw Error('Unexpected booking');}},
+   '@/app/lib/bookingDepositPolicy.mjs':await import('../app/lib/bookingDepositPolicy.mjs'),
   });
   const req=()=>new Request('https://gamehouseba.com/api/bookeo?'+new URLSearchParams({action:'bookings',...range,itemsPerPage:'100'}));
   const initial=await (await route.GET(req())).json();assert.equal(initial.data.length,2);assert.equal(initial.info.totalPages,1);assert.equal(calls,2);

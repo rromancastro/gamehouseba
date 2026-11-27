@@ -4,6 +4,7 @@ import { Navbar } from "../components/Navbar";
 import { TurneraComponent } from "../components/TurneraComponent";
 import { buildFaqPageJsonLd, createGenerateMetadata } from "@/app/lib/seo";
 import { getLocaleMessages } from "@/app/lib/localeMessages";
+import { getBookingDepositAmount } from '@/app/lib/bookingDepositConfig.mjs';
 
 export const generateMetadata = createGenerateMetadata("/reservar");
 
@@ -20,7 +21,7 @@ export default async function Reservar({ params }) {
             }}
         />
         <Navbar />
-        <TurneraComponent />
+        <TurneraComponent bookingDepositAmount={getBookingDepositAmount()} />
         <FooterMini />
     </>
 }

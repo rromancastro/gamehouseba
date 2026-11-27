@@ -1,7 +1,7 @@
 import { Timestamp } from 'firebase-admin/firestore';
 import { encodeFields, encodeValue, DELETE_FIELD, stableJson, timestampWire } from './sqlValueCodec.mjs';
 
-export const APPLICATION_ROOTS = Object.freeze(['bookeo-api-cache', 'bookeo-api-cache-meta', 'bookeo-api-rate-limits', 'bookeo-booking-snapshots', 'gift-cards', 'reservas-admin-status', 'whatsapp-automated-replies', 'whatsapp-booking-confirmations', 'whatsapp-booking-photos', 'whatsapp-chat-meta', 'whatsapp-chats']);
+export const APPLICATION_ROOTS = Object.freeze(['bookeo-api-cache', 'bookeo-api-cache-meta', 'bookeo-api-rate-limits', 'bookeo-booking-snapshots', 'booking-deposits', 'gift-cards', 'reservas-admin-status', 'whatsapp-automated-replies', 'whatsapp-booking-confirmations', 'whatsapp-booking-photos', 'whatsapp-chat-meta', 'whatsapp-chats']);
 export const DATA_CONTROL_PATH = 'data-migration-control/state';
 export const DATA_JOURNAL_COLLECTION = 'application-change-journal';
 export const DATA_JOURNAL_FORMAT = 'gamehouse-full-data-v1';
