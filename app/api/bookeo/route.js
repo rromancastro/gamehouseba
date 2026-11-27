@@ -21,6 +21,7 @@ import { after } from "next/server";
 import { getBookingPhoneError, normalizeBookingPhone } from "@/app/lib/bookingPhone";
 import { createBookingDeposit, resolvePublicBookingStart } from "@/app/lib/bookingDeposits";
 import { publicBookingPayload, requiresBookingDeposit } from "@/app/lib/bookingDepositPolicy.mjs";
+import { areBookingDepositsEnabled } from "@/app/lib/bookingDepositConfig.mjs";
 
 export const maxDuration = 60;
 
@@ -256,7 +257,7 @@ const bookeoFetch = async (path, { method = "GET", query, body, retries = 0, cap
         };
     }
 
-    const data = await parseBookeoResponse(response);
+    let data = await parseBookeoResponse(response);
     const location = response.headers.get("location");
 
     if (!response.ok) {
@@ -281,6 +282,11 @@ const bookeoFetch = async (path, { method = "GET", query, body, retries = 0, cap
         };
     }
 
+    // Creation responses may omit the expanded customer. Keep the contact that
+    // Bookeo just accepted so new SQL/admin records have it without a second GET.
+    if (path === '/bookings' && method === 'POST' && data?.bookingNumber && body?.customer) {
+        data = { ...data, customer: { ...body.customer, ...data.customer } };
+    }
     const queued = await captureBookeoResponse(path, {method, payload:data, capturedAt:observedAt});
     const slotObservedAt = Date.now();
     const queuedSlots = captureSlots && path === '/availability/slots' ? await captureSlotResponse(query,data,slotObservedAt) : 0;
@@ -294,8 +300,8 @@ const bookeoFetch = async (path, { method = "GET", query, body, retries = 0, cap
     };
 };
 
-const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0, namespace = "settings", captureSlots = false } = {}) => {
-    if (!ttlMs) return bookeoFetch(path, { query, retries: 2, captureSlots });
+const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0, namespace = "settings", captureSlots = false, loadResult } = {}) => {
+    if (!ttlMs) return loadResult ? loadResult() : bookeoFetch(path, { query, retries: 2, captureSlots });
 
     ensureBookeoCacheRevisionListener();
 
@@ -370,7 +376,7 @@ const cachedBookeoFetch = async (path, { query, ttlMs = 0, staleTtlMs = 0, names
         };
     }
 
-    const promise = bookeoFetch(path, { query, retries: 0, captureSlots }).then(async (result) => {
+    const promise = (loadResult ? loadResult() : bookeoFetch(path, { query, retries: 0, captureSlots })).then(async (result) => {
         const currentCached = bookeoGetCache.get(cacheKey);
 
         if (result.ok) {
@@ -428,8 +434,8 @@ const getPayloadItems = (payload) => {
     return [];
 };
 
-const aggregateBookeoPages = async (path, { query, ttlMs, staleTtlMs, namespace }) => {
-    const firstResult = await cachedBookeoFetch(path, { query, ttlMs, staleTtlMs, namespace });
+const fetchCompleteBookeoSearch = async (path, query) => {
+    const firstResult = await bookeoFetch(path, { query });
     if (!firstResult.ok) return firstResult;
 
     const firstPayload = firstResult.payload || {};
@@ -443,11 +449,8 @@ const aggregateBookeoPages = async (path, { query, ttlMs, staleTtlMs, namespace 
 
     if (pageNavigationToken) {
         for (let pageNumber = 2; pageNumber <= totalPages; pageNumber += 1) {
-            const pageResult = await cachedBookeoFetch(path, {
+            const pageResult = await bookeoFetch(path, {
                 query: { pageNavigationToken, pageNumber: String(pageNumber) },
-                ttlMs,
-                staleTtlMs,
-                namespace,
             });
             if (!pageResult.ok) return pageResult;
             requestedAt=Math.min(requestedAt||0,pageResult.requestedAt||0);
@@ -475,6 +478,15 @@ const aggregateBookeoPages = async (path, { query, ttlMs, staleTtlMs, namespace 
             },
     };
 };
+
+// Cache one complete search, never independent pages. A cached first page may
+// contain an expired token, particularly after rotating the Bookeo API key.
+// Use a new cache key so old partial searches are not reused during rollout.
+const aggregateBookeoPages = (path, { query, ttlMs, staleTtlMs, namespace }) => cachedBookeoFetch(path, {
+    query: { ...query, __completeSearch: "v1" },
+    ttlMs, staleTtlMs, namespace,
+    loadResult: () => fetchCompleteBookeoSearch(path, query),
+});
 
 const handleBookeoResult = (result) => {
     return jsonResponse(result.payload, result.status, result.status === 429
@@ -740,9 +752,11 @@ export async function POST(req) {
         }
 
         if (action === "booking") {
-            const startTime = await resolvePublicBookingStart(bookeoBody, bookingStartTime);
-            if (requiresBookingDeposit(startTime)) {
-                return jsonResponse(await createBookingDeposit(req, bookeoBody, startTime, locale));
+            if (areBookingDepositsEnabled()) {
+                const startTime = await resolvePublicBookingStart(bookeoBody, bookingStartTime);
+                if (requiresBookingDeposit(startTime)) {
+                    return jsonResponse(await createBookingDeposit(req, bookeoBody, startTime, locale));
+                }
             }
             if (process.env.LOCAL_SQL_MODE === 'true') return jsonResponse({ error: 'El perfil de pagos de prueba solo permite probar reservas con seña. Elegí un sábado o su trasnoche.' }, 400);
         }

@@ -13,6 +13,7 @@ test('payment test environment never falls back to production credentials or a p
     assert.throws(() => paymentTestEnvironment({ ...base, MP_ACCESS_TOKEN: 'production' }, {}), /MISSING_PAYMENT_TEST_CREDENTIALS/);
     assert.throws(() => paymentTestEnvironment({ ...base, MYSQL_DATABASE: 'gamehouse_dashboard' }, { MP_TEST_ACCESS_TOKEN: 'test' }), /ISOLATED_SQL/);
     assert.equal(environment.MP_ACCESS_TOKEN, 'test-only'); assert.equal(environment.MP_CHECKOUT_MODE, 'test');
+    assert.equal(environment.BOOKING_DEPOSITS_ENABLED, 'true');
 });
 
 test('network guard only allows the test-token preference POST and still blocks every Bookeo write', () => {

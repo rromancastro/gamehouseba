@@ -6,7 +6,7 @@ export function paymentTestEnvironment(base, values) {
         throw Error('LOCAL_PAYMENT_TEST_REQUIRES_ISOLATED_SQL');
     }
     if (!values.MP_TEST_ACCESS_TOKEN?.trim()) throw Error('MISSING_PAYMENT_TEST_CREDENTIALS');
-    return { ...base, LOCAL_BOOKING_PAYMENT_TEST: 'true', MP_CHECKOUT_MODE: 'test', BOOKING_DEPOSIT_CHECKOUT_MODE: 'test',
+    return { ...base, LOCAL_BOOKING_PAYMENT_TEST: 'true', BOOKING_DEPOSITS_ENABLED: 'true', MP_CHECKOUT_MODE: 'test', BOOKING_DEPOSIT_CHECKOUT_MODE: 'test',
         MP_TEST_ACCESS_TOKEN: values.MP_TEST_ACCESS_TOKEN.trim(), MP_ACCESS_TOKEN: values.MP_TEST_ACCESS_TOKEN.trim(),
         MP_TEST_BUYER_EMAIL: values.MP_TEST_BUYER_EMAIL?.trim() || '' };
 }

@@ -74,6 +74,37 @@ function database(initial = null) {
     get reportRevision() { return reportRevision; },
   };
 }
+test('customer contacts survive partial sync without carrying over to a reassigned or removed customer', async () => {
+  const baseline = { ...booking(), customerId: 'original',
+    customer: { id: 'original', firstName: 'Original', phoneNumbers: [{ number: '+5491112345678', type: 'mobile' }] },
+    customerPhone: '+5491112345678', customerDetails: { phone: '+5491112345678' },
+    participants: { numbers: [{ number: 4 }], customer: { phone: '+5491112345678' } },
+  };
+  for (const update of [
+    { customerId: 'original', customer: { id: 'original', firstName: 'Updated' }, participants: { people: [] } },
+    { customerId: 'replacement', customer: { id: 'replacement', firstName: 'New' } },
+    { customer: null },
+  ]) {
+    const db = database();
+    await applySyncJob(db.connection, makeSyncJob('booking', { booking: baseline, capturedAt: 1000 }));
+    await applySyncJob(db.connection, makeSyncJob('booking', {
+      booking: { bookingNumber: baseline.bookingNumber, ...update }, capturedAt: 2000,
+      sourceTime: '2026-10-23T11:00:00-03:00',
+    }));
+    assert.equal(db.raw.participants.numbers[0].number, 4);
+    if (update.customerId === 'original') {
+      assert.equal(db.raw.customer.firstName, 'Updated');
+      assert.equal(db.raw.customer.phoneNumbers[0].number, '+5491112345678');
+      assert.deepEqual(db.raw.participants.people, []);
+    } else {
+      assert.equal(db.raw.customer?.phoneNumbers, undefined);
+      assert.equal(db.raw.customerPhone, undefined);
+      assert.equal(db.raw.customerDetails, undefined);
+      assert.equal(db.raw.participants.customer, undefined);
+    }
+  }
+});
+
 test("new booking, duplicate, reschedule and cancellation update one record in version order", async () => {
   const db = database(),
     raw = booking();

@@ -41,6 +41,7 @@ test('admin slot capture reuses its network/cache response without extra Bookeo 
    '@/app/lib/bookingPhone':{getBookingPhoneError:()=>'',normalizeBookingPhone:value=>value},
    '@/app/lib/bookingDeposits':{createBookingDeposit:async()=>{throw Error('Unexpected checkout');},resolvePublicBookingStart:async()=>{throw Error('Unexpected booking');}},
    '@/app/lib/bookingDepositPolicy.mjs':await import('../app/lib/bookingDepositPolicy.mjs'),
+   '@/app/lib/bookingDepositConfig.mjs':await import('../app/lib/bookingDepositConfig.mjs'),
   });
   const req=()=>new Request('https://local/api/bookeo?action=slots&mode=backend&startTime=2026-10-27T00:00:00-03:00&endTime=2026-10-27T23:59:59-03:00&itemsPerPage=300');
   assert.equal((await route.GET(req())).status,200);assert.equal(calls,1);

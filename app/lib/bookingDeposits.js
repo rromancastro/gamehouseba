@@ -7,7 +7,7 @@ import { saveBookeoBookingSnapshot } from '@/app/lib/bookeoBookingSnapshots';
 import { captureBookeoResponse } from './dashboard/syncOutbox.mjs';
 import { scheduleDashboardSync } from './dashboard/scheduleSync';
 import { BOOKING_HOLD_SECONDS, formatBookingDepositAmount, publicBookingPayload, requiresBookingDeposit } from './bookingDepositPolicy.mjs';
-import { getBookingDepositAmount, getBookingDepositCheckoutMode, getBookingDepositSiteUrl } from './bookingDepositConfig.mjs';
+import { areBookingDepositsEnabled, getBookingDepositAmount, getBookingDepositCheckoutMode, getBookingDepositSiteUrl } from './bookingDepositConfig.mjs';
 
 const COLLECTION = 'booking-deposits';
 const REFERENCE = /^booking-deposit-[a-f0-9-]{36}$/;
@@ -51,6 +51,7 @@ export async function resolvePublicBookingStart(input, hint) {
 }
 
 export async function createBookingDeposit(req, input, startTime, locale = 'es') {
+    if (!areBookingDepositsEnabled()) fail('Las señas de reservas están desactivadas.', 503);
     if (!requiresBookingDeposit(startTime)) fail('Este turno no requiere seña.', 400);
     const amount = getBookingDepositAmount();
     const checkoutMode = getBookingDepositCheckoutMode();
@@ -212,6 +213,9 @@ export async function confirmBookingDeposit(paymentId, expectedReference) {
             });
             if (!booking?.bookingNumber) fail('Recibimos tu seña. Estamos verificando la confirmación de Bookeo.', 503);
         }
+        // The accepted request carries contact details even when Bookeo returns
+        // only customerId/title; explicit customer fields from Bookeo win.
+        booking = { ...booking, customer: { ...record.payload.customer, ...booking.customer } };
         await ref.set({ booking, status: 'confirmed', lockUntil: 0, confirmedAt: Date.now(), lastError: null }, { merge: true });
         await syncBooking(booking);
         return { status: 'confirmed', booking };

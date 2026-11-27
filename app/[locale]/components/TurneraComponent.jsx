@@ -1007,7 +1007,7 @@ const downloadReservationPdf = async ({
     doc.save(`reserva-game-house-${safeReservationNumber || "confirmada"}.pdf`);
 };
 
-export const TurneraComponent = ({ bookingDepositAmount = BOOKING_DEPOSIT_AMOUNT } = {}) => {
+export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDepositAmount = BOOKING_DEPOSIT_AMOUNT } = {}) => {
     const locale = useLocale();
     const searchParams = useSearchParams();
     const pathname = usePathname();
@@ -1357,7 +1357,7 @@ export const TurneraComponent = ({ bookingDepositAmount = BOOKING_DEPOSIT_AMOUNT
     }, [openChoiceOption]);
 
     const selectedSlotRealDate = selectedSlot?.startTime ? new Date(selectedSlot.startTime) : fechaSeleccionada;
-    const requiresDeposit = requiresBookingDeposit(selectedSlot?.startTime);
+    const requiresDeposit = bookingDepositsEnabled && requiresBookingDeposit(selectedSlot?.startTime);
     const selectedTimeLabel = formatSlotTimeLabel(selectedSlot?.startTime);
     const selectedDateLabel = formatSlotDate(selectedSlotRealDate, locale);
     const fallbackUnitPriceAmount = getPriceAmount(selectedSlot, parsePriceAmount(detail.price.unit));

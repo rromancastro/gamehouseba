@@ -1,5 +1,9 @@
 import { BOOKING_DEPOSIT_AMOUNT } from './bookingDepositPolicy.mjs';
 
+export function areBookingDepositsEnabled(environment = process.env) {
+    return environment.BOOKING_DEPOSITS_ENABLED === 'true';
+}
+
 export function getBookingDepositAmount(environment = process.env) {
     const configured = environment.BOOKING_DEPOSIT_AMOUNT_ARS;
     if (configured === undefined || configured === '') return BOOKING_DEPOSIT_AMOUNT;

@@ -4,7 +4,8 @@ import { Navbar } from "../components/Navbar";
 import { TurneraComponent } from "../components/TurneraComponent";
 import { buildFaqPageJsonLd, createGenerateMetadata } from "@/app/lib/seo";
 import { getLocaleMessages } from "@/app/lib/localeMessages";
-import { getBookingDepositAmount } from '@/app/lib/bookingDepositConfig.mjs';
+import { areBookingDepositsEnabled, getBookingDepositAmount } from '@/app/lib/bookingDepositConfig.mjs';
+import { BOOKING_DEPOSIT_AMOUNT } from '@/app/lib/bookingDepositPolicy.mjs';
 
 export const generateMetadata = createGenerateMetadata("/reservar");
 
@@ -12,6 +13,7 @@ export default async function Reservar({ params }) {
     const { locale } = await params;
     const messages = getLocaleMessages(locale);
     const faqItems = messages.booking.faq.items;
+    const bookingDepositsEnabled = areBookingDepositsEnabled();
 
     return <>
         <script
@@ -21,7 +23,8 @@ export default async function Reservar({ params }) {
             }}
         />
         <Navbar />
-        <TurneraComponent bookingDepositAmount={getBookingDepositAmount()} />
+        <TurneraComponent bookingDepositsEnabled={bookingDepositsEnabled}
+            bookingDepositAmount={bookingDepositsEnabled ? getBookingDepositAmount() : BOOKING_DEPOSIT_AMOUNT} />
         <FooterMini />
     </>
 }

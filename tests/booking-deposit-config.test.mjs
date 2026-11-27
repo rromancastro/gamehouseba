@@ -1,7 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { getBookingDepositAmount, getBookingDepositCheckoutMode, getBookingDepositSiteUrl } from '../app/lib/bookingDepositConfig.mjs';
+import { areBookingDepositsEnabled, getBookingDepositAmount, getBookingDepositCheckoutMode, getBookingDepositSiteUrl } from '../app/lib/bookingDepositConfig.mjs';
 import { formatBookingDepositAmount } from '../app/lib/bookingDepositPolicy.mjs';
+
+test('reservation deposits require explicit opt-in and are disabled on an existing hosting by default', () => {
+    for (const value of [undefined, '', 'false', '1', 'TRUE', true]) {
+        assert.equal(areBookingDepositsEnabled({ BOOKING_DEPOSITS_ENABLED: value }), false);
+    }
+    assert.equal(areBookingDepositsEnabled({}), false);
+    assert.equal(areBookingDepositsEnabled({ BOOKING_DEPOSITS_ENABLED: 'true' }), true);
+});
 
 test('normal hosting retains 30000 unless an explicit server setting changes the deposit', () => {
     assert.equal(getBookingDepositAmount({}), 30000);

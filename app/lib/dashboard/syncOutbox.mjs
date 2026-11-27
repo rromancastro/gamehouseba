@@ -12,6 +12,7 @@ import {
 import path from "node:path";
 import { openDashboardDatabase } from "./database.mjs";
 import { normalizeBooking } from "./bookingImport.mjs";
+import { mergeBookeoBooking } from './bookingOverlay.mjs';
 import { bumpReportRevision } from './revision.mjs';
 import {makeSlotPageJob,saveSlotPage} from './slotSnapshots.mjs';
 export const syncEnabled = () => process.env.DASHBOARD_SYNC_ENABLED === "true";
@@ -158,16 +159,6 @@ export async function captureBookeoWebhook(
   }
   return count;
 }
-const mergeBooking = (old, value) => ({
-  ...old,
-  ...value,
-  customer: value.customer
-    ? { ...old?.customer, ...value.customer }
-    : old?.customer,
-  participants: value.participants
-    ? { ...old?.participants, ...value.participants }
-    : old?.participants,
-});
 export async function applySyncJob(connection, job) {
   if(job.kind==='slots')return saveSlotPage(connection,job);
   if (job.kind === "gap") {
@@ -220,7 +211,7 @@ export async function applySyncJob(connection, job) {
     const value =
       job.kind === "cancel"
         ? { ...raw, canceled: true }
-        : mergeBooking(raw, job.booking);
+        : mergeBookeoBooking(raw, job.booking);
     if (!value.price?.totalGross) throw Error("INCOMPLETE_BOOKING_PRICE");
     const row = normalizeBooking(value);
     if (row.payload_sha256 !== existing?.payload_sha256) {
