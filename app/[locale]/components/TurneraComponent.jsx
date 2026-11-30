@@ -1822,6 +1822,18 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
             }
 
             setCreatedBooking(data);
+            const bookingNumber = data.bookingNumber;
+            // eslint-disable-next-line react-hooks/immutability -- GTM requires a shared browser event queue.
+            window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push({
+                event: "booking_purchase",
+                event_id: "bk_" + bookingNumber,
+                transaction_id: bookingNumber,
+                value: totalPriceAmount,
+                currency: "ARS",
+                content_name: selectedRoomName,
+                num_items: cantidadJugadores,
+            });
             setStep(3);
         } catch (error) {
             setBookingSubmitError(error.message || "No se pudo crear la reserva en Bookeo.");

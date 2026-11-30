@@ -2,6 +2,12 @@
 // Keep this bootstrap dependency-free: it runs directly in the browser.
 export const tagManagerBootstrap = `
 (function(w,d){
+  try{
+    var fbclid=new URLSearchParams(w.location.search).get('fbclid');
+    if(fbclid){
+      d.cookie='_fbc=fb.1.'+Date.now()+'.'+fbclid+';path=/;max-age=7776000;domain=.gamehouseba.com;SameSite=Lax';
+    }
+  }catch(e){}
   if(w.gamehouseLoadTagManager) return;
   var containerId='GTM-T4LTBQDC';
   var events=['pointerdown','keydown','touchstart','wheel'];
