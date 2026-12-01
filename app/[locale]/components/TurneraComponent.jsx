@@ -1,4 +1,6 @@
 "use client";
+import {BookingConfirmation, ReservationHeader} from "./BookingConfirmation";
+import {downloadReservationPdf, getPdfCopy, escapeHtml} from "@/app/lib/reservationPdf.mjs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CalendarComponent } from "./CalendarComponent";
 import { PreguntasTurneraComponent } from "./PreguntasTurneraComponent";
@@ -151,14 +153,6 @@ const formatPdfDate = (time, locale) => {
     return `${weekday} ${date.getDate()}, ${month} ${date.getFullYear()}`;
 };
 
-const escapeHtml = (value = "") => {
-    return String(value)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
-};
 
 const parseNumericValue = (value) => {
     if (typeof value === "number") return value;
@@ -355,24 +349,6 @@ const getDiscountMessages = (locale) => {
         invalid: "El codigo ingresado no es valido.",
         applied: "Codigo aplicado correctamente.",
         error: "No se pudo validar el codigo.",
-    };
-};
-
-const getPdfCopy = (locale) => {
-    if (locale === "en") {
-        return {
-            title: "RESERVATION\nCONFIRMED",
-            bookingNumber: "Booking number:",
-            finalPrice: "Final price:",
-            price: "Price:",
-        };
-    }
-
-    return {
-        title: "RESERVA\nCONFIRMADA",
-        bookingNumber: "Numero de reserva:",
-        finalPrice: "Precio final:",
-        price: "Precio:",
     };
 };
 
@@ -641,379 +617,12 @@ const getPrintableReservationHtml = ({
 </html>`;
 };
 
-const createReservationPdfElement = ({
-    siteAddress,
-    basePrice,
-    discountCode,
-    finalPrice,
-    locale,
-    logoUrl,
-    reservationNumber,
-    roomName,
-    siteLabel,
-    slotDate,
-    slotTime,
-}) => {
-    const copy = getPdfCopy(locale);
-    const hasDiscountCode = Boolean(discountCode);
-    const wrapper = document.createElement("div");
-
-    wrapper.style.position = "fixed";
-    wrapper.style.left = "-10000px";
-    wrapper.style.top = "0";
-    wrapper.style.width = "493px";
-    wrapper.style.height = "625px";
-    wrapper.style.background = "#9D9D9D";
-    wrapper.style.pointerEvents = "none";
-
-    wrapper.innerHTML = `
-        <style>
-            @font-face {
-                font-family: "VastagoPdf";
-                src: url("/fonts/VastagoGrotesk-Bold.otf") format("opentype");
-                font-weight: 800;
-            }
-
-            @font-face {
-                font-family: "VastagoPdf";
-                src: url("/fonts/VastagoGrotesk-Heavy.otf") format("opentype");
-                font-weight: 900;
-            }
-
-            .booking-download-pdf,
-            .booking-download-pdf * {
-                box-sizing: border-box;
-                color: #080018 !important;
-            }
-
-            .booking-download-pdf {
-                width: 485px;
-                height: 617px;
-                margin: 4px;
-                padding: 32px 52px 24px;
-                border-radius: 21px;
-                background: #FF9669;
-                color: #080018;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                font-family: Arial, Helvetica, sans-serif;
-            }
-
-            .booking-download-pdf > * {
-                flex-shrink: 0;
-            }
-
-            .booking-download-pdf p {
-                margin-bottom: 0;
-            }
-
-            .booking-download-pdf__title {
-                margin: 0;
-                color: #080018;
-                text-align: center;
-                white-space: pre-line;
-                font-family: "VastagoPdf", "Arial Black", Impact, Arial, sans-serif;
-                font-size: ${locale === "en" ? "34px" : "36px"};
-                line-height: 0.95;
-                font-weight: 900;
-                letter-spacing: 0;
-            }
-
-            .booking-download-pdf__room-row {
-                width: 100%;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                gap: 18px;
-                margin-top: 24px;
-                font-size: 15px;
-                line-height: 1;
-                font-weight: 800;
-            }
-
-            .booking-download-pdf__room {
-                max-width: 210px;
-                font-family: "VastagoPdf", Arial, sans-serif;
-                font-weight: 800;
-                text-transform: uppercase;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-            }
-
-            .booking-download-pdf__site {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                white-space: nowrap;
-                font-size: 13px;
-                font-weight: 800;
-            }
-
-            .booking-download-pdf__pin {
-                position: relative;
-                width: 17px;
-                height: 17px;
-                border-radius: 50% 50% 50% 0;
-                background: #080018;
-                transform: rotate(-45deg);
-                flex: 0 0 auto;
-            }
-
-            .booking-download-pdf__pin::after {
-                content: "";
-                position: absolute;
-                width: 5px;
-                height: 5px;
-                left: 6px;
-                top: 6px;
-                border-radius: 50%;
-                background: #FF9669;
-            }
-
-            .booking-download-pdf__address {
-                width: 100%;
-                height: 16px;
-                flex-shrink: 0;
-                margin: 8px 0 0;
-                font-size: 13px;
-                line-height: 16px;
-                white-space: nowrap;
-            }
-
-            .booking-download-pdf__slot {
-                width: 381px;
-                min-height: 58px;
-                margin-top: 7px;
-                padding: 8px 18px;
-                border-radius: 24px;
-                background: #FFFFFF;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 12px;
-                font-size: 14px;
-                font-weight: 800;
-            }
-
-            .booking-download-pdf__slot-time {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                flex: 0 0 auto;
-                white-space: nowrap;
-            }
-
-            .booking-download-pdf__clock {
-                position: relative;
-                width: 18px;
-                height: 18px;
-                border: 2px solid #080018;
-                border-radius: 50%;
-                flex: 0 0 auto;
-            }
-
-            .booking-download-pdf__clock::before {
-                content: "";
-                position: absolute;
-                width: 2px;
-                height: 6px;
-                left: 7px;
-                top: 3px;
-                background: #080018;
-            }
-
-            .booking-download-pdf__clock::after {
-                content: "";
-                position: absolute;
-                width: 6px;
-                height: 2px;
-                left: 8px;
-                top: 8px;
-                background: #080018;
-                transform: rotate(35deg);
-                transform-origin: left center;
-            }
-
-            .booking-download-pdf__date {
-                max-width: 136px;
-                line-height: 1.15;
-                text-align: right;
-                white-space: normal;
-            }
-
-            .booking-download-pdf__number-label {
-                margin: 18px 0 0;
-                font-size: 16px;
-                line-height: 1;
-                font-weight: 500;
-            }
-
-            .booking-download-pdf__number {
-                min-width: 226px;
-                min-height: 43px;
-                margin: 13px 0 0;
-                padding: 7px 24px 5px;
-                border-radius: 24px;
-                background: #C6F23F;
-                color: #080018;
-                text-align: center;
-                font-family: "VastagoPdf", "Arial Black", Impact, Arial, sans-serif;
-                font-size: 24px;
-                line-height: 1.1;
-                font-weight: 900;
-            }
-
-            .booking-download-pdf__price,
-            .booking-download-pdf__final {
-                margin: 18px 0 0;
-                font-size: 16px;
-                line-height: 1;
-                font-weight: 500;
-            }
-
-            .booking-download-pdf__price strong,
-            .booking-download-pdf__final strong {
-                font-weight: 900;
-            }
-
-            .booking-download-pdf__discount {
-                margin-top: 12px;
-                padding: 8px 13px;
-                border: 2px solid #080018;
-                border-radius: 20px;
-                display: ${hasDiscountCode ? "flex" : "none"};
-                align-items: center;
-                gap: 10px;
-                font-size: 10px;
-                line-height: 1;
-                font-weight: 600;
-            }
-
-            .booking-download-pdf__ticket {
-                width: 18px;
-                height: 11px;
-                border: 1px solid #080018;
-                border-radius: 3px;
-                transform: rotate(-40deg);
-                flex: 0 0 auto;
-            }
-
-            .booking-download-pdf__final {
-                margin-top: 14px;
-            }
-
-            .booking-download-pdf__logo {
-                width: 164px;
-                max-height: 64px;
-                height: 64px;
-                margin-top: 14px;
-                display: block;
-                object-fit: contain;
-            }
-        </style>
-        <main class="booking-download-pdf">
-            <h1 class="booking-download-pdf__title">${escapeHtml(copy.title)}</h1>
-            <section class="booking-download-pdf__room-row">
-                <span class="booking-download-pdf__room">${escapeHtml(roomName)}</span>
-                <span class="booking-download-pdf__site">${escapeHtml(siteLabel)}<span class="booking-download-pdf__pin"></span></span>
-            </section>
-            <p class="booking-download-pdf__address">${escapeHtml(siteAddress)}</p>
-            <section class="booking-download-pdf__slot">
-                <span class="booking-download-pdf__slot-time"><span class="booking-download-pdf__clock"></span>${escapeHtml(slotTime)}</span>
-                <span class="booking-download-pdf__date">${escapeHtml(slotDate)}</span>
-            </section>
-            <p class="booking-download-pdf__number-label">${escapeHtml(copy.bookingNumber)}</p>
-            <p class="booking-download-pdf__number">${escapeHtml(reservationNumber)}</p>
-            <p class="booking-download-pdf__price">${escapeHtml(copy.price)} <strong>${escapeHtml(basePrice)}</strong></p>
-            <p class="booking-download-pdf__discount">${escapeHtml(String(discountCode).toUpperCase())}<span class="booking-download-pdf__ticket"></span></p>
-            <p class="booking-download-pdf__final">${escapeHtml(copy.finalPrice)} <strong>${escapeHtml(finalPrice)}</strong></p>
-            <img class="booking-download-pdf__logo" src="${escapeHtml(logoUrl)}" alt="Game House" />
-        </main>
-    `;
-
-    return wrapper;
-};
-
-const downloadReservationPdf = async ({
-    siteAddress,
-    basePrice,
-    discountCode,
-    finalPrice,
-    locale,
-    logoUrl,
-    reservationNumber,
-    roomName,
-    siteLabel,
-    slotDate,
-    slotTime,
-}) => {
-    const [{ jsPDF }, html2canvasModule] = await Promise.all([
-        import("jspdf"),
-        import("html2canvas"),
-    ]);
-    const html2canvas = html2canvasModule.default;
-    const doc = new jsPDF({
-        orientation: "portrait",
-        unit: "px",
-        format: [493, 625],
-        compress: true,
-    });
-
-    const pdfElement = createReservationPdfElement({
-        siteAddress,
-        basePrice,
-        discountCode,
-        finalPrice,
-        locale,
-        logoUrl,
-        reservationNumber,
-        roomName,
-        siteLabel,
-        slotDate,
-        slotTime,
-    });
-
-    document.body.appendChild(pdfElement);
-
-    try {
-        await document.fonts?.ready;
-
-        const logoImage = pdfElement.querySelector("img");
-        if (logoImage && !logoImage.complete) {
-            await new Promise((resolve) => {
-                logoImage.onload = resolve;
-                logoImage.onerror = resolve;
-            });
-        }
-
-        const canvas = await html2canvas(pdfElement, {
-            backgroundColor: "#9D9D9D",
-            scale: 2,
-            useCORS: true,
-            width: 493,
-            height: 625,
-            windowWidth: 493,
-            windowHeight: 625,
-        });
-
-        doc.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, 493, 625);
-    } finally {
-        pdfElement.remove();
-    }
-
-    const safeReservationNumber = String(reservationNumber).replace(/[^a-z0-9-]/gi, "");
-    doc.save(`reserva-game-house-${safeReservationNumber || "confirmada"}.pdf`);
-};
-
 export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDepositAmount = BOOKING_DEPOSIT_AMOUNT } = {}) => {
     const locale = useLocale();
     const searchParams = useSearchParams();
     const pathname = usePathname();
     const t = useTranslations('booking');
     const theBarberShop = useTranslations('rooms.theBarberShop');
-    const header = t.raw('header');
     const roomCard = t.raw('roomCard');
     const detail = t.raw('detail');
     const confirmation = t.raw('confirmation');
@@ -1031,7 +640,6 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
     }, [selectedSedeQuery]);
 
     const isMobile = useIsMobile(901);
-    const isMobileStep3 = useIsMobile(961);
     const isMobileNavStep1 = useIsMobile(769);
 
     const [showCalendar, setShowCalendar] = useState(false);
@@ -1368,7 +976,6 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
     const unitPriceLabel = formatPrice(unitPriceAmount);
     const totalPriceLabel = `Total ${formatPrice(totalPriceAmount)}`;
     const reservationNumber = getReservationNumber(createdBooking, selectedSlot, confirmation.reservationNumber.bold);
-    const confirmationEmailMessage = confirmation.emailSent.replace(/x+@gmail\.com/i, email || detail.placeholders.email);
     const printReservation = async () => {
         if (typeof window === "undefined") return;
 
@@ -1911,11 +1518,7 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
 
     return (
         <main id="turneraComponent">
-            <section id="turneraHeader">
-                <h1>{header.title.split('\n')[0]} <br /> {header.title.split('\n')[1]}</h1>
-                <p>{header.subtitle}</p>
-                <Textura select={'gotas-rosas-aqua'} />
-            </section>
+            <ReservationHeader />
             {step === 1 && <div id="turneraStep1">
                 <div className="booking-price-simulator-container">
                     <BookingPriceSimulator prices={precios} cashDiscount={cashDiscount} isLoading={isLoadingPrices} players={cantidadJugadores} onPlayersChange={setCantidadJugadores} />
@@ -2266,67 +1869,9 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
             }
 
             {
-                step === 3 && <div id="turneraStep3">
-                    <article id="turneraStep3Card">
-                        <h3>{confirmation.title}</h3>
-                        <div>
-                            <h3>{selectedRoomName}</h3>
-                            <p>{selectedSiteLabel} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M18.2082 3.073C14.0429 -1.02433 7.28955 -1.02433 3.12422 3.073C2.13526 4.03918 1.34943 5.19331 0.812907 6.46755C0.276384 7.74178 0 9.11042 0 10.493C0 11.8756 0.276384 13.2442 0.812907 14.5185C1.34943 15.7927 2.13526 16.9468 3.12422 17.913L10.6656 25.333L18.2082 17.913C19.1972 16.9468 19.983 15.7927 20.5195 14.5185C21.0561 13.2442 21.3324 11.8756 21.3324 10.493C21.3324 9.11042 21.0561 7.74178 20.5195 6.46755C19.983 5.19331 19.1972 4.03918 18.2082 3.073ZM10.6656 13.9997C9.77489 13.9997 8.93889 13.653 8.30822 13.0237C7.68389 12.398 7.33325 11.5502 7.33325 10.6663C7.33325 9.78245 7.68389 8.93467 8.30822 8.309C8.93755 7.67967 9.77489 7.333 10.6656 7.333C11.5562 7.333 12.3936 7.67967 13.0229 8.309C13.6472 8.93467 13.9979 9.78245 13.9979 10.6663C13.9979 11.5502 13.6472 12.398 13.0229 13.0237C12.3936 13.653 11.5562 13.9997 10.6656 13.9997Z" fill="#0A001A" />
-                            </svg>
-                            </p>
-                            {!isMobileStep3 && <p>
-                                <svg width="22" height="24" viewBox="0 0 22 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M11.0015 0C17.0776 0 22.003 4.92537 22.003 11.0015C22.003 17.0776 17.0776 22.003 11.0015 22.003C4.92537 22.003 0 17.0776 0 11.0015C0 4.92537 4.92537 0 11.0015 0ZM11.0015 2.2003C8.66728 2.2003 6.42866 3.12757 4.77811 4.77811C3.12757 6.42866 2.2003 8.66728 2.2003 11.0015C2.2003 13.3357 3.12757 15.5743 4.77811 17.2249C6.42866 18.8754 8.66728 19.8027 11.0015 19.8027C13.3357 19.8027 15.5743 18.8754 17.2249 17.2249C18.8754 15.5743 19.8027 13.3357 19.8027 11.0015C19.8027 8.66728 18.8754 6.42866 17.2249 4.77811C15.5743 3.12757 13.3357 2.2003 11.0015 2.2003ZM11.0015 4.4006C11.271 4.40064 11.531 4.49956 11.7324 4.67862C11.9338 4.85768 12.0624 5.10442 12.0939 5.37203L12.1016 5.50075V10.546L15.0798 13.5241C15.2771 13.7221 15.3916 13.9878 15.4001 14.2672C15.4087 14.5465 15.3105 14.8187 15.1257 15.0284C14.9408 15.238 14.6831 15.3694 14.4048 15.3959C14.1266 15.4224 13.8487 15.342 13.6276 15.1711L13.5241 15.0798L10.2237 11.7793C10.0527 11.6082 9.94289 11.3855 9.91125 11.1456L9.90135 11.0015V5.50075C9.90135 5.20897 10.0173 4.92914 10.2236 4.72283C10.4299 4.51651 10.7097 4.4006 11.0015 4.4006Z" fill="black" />
-                                </svg>
-                                {selectedTimeLabel} <span>{selectedDateLabel}</span>
-                            </p>}
-                        </div>
-                        {isMobileStep3 && <div>
-                            <p>
-                                <svg width="22" height="24" viewBox="0 0 22 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M11.0015 0C17.0776 0 22.003 4.92537 22.003 11.0015C22.003 17.0776 17.0776 22.003 11.0015 22.003C4.92537 22.003 0 17.0776 0 11.0015C0 4.92537 4.92537 0 11.0015 0ZM11.0015 2.2003C8.66728 2.2003 6.42866 3.12757 4.77811 4.77811C3.12757 6.42866 2.2003 8.66728 2.2003 11.0015C2.2003 13.3357 3.12757 15.5743 4.77811 17.2249C6.42866 18.8754 8.66728 19.8027 11.0015 19.8027C13.3357 19.8027 15.5743 18.8754 17.2249 17.2249C18.8754 15.5743 19.8027 13.3357 19.8027 11.0015C19.8027 8.66728 18.8754 6.42866 17.2249 4.77811C15.5743 3.12757 13.3357 2.2003 11.0015 2.2003ZM11.0015 4.4006C11.271 4.40064 11.531 4.49956 11.7324 4.67862C11.9338 4.85768 12.0624 5.10442 12.0939 5.37203L12.1016 5.50075V10.546L15.0798 13.5241C15.2771 13.7221 15.3916 13.9878 15.4001 14.2672C15.4087 14.5465 15.3105 14.8187 15.1257 15.0284C14.9408 15.238 14.6831 15.3694 14.4048 15.3959C14.1266 15.4224 13.8487 15.342 13.6276 15.1711L13.5241 15.0798L10.2237 11.7793C10.0527 11.6082 9.94289 11.3855 9.91125 11.1456L9.90135 11.0015V5.50075C9.90135 5.20897 10.0173 4.92914 10.2236 4.72283C10.4299 4.51651 10.7097 4.4006 11.0015 4.4006Z" fill="black" />
-                                </svg>
-                                {selectedTimeLabel}
-                            </p>
-                            <p>
-                                {selectedDateLabel}
-                            </p>
-                        </div>}
-                        <p>{confirmation.reservationNumber.before} <b>{reservationNumber}</b></p>
-                        <p>{confirmation.price.before} <b>{formatPrice(totalPriceAmount)}</b></p>
-                        <p>{confirmationEmailMessage}</p>
-                        <p>{confirmation.spamNotice}</p>
-                        <button type="button" onClick={printReservation}>{confirmation.print}</button>
-                    </article>
-                    <p id="bookeo">Powered by <b>Bookeo</b></p>
-
-                    <section id="homeFourthSection">
-                        <h2>OTRAS SALAS <br /> RECOMENDADAS</h2>
-
-                        <div>
-                            {
-                                salasRandom.map(sala => (
-                                    <article key={sala.nombre}>
-                                        <Textura select={sala.textura} rotate="0deg" />
-                                        <Image src={sala.imagen} alt="fourthSection card" width={372} height={328} />
-                                        <div>
-                                            <h3>{sala.nombre}</h3>
-                                            <p>
-                                                <span>{sala.cantidad} <FaUsers /></span>
-                                                <span>{sala.tiempo} <TbClock /></span>
-                                                <span>{commonCards('difficultyLabel')} <b>{sala.dificultad}</b></span>
-                                            </p>
-                                            <LinkComponent href={sala.link}>Info sala</LinkComponent>
-                                        </div>
-                                    </article>
-                                ))
-                            }
-                        </div>
-
-                        <LinkComponent className="button-g" href={'/recoleta'}>{commonButtons('viewAll')}<MdOutlineRemoveRedEye size={24} /></LinkComponent>
-                    </section>
-                </div>
+                step === 3 && <BookingConfirmation roomName={selectedRoomName} siteLabel={selectedSiteLabel}
+                    timeLabel={selectedTimeLabel} dateLabel={selectedDateLabel} reservationNumber={reservationNumber}
+                    totalAmount={totalPriceAmount} email={email} onPrint={printReservation} recommendedRooms={salasRandom} />
             }
         </main>
     );

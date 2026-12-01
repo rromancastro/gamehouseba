@@ -1274,6 +1274,13 @@
         }
     }
 
+    > .reservationConfirmationNumber,
+    > .reservationConfirmationPrice,
+    > .reservationConfirmationPayment {
+        font-size: 16px;
+        text-align: center;
+    }
+
     button {
         background-color: #00E1A6;
         height: 56px;
@@ -1480,8 +1487,8 @@
                 font-size: 16px;
             }
 
-            &:nth-child(6),
-            &:nth-child(7) {
+            &.reservationConfirmationEmail,
+            &.reservationConfirmationSpam {
                 font-size: 14px;
                 text-align: center;
                 max-width: 304px;

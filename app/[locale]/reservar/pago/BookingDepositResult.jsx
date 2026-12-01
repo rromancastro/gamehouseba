@@ -2,13 +2,20 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import {useTranslations} from 'next-intl';
+import {BookingConfirmation, ReservationHeader} from '../../components/BookingConfirmation';
+import {useTranslatedSalas} from '../../helpers/useTranslatedSalas';
+import {getBookingConfirmationDetails, formatBookingConfirmationPrice} from '@/app/lib/bookingConfirmationDetails.mjs';
+import {downloadReservationPdf} from '@/app/lib/reservationPdf.mjs';
 import { bookingStepPath } from '@/app/lib/bookingFlow';
 import { readBookingDepositStatusResponse, startBookingDepositPolling } from '@/app/lib/bookingDepositPolling.mjs';
 
-const money = (value) => new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(value);
 
 export function BookingDepositResult({ locale, reference, token, paymentId }) {
     const english = locale === 'en';
+    const catalog = useTranslatedSalas();
+    const barber = useTranslations('rooms.theBarberShop');
+    const siteLabels = useTranslations('booking.roomCard').raw('sites');
     const [result, setResult] = useState(null);
     const [error, setError] = useState('');
     const [checking, setChecking] = useState(true);
@@ -31,26 +38,32 @@ export function BookingDepositResult({ locale, reference, token, paymentId }) {
     const booking = result?.booking;
     const confirmed = result?.status === 'confirmed' && Boolean(booking?.bookingNumber);
     const pending = !result || ['pending', 'processing'].includes(result.status);
-    const total = Number(booking?.price?.totalGross?.amount);
-    const paid = Number(booking?.price?.totalPaid?.amount ?? result?.amount);
-    const date = booking?.startTime && new Intl.DateTimeFormat(english ? 'en-GB' : 'es-AR', {
-        timeZone: 'America/Argentina/Buenos_Aires', dateStyle: 'full', timeStyle: 'short',
-    }).format(new Date(booking.startTime));
+    if (confirmed) {
+        const details = getBookingConfirmationDetails({ booking, depositAmount: result.amount, locale,
+            rooms: [...catalog, { key: 'theBarberShop', nombre: barber('name'), sede: 'palermo' }] });
+        const siteLabel = siteLabels[details.siteKey] || '';
+        const printReservation = () => downloadReservationPdf({
+            siteAddress: details.siteAddress,
+            basePrice: formatBookingConfirmationPrice(details.totalAmount),
+            finalPrice: formatBookingConfirmationPrice(details.totalAmount),
+            discountCode: '', locale, logoUrl: window.location.origin + '/logo-email.png',
+            reservationNumber: details.reservationNumber, roomName: details.roomName, siteLabel,
+            slotDate: details.pdfDate, slotTime: details.pdfTime,
+            depositPaid: formatBookingConfirmationPrice(details.depositAmount),
+            remainingBalance: formatBookingConfirmationPrice(details.balanceAmount),
+        });
+        return <main id="turneraComponent">
+            <ReservationHeader />
+            <BookingConfirmation roomName={details.roomName} siteLabel={siteLabel}
+                timeLabel={details.timeLabel} dateLabel={details.dateLabel} reservationNumber={details.reservationNumber}
+                totalAmount={details.totalAmount} email={details.customerEmail} onPrint={printReservation}
+                depositAmount={details.depositAmount} balanceAmount={details.balanceAmount} testMode={result.testMode} />
+        </main>;
+    }
 
     return <main className="bookingDepositResult">
         <article aria-live="polite" aria-busy={checking}>
-            <h1>{confirmed ? (result.testMode ? (english ? 'Test completed' : 'Prueba completada') : english ? 'Booking confirmed' : 'Reserva confirmada')
-                : english ? 'Booking deposit' : 'Seña de tu reserva'}</h1>
-            {result?.testMode && <p>{english ? 'Test environment: Bookeo is simulated. This does not create a real booking.' : 'Entorno de prueba: Bookeo está simulado. Esto no crea una reserva real.'}</p>}
-            {confirmed ? <>
-                <p>{english ? 'Booking number' : 'Número de reserva'}: <strong>{booking.bookingNumber}</strong></p>
-                {booking.productName && <p>{booking.productName}</p>}
-                {date && <p>{date}</p>}
-                <p>{english ? 'Deposit paid through Mercado Pago' : 'Seña pagada por Mercado Pago'}: <strong>{money(result.amount)} ARS</strong></p>
-                {Number.isFinite(total) && Number.isFinite(paid) && <p>{english ? 'Remaining balance' : 'Saldo pendiente'}: <strong>{money(Math.max(total - paid, 0))} ARS</strong></p>}
-                {!result.testMode && <p>{english ? 'Bookeo will email your booking confirmation.' : 'Bookeo te enviará la confirmación de la reserva por email.'}</p>}
-                <button type="button" onClick={() => window.print()}>{english ? 'Print booking' : 'Imprimir reserva'}</button>
-            </> : <>
+            <h1>{english ? 'Booking deposit' : 'Seña de tu reserva'}</h1>
                 <p>{error || (result?.status === 'processing'
                     ? (english ? 'Your deposit was approved. We are confirming your booking; do not pay again.' : 'Tu seña fue aprobada. Estamos confirmando la reserva; no vuelvas a pagar.')
                     : pending
@@ -66,7 +79,6 @@ export function BookingDepositResult({ locale, reference, token, paymentId }) {
                 {!error && result?.checkoutUrl && result.status !== 'processing' && <a href={result.checkoutUrl}>
                     {english ? 'Return to Mercado Pago' : 'Volver a Mercado Pago'}
                 </a>}
-            </>}
             <Link href={bookingStepPath(locale, 1)}>{english ? 'Back to bookings' : 'Volver a reservas'}</Link>
         </article>
     </main>;
