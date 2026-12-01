@@ -622,6 +622,7 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
     const searchParams = useSearchParams();
     const pathname = usePathname();
     const t = useTranslations('booking');
+    const header = t.raw('header');
     const theBarberShop = useTranslations('rooms.theBarberShop');
     const roomCard = t.raw('roomCard');
     const detail = t.raw('detail');
