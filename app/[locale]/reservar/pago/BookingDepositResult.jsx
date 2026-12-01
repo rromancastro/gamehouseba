@@ -19,7 +19,6 @@ export function BookingDepositResult({ locale, reference, token, paymentId }) {
     const [result, setResult] = useState(null);
     const [error, setError] = useState('');
     const [checking, setChecking] = useState(true);
-    const [retry, setRetry] = useState(0);
     const check = useCallback(async (signal) => {
         const response = await fetch('/api/booking-deposit', {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,
@@ -33,7 +32,7 @@ export function BookingDepositResult({ locale, reference, token, paymentId }) {
         const stop = startBookingDepositPolling({ check, signal: controller.signal,
             onResult: setResult, onError: setError, onChecking: setChecking });
         return () => { controller.abort(); stop(); };
-    }, [check, retry]);
+    }, [check]);
 
     const booking = result?.booking;
     const confirmed = result?.status === 'confirmed' && Boolean(booking?.bookingNumber);
@@ -72,11 +71,10 @@ export function BookingDepositResult({ locale, reference, token, paymentId }) {
                         ? (english ? 'The payment period has expired and the booking is not confirmed. If you paid, check the status again before making another payment.' : 'Venció el plazo de pago y la reserva no está confirmada. Si pagaste, verificá nuevamente el estado antes de realizar otro pago.')
                         : (english ? 'Your payment was not approved. The booking is not confirmed.' : 'Tu pago no fue aprobado. La reserva no está confirmada.'))}</p>
                 <p>{english ? 'If you already paid, do not pay again.' : 'Si ya pagaste, no vuelvas a pagar.'}</p>
-                {error && <a href="https://wa.me/5491164990581" target="_blank" rel="noopener noreferrer">{english ? 'Contact us on WhatsApp' : 'Contactanos por WhatsApp'}</a>}
                 {reference && <p className="bookingDepositReference">{english ? 'Reference' : 'Referencia'}: {reference}</p>}
-                <button type="button" disabled={checking} onClick={() => setRetry((value) => value + 1)}>
-                    {checking ? (english ? 'Checking…' : 'Verificando…') : (english ? 'Check status' : 'Verificar estado')}
-                </button>
+                <a className="bookingDepositContact" href="https://wa.me/5491164990581" target="_blank" rel="noopener noreferrer">
+                    {english ? 'Contact us on WhatsApp' : 'Contactanos por WhatsApp'}
+                </a>
                 {!error && result?.checkoutUrl && result.status !== 'processing' && <a href={result.checkoutUrl}>
                     {english ? 'Return to Mercado Pago' : 'Volver a Mercado Pago'}
                 </a>}
