@@ -49,6 +49,7 @@ async function setup({ localTest = false } = {}) {
         },
         '@/app/lib/firebaseAdmin': { getAdminDb: () => db },
         '@/app/lib/bookingDepositBookeo': { isLocalBookingPaymentTest: () => localTest, requestDepositBookeo: async (path, options = {}) => {
+            if (path === '/bookings' && options.method === 'POST' && postError?.bookeoRequestNotSent) throw postError;
             calls.push({ path, ...options });
             if (path === '/settings/apikeyinfo') return { permissions };
             if (path === '/availability/matchingslots') return { data: [{ eventId: 'event', startTime: availabilityTime }] };
@@ -101,6 +102,10 @@ async function setup({ localTest = false } = {}) {
         setResponseCustomer: (value) => { responseCustomer = value; },
         setAvailabilityTime: (value) => { availabilityTime = value; },
         setSandboxUrl: (value) => { sandboxUrl = value; },
+        expireRetry: reference => {
+            const path = 'booking-deposits/' + reference;
+            records.set(path, { ...records.get(path), nextBookeoAttemptAt: 0 });
+        },
     };
 }
 
@@ -231,21 +236,72 @@ test('late approval reacquires the hold before creating the paid booking', async
     app.records.set('booking-deposits/' + result.reference, { ...result.record, holdExpiresAt: Date.now() - 1 });
     assert.equal((await app.api.confirmBookingDeposit('123')).status, 'confirmed');
     assert.equal(app.calls.filter((call) => call.path === '/holds').length, 2);
+    assert.equal(app.calls.filter((call) => call.path === '/holds').at(-1).query.previousHoldId, undefined);
+});
+
+test('a still-active hold is replaced by id when approval arrives near its expiration', async () => {
+    const app = await setup(); const result = await app.create();
+    app.records.set('booking-deposits/' + result.reference, { ...result.record, holdExpiresAt: Date.now() + 10_000 });
+    assert.equal((await app.api.confirmBookingDeposit('123')).status, 'confirmed');
+    assert.equal(app.calls.filter((call) => call.path === '/holds').at(-1).query.previousHoldId, 'hold');
+});
+
+test('pre-request throttle respects its cooldown and then creates the paid booking once', async () => {
+    const app = await setup(); const result = await app.create();
+    app.setPostError(Object.assign(Error('Bookeo cooldown'), { status: 429, retryAfter: 90, bookeoRequestNotSent: true }));
+    await assert.rejects(app.api.confirmBookingDeposit('123'), error => error.status === 503 && error.retryAfter === 90);
+    const record = app.records.get('booking-deposits/' + result.reference);
+    assert.equal(record.createAttempted, false); assert.ok(record.nextBookeoAttemptAt > Date.now());
+    for (let attempt = 0; attempt < 3; attempt++) {
+        const status = await app.api.getBookingDepositStatus(result.statusInput);
+        assert.equal(status.status, 'processing'); assert.ok(status.retryAfter > 0);
+    }
+    assert.equal(app.calls.filter(call => call.path === '/bookings').length, 0);
+    app.expireRetry(result.reference); app.setPostError(undefined);
+    assert.equal((await app.api.confirmBookingDeposit('123')).status, 'confirmed');
+    assert.equal(app.calls.filter(call => call.path === '/bookings').length, 1); assert.equal(app.remote.length, 1);
+});
+
+test('an explicit Bookeo 429 rejection is retried only after Retry-After and records one payment', async () => {
+    const app = await setup(); const result = await app.create();
+    app.setPostError(Object.assign(Error('Traffic limit'), { status: 429, retryAfter: 75, bookeoResponseReceived: true }));
+    await assert.rejects(app.api.confirmBookingDeposit('123'), error => error.retryAfter === 75);
+    assert.equal(app.records.get('booking-deposits/' + result.reference).createAttempted, false);
+    assert.equal((await app.api.confirmBookingDeposit('123')).status, 'processing');
+    assert.equal(app.calls.filter(call => call.path === '/bookings').length, 1);
+    app.expireRetry(result.reference); app.setPostError(undefined);
+    assert.equal((await app.api.confirmBookingDeposit('123')).status, 'confirmed');
+    assert.equal(app.calls.filter(call => call.path === '/bookings' && call.method === 'POST').length, 2);
+    assert.equal(app.remote.length, 1);
 });
 
 test('an uncertain POST is reconciled by external reference without posting twice', async () => {
-    const app = await setup(); await app.create();
+    const app = await setup(); const result = await app.create();
     app.setPostError(Object.assign(Error('connection lost'), { accepted: true }));
     await assert.rejects(app.api.confirmBookingDeposit('123'), /No vuelvas a pagar/);
+    assert.equal((await app.api.confirmBookingDeposit('123')).status, 'processing');
+    assert.equal(app.calls.filter(call => call.path === '/bookings').length, 1);
+    app.expireRetry(result.reference);
     assert.equal((await app.api.confirmBookingDeposit('123')).status, 'confirmed');
     assert.equal(app.calls.filter((call) => call.path === '/bookings' && call.method === 'POST').length, 1);
 });
 
 test('an unresolved POST remains pending verification and never blindly creates a duplicate', async () => {
-    const app = await setup(); await app.create(); app.setPostError(Error('timeout'));
+    const app = await setup(); const result = await app.create(); app.setPostError(Error('timeout'));
     await assert.rejects(app.api.confirmBookingDeposit('123'), /No vuelvas a pagar/);
+    app.expireRetry(result.reference);
     await assert.rejects(app.api.confirmBookingDeposit('123'), /No vuelvas a pagar/);
     assert.equal(app.calls.filter((call) => call.path === '/bookings' && call.method === 'POST').length, 1);
+});
+
+test('a Bookeo 5xx response remains fenced and reconciles a possible successful creation', async () => {
+    const app = await setup(); const result = await app.create();
+    app.setPostError(Object.assign(Error('Gateway timeout'), { status: 504, bookeoResponseReceived: true, accepted: true }));
+    await assert.rejects(app.api.confirmBookingDeposit('123'), /No vuelvas a pagar/);
+    assert.equal(app.records.get('booking-deposits/' + result.reference).createAttempted, true);
+    app.expireRetry(result.reference);
+    assert.equal((await app.api.confirmBookingDeposit('123')).status, 'confirmed');
+    assert.equal(app.calls.filter(call => call.path === '/bookings' && call.method === 'POST').length, 1);
 });
 
 test('cache/snapshot/dashboard failures after creation never lose the confirmed booking', async () => {
@@ -469,6 +525,23 @@ test('live Vercel trial charges its configured amount, returns to Vercel, and re
         assert.doesNotMatch(payment.comment, /30\.000/);
     } finally {
         for (const name of names) { if (previous[name] === undefined) delete process.env[name]; else process.env[name] = previous[name]; }
+    }
+});
+
+test('a configured 50000 ARS deposit is charged and confirmed using its saved amount after configuration changes', async () => {
+    const names=['BOOKING_DEPOSIT_AMOUNT_ARS','BOOKING_DEPOSIT_CHECKOUT_MODE'];
+    const previous=Object.fromEntries(names.map(name=>[name,process.env[name]]));
+    process.env.BOOKING_DEPOSIT_AMOUNT_ARS='50000';process.env.BOOKING_DEPOSIT_CHECKOUT_MODE='production';
+    try {
+        const app=await setup();const result=await app.create();
+        assert.equal(result.amount,50000);assert.equal(app.preferences[0].items[0].unit_price,50000);
+        process.env.BOOKING_DEPOSIT_AMOUNT_ARS='30000';
+        const status=await app.api.getBookingDepositStatus(result.statusInput);
+        assert.equal(status.status,'confirmed');assert.equal(status.amount,50000);
+        const payment=app.calls.find(call=>call.path==='/bookings'&&call.method==='POST').body.initialPayments[0];
+        assert.equal(payment.amount.amount,'50000');assert.match(payment.comment,/\$50\.000 ARS/);
+    } finally {
+        for(const name of names){if(previous[name]===undefined)delete process.env[name];else process.env[name]=previous[name];}
     }
 });
 

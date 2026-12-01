@@ -7,12 +7,17 @@ import { saveBookeoBookingSnapshot } from '@/app/lib/bookeoBookingSnapshots';
 import { captureBookeoResponse } from './dashboard/syncOutbox.mjs';
 import { scheduleDashboardSync } from './dashboard/scheduleSync';
 import { BOOKING_HOLD_SECONDS, formatBookingDepositAmount, publicBookingPayload, requiresBookingDeposit } from './bookingDepositPolicy.mjs';
-import { areBookingDepositsEnabled, getBookingDepositAmount, getBookingDepositCheckoutMode, getBookingDepositSiteUrl } from './bookingDepositConfig.mjs';
+import { areBookingDepositsEnabled, getBookingDepositAmount, getBookingDepositCheckoutMode, getBookingDepositSiteUrl, isValidBookingDepositAmount } from './bookingDepositConfig.mjs';
 
 const COLLECTION = 'booking-deposits';
 const REFERENCE = /^booking-deposit-[a-f0-9-]{36}$/;
 let permissionsValidUntil = 0;
 const fail = (message, status = 409) => { throw Object.assign(new Error(message), { status }); };
+const NON_CREATING_BOOKEO_STATUSES = new Set([400, 401, 403, 404, 405, 409, 410, 413, 414, 415, 422, 429]);
+const wasDefinitelyNotCreated = error => error.bookeoRequestNotSent === true || (
+    error.bookeoResponseReceived === true && NON_CREATING_BOOKEO_STATUSES.has(error.status)
+);
+const retrySeconds = error => Math.max(Number(error.retryAfter) || (error.status === 429 ? 60 : 30), 1);
 const paymentClient = () => {
     if (!process.env.MP_ACCESS_TOKEN) fail('Falta configurar Mercado Pago.', 503);
     return new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN });
@@ -161,7 +166,7 @@ export async function confirmBookingDeposit(paymentId, expectedReference) {
         const snapshot = await tx.get(ref);
         if (!snapshot.exists) fail('No se encontró la reserva asociada al pago.', 404);
         const current = snapshot.data();
-        if (!Number.isInteger(current.amount) || current.amount < 1 || current.amount > 30_000 ||
+        if (!isValidBookingDepositAmount(current.amount) ||
             Number(payment.transaction_amount) !== current.amount) fail('El importe pagado no coincide con la seña de esta reserva.', 422);
         if (Boolean(current.testMode) !== isLocalBookingPaymentTest()) fail('La solicitud pertenece a otro entorno de pago.', 422);
         if (!current.testMode && current.checkoutMode === 'production' && payment.live_mode !== true) {
@@ -169,13 +174,17 @@ export async function confirmBookingDeposit(paymentId, expectedReference) {
         }
         if (current.paymentId && String(current.paymentId) !== String(payment.id)) fail('Esta reserva ya tiene otro pago asociado.', 422);
         if (current.booking) return current;
-        if (current.lockUntil > Date.now()) return null;
-        tx.set(ref, { owner, lockUntil: Date.now() + 120_000, paymentId: String(payment.id), status: 'processing' }, { merge: true });
+        if (current.lockUntil > Date.now() || current.nextBookeoAttemptAt > Date.now()) return {
+            deferred: true, retryAfter: current.nextBookeoAttemptAt > Date.now()
+                ? Math.max(1, Math.ceil((current.nextBookeoAttemptAt - Date.now()) / 1000)) : 5,
+        };
+        tx.set(ref, { owner, lockUntil: Date.now() + 120_000, nextBookeoAttemptAt: 0, paymentId: String(payment.id), status: 'processing' }, { merge: true });
         return current;
     });
-    if (!record) return { status: 'processing' };
+    if (record.deferred) return { status: 'processing', retryAfter: record.retryAfter };
     if (record.booking) return { status: 'confirmed', booking: record.booking };
 
+    let creatingBooking = false;
     try {
         let booking;
         if (record.createAttempted) {
@@ -188,7 +197,8 @@ export async function confirmBookingDeposit(paymentId, expectedReference) {
             if (record.holdExpiresAt <= Date.now() + 15_000) {
                 const hold = await requestBookeo('/holds', {
                     method: 'POST', body: record.payload, captureDashboard: false,
-                    query: { holdDurationSeconds: BOOKING_HOLD_SECONDS, previousHoldId: holdId },
+                    query: { holdDurationSeconds: BOOKING_HOLD_SECONDS,
+                        ...(record.holdExpiresAt > Date.now() && holdId ? { previousHoldId: holdId } : {}) },
                 });
                 if (!hold?.id) fail('Recibimos tu seña, pero necesitamos verificar la disponibilidad del turno.', 503);
                 holdId = hold.id;
@@ -200,6 +210,7 @@ export async function confirmBookingDeposit(paymentId, expectedReference) {
                 if (latest.owner !== owner || latest.createAttempted) fail('La reserva ya se está procesando.', 503);
                 tx.set(ref, { createAttempted: true }, { merge: true });
             });
+            creatingBooking = true;
             booking = await requestBookeo('/bookings', {
                 method: 'POST', captureDashboard: false,
                 signal: AbortSignal.timeout(30_000),
@@ -216,18 +227,24 @@ export async function confirmBookingDeposit(paymentId, expectedReference) {
         // The accepted request carries contact details even when Bookeo returns
         // only customerId/title; explicit customer fields from Bookeo win.
         booking = { ...booking, customer: { ...record.payload.customer, ...booking.customer } };
-        await ref.set({ booking, status: 'confirmed', lockUntil: 0, confirmedAt: Date.now(), lastError: null }, { merge: true });
+        await ref.set({ booking, status: 'confirmed', lockUntil: 0, nextBookeoAttemptAt: 0, confirmedAt: Date.now(), lastError: null }, { merge: true });
         await syncBooking(booking);
         return { status: 'confirmed', booking };
     } catch (error) {
+        const retryAfter = retrySeconds(error);
         await db.runTransaction(async (tx) => {
             const latest = (await tx.get(ref)).data();
             if (latest?.owner === owner && !latest.booking) {
-                tx.set(ref, { status: 'verification_required', lockUntil: 0, lastError: error.message }, { merge: true });
+                tx.set(ref, { status: 'verification_required', lockUntil: 0,
+                    nextBookeoAttemptAt: Date.now() + retryAfter * 1000, lastError: error.message,
+                    // Retry a known rejection; uncertain writes still reconcile by
+                    // externalRef, so neither the booking nor its payment is duplicated.
+                    ...(creatingBooking && wasDefinitelyNotCreated(error) ? { createAttempted: false } : {}),
+                }, { merge: true });
             }
         });
         console.error('Error al confirmar reserva con seña', { reference, message: error.message });
-        fail('Recibimos tu seña, pero la reserva todavía necesita confirmación. No vuelvas a pagar; contactanos con tu referencia si el problema continúa.', 503);
+        throw Object.assign(Error('Recibimos tu seña, pero la reserva todavía necesita confirmación. No vuelvas a pagar; contactanos con tu referencia si el problema continúa.'), { status: 503, retryAfter });
     }
 }
 
@@ -241,6 +258,10 @@ export async function getBookingDepositStatus({ reference, token, paymentId }) {
         fail('No se encontró esta solicitud de reserva.', 404);
     }
     if (record.booking) return { status: 'confirmed', booking: record.booking, amount: record.amount, testMode: record.testMode === true };
+    if (record.paymentId && record.nextBookeoAttemptAt > Date.now()) return {
+        status: 'processing', retryAfter: Math.max(1, Math.ceil((record.nextBookeoAttemptAt - Date.now()) / 1000)),
+        amount: record.amount, testMode: record.testMode === true,
+    };
     let id = record.paymentId || paymentId;
     if (!id) {
         const payments = await new Payment(paymentClient()).search({ options: {

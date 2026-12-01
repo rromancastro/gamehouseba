@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { areBookingDepositsEnabled, getBookingDepositAmount, getBookingDepositCheckoutMode, getBookingDepositSiteUrl } from '../app/lib/bookingDepositConfig.mjs';
+import { areBookingDepositsEnabled, isValidBookingDepositAmount, getBookingDepositAmount, getBookingDepositCheckoutMode, getBookingDepositSiteUrl } from '../app/lib/bookingDepositConfig.mjs';
 import { formatBookingDepositAmount } from '../app/lib/bookingDepositPolicy.mjs';
 
 test('reservation deposits require explicit opt-in and are disabled on an existing hosting by default', () => {
@@ -15,9 +15,14 @@ test('normal hosting retains 30000 unless an explicit server setting changes the
     assert.equal(getBookingDepositAmount({}), 30000);
     assert.equal(getBookingDepositAmount({ BOOKING_DEPOSIT_AMOUNT_ARS: '1' }), 1);
     assert.equal(getBookingDepositAmount({ BOOKING_DEPOSIT_AMOUNT_ARS: '3' }), 3);
-    for (const value of ['0', '-1', '1.5', 'invalid', '30001', 'Infinity']) {
-        assert.throws(() => getBookingDepositAmount({ BOOKING_DEPOSIT_AMOUNT_ARS: value }), /entero entre 1 y 30000/);
+    assert.equal(getBookingDepositAmount({ BOOKING_DEPOSIT_AMOUNT_ARS: '50000' }), 50000);
+    for (const value of ['0', '-1', '1.5', 'invalid', 'Infinity', '9007199254740992']) {
+        assert.throws(() => getBookingDepositAmount({ BOOKING_DEPOSIT_AMOUNT_ARS: value }), /entero positivo/);
     }
+    for (const value of [0, -1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1, '30000', null]) {
+        assert.equal(isValidBookingDepositAmount(value), false);
+    }
+    assert.equal(isValidBookingDepositAmount(50000), true);
     assert.equal(formatBookingDepositAmount(1), '$1 ARS');
     assert.equal(formatBookingDepositAmount(3), '$3 ARS');
     assert.equal(formatBookingDepositAmount(30000), '$30.000 ARS');

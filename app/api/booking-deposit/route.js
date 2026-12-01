@@ -13,6 +13,10 @@ export async function POST(req) {
         const result = await getBookingDepositStatus(body || {});
         return Response.json(result, { headers: { 'Cache-Control': 'no-store' } });
     } catch (error) {
-        return Response.json({ error: error.message }, { status: error.status || 500 });
+        const retryAfter = Number.isFinite(error.retryAfter) && error.retryAfter > 0 ? Math.ceil(error.retryAfter) : null;
+        return Response.json({ error: error.message, ...(retryAfter ? { retryAfter } : {}) }, {
+            status: error.status || 500,
+            headers: { 'Cache-Control': 'no-store', ...(retryAfter ? { 'Retry-After': String(retryAfter) } : {}) },
+        });
     }
 }

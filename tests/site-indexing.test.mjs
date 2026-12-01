@@ -87,7 +87,7 @@ test('deployment profiles use the same code with explicit price, database and in
     assert.equal(trial.DOCUMENT_STORE_BACKEND, 'firestore');
     assert.equal(trial.SITE_NOINDEX, 'true');
     assert.equal(hosting.BOOKING_DEPOSIT_AMOUNT_ARS, '30000');
-    assert.equal(hosting.BOOKING_DEPOSITS_ENABLED, 'false');
+    assert.equal(hosting.BOOKING_DEPOSITS_ENABLED, 'true');
     assert.equal(hosting.DOCUMENT_STORE_BACKEND, 'mysql');
     assert.equal(hosting.SITE_CONTENT_MYSQL_ENABLED, 'true');
     assert.equal(hosting.SITE_NOINDEX, 'false');

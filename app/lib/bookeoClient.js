@@ -22,10 +22,14 @@ export const requestBookeo = async (path, { method = "GET", query, body, signal,
         const error = new Error("Bookeo solicito detener temporalmente las consultas.");
         error.status = 429;
         error.retryAfter = Math.ceil((bookeoThrottleState.blockedUntil - Date.now()) / 1000);
+        error.bookeoRequestNotSent = true;
         throw error;
     }
 
-    const { apiKey, secretKey } = getCredentials();
+    let credentials;
+    try { credentials = getCredentials(); }
+    catch (error) { error.bookeoRequestNotSent = true; throw error; }
+    const { apiKey, secretKey } = credentials;
     const url = new URL(`${BOOKEO_API_URL}${path}`);
 
     Object.entries(query || {}).forEach(([key, value]) => {
@@ -83,6 +87,9 @@ export const requestBookeo = async (path, { method = "GET", query, body, signal,
     if (!response.ok) {
         const error = new Error(data?.message || data?.error || `Bookeo respondio con estado ${response.status}.`);
         error.status = response.status;
+        // Set locally after receiving a response, never from its JSON body.
+        // A network timeout has an uncertain outcome and must not get this flag.
+        error.bookeoResponseReceived = true;
         error.details = data;
         if (response.status === 429) {
             const retryAfter = Math.max(Number(response.headers.get("retry-after")) || 60, 1);

@@ -105,6 +105,45 @@ test("shared Bookeo client reuses exactly one existing request and captures its 
     else process.env.BOOKEO_SECRET_KEY = oldSecret;
   }
 });
+test('shared Bookeo client identifies unsent requests and actual provider responses without trusting JSON flags', async () => {
+  const oldFetch=globalThis.fetch,oldKey=process.env.BOOKEO_API_KEY,oldSecret=process.env.BOOKEO_SECRET_KEY;
+  const oldThrottle=globalThis.__GAMEHOUSE_BOOKEO_THROTTLE__;
+  const throttle={blockedUntil:Date.now()+60000};globalThis.__GAMEHOUSE_BOOKEO_THROTTLE__=throttle;
+  process.env.BOOKEO_API_KEY='test';process.env.BOOKEO_SECRET_KEY='test';
+  let calls=0,mode='approved';
+  globalThis.fetch=async()=>{
+    calls++;
+    if(mode==='network')throw Error('Network timeout');
+    if(mode==='throttle')return Response.json({message:'Pause',bookeoRequestNotSent:true},{status:429,headers:{'Retry-After':'75'}});
+    if(mode==='server')return Response.json({message:'Server failure'},{status:503});
+    return Response.json({bookingNumber:'created'},{status:201});
+  };
+  try {
+    const client=await load('../app/lib/bookeoClient.js',{
+      './dashboard/syncOutbox.mjs':{captureBookeoResponse:async()=>0},
+      './dashboard/scheduleSync.js':{scheduleDashboardSync:()=>{}},
+      './bookeoApiLogger.js':{logBookeoApiCall:()=>{}},
+    });
+    const request=()=>client.requestBookeo('/bookings',{method:'POST',body:{},captureDashboard:false});
+    await assert.rejects(request(),error=>error.status===429&&error.bookeoRequestNotSent===true&&!error.bookeoResponseReceived);
+    assert.equal(calls,0);
+    throttle.blockedUntil=0;
+    assert.equal((await request()).bookingNumber,'created');assert.equal(calls,1);
+    mode='throttle';
+    await assert.rejects(request(),error=>error.status===429&&error.retryAfter===75&&error.bookeoResponseReceived===true&&error.bookeoRequestNotSent===undefined);
+    assert.equal(calls,2);
+    await assert.rejects(request(),error=>error.bookeoRequestNotSent===true);assert.equal(calls,2);
+    throttle.blockedUntil=0;mode='network';
+    await assert.rejects(request(),error=>!error.bookeoRequestNotSent&&!error.bookeoResponseReceived);assert.equal(calls,3);
+    mode='server';
+    await assert.rejects(request(),error=>error.status===503&&error.bookeoResponseReceived===true);assert.equal(calls,4);
+  } finally {
+    globalThis.fetch=oldFetch;globalThis.__GAMEHOUSE_BOOKEO_THROTTLE__=oldThrottle;
+    if(oldKey===undefined)delete process.env.BOOKEO_API_KEY;else process.env.BOOKEO_API_KEY=oldKey;
+    if(oldSecret===undefined)delete process.env.BOOKEO_SECRET_KEY;else process.env.BOOKEO_SECRET_KEY=oldSecret;
+  }
+});
+
 test("webhook only captures signed messages and preserves retry on durable queue failure", async () => {
   const oldSecret = process.env.BOOKEO_SECRET_KEY,
     oldUrl = process.env.BOOKEO_WEBHOOK_URL;

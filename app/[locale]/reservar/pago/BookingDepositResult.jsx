@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { bookingStepPath } from '@/app/lib/bookingFlow';
+import { readBookingDepositStatusResponse, startBookingDepositPolling } from '@/app/lib/bookingDepositPolling.mjs';
 
 const money = (value) => new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(value);
 
@@ -17,32 +18,14 @@ export function BookingDepositResult({ locale, reference, token, paymentId }) {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,
             body: JSON.stringify({ reference, token, paymentId }),
         });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'No se pudo verificar el pago.');
-        return data;
+        return readBookingDepositStatusResponse(response);
     }, [reference, token, paymentId]);
 
     useEffect(() => {
         const controller = new AbortController();
-        let timer;
-        let attempts = 0;
-        async function poll() {
-            setChecking(true);
-            try {
-                const data = await check(controller.signal);
-                if (controller.signal.aborted) return;
-                setResult(data);
-                setError('');
-                if (['pending', 'processing'].includes(data.status) && ++attempts < 24) timer = setTimeout(poll, 5000);
-            } catch (err) {
-                if (controller.signal.aborted) return;
-                setError(err.message);
-            } finally {
-                if (!controller.signal.aborted) setChecking(false);
-            }
-        }
-        poll();
-        return () => { controller.abort(); clearTimeout(timer); };
+        const stop = startBookingDepositPolling({ check, signal: controller.signal,
+            onResult: setResult, onError: setError, onChecking: setChecking });
+        return () => { controller.abort(); stop(); };
     }, [check, retry]);
 
     const booking = result?.booking;
@@ -68,7 +51,9 @@ export function BookingDepositResult({ locale, reference, token, paymentId }) {
                 {!result.testMode && <p>{english ? 'Bookeo will email your booking confirmation.' : 'Bookeo te enviará la confirmación de la reserva por email.'}</p>}
                 <button type="button" onClick={() => window.print()}>{english ? 'Print booking' : 'Imprimir reserva'}</button>
             </> : <>
-                <p>{error || (pending
+                <p>{error || (result?.status === 'processing'
+                    ? (english ? 'Your deposit was approved. We are confirming your booking; do not pay again.' : 'Tu seña fue aprobada. Estamos confirmando la reserva; no vuelvas a pagar.')
+                    : pending
                     ? (english ? 'We are checking your payment with Mercado Pago. Your booking will be confirmed once the deposit is approved.' : 'Estamos verificando tu pago con Mercado Pago. La reserva se confirmará cuando se apruebe la seña.')
                     : result.status === 'expired'
                         ? (english ? 'The payment period has expired and the booking is not confirmed. If you paid, check the status again before making another payment.' : 'Venció el plazo de pago y la reserva no está confirmada. Si pagaste, verificá nuevamente el estado antes de realizar otro pago.')

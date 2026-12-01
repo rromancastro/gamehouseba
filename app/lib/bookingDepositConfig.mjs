@@ -4,12 +4,16 @@ export function areBookingDepositsEnabled(environment = process.env) {
     return environment.BOOKING_DEPOSITS_ENABLED === 'true';
 }
 
+export function isValidBookingDepositAmount(amount) {
+    return Number.isSafeInteger(amount) && amount >= 1;
+}
+
 export function getBookingDepositAmount(environment = process.env) {
     const configured = environment.BOOKING_DEPOSIT_AMOUNT_ARS;
     if (configured === undefined || configured === '') return BOOKING_DEPOSIT_AMOUNT;
     const amount = Number(configured);
-    if (!Number.isInteger(amount) || amount < 1 || amount > BOOKING_DEPOSIT_AMOUNT) {
-        throw Object.assign(Error('BOOKING_DEPOSIT_AMOUNT_ARS debe ser un entero entre 1 y 30000.'), { status: 503 });
+    if (!isValidBookingDepositAmount(amount)) {
+        throw Object.assign(Error('BOOKING_DEPOSIT_AMOUNT_ARS debe ser un entero positivo de pesos ARS dentro del rango seguro.'), { status: 503 });
     }
     return amount;
 }
