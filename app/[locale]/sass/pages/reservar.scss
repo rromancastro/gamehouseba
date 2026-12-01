@@ -45,12 +45,12 @@
     padding: 160px 24px 64px;
     display: flex;
     justify-content: center;
-    color: #0A001A;
+    &, h1, p, a, button { color: #000; }
     article { width: 100%; max-width: 680px; background: #FFB9F4; border-radius: 24px; padding: 32px; }
     h1 { font-size: clamp(28px, 5vw, 40px); margin-bottom: 24px; }
     p { line-height: 1.5; margin-bottom: 16px; }
     a, button { display: inline-block; margin: 8px 16px 8px 0; }
-    button { border: none; border-radius: 32px; padding: 14px 24px; background: #00E1A6; color: #0A001A; cursor: pointer; }
+    button { border: none; border-radius: 32px; padding: 14px 24px; background: #00E1A6; color: #000; cursor: pointer; }
     button:disabled { opacity: .6; cursor: wait; }
     .bookingDepositReference { overflow-wrap: anywhere; font-size: 14px; }
 }

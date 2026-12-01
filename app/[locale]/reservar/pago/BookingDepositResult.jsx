@@ -64,7 +64,7 @@ export function BookingDepositResult({ locale, reference, token, paymentId }) {
     return <main className="bookingDepositResult">
         <article aria-live="polite" aria-busy={checking}>
             <h1>{english ? 'Booking deposit' : 'Seña de tu reserva'}</h1>
-                <p>{error || (result?.status === 'processing'
+                <p>{error ? (english ? 'There was a problem verifying your booking deposit. If you believe this is an error, contact us on WhatsApp.' : 'Hubo un problema al verificar el pago de tu se\u00f1a. Si cre\u00e9s que es un error, contactanos por WhatsApp.') : (result?.status === 'processing'
                     ? (english ? 'Your deposit was approved. We are confirming your booking; do not pay again.' : 'Tu seña fue aprobada. Estamos confirmando la reserva; no vuelvas a pagar.')
                     : pending
                     ? (english ? 'We are checking your payment with Mercado Pago. Your booking will be confirmed once the deposit is approved.' : 'Estamos verificando tu pago con Mercado Pago. La reserva se confirmará cuando se apruebe la seña.')
@@ -72,6 +72,7 @@ export function BookingDepositResult({ locale, reference, token, paymentId }) {
                         ? (english ? 'The payment period has expired and the booking is not confirmed. If you paid, check the status again before making another payment.' : 'Venció el plazo de pago y la reserva no está confirmada. Si pagaste, verificá nuevamente el estado antes de realizar otro pago.')
                         : (english ? 'Your payment was not approved. The booking is not confirmed.' : 'Tu pago no fue aprobado. La reserva no está confirmada.'))}</p>
                 <p>{english ? 'If you already paid, do not pay again.' : 'Si ya pagaste, no vuelvas a pagar.'}</p>
+                {error && <a href="https://wa.me/5491164990581" target="_blank" rel="noopener noreferrer">{english ? 'Contact us on WhatsApp' : 'Contactanos por WhatsApp'}</a>}
                 {reference && <p className="bookingDepositReference">{english ? 'Reference' : 'Referencia'}: {reference}</p>}
                 <button type="button" disabled={checking} onClick={() => setRetry((value) => value + 1)}>
                     {checking ? (english ? 'Checking…' : 'Verificando…') : (english ? 'Check status' : 'Verificar estado')}
