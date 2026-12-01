@@ -161,6 +161,7 @@ async function paginationFixture(t, respond) {
  globalThis.__GAMEHOUSE_BOOKEO_GET_CACHE__?.clear();
  globalThis.__GAMEHOUSE_BOOKEO_THROTTLE__={blockedUntil:0};
  const shared=new Map(), calls=[], backgrounds=[];
+ let overlayFailure;
  globalThis.fetch=async url=>{const params=new URL(url).searchParams;calls.push(Object.fromEntries(params));return respond(params);};
  t.after(()=>{
   globalThis.fetch=oldFetch;globalThis.__GAMEHOUSE_BOOKEO_GET_CACHE__?.clear();globalThis.__GAMEHOUSE_BOOKEO_THROTTLE__.blockedUntil=0;
@@ -171,7 +172,7 @@ async function paginationFixture(t, respond) {
  const route=await load('../app/api/bookeo/route.js',{
   '@/app/lib/dashboard/syncOutbox.mjs':{captureBookeoResponse:async()=>0,captureSlotResponse:async()=>0},
   '@/app/lib/dashboard/scheduleSync':{scheduleDashboardSync:()=>{}},
-  '@/app/lib/dashboard/liveBookingSearch.mjs':{overlayBookingSearch:async result=>result},
+  '@/app/lib/dashboard/liveBookingSearch.mjs':{overlayBookingSearch:async result=>{if(overlayFailure)throw overlayFailure;return result;}},
   '@/app/lib/bookeoCache':{claimBookeoCacheRefresh:async()=>true,ensureBookeoCacheRevisionListener:()=>{},invalidateBookeoCache:async()=>{},readBookeoCache:async(p,q)=>shared.get(key(p,q)),releaseBookeoCacheRefresh:async()=>{},writeBookeoCache:async(p,q,namespace,result,ttl,stale)=>shared.set(key(p,q),{result,expiresAt:Date.now()+ttl,staleUntil:Date.now()+stale})},
   '@/app/lib/bookeoBookingSnapshots':{saveBookeoBookingSnapshot:async()=>{}},
   '@/app/lib/bookeoApiLogger':{logBookeoApiCall:()=>{}},
@@ -183,10 +184,42 @@ async function paginationFixture(t, respond) {
   '@/app/lib/bookingDepositConfig.mjs':await import('../app/lib/bookingDepositConfig.mjs'),
  });
  const request=()=>route.GET(new Request('https://gamehouseba.com/api/bookeo?action=publicOccupiedSlots'));
- return {shared,calls,backgrounds,request};
+ return {shared,calls,backgrounds,request,setOverlayFailure:error=>{overlayFailure=error;}};
 }
 
 const bookingPage=(params,token='fresh')=>Response.json({data:[booking(params.has('pageNumber')?'2':'1')],info:{totalPages:2,currentPage:params.has('pageNumber')?2:1,pageNavigationToken:token}});
+
+test('public occupied slots recover from a failed SQL sync with fresh complete Bookeo data and reuse recovery cache',async t=>{
+ let generation=0;
+ const app=await paginationFixture(t,params=>{
+  if(!params.has('pageNumber'))generation++;
+  return Response.json({data:[booking('private',{productId:generation===1?'old-room':'currently-occupied',customer:{phoneNumbers:[{number:'private-phone'}]}})],
+   info:{totalPages:2,currentPage:params.has('pageNumber')?2:1,pageNavigationToken:'generation-'+generation}});
+ });
+ assert.equal((await app.request()).status,200);assert.equal(app.calls.length,2);
+ for(const reason of ['BOOKING_SYNC_PENDING','BOOKING_LIVE_DATA_UNAVAILABLE','BOOKING_CACHE_TIMESTAMP_MISSING','INCOMPLETE_BOOKING_OVERLAY','Unexpected corrupt sync data']) {
+  app.setOverlayFailure(Error(reason));
+  const response=await app.request();assert.equal(response.status,200);
+  const payload=await response.json();assert.equal(payload.data.length,2);
+  assert.ok(payload.data.every(item=>item.productId==='currently-occupied'));
+  assert.equal(JSON.stringify(payload).includes('private-phone'),false);
+  assert.equal(JSON.stringify(payload).includes('bookingNumber'),false);
+ }
+ assert.equal(app.calls.length,4,'one complete recovery search shared across subsequent visitors');
+ const slot={productId:'currently-occupied',startTime:booking('x').startTime,numSeatsAvailable:4};
+ const occupied=(await (await app.request()).json()).data;
+ assert.equal(mergeSlotsWithOccupiedSlots([slot],occupied)[0].numSeatsAvailable,0);
+});
+
+test('public sync recovery retains Bookeo throttling rather than returning empty or invented availability',async t=>{
+ let throttled=false;
+ const app=await paginationFixture(t,params=>throttled
+  ?Response.json({message:'Traffic limit'},{status:429,headers:{'Retry-After':'120'}}):bookingPage(params));
+ assert.equal((await app.request()).status,200);
+ app.setOverlayFailure(Error('BOOKING_SYNC_PENDING'));throttled=true;
+ const response=await app.request();assert.equal(response.status,429);assert.equal(response.headers.get('Retry-After'),'120');
+ assert.equal((await app.request()).status,429);assert.equal(app.calls.length,3);
+});
 
 test('public availability ignores legacy cached pagination tokens and stores a complete search',async t=>{
  const app=await paginationFixture(t,params=>{

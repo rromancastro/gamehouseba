@@ -169,7 +169,7 @@ const shouldRetryBookeoResponse = (response) => (
     response?.status === 504
 );
 
-const bookeoFetch = async (path, { method = "GET", query, body, retries = 0, captureSlots = false } = {}) => {
+const bookeoFetch = async (path, { method = "GET", query, body, retries = 0, captureSlots = false, captureDashboard = true } = {}) => {
     const observedAt = Date.now();
     if (bookeoThrottleState.blockedUntil > Date.now()) {
         return {
@@ -287,7 +287,7 @@ const bookeoFetch = async (path, { method = "GET", query, body, retries = 0, cap
     if (path === '/bookings' && method === 'POST' && data?.bookingNumber && body?.customer) {
         data = { ...data, customer: { ...body.customer, ...data.customer } };
     }
-    const queued = await captureBookeoResponse(path, {method, payload:data, capturedAt:observedAt});
+    const queued = captureDashboard ? await captureBookeoResponse(path, {method, payload:data, capturedAt:observedAt}) : 0;
     const slotObservedAt = Date.now();
     const queuedSlots = captureSlots && path === '/availability/slots' ? await captureSlotResponse(query,data,slotObservedAt) : 0;
     if (queued || queuedSlots) scheduleDashboardSync();
@@ -434,8 +434,8 @@ const getPayloadItems = (payload) => {
     return [];
 };
 
-const fetchCompleteBookeoSearch = async (path, query) => {
-    const firstResult = await bookeoFetch(path, { query });
+const fetchCompleteBookeoSearch = async (path, query, { captureDashboard = true } = {}) => {
+    const firstResult = await bookeoFetch(path, { query, captureDashboard });
     if (!firstResult.ok) return firstResult;
 
     const firstPayload = firstResult.payload || {};
@@ -451,6 +451,7 @@ const fetchCompleteBookeoSearch = async (path, query) => {
         for (let pageNumber = 2; pageNumber <= totalPages; pageNumber += 1) {
             const pageResult = await bookeoFetch(path, {
                 query: { pageNavigationToken, pageNumber: String(pageNumber) },
+                captureDashboard,
             });
             if (!pageResult.ok) return pageResult;
             requestedAt=Math.min(requestedAt||0,pageResult.requestedAt||0);
@@ -487,6 +488,34 @@ const aggregateBookeoPages = (path, { query, ttlMs, staleTtlMs, namespace }) => 
     ttlMs, staleTtlMs, namespace,
     loadResult: () => fetchCompleteBookeoSearch(path, query),
 });
+
+const SYNC_SEARCH_ERRORS = new Set(['BOOKING_SYNC_PENDING', 'BOOKING_LIVE_DATA_UNAVAILABLE',
+    'BOOKING_CACHE_TIMESTAMP_MISSING', 'INCOMPLETE_BOOKING_OVERLAY']);
+
+// A reporting backlog must not stop public bookings. If its overlay is unusable,
+// read a complete authoritative Bookeo search, without feeding the failed queue.
+// Coordinate in memory so visitors share one recovery search for 30 seconds.
+const publicOccupiedBookingSearch = async (result, query) => {
+    if (!result.ok) return result;
+    try { return await overlayBookingSearch(result, query); }
+    catch (error) {
+        console.warn('[PUBLIC_BOOKING_SYNC_FALLBACK]',
+            SYNC_SEARCH_ERRORS.has(error?.message) ? error.message : 'BOOKING_OVERLAY_FAILED');
+        const key = getBookeoCacheKey('/bookings', { ...query, __publicRecovery: 'v1' });
+        const cached = bookeoGetCache.get(key);
+        if (cached?.result && cached.expiresAt > Date.now()) return cached.result;
+        if (cached?.promise) return cached.promise;
+        const promise = fetchCompleteBookeoSearch('/bookings', query, { captureDashboard: false })
+            .then(fresh => {
+                if (fresh.ok) bookeoGetCache.set(key, { result: fresh, expiresAt: Date.now() + 30_000 });
+                return fresh;
+            }).finally(() => {
+                if (bookeoGetCache.get(key)?.promise === promise) bookeoGetCache.delete(key);
+            });
+        bookeoGetCache.set(key, { promise });
+        return promise;
+    }
+};
 
 const handleBookeoResult = (result) => {
     return jsonResponse(result.payload, result.status, result.status === 429
@@ -599,7 +628,7 @@ export async function GET(req) {
                 staleTtlMs: getBookeoStaleTtl(occupied ? "bookings" : "slots"),
                 namespace: occupied ? "bookings" : "slots",
             });
-            return handleBookeoResult(occupied ? sanitizeOccupiedBookingsResult(await overlayBookingSearch(result,query)) : result);
+            return handleBookeoResult(occupied ? sanitizeOccupiedBookingsResult(await publicOccupiedBookingSearch(result,query)) : result);
         }
 
         if (action === "products" || action === "peopleCategories") {
