@@ -1,4 +1,5 @@
 import "@/app/[locale]/sass/pages/room.scss";
+import { TrackRoomView } from "@/app/[locale]/components/TrackRoomView";
 import { FooterMini, Navbar} from "@/app/[locale]/components";
 import { buildBreadcrumbListJsonLd, buildRoomProductJsonLd, createGenerateMetadata } from "@/app/lib/seo";
 import { getLocaleMessages } from "@/app/lib/localeMessages";
@@ -36,6 +37,7 @@ export default async function ElGuardianDeLaNoche({ params }) {
                 ])),
             }}
         />
+        <TrackRoomView roomKey="guardian" />
         <Navbar />
         <ElGuardianDeLaNocheComponent />
         <FooterMini />

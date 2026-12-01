@@ -46,6 +46,20 @@ test('429 without a body honors Retry-After; network/server failures stay bounde
     assert.equal(app.errors.at(-1), 'Temporary service error');
 });
 
+test('confirmed bookings stay visible while polling for a missing total, then stop once it is available', async () => {
+    const app = fixture(call => Promise.resolve(call === 1
+        ? { status: 'confirmed', booking: { bookingNumber: '987' }, analyticsPending: true, retryAfter: 30 }
+        : { status: 'confirmed', booking: { bookingNumber: '987', price: { totalGross: { amount: '140000' } } } }));
+    await flush();
+    assert.equal(app.results[0].status, 'confirmed'); assert.equal(app.timers[0].delay, 30_000);
+    await app.next();
+    assert.equal(app.results.at(-1).booking.price.totalGross.amount, '140000');
+    assert.equal(app.timers.length, 0); assert.equal(app.calls, 2);
+    const unavailable = fixture(() => Promise.resolve({ status: 'confirmed', analyticsPending: true }), { maxAttempts: 2 });
+    await flush(); await unavailable.next();
+    assert.equal(unavailable.calls, 2); assert.equal(unavailable.timers.length, 0);
+});
+
 test('pending/processing polling retains the 24-request limit and stops on terminal results', async () => {
     const app = fixture(() => Promise.resolve({ status: 'pending' }));
     await flush();

@@ -20,6 +20,10 @@ function moneyAmount(value) {
     return Number.isFinite(amount) && amount >= 0 ? amount : null;
 }
 
+export function getBookingTotalAmount(booking) {
+    return moneyAmount(booking?.price?.totalGross?.amount ?? booking?.totalGross?.amount);
+}
+
 // Match the existing reservation confirmation: no currency symbol and ARS
 // after the locale-formatted amount. Missing values must not become zero.
 export function formatBookingConfirmationPrice(value) {
@@ -66,7 +70,7 @@ export function getBookingConfirmationDetails({ booking = {}, depositAmount, roo
     if (!room && roomKey) room = catalog.find(item => item.key === roomKey);
     const siteKey = ['recoleta', 'palermo'].includes(room?.sede) ? room.sede
         : roomKey === 'theBarberShop' ? 'palermo' : roomKey ? 'recoleta' : null;
-    const totalAmount = moneyAmount(booking.price?.totalGross?.amount ?? booking.totalGross?.amount);
+    const totalAmount = getBookingTotalAmount(booking);
     const savedDeposit = moneyAmount(depositAmount);
     const paidAmount = moneyAmount(booking.price?.totalPaid?.amount ?? booking.totalPaid?.amount) ?? savedDeposit;
     return {

@@ -8,6 +8,7 @@ import { captureBookeoResponse } from './dashboard/syncOutbox.mjs';
 import { scheduleDashboardSync } from './dashboard/scheduleSync';
 import { BOOKING_HOLD_SECONDS, formatBookingDepositAmount, publicBookingPayload, requiresBookingDeposit } from './bookingDepositPolicy.mjs';
 import { areBookingDepositsEnabled, getBookingDepositAmount, getBookingDepositCheckoutMode, getBookingDepositSiteUrl, isValidBookingDepositAmount } from './bookingDepositConfig.mjs';
+import { getBookingTotalAmount } from './bookingConfirmationDetails.mjs';
 
 const COLLECTION = 'booking-deposits';
 const REFERENCE = /^booking-deposit-[a-f0-9-]{36}$/;
@@ -248,6 +249,50 @@ export async function confirmBookingDeposit(paymentId, expectedReference) {
     }
 }
 
+async function confirmedDepositStatus(record, ref) {
+    const analyticsDisabled = record.testMode === true || record.checkoutMode === 'test';
+    if (!analyticsDisabled && getBookingTotalAmount(record.booking) === null) {
+        // A successful booking POST may return only partial details. Keep the
+        // confirmation visible and read its authoritative total without another POST.
+        const lookup = await getAdminDb().runTransaction(async tx => {
+            const current = (await tx.get(ref)).data();
+            if (getBookingTotalAmount(current.booking) !== null || current.nextBookingDetailsAttemptAt > Date.now()) {
+                return { record: current, fetch: false };
+            }
+            const nextBookingDetailsAttemptAt = Date.now() + 30_000;
+            tx.set(ref, { nextBookingDetailsAttemptAt }, { merge: true });
+            return { record: { ...current, nextBookingDetailsAttemptAt }, fetch: true };
+        });
+        record = lookup.record;
+        if (lookup.fetch) {
+            try {
+                const details = await requestBookeo(`/bookings/${encodeURIComponent(record.booking.bookingNumber)}`, {
+                    captureDashboard: false, signal: AbortSignal.timeout(10_000),
+                });
+                if (String(details?.bookingNumber) === String(record.booking.bookingNumber) && getBookingTotalAmount(details) !== null) {
+                    const booking = { ...record.booking, ...details,
+                        price: { ...record.booking.price, ...details.price },
+                        customer: { ...record.booking.customer, ...details.customer } };
+                    await ref.set({ booking, nextBookingDetailsAttemptAt: 0 }, { merge: true });
+                    record = { ...record, booking, nextBookingDetailsAttemptAt: 0 };
+                }
+            } catch (error) {
+                const nextBookingDetailsAttemptAt = Date.now() + retrySeconds(error) * 1000;
+                await ref.set({ nextBookingDetailsAttemptAt }, { merge: true });
+                record = { ...record, nextBookingDetailsAttemptAt };
+                // Do not expose a provider error or turn an already-paid booking
+                // into a failed confirmation just because its price is unavailable.
+                console.error('No se pudo recuperar el total de la reserva confirmada.', { status: error.status || 503 });
+            }
+        }
+    }
+    const analyticsPending = !analyticsDisabled && getBookingTotalAmount(record.booking) === null;
+    return { status: 'confirmed', booking: record.booking, amount: record.amount, testMode: record.testMode === true,
+        ...(analyticsDisabled ? { analyticsDisabled: true } : {}),
+        ...(analyticsPending ? { analyticsPending: true,
+            retryAfter: Math.max(1, Math.ceil(((record.nextBookingDetailsAttemptAt || Date.now() + 30_000) - Date.now()) / 1000)) } : {}) };
+}
+
 export async function getBookingDepositStatus({ reference, token, paymentId }) {
     const ref = refFor(reference);
     const snapshot = await ref.get();
@@ -257,7 +302,7 @@ export async function getBookingDepositStatus({ reference, token, paymentId }) {
     if (!snapshot.exists || !expected.length || supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) {
         fail('No se encontró esta solicitud de reserva.', 404);
     }
-    if (record.booking) return { status: 'confirmed', booking: record.booking, amount: record.amount, testMode: record.testMode === true };
+    if (record.booking) return confirmedDepositStatus(record, ref);
     if (record.paymentId && record.nextBookeoAttemptAt > Date.now()) return {
         status: 'processing', retryAfter: Math.max(1, Math.ceil((record.nextBookeoAttemptAt - Date.now()) / 1000)),
         amount: record.amount, testMode: record.testMode === true,
@@ -271,7 +316,8 @@ export async function getBookingDepositStatus({ reference, token, paymentId }) {
     }
     if (id) {
         const result = await confirmBookingDeposit(id, reference);
-        if (result.status === 'confirmed' || result.status === 'processing') return { ...result, amount: record.amount, testMode: record.testMode === true };
+        if (result.status === 'confirmed') return confirmedDepositStatus({ ...record, booking: result.booking }, ref);
+        if (result.status === 'processing') return { ...result, amount: record.amount, testMode: record.testMode === true };
         if (result.status !== 'pending' && result.status !== 'in_process') return { status: result.status,
             checkoutUrl: record.expiresAt > Date.now() ? record.checkoutUrl : null };
     }

@@ -1,5 +1,6 @@
 import { getBookingDepositStatus } from '@/app/lib/bookingDeposits';
 import { checkBookeoRateLimit, rateLimitResponse } from '@/app/lib/bookeoRouteSecurity';
+import { bookingDepositCookieName } from '@/app/lib/bookingDepositReturn.mjs';
 
 export const maxDuration = 60;
 
@@ -10,7 +11,9 @@ export async function POST(req) {
         let body;
         try { body = await req.json(); }
         catch { return Response.json({ error: 'Solicitud inválida.' }, { status: 400 }); }
-        const result = await getBookingDepositStatus(body || {});
+        const cookieName = bookingDepositCookieName(body?.reference);
+        const token = (cookieName && req.cookies?.get(cookieName)?.value) || body?.token;
+        const result = await getBookingDepositStatus({ ...body, token });
         return Response.json(result, { headers: { 'Cache-Control': 'no-store' } });
     } catch (error) {
         const retryAfter = Number.isFinite(error.retryAfter) && error.retryAfter > 0 ? Math.ceil(error.retryAfter) : null;

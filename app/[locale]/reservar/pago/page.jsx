@@ -10,8 +10,7 @@ export default async function BookingDepositPage({ params, searchParams }) {
     const query = await searchParams;
     return <>
         <Navbar />
-        <BookingDepositResult locale={locale} reference={query.reference || ''} token={query.token || ''}
-            paymentId={query.payment_id || query.collection_id || ''} />
+        <BookingDepositResult locale={locale} reference={typeof query.reference === 'string' ? query.reference : ''} />
         <FooterMini />
     </>;
 }

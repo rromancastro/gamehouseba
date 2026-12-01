@@ -49,7 +49,7 @@ export function startBookingDepositPolling({ check, signal, onResult, onError, o
             if (!active()) return;
             onResult(data);
             onError('');
-            if (['pending', 'processing'].includes(data.status)) {
+            if (['pending', 'processing'].includes(data.status) || (data.status === 'confirmed' && data.analyticsPending === true)) {
                 delay = (bookingDepositRetryAfter(data.retryAfter) || 5) * 1000;
             }
         } catch (error) {

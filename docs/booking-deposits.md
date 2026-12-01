@@ -126,6 +126,45 @@ quedan en `booking-deposits` con su `paymentId` y el último error.
 
 ## Pruebas locales y Vercel
 
+### Medición y retorno de Mercado Pago
+
+La vuelta a `/es/reservar/pago` o `/en/reservar/pago` pasa primero por el proxy:
+responde con un redirect 303 sin HTML, guarda el token en una cookie HttpOnly
+limitada a `/api/booking-deposit` y conserva solo `reference` en la URL final.
+Esto también cubre preferencias creadas antes del cambio. La cookie es por
+reserva, dura siete días y usa Secure en HTTPS. El componente no recibe el token;
+el endpoint lo lee de la cookie y mantiene la validación contra la solicitud guardada.
+
+Una confirmación real emite `booking_purchase` con el total de la reserva en ARS,
+su número como `transaction_id` y `bk_<número>` como `event_id`. La seña sigue siendo
+el importe cobrado, no el valor del evento. Los checkouts de prueba no emiten compras.
+La cola y localStorage evitan repeticiones habituales al renderizar o recargar;
+los identificadores se deben conservar también en las etiquetas de destino.
+Una escritura fallida en la cola no consume el evento y se reintenta de forma acotada.
+
+Si falta `price.totalGross.amount` (o `totalGross.amount`), el servidor consulta
+`GET /bookings/{bookingNumber}` y persiste los detalles recuperados. Mientras
+tanto devuelve la reserva como `confirmed`, con `analyticsPending: true` y
+`retryAfter`: la confirmación continúa visible y el polling respeta esa pausa,
+con el mismo límite de 24 solicitudes. No se usa la seña como reemplazo del total
+ni se marca una compra sin importe como enviada. Si el total sigue faltando al
+agotar los intentos, una recarga permite volver a consultar.
+
+El recorrido agrega `view_item` al visitar una sala, `add_to_cart` al avanzar con
+un turno y `begin_checkout` al enviar una reserva válida. Los tres usan el objeto
+`ecommerce` con moneda ARS e `items`; `booking_purchase` conserva los campos planos
+del evento existente y agrega `payment_type: deposit` para las señas.
+
+Antes de publicar las etiquetas, verificar en GTM que los pasos se envían a GA4
+y que `booking_purchase` se transforma en `purchase` con `transaction_id`, `value`,
+`currency` e `items`. Revisar también las etiquetas de conversión de Google Ads
+y Meta, sus identificadores y sus valores; un push al dataLayer no comprueba su
+recepción. Probar con Tag Assistant, GA4 DebugView y Meta Test Events: aprobado,
+pendiente, rechazado, recarga sin otra compra y reserva directa sin seña. Verificar
+que las URL enviadas no contengan el token. El pago sin regreso al sitio sigue
+pendiente de medición desde el servidor; el webhook actual confirma la reserva
+pero no envía eventos de marketing.
+
 `npm run dev` mantiene el perfil SQL local que bloquea escrituras externas.
 `npm run dev:payments` permite el checkout sandbox con las credenciales de
 `.env.payments-test.local` y Bookeo simulado. No crea reservas reales ni sirve

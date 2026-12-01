@@ -1,5 +1,6 @@
 "use client";
 import {BookingConfirmation, ReservationHeader} from "./BookingConfirmation";
+import { trackJourney } from "@/app/lib/bookingAnalytics.mjs";
 import {downloadReservationPdf, getPdfCopy, escapeHtml} from "@/app/lib/reservationPdf.mjs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CalendarComponent } from "./CalendarComponent";
@@ -974,6 +975,12 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
     const baseTotalPriceAmount = unitPriceAmount * cantidadJugadores;
     const discountAmount = getDiscountAmount(baseTotalPriceAmount, descuentoAplicado, cantidadJugadores);
     const totalPriceAmount = Math.max(baseTotalPriceAmount - discountAmount, 0);
+    const trackBookingStep = (event) => trackJourney(event, {
+        roomKey: selectedSala?.key,
+        roomName: selectedRoomName,
+        value: totalPriceAmount,
+        onceKey: event === "view_item" ? undefined : `${selectedSlot?.productId}|${selectedSlot?.startTime}`,
+    });
     const unitPriceLabel = formatPrice(unitPriceAmount);
     const totalPriceLabel = `Total ${formatPrice(totalPriceAmount)}`;
     const reservationNumber = getReservationNumber(createdBooking, selectedSlot, confirmation.reservationNumber.bold);
@@ -1192,6 +1199,9 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
         if (!selectedSlot) return;
         setCantidadJugadores(count => Math.min(Math.max(count, selectedCapacity.min), selectedCapacity.max));
         setCreatedBooking(null);
+        // Whoever enters straight into the booking page sees the room here.
+        trackBookingStep("view_item");
+        trackBookingStep("add_to_cart");
         setStep(2);
     };
 
@@ -1410,6 +1420,7 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
             setIsCreatingBooking(true);
             setBookingSubmitError('');
             setCreatedBooking(null);
+            trackBookingStep("begin_checkout");
 
             const response = await fetch("/api/bookeo?notifyUsers=true&notifyCustomer=true", {
                 method: "POST",

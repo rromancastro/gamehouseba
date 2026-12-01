@@ -8,10 +8,11 @@ import {useTranslatedSalas} from '../../helpers/useTranslatedSalas';
 import {getBookingConfirmationDetails, formatBookingConfirmationPrice} from '@/app/lib/bookingConfirmationDetails.mjs';
 import {downloadReservationPdf} from '@/app/lib/reservationPdf.mjs';
 import { bookingStepPath } from '@/app/lib/bookingFlow';
+import { countPlayers, trackDepositPurchase } from '@/app/lib/bookingAnalytics.mjs';
 import { readBookingDepositStatusResponse, startBookingDepositPolling } from '@/app/lib/bookingDepositPolling.mjs';
 
 
-export function BookingDepositResult({ locale, reference, token, paymentId }) {
+export function BookingDepositResult({ locale, reference }) {
     const english = locale === 'en';
     const catalog = useTranslatedSalas();
     const barber = useTranslations('rooms.theBarberShop');
@@ -22,10 +23,10 @@ export function BookingDepositResult({ locale, reference, token, paymentId }) {
     const check = useCallback(async (signal) => {
         const response = await fetch('/api/booking-deposit', {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,
-            body: JSON.stringify({ reference, token, paymentId }),
+            body: JSON.stringify({ reference }),
         });
         return readBookingDepositStatusResponse(response);
-    }, [reference, token, paymentId]);
+    }, [reference]);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -36,10 +37,26 @@ export function BookingDepositResult({ locale, reference, token, paymentId }) {
 
     const booking = result?.booking;
     const confirmed = result?.status === 'confirmed' && Boolean(booking?.bookingNumber);
+    const details = confirmed ? getBookingConfirmationDetails({ booking, depositAmount: result.amount, locale,
+        rooms: [...catalog, { key: 'theBarberShop', nombre: barber('name'), sede: 'palermo' }] }) : null;
+    const bookingNumber = booking?.bookingNumber;
+    const totalAmount = details?.totalAmount;
+    const roomName = details?.roomName;
+    const players = countPlayers(booking);
+    const testMode = result?.testMode || result?.analyticsDisabled;
+    useEffect(() => {
+        if (!confirmed || testMode || !Number.isFinite(totalAmount)) return;
+        let timer;
+        let attempts = 0;
+        const send = () => {
+            const sent = trackDepositPurchase({ bookingNumber, value: totalAmount, roomName, players, testMode });
+            if (!sent && ++attempts < 3) timer = setTimeout(send, 1000);
+        };
+        send();
+        return () => clearTimeout(timer);
+    }, [confirmed, bookingNumber, totalAmount, roomName, players, testMode]);
     const pending = !result || ['pending', 'processing'].includes(result.status);
     if (confirmed) {
-        const details = getBookingConfirmationDetails({ booking, depositAmount: result.amount, locale,
-            rooms: [...catalog, { key: 'theBarberShop', nombre: barber('name'), sede: 'palermo' }] });
         const siteLabel = siteLabels[details.siteKey] || '';
         const printReservation = () => downloadReservationPdf({
             siteAddress: details.siteAddress,
