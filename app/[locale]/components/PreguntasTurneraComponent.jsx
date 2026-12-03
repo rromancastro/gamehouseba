@@ -45,11 +45,7 @@ export const PreguntasTurneraComponent = () => {
                     {items[0].answer}
                 </FaqItem>
             <FaqItem question={items[1].question}>
-                    {items[1].answerLine1}
-                    <br /> <br />
-                    {items[1].answerLine2}
-                    <br /> <br />
-                    {items[1].answerLine3}
+                    {items[1].answer}
                 </FaqItem>
             <FaqItem question={items[2].question}>
                     {items[2].answer}

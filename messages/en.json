@@ -1,4 +1,31 @@
 {
+  "pricingPage": {
+    "title": "Prices",
+    "subtitle": "Choose your group size and calculate the price of your next adventure.",
+    "simulator": {
+      "people": "How many are you?",
+      "players": "Number of players",
+      "removePerson": "Remove one person",
+      "addPerson": "Add one person",
+      "paymentMethod": "Payment method",
+      "cash": "Cash",
+      "card": "Card / transfer",
+      "perPerson": "per person",
+      "total": "Total",
+      "savings": "You save {amount}",
+      "useCode": "When booking, use",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyError": "Could not copy. Select the code and copy it manually.",
+      "weekdays": "No deposit is required from Sunday to Friday.",
+      "saturday": "Secure your spot! On Saturdays, confirm your booking with a $30,000 deposit (non-refundable).",
+      "reserve": "Book now",
+      "loading": "Loading prices…",
+      "unavailable": "We could not load the prices. Please try again.",
+      "cashUnavailable": "The cash price is unavailable. You can check the card or bank transfer price.",
+      "retry": "Try again"
+    }
+  },
   "faqPage": {
     "header": {
       "title": "All your questions answered",
@@ -46,7 +73,11 @@
         },
         {
           "question": "How do we pay?",
-          "answer": "You confirm your booking online without a deposit and pay at the venue on the day you play."
+          "answer": "You book online and pay at the venue on the day you play. On Saturdays, a deposit is required to confirm your booking, and the remaining balance is paid at the venue."
+        },
+        {
+          "question": "Is a deposit required?",
+          "answer": "From Sunday to Friday, no: you book online and pay the full amount at the venue. On Saturdays, yes: a deposit of ARS 30,000 per booking is required to confirm your time slot. The deposit is non-refundable and cannot be transferred to another date."
         },
         {
           "question": "Can I reschedule my booking?",
@@ -85,6 +116,8 @@
       "availableSlots": "See avaliable bookings",
       "viewAll": "View all",
       "viewRooms": "View experiences",
+      "bookRoom": "Book",
+      "moreInfo": "More info",
       "roomInfo": "View Experience",
       "contact": "Contactanos",
       "consult": "Consult",
@@ -344,6 +377,7 @@
     "recommendedRooms": "OTRAS SALAS\nRECOMENDADAS"
   },
   "navbar": {
+    "prices": "Prices",
     "link1": "Venues",
     "link2": "Corporate Events",
     "link3": "Birthdays",
@@ -362,6 +396,7 @@
     "logoAlt": "Logo"
   },
   "footer": {
+    "giftCard": "Gift Card",
     "where": "Our locations",
     "social": "Social",
     "contact": "get in touch",
@@ -1001,6 +1036,8 @@
     }
   },
   "booking": {
+    "viewAllRooms": "View all rooms",
+    "saturdayNotice": "Secure your spot! On Saturdays, confirm your booking with a non-refundable ARS 30,000 deposit.",
     "header": {
       "title": "THE BEST rooms\ndo not wait",
       "subtitle": "Book now",
@@ -1020,7 +1057,25 @@
       "unavailable": "Prices could not be loaded. Please try again later."
     },
     "bookingWindowMessage": "Reservations are accepted up to 15 days in advance.",
+    "dateSelector": {
+      "today": "TODAY",
+      "calendar": "Open calendar",
+      "chooseDay": "Choose booking day",
+      "previousDays": "Show earlier days",
+      "nextDays": "Show later days"
+    },
     "roomCard": {
+      "freeSlots": "{count, plural, one {# slot available} other {# slots available}} · {date}",
+      "noSlots": "No slots on {date}",
+      "viewNextDay": "View {date}",
+      "capacity": "{min} to {max} players",
+      "previousImage": "Previous image",
+      "nextImage": "Next image",
+      "slotGroup": "Times for {room} on {date}",
+      "slotLabel": "{time}, {status}",
+      "nightSlotLabel": "Late night {time}, {status}",
+      "loading": "Loading times…",
+      "availabilityError": "Availability unavailable",
       "site": "Recoleta Venue",
       "sites": {
         "recoleta": "Recoleta Venue",
@@ -1046,6 +1101,14 @@
         "unit": "32.000 ARS"
       },
       "total": "Total 96.000 ARS",
+      "cardTransferTotal": "Total card / transfer",
+      "discountedTotal": "Total with code:",
+      "cashOffer": {
+        "title": "Pay in cash",
+        "saving": "Save {amount}",
+        "code": "Code",
+        "use": "USE"
+      },
       "promoQuestion": "Do you have a promotional code or coupon?",
       "promoNotice": {
         "before": "You can use the discount code:",
@@ -1073,6 +1136,7 @@
         "placeholder": "Answers"
       },
       "termsTitle": "Terms and Conditions",
+      "acceptTerms": "I agree",
       "terms": [
         "Remember that the reservation value does not include VAT, when paying with credit.",
         "We look forward to seeing you!"
@@ -1109,9 +1173,7 @@
         },
         {
           "question": "Can I change or cancel my reservation?",
-          "answerLine1": "Yes. You can cancel your reservation up to 24 hours before the game without any issues.",
-          "answerLine2": "We don't require a deposit to book, but we ask for consideration: since this is a live experience, that slot will be reserved exclusively for you. If you don't cancel in advance, we will lose the opportunity to offer it to other players.",
-          "answerLine3": "You can also reschedule your slot in advance."
+          "answer": "Yes. You can cancel or reschedule your booking up to 24 hours before the game. No deposit is required from Sunday to Friday. On Saturdays, a deposit of ARS 30,000 per booking is required. It is non-refundable and cannot be transferred to another date."
         },
         {
           "question": "What if we get stuck during the game?",
@@ -1258,6 +1320,13 @@
     "closing": "Game House BA"
   },
   "rooms": {
+    "floatingBooking": {
+      "label": "Book this room",
+      "reserve": "Book",
+      "priceContext": "p/p · 4 people",
+      "whatsappMessage": "Hi, I would like to ask about {room}",
+      "priceUnavailable": "Price unavailable"
+    },
     "shared": {
       "clockAlt": "Clock",
       "playerCount": "Number of players: {players} people",

@@ -51,8 +51,8 @@ async function pricesModule(discount) {
 }
 
 test('public cash discount reads only SOLO_EFECTIVO and uses the existing public pricing cache policy', async () => {
-    const {pricing,calls,cache} = await pricesModule({codigo:'SOLO_EFECTIVO',descuento_por_jugador:3000,privateField:'excluded'});
-    assert.deepEqual(plain(await pricing.getCachedPublicCashDiscount()), {code:'SOLO_EFECTIVO',perPerson:3000});
+    const {pricing,calls,cache} = await pricesModule({codigo:'SOLO_EFECTIVO',descuento_por_jugador:4000,privateField:'excluded'});
+    assert.deepEqual(plain(await pricing.getCachedPublicCashDiscount()), {code:'SOLO_EFECTIVO',perPerson:4000});
     assert.deepEqual(calls, [['collection','codigos_descuentos'],['where','codigo','==','SOLO_EFECTIVO'],['limit',1],['discount-read']]);
     assert.deepEqual(plain(await pricing.getCachedPublicPrices()), [{id:'four',cantidad:4,precio:35000}]);
     assert.deepEqual(cache.map(item => item.options), [
@@ -63,7 +63,7 @@ test('public cash discount reads only SOLO_EFECTIVO and uses the existing public
 });
 
 test('missing or invalid cash configuration never exposes a guessed discount', async () => {
-    for (const discount of [null, {}, {codigo:'OTHER',descuento_por_jugador:3000}, ...[0,-1,NaN,Infinity,'3000',null].map(amount => ({codigo:'SOLO_EFECTIVO',descuento_por_jugador:amount}))]) {
+    for (const discount of [null, {}, {codigo:'OTHER',descuento_por_jugador:4000}, ...[0,-1,NaN,Infinity,'4000',null].map(amount => ({codigo:'SOLO_EFECTIVO',descuento_por_jugador:amount}))]) {
         const {pricing} = await pricesModule(discount);
         assert.equal(await pricing.getCachedPublicCashDiscount(), null);
     }
@@ -78,13 +78,13 @@ test('prices endpoint preserves items and stays available when only the cash dis
                 getCachedPublicPrices: async () => items,
                 getCachedPublicCashDiscount: async () => {
                     if (discountFails) throw Object.assign(Error('private database detail'),{code:'UNAVAILABLE'});
-                    return {code:'SOLO_EFECTIVO',perPerson:3000};
+                    return {code:'SOLO_EFECTIVO',perPerson:4000};
                 },
             },
         });
         const response = await route.GET();
         assert.equal(response.status,200);
-        assert.deepEqual(await response.json(), {items,cashDiscount:discountFails ? null : {code:'SOLO_EFECTIVO',perPerson:3000}});
+        assert.deepEqual(await response.json(), {items,cashDiscount:discountFails ? null : {code:'SOLO_EFECTIVO',perPerson:4000}});
         assert.equal(response.headers.get('Cache-Control'),'no-store');
     }
     const failed = await moduleAt('../app/api/prices/route.js', {
@@ -102,10 +102,10 @@ test('public pricing client adds sanitized cash details while keeping fetchPubli
     const client = await moduleAt('../app/lib/publicPricesClient.js', {}, {
         fetch: async (url, options) => {
             calls.push({url,options});
-            return Response.json({items,cashDiscount:{code:'SOLO_EFECTIVO',perPerson:3000,privateField:'excluded'}});
+            return Response.json({items,cashDiscount:{code:'SOLO_EFECTIVO',perPerson:4000,privateField:'excluded'}});
         },
     });
-    assert.deepEqual(plain(await client.fetchPublicPricing(signal)), {prices:items,cashDiscount:{code:'SOLO_EFECTIVO',perPerson:3000}});
+    assert.deepEqual(plain(await client.fetchPublicPricing(signal)), {prices:items,cashDiscount:{code:'SOLO_EFECTIVO',perPerson:4000}});
     assert.deepEqual(plain(await client.fetchPublicPrices(signal)),items);
     assert.equal(calls.length,2);
     assert.ok(calls.every(call => call.url === '/api/prices' && call.options.signal === signal));
@@ -113,7 +113,7 @@ test('public pricing client adds sanitized cash details while keeping fetchPubli
 });
 
 test('client handles old endpoint responses, malformed cash config and HTTP errors', async () => {
-    for (const payload of [{items:[]}, {cashDiscount:{code:'OTHER',perPerson:3000}}, {cashDiscount:{code:'SOLO_EFECTIVO',perPerson:'3000'}}]) {
+    for (const payload of [{items:[]}, {cashDiscount:{code:'OTHER',perPerson:4000}}, {cashDiscount:{code:'SOLO_EFECTIVO',perPerson:'4000'}}]) {
         const client = await moduleAt('../app/lib/publicPricesClient.js', {}, {fetch:async () => Response.json(payload)});
         assert.deepEqual(plain(await client.fetchPublicPricing()),{prices:[],cashDiscount:null});
     }

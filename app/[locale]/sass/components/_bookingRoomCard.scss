@@ -1,0 +1,160 @@
+#cardsContainer {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 421px));
+}
+
+.bookingRoomCard {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    border-radius: 24px;
+    overflow: hidden;
+    background: #FFB9F4;
+
+    &__photo {
+        aspect-ratio: 421 / 265;
+        flex-shrink: 0;
+        overflow: hidden;
+        isolation: isolate;
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 40% 0 0;
+            z-index: 1;
+            background: linear-gradient(transparent, #000c);
+            pointer-events: none;
+        }
+        img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        h3 {
+            position: absolute;
+            z-index: 2;
+            bottom: 16px;
+            left: 24px;
+            right: 24px;
+            color: #fff;
+            font-size: 32px !important;
+            line-height: 1.05;
+            white-space: pre-line;
+            text-align: left;
+            pointer-events: none;
+        }
+        > button {
+            position: absolute;
+            top: 50%;
+            z-index: 3;
+            transform: translateY(-50%);
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            background: #0A001A26;
+            color: #fff;
+            &:hover { background: #0A001A80; }
+        }
+    }
+    &__referencePhoto { transform: scale(1.17); }
+    &__capacity {
+        position: absolute;
+        z-index: 2;
+        top: 20px;
+        left: 20px;
+        padding: 6px 10px;
+        border-radius: 40px;
+        background: #0A001Acc;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1;
+    }
+    &__previous { left: 16px; }
+    &__next { right: 16px; }
+    &__body {
+        flex: 1;
+        padding: 20px 24px 24px;
+        min-height: 180px;
+        isolation: isolate;
+        overflow: hidden;
+
+        .texturaContainer > div { transform: scale(3); transform-origin: center; }
+    }
+    &__referenceTexture {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: #FFB9F4 url('/reservas/salas/el-otro-lado/card-texture.svg') center top / cover;
+    }
+    &__summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+        min-height: 24px;
+        p { color: #0A001A; font-size: 14px; font-weight: 700; line-height: 1.3; }
+    }
+    &__site { display: flex; align-items: center; gap: 4px; flex-shrink: 0; svg { width: 20px; height: 24px; } }
+    &__slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    &__slot {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 0;
+        min-height: 44px;
+        padding: 6px 4px;
+        border: 3px solid transparent;
+        border-radius: 16px;
+        background: #fff;
+        color: #0A001A;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1;
+        svg { width: 18px; height: 18px; flex-shrink: 0; color: #9B3FAA; }
+        &--night { border-color: #9B3FAA; &:last-child { grid-column: 3; } }
+        &:disabled { opacity: .4; cursor: default; }
+        &:hover:not(:disabled), &--selected {
+            background: #5A189A;
+            color: #fff;
+            svg { color: #fff; }
+        }
+    }
+    &__empty {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100px;
+        button {
+            min-height: 44px;
+            padding: 12px 24px;
+            border: 0;
+            border-radius: 40px;
+            background: #000;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            &:hover:not(:disabled) { background: #222; }
+            &:disabled { opacity: .45; cursor: default; }
+        }
+    }
+    button:focus-visible { outline: 3px solid #0A001A; outline-offset: 3px; }
+    &__photo button:focus-visible { outline-color: #C6EF4C; }
+}
+
+@media (max-width: 480px) {
+    .bookingRoomCard {
+        &__photo h3 { left: 20px; right: 20px; }
+        &__photo > button { top: 42%; }
+        &__body { padding: 16px; }
+        &__summary { gap: 8px; p { font-size: 12px; } }
+        &__site svg { width: 18px; height: 22px; }
+        &__slots { gap: 8px; }
+        &__slot { font-size: 18px; gap: 4px; }
+    }
+}
+
+@media (max-width: 768px) {
+    #turneraStep1SelectContainer { padding: 0 !important; }
+}

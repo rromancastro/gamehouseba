@@ -1,3 +1,4 @@
+import { RoomBookingFloat } from "@/app/[locale]/components/RoomBookingFloat";
 import "@/app/[locale]/sass/pages/room.scss";
 import { TrackRoomView } from "@/app/[locale]/components/TrackRoomView";
 import { FooterMini, Navbar} from "@/app/[locale]/components";
@@ -37,8 +38,9 @@ export default async function ParanaAirlines({ params }) {
             }}
         />
         <TrackRoomView roomKey="paranaAirlines" />
-        <Navbar />
+        <Navbar roomKey="paranaAirlines" />
         <ParanaAirlinesComponent />
         <FooterMini />
+        <RoomBookingFloat roomKey="paranaAirlines" locale={locale} />
     </>
 }

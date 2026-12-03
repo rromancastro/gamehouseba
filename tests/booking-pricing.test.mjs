@@ -7,13 +7,13 @@ const prices = [
   {cantidad:'4 Personas',precio:35000}, {cantidad:'5 Personas',precio:34000},
   {cantidad:'6 o mas personas',precio:33000},
 ];
-const discount = {code:'SOLO_EFECTIVO',perPerson:3000};
+const discount = {code:'SOLO_EFECTIVO',perPerson:4000};
 
 test('the simulator and checkout share price tiers and exact cash totals', () => {
   for (const [players,unitPrice] of [[2,49000],[3,39000],[4,35000],[5,34000],[6,33000],[7,33000],[8,33000]]) {
     assert.equal(getPriceForPlayers(prices,players),unitPrice);
     assert.deepEqual(estimateBookingPrice(prices,players,discount),{
-      unitPrice,total:unitPrice*players,cashUnitPrice:unitPrice-3000,cashTotal:(unitPrice-3000)*players,
+      unitPrice,total:unitPrice*players,cashUnitPrice:unitPrice-4000,cashTotal:(unitPrice-4000)*players,
     });
   }
 });

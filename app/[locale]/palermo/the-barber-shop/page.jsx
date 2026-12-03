@@ -1,3 +1,4 @@
+import { RoomBookingFloat } from "@/app/[locale]/components/RoomBookingFloat";
 import "@/app/[locale]/sass/pages/room.scss";
 import { TrackRoomView } from "@/app/[locale]/components/TrackRoomView";
 import { FooterMini, Navbar } from "@/app/[locale]/components";
@@ -37,8 +38,9 @@ export default async function TheBarberShop({ params }) {
             }}
         />
         <TrackRoomView roomKey="theBarberShop" />
-        <Navbar />
+        <Navbar roomKey="theBarberShop" />
         <TheBarberShopComponent />
         <FooterMini />
+        <RoomBookingFloat roomKey="theBarberShop" locale={locale} />
     </>
 }

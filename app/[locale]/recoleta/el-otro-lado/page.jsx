@@ -1,3 +1,4 @@
+import { RoomBookingFloat } from "@/app/[locale]/components/RoomBookingFloat";
 import "@/app/[locale]/sass/pages/room.scss";
 import { TrackRoomView } from "@/app/[locale]/components/TrackRoomView";
 import { FooterMini, Navbar} from "@/app/[locale]/components";
@@ -38,8 +39,9 @@ export default async function ElOtroLado({ params }) {
             }}
         />
         <TrackRoomView roomKey="elOtroLado" />
-        <Navbar />
+        <Navbar roomKey="elOtroLado" />
         <ElOtroLadoComponent />
         <FooterMini />
+        <RoomBookingFloat roomKey="elOtroLado" locale={locale} />
     </>
 }

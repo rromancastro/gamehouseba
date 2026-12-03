@@ -1,0 +1,90 @@
+.roomBookingFloat {
+    position: fixed;
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 110;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: fit-content;
+    max-width: calc(100% - 32px);
+    padding: 12px 16px;
+    border: 2px solid #C6EF4C;
+    border-radius: 999px;
+    background: #0A001A;
+    box-shadow: 0 8px 32px #0006;
+
+    &__price {
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+        flex-shrink: 0;
+        white-space: nowrap;
+
+        strong { font-size: 18px; font-weight: 700; }
+        span { font-size: 12px; color: #ddd6e8; }
+    }
+
+    &__whatsapp, &__reserve {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        border-radius: 999px;
+        color: #0A001A;
+    }
+
+    &__whatsapp {
+        flex: 0 0 44px;
+        background: #00E1A6;
+        svg { width: 24px; height: 24px; }
+        &:hover { background: #FF9869; }
+    }
+
+    &__reserve {
+        min-width: 0;
+        padding: 0 24px;
+        background: #C6EF4C;
+        font-size: 16px;
+        font-weight: 700;
+        white-space: nowrap;
+        &:hover { background: #FFB9F4; }
+    }
+
+    a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+    @media (max-width: 768px) {
+        max-width: min(540px, calc(100% - 24px));
+        padding: 10px 12px;
+        gap: 12px;
+
+        &__price {
+            flex: 0 0 auto;
+            flex-direction: column;
+            gap: 4px;
+            strong { font-size: 16px; }
+            span { font-size: 10px; }
+        }
+
+        &__whatsapp { flex-basis: 36px; min-height: 36px; }
+
+        &__reserve {
+            flex: 0 1 auto;
+            max-width: min(180px, calc(100vw - 164px));
+            padding: 10px 12px;
+            font-size: 12px;
+            white-space: normal;
+            text-align: center;
+            line-height: 1.2;
+        }
+    }
+}
+
+body:has(.roomBookingFloat) {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+
+    // The centered bar includes the room's WhatsApp action.
+    nav #whatsapp { display: none; }
+}

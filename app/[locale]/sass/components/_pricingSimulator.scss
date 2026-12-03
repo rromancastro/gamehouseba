@@ -1,0 +1,163 @@
+.pricingSimulator {
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    border: 2px solid #443350;
+    border-radius: 40px;
+    background: #190c2b;
+
+    &__people {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        h2 { font-size: 28px; line-height: 1.2; }
+    }
+
+    &__counter {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+
+        button {
+            width: 56px;
+            height: 56px;
+            border: 0;
+            border-radius: 20px;
+            background: #5A189A;
+            font-size: 32px;
+            &:hover:not(:disabled) { background: #9B3FAA; }
+            &:disabled { opacity: .4; cursor: default; }
+        }
+        output { min-width: 44px; color: #fff; font-size: 32px; font-weight: 700; text-align: center; }
+    }
+
+    &__payment {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 6px;
+        border-radius: 40px;
+        background: #352342;
+
+        button {
+            min-height: 56px;
+            padding: 12px;
+            border: 0;
+            border-radius: 32px;
+            background: transparent;
+            font-size: 20px;
+            font-weight: 700;
+            &[aria-pressed="true"] { color: #0A001A; background: #fff; }
+        }
+    }
+
+    &__estimate { display: flex; flex-direction: column; gap: 16px; }
+    &__unit {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        strong { font-family: "Vastago Grotesk", sans-serif; font-weight: 900; font-size: 64px; line-height: 1; }
+        span { font-size: 20px; }
+    }
+    &__total {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        p { font-size: 24px; }
+        strong { font-weight: 700; }
+    }
+    &__saving {
+        padding: 8px 16px;
+        border-radius: 40px;
+        background: #C6EF4C;
+        color: #0A001A;
+        font-size: 16px;
+        font-weight: 700;
+    }
+    &__coupon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        min-height: 72px;
+        padding: 16px;
+        border: 2px dashed #7d688e;
+        border-radius: 24px;
+        p, button { font-size: 18px; line-height: 1.4; }
+        strong { font-weight: 700; }
+        button { border: 0; background: transparent; text-decoration: underline; text-underline-offset: 4px; }
+    }
+    &__copyStatus {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    &__copyError { width: 100%; color: #FFB9F4; font-size: 14px; line-height: 1.4; text-align: center; }
+    &__status {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        p { line-height: 1.4; }
+        button { border: 1px solid #fff; border-radius: 40px; padding: 12px 24px; background: transparent; font-size: 16px; }
+    }
+    &__notices {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+
+        p { display: flex; align-items: flex-start; gap: 12px; font-size: 18px; line-height: 1.4; }
+        p.pricingSimulator__weekdays { align-items: center; }
+        span { display: grid; place-items: center; flex: 0 0 28px; height: 28px; border-radius: 50%; }
+        svg { width: 14px; height: 14px; color: #0A001A; }
+    }
+    &__weekdays span { background: #00E1A6; }
+    &__saturday {
+        padding: 16px;
+        border-radius: 24px;
+        background: #352342;
+        color: #FFB9F4;
+        span { background: #FFB9F4; }
+    }
+    &__reserve { width: 100%; }
+    :is(button, a):focus-visible { outline: 2px solid #C6EF4C; outline-offset: 4px; }
+}
+
+@media (max-width: 768px) {
+    section.pricingSimulator {
+        padding: 24px !important;
+        gap: 24px;
+        border-radius: 32px;
+    }
+    .pricingSimulator {
+        &__people { gap: 12px; h2 { font-size: 20px !important; } }
+        &__counter {
+            gap: 4px;
+            button { width: 44px; height: 44px; border-radius: 16px; font-size: 28px; }
+            output { min-width: 28px; font-size: 24px; }
+        }
+        &__payment button { min-height: 48px; font-size: 16px; padding: 8px; }
+        &__unit { strong { font-size: 48px; } span { font-size: 16px; } }
+        &__total p { font-size: 20px; }
+        &__coupon { padding: 16px 12px; p, button { font-size: 16px; } }
+        &__notices p { font-size: 16px; }
+        &__reserve.button-g { height: 48px; }
+    }
+}
+
+@media (max-width: 380px) {
+    .pricingSimulator__people { flex-direction: column; align-items: flex-start; }
+    .pricingSimulator__counter { align-self: flex-end; }
+    .pricingSimulator__unit strong { font-size: 40px; }
+}

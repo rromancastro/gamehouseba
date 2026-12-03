@@ -1,4 +1,5 @@
-"use client";
+"use client"
+import { RoomCardActions } from "../../components/RoomCardActions";;
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { Star } from "../../components/Star";
@@ -201,7 +202,7 @@ export const ParanaAirlinesComponent = () => {
                                     <span>{sala.tiempo} <TbClock /></span>
                                     <span>{cards('difficultyLabel')} <b>{sala.dificultad}</b></span>
                                 </p>
-                                <LinkComponent href={sala.link}>{buttons('roomInfo')}</LinkComponent>
+                                <RoomCardActions roomKey={sala.key} href={sala.link} />
                             </div>
                         </article>
                     ))

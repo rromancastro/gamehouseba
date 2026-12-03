@@ -21,6 +21,10 @@ nav {
         padding-right: 64px;
         background-color: #00E1A6;
 
+        &.whatsapp--booking {
+            padding-right: 16px;
+        }
+
         svg {
             width: 40px;
             height: 41px;

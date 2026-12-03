@@ -55,6 +55,7 @@ export const getSiteUrl = () => {
 };
 
 export const routePaths = [
+    "/precios",
     "/",
     "/salas",
     "/faq",
@@ -223,6 +224,17 @@ export const seoConfig = {
             description: "Book The Barber Shop at Game House New York, an immersive escape room experience in Palermo, Buenos Aires.",
         },
         image: "/salas/the-barber-shop/1.avif",
+    },
+    "/precios": {
+        es: {
+            title: "Precios de Escape Rooms | Game House Buenos Aires",
+            description: "Calculá el precio de tu escape room para 2 a 8 personas. Compará efectivo, tarjeta y transferencia, y reservá tu próxima aventura en Game House.",
+        },
+        en: {
+            title: "Escape Room Prices | Game House Buenos Aires",
+            description: "Calculate escape room prices for 2 to 8 players. Compare cash, card and bank transfer prices, and book your next Game House adventure.",
+        },
+        image: "/logo-colorido.png",
     },
     "/reservar": {
         es: {

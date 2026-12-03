@@ -14,7 +14,7 @@ export const NewYorkFifthSection = () => {
 
     const salas = [
         {
-            key: 'the-barber-shop',
+            key: 'theBarberShop',
             nombre: rooms.barberShop.title,
             cantidad: rooms.barberShop.players,
             tiempo: rooms.barberShop.time,

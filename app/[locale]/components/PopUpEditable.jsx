@@ -2,7 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-const POPUP_DELAY = 12000;
+import { useLocale } from "next-intl";
+import { getInternalPathname } from "@/app/lib/routes";
+import { isPopupActive } from "@/app/lib/popupConfig";
 const PopUpEditableContent = dynamic(() => import("./PopUpEditableContent"));
 
 export const PopUpEditable = () => {
@@ -10,16 +12,27 @@ export const PopUpEditable = () => {
     const [config, setConfig] = useState(null);
 
     const pathname = usePathname();
+    const locale = useLocale();
     const isAdminPage = pathname.split("/").includes("admin");
+    const basePath = pathname.replace(/^\/(es|en)(?=\/|$)/, "") || "/";
+    const internalPath = getInternalPathname(basePath, locale);
+    const isPopupExcluded = isAdminPage || internalPath === "/reservar" || internalPath === "/reservar/datos";
     const closeTimer = useRef(null);
 
     const [showPopUp, setShowPopUp] = useState(false);
     const [opacity, setOpacity] = useState(0);
 
     useEffect(() => {
-        if (isAdminPage) return;
+        if (isPopupExcluded) return;
         const controller = new AbortController();
         let showTimer;
+        let expiryTimer;
+        // Long schedules must not overflow the browser's 32-bit timeout limit.
+        function expireAt(endsAt) {
+            const remaining = Date.parse(endsAt) - Date.now();
+            if (remaining <= 0) { setShowPopUp(false); return; }
+            expiryTimer = setTimeout(() => expireAt(endsAt), Math.min(remaining, 2147483647));
+        }
         async function load() {
             try {
                 const response = await fetch("/api/popup", { cache: "no-store", signal: controller.signal });
@@ -28,13 +41,14 @@ export const PopUpEditable = () => {
                 if (controller.signal.aborted || !data.enabled) return;
                 setConfig(data);
                 showTimer = setTimeout(() => {
-                    setShowPopUp(true);
-                }, POPUP_DELAY);
+                    if (!controller.signal.aborted && isPopupActive(data)) setShowPopUp(true);
+                }, data.delaySeconds * 1000);
+                if (data.endsAt) expireAt(data.endsAt);
             } catch { /* A failed request leaves the popup hidden. */ }
         }
         load();
-        return () => { controller.abort(); clearTimeout(showTimer); clearTimeout(closeTimer.current); };
-    }, [isAdminPage]);
+        return () => { controller.abort(); clearTimeout(showTimer); clearTimeout(expiryTimer); clearTimeout(closeTimer.current); };
+    }, [isPopupExcluded]);
 
     useEffect(() => {
         let opacityTimer;
@@ -56,7 +70,7 @@ export const PopUpEditable = () => {
 
     return <>
         {
-            !isAdminPage && config?.enabled && showPopUp && <article role="dialog" aria-modal="true" aria-labelledby="editablePopupTitle" style={{ opacity: opacity }} id="popUpEditableComponent">
+            !isPopupExcluded && config?.enabled && showPopUp && <article role="dialog" aria-modal="true" aria-labelledby="editablePopupTitle" style={{ opacity: opacity }} id="popUpEditableComponent">
                 <PopUpEditableContent config={config} onClose={handleCerrarPopUp} />
             </article>
         }

@@ -1,0 +1,41 @@
+@use "../components/pricingSimulator";
+
+#pricesHeader {
+    height: 534px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 160px 64px 64px;
+    isolation: isolate;
+
+    h1 { color: #0A001A; font-size: 64px; text-align: center; }
+    p { max-width: 600px; color: #0A001A; font-size: 20px; font-weight: 500; line-height: 1.4; text-align: center; }
+
+    .texturaContainer {
+        border-radius: 0 0 80px 80px;
+        overflow: hidden;
+
+        > div {
+            transform: scale(1.5);
+            transform-origin: center;
+        }
+    }
+}
+
+.pricesPageContent { padding: 96px 64px; }
+
+@media (max-width: 1252px) {
+    #pricesHeader { h1 { font-size: 36px; } }
+}
+
+@media (max-width: 768px) {
+    #pricesHeader {
+        height: 306px;
+        padding: 128px 24px 48px;
+        gap: 16px;
+        p { font-size: 16px; }
+    }
+    .pricesPageContent { padding: 40px 16px; }
+}

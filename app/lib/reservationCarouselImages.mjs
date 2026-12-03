@@ -6,6 +6,9 @@ const reservationPhotoRooms = new Set([
 
 export function getReservationCarouselImages(image = '') {
     const room = /^\/salas\/([^/]+)\/\d+\.(?:png|avif)$/.exec(image)?.[1];
+    if (room === 'el-otro-lado') {
+        return ['card', 1, 2, 3].map(number => `/reservas/salas/${room}/${number}.avif`);
+    }
     if (reservationPhotoRooms.has(room)) {
         return [1, 2, 3].map((number) => `/reservas/salas/${room}/${number}.avif`);
     }

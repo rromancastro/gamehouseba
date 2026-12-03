@@ -1,4 +1,31 @@
 {
+  "pricingPage": {
+    "title": "Precios",
+    "subtitle": "Elegí cuántos son y calculá el precio de su próxima aventura.",
+    "simulator": {
+      "people": "¿Cuántos son?",
+      "players": "Cantidad de jugadores",
+      "removePerson": "Quitar una persona",
+      "addPerson": "Agregar una persona",
+      "paymentMethod": "Medio de pago",
+      "cash": "Efectivo",
+      "card": "Tarjeta / transf.",
+      "perPerson": "por persona",
+      "total": "Total",
+      "savings": "Ahorrás {amount}",
+      "useCode": "Al reservar usá",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyError": "No se pudo copiar. Seleccioná el código y copialo manualmente.",
+      "weekdays": "De domingo a viernes no se paga seña.",
+      "saturday": "¡Asegurá tu lugar! Los sábados, confirmá tu reserva con una seña de $30.000 (no reembolsable).",
+      "reserve": "Reservar",
+      "loading": "Cargando precios…",
+      "unavailable": "No pudimos cargar los precios. Volvé a intentarlo.",
+      "cashUnavailable": "El precio en efectivo no está disponible. Podés consultar el precio de tarjeta o transferencia.",
+      "retry": "Reintentar"
+    }
+  },
   "faqPage": {
     "header": {
       "title": "Respondemos todas tus preguntas",
@@ -46,7 +73,11 @@
         },
         {
           "question": "¿Cómo se paga?",
-          "answer": "Confirmás tu turno sin seña online y pagás en el local el día que jugás."
+          "answer": "Reservás online y pagás en el local el día que jugás. Los sábados se paga una seña para confirmar el turno y el saldo se abona en el local."
+        },
+        {
+          "question": "¿Hay que pagar seña?",
+          "answer": "De domingo a viernes no: reservás online y pagás todo en el local. Los sábados sí: para confirmar el turno se paga una seña de $30.000 por reserva. La seña no se devuelve ni se puede pasar a otra fecha."
         },
         {
           "question": "¿Puedo reprogramar mi turno?",
@@ -85,6 +116,8 @@
       "availableSlots": "Ver turnos disponibles",
       "viewAll": "Ver todas",
       "viewRooms": "Ver salas",
+      "bookRoom": "Reservar",
+      "moreInfo": "Más info",
       "roomInfo": "Descubrir experiencia",
       "contact": "Contactanos",
       "consult": "Consultar",
@@ -344,6 +377,7 @@
     "recommendedRooms": "OTRAS SALAS\nRECOMENDADAS"
   },
   "navbar": {
+    "prices": "Precios",
     "link1": "Sedes",
     "link2": "Eventos corporativos",
     "link3": "Cumpleaños",
@@ -362,6 +396,7 @@
     "logoAlt": "Logo"
   },
   "footer": {
+    "giftCard": "Gift Card",
     "where": "DONDE ESTAMOS",
     "social": "REDES",
     "contact": "CONTACTO",
@@ -1001,6 +1036,8 @@
     }
   },
   "booking": {
+    "viewAllRooms": "Ver todas las salas",
+    "saturdayNotice": "¡Asegurá tu lugar! Los sábados, confirmá tu reserva con una seña de $30.000 (no reembolsable).",
     "header": {
       "title": "LAS MEJORES\nsalas no esperan",
       "subtitle": "Reserva ahora",
@@ -1020,7 +1057,25 @@
       "unavailable": "No se pudieron cargar los precios. Intentá nuevamente más tarde."
     },
     "bookingWindowMessage": "Las reservas se toman con 15 días de anticipación.",
+    "dateSelector": {
+      "today": "HOY",
+      "calendar": "Abrir calendario",
+      "chooseDay": "Elegir día de reserva",
+      "previousDays": "Ver días anteriores",
+      "nextDays": "Ver próximos días"
+    },
     "roomCard": {
+      "freeSlots": "{count, plural, one {# turno libre} other {# turnos libres}} · {date}",
+      "noSlots": "Sin turnos {date}",
+      "viewNextDay": "Ver {date}",
+      "capacity": "{min} a {max} jugadores",
+      "previousImage": "Imagen anterior",
+      "nextImage": "Imagen siguiente",
+      "slotGroup": "Turnos de {room} para el {date}",
+      "slotLabel": "{time}, {status}",
+      "nightSlotLabel": "Trasnoche {time}, {status}",
+      "loading": "Cargando turnos…",
+      "availabilityError": "Disponibilidad no disponible",
       "site": "Sede Recoleta",
       "sites": {
         "recoleta": "Sede Recoleta",
@@ -1046,6 +1101,14 @@
         "unit": "32.000 ARS"
       },
       "total": "Total 96.000 ARS",
+      "cardTransferTotal": "Total tarjeta / transf.",
+      "discountedTotal": "Total con código:",
+      "cashOffer": {
+        "title": "En efectivo pagás",
+        "saving": "Ahorrás {amount}",
+        "code": "Código",
+        "use": "USAR"
+      },
       "promoQuestion": "¿Tienes un código promocional o cupón?",
       "promoNotice": {
         "before": "Pueden utilizar el código de descuento:",
@@ -1073,8 +1136,9 @@
         "placeholder": "Respuestas"
       },
       "termsTitle": "Términos y Condiciones",
+      "acceptTerms": "Acepto",
       "terms": [
-        "Recordar que el valor de la reserva no incluye IVA, Al abonar con crédito.",
+        "Recordar que el valor de la reserva no incluye IVA, al abonar con crédito.",
         "Los esperamos!"
       ]
     },
@@ -1109,9 +1173,7 @@
         },
         {
           "question": "¿Puedo cambiar o cancelar mi reserva?",
-          "answerLine1": "Sí. Podés cancelar tu reserva hasta 24 horas antes del juego sin ningún problema.",
-          "answerLine2": "No solicitamos seña para reservar, pero te pedimos consideración: al ser una experiencia en vivo, ese turno queda bloqueado exclusivamente para vos. Si no cancelás con anticipación, perdemos la posibilidad de ofrecerlo a otros jugadores.",
-          "answerLine3": "También podés reprogramar tu turno con anticipación."
+          "answer": "Sí. Podés cancelar o reprogramar tu turno hasta 24 horas antes del juego. De domingo a viernes no se paga seña. Los sábados se paga una seña de $30.000 por reserva, que no se devuelve ni se puede pasar a otra fecha."
         },
         {
           "question": "¿Que pasa si me quedo trabado durante el juego?",
@@ -1258,6 +1320,13 @@
     "closing": "Game House BA"
   },
   "rooms": {
+    "floatingBooking": {
+      "label": "Reservar esta sala",
+      "reserve": "Reservar",
+      "priceContext": "p/p · 4 pers.",
+      "whatsappMessage": "Hola, quiero consultar por {room}",
+      "priceUnavailable": "Precio no disponible"
+    },
     "shared": {
       "clockAlt": "Reloj",
       "playerCount": "Cantidad de jugadores: {players} personas",

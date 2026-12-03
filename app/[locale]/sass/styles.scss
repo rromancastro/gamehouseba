@@ -6,6 +6,17 @@
 @use "./components/popUpComponent";
 @use "./components/popUpEditable";
 
+#footer .footerUtilityLinks,
+#footerMini .footerUtilityLinks {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    flex-shrink: 0;
+    line-height: 1.4;
+}
+
 @font-face {
     font-family: "Roboto";
     font-weight: 100 900;

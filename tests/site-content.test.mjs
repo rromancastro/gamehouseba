@@ -260,9 +260,9 @@ test('popup cache follows shared revisions and missing SQL initialization cannot
       saveSitePopup: forbidden,
     },
   });
-  assert.equal((await popup.getCachedPopupConfig()).enabled, false);
+  assert.equal((await popup.getCachedPopupConfig()).variants[0].enabled, false);
   revision = '2'; enabled = true;
-  assert.equal((await popup.getCachedPopupConfig()).enabled, true);
+  assert.equal((await popup.getCachedPopupConfig()).variants[0].enabled, true);
   notReady = true;
   await assert.rejects(popup.readPopupConfig(), /not imported/);
   await assert.rejects(popup.getCachedPopupConfig(), /not imported/);
@@ -284,10 +284,27 @@ test('popup API keeps its own permissions and records the authenticated editor r
   email = 'flucero.gamehouse@gmail.com';
   assert.equal((await route.PUT(request(body))).status, 200);
   assert.equal(saved.updatedBy, 'trusted-editor');
-  assert.equal(saved.enabled, true);
+  assert.equal(saved.variants[0].enabled, true);
   assert.deepEqual(plain(tags), [['popup', { expire: 0 }]]);
   paused = true;
   assert.equal((await route.PUT(request({ ...body, enabled: false }))).status, 503);
-  assert.equal(saved.enabled, true);
+  assert.equal(saved.variants[0].enabled, true);
   assert.equal(tags.length, 1);
+});
+
+test('public popup evaluates schedules on every request using the same cached settings', async () => {
+  const settings = popupModel.createDefaultPopupSettings();
+  settings.variants[0] = { ...settings.variants[0], enabled: true, startsAt: '2026-12-03T15:00:00Z', endsAt: '2026-12-03T16:00:00Z', delaySeconds: 3 };
+  let now = Date.parse('2026-12-03T14:59:59Z');
+  const route = await load('../app/api/popup/route.js', {
+    '@/app/lib/popupConfigServer': { getCachedPopupConfig: async () => settings },
+    '@/app/lib/popupConfig': { selectActivePopup: value => popupModel.selectActivePopup(value, now) },
+  });
+  assert.equal((await (await route.GET()).json()).enabled, false);
+  now += 1000;
+  const active = await route.GET();
+  assert.equal(active.headers.get('Cache-Control'), 'no-store');
+  assert.equal((await active.json()).delaySeconds, 3);
+  now = Date.parse('2026-12-03T16:00:00Z');
+  assert.equal((await (await route.GET()).json()).enabled, false);
 });

@@ -1,0 +1,120 @@
+.bookingDateSelector {
+    position: sticky;
+    top: var(--booking-navbar-bottom, 154px);
+    z-index: 70;
+    width: calc(100% - 128px);
+    max-width: 1100px;
+    margin: 64px auto 24px;
+    padding: 20px;
+    border: 2px solid #352342;
+    border-radius: 24px;
+    background: #190c2b;
+    box-shadow: 0 12px 24px #0A001A80;
+
+    &__header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+    &__header h2 { font-family: "Vastago Grotesk", sans-serif; font-size: 20px !important; font-weight: 900; line-height: 1.2; }
+    &__actions { display: flex; align-items: center; gap: 8px; }
+    &__actions button {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border: 0;
+        border-radius: 50%;
+        background: #352342;
+        color: #fff;
+        svg { width: 20px; height: 20px; }
+        &:hover, &[aria-expanded="true"] { color: #0A001A; background: #C6EF4C; }
+    }
+    &__track {
+        display: flex;
+        align-items: stretch;
+        gap: 12px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x proximity;
+        &::-webkit-scrollbar { display: none; }
+    }
+    &__day {
+        display: flex;
+        flex: 0 0 calc((100% - 96px) / 9);
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 0;
+        min-height: 88px;
+        padding: 10px 4px;
+        border: 1px solid #443350;
+        border-radius: 20px;
+        background: transparent;
+        color: #fff;
+        scroll-snap-align: center;
+        &:hover:not(:disabled) { border-color: #C6EF4C; background: #352342; }
+        &[aria-pressed="true"] { color: #0A001A; background: #C6EF4C; border-color: #C6EF4C; }
+        &:disabled { opacity: .3; cursor: default; }
+    }
+    &__monthDivider {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        padding: 0 16px;
+        border-left: 1px solid #443350;
+        color: #fff;
+        font-family: "Vastago Grotesk", sans-serif;
+        font-size: 14px;
+        font-weight: 900;
+        line-height: 1.2;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+    &__weekday { font-size: 12px; font-weight: 700; text-transform: uppercase; color: inherit; }
+    &__number { font-family: "Vastago Grotesk", sans-serif; font-size: 24px; font-weight: 900; line-height: 1; color: inherit; }
+    &__marker { display: grid; place-items: center; height: 6px; }
+    &__dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+    &__calendar { position: absolute; z-index: 5; right: 0; top: calc(100% + 8px); }
+    &__calendar #calendarContainer { position: relative; top: auto; right: auto; }
+    button:focus-visible { outline: 2px solid #FFB9F4; outline-offset: -3px; }
+}
+
+@media (min-width: 769px) {
+    .bookingDateSelector {
+        display: grid;
+        grid-template-columns: 160px minmax(0, 1fr);
+        align-items: center;
+        gap: 16px;
+        padding: 12px;
+
+        &__header { flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; margin-bottom: 0; }
+        &__header h2 { font-size: 20px !important; }
+        &__actions { gap: 8px; }
+        &__actions button { width: 28px; height: 28px; svg { width: 18px; height: 18px; } }
+        &__track { min-width: 0; gap: 8px; }
+        &__day { flex-basis: calc((100% - 64px) / 9); min-height: 64px; padding: 12px 4px 6px; gap: 4px; border-radius: 16px; }
+        &__calendar { left: 0; right: auto; }
+    }
+}
+
+@media (max-width: 1120px) {
+    .bookingDateSelector { top: var(--booking-navbar-bottom, 94px); }
+}
+
+@media (max-width: 768px) {
+    .bookingDateSelector {
+        width: calc(100% - 32px);
+        margin-top: 32px;
+        padding: 12px;
+        &__header { gap: 8px; margin-bottom: 12px; }
+        &__header h2 { font-size: 16px !important; }
+        &__actions { gap: 4px; }
+        &__actions .bookingDateSelector__scrollButton { display: none; }
+        &__actions button { width: 32px; height: 32px; }
+        &__track { gap: 8px; }
+        &__day { flex-basis: calc((100% - 32px) / 5); min-height: 76px; border-radius: 16px; gap: 4px; padding: 12px 2px 8px; }
+        &__weekday { font-size: 10px; }
+        &__number { font-size: 22px; }
+        &__calendar .giftCardCalendar { width: min(380px, calc(100vw - 32px)); padding: 24px 16px; }
+    }
+}

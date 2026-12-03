@@ -1,8 +1,8 @@
 "use client"
+import { RoomCardActions } from "../../components/RoomCardActions";
 import Image from "next/image"
 import { FaUsers } from "react-icons/fa"
 import { TbClock } from "react-icons/tb"
-import { LinkComponent } from "../../components/LinkComponent"
 import { Textura } from "../../components/Textura";
 import { useState } from "react"
 import { useInView } from "react-intersection-observer"
@@ -64,7 +64,7 @@ export const RecoletaSalaCard = ({ hovered, isMobile, roomInfo, sala, setHovered
                 <span>{sala.cantidad} <FaUsers /></span>
                 <span>{sala.tiempo} <TbClock /></span>
             </p>
-            {available ? <LinkComponent href={sala.link}>{roomInfo}</LinkComponent> : <p className="salaCardUnavailable">{roomInfo}</p>}
+            {available ? <RoomCardActions roomKey={sala.key} href={sala.link} /> : <p className="salaCardUnavailable">{roomInfo}</p>}
         </div>
     </article>
 }

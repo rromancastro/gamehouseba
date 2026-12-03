@@ -1,3 +1,4 @@
+import { RoomCardActions } from "../../components/RoomCardActions";
 import Image from "next/image"
 import { FaUsers } from "react-icons/fa6";
 import { TbClock } from "react-icons/tb";
@@ -28,7 +29,7 @@ export const HomeFourthSection = () => {
                         <span>{rooms[1].players} <FaUsers /></span>
                         <span>{rooms[1].time} <TbClock /></span>
                     </p>
-                    <LinkComponent href={'/palermo/the-barber-shop'}>{buttons('roomInfo')}</LinkComponent>
+                    <RoomCardActions roomKey="theBarberShop" href="/palermo/the-barber-shop" />
                 </div>
             </article>
             <article>
@@ -40,7 +41,7 @@ export const HomeFourthSection = () => {
                         <span>{rooms[0].players} <FaUsers /></span>
                         <span>{rooms[0].time} <TbClock /></span>
                     </p>
-                    <LinkComponent href={'/recoleta/parana-airlines'}>{buttons('roomInfo')}</LinkComponent>
+                    <RoomCardActions roomKey="paranaAirlines" href="/recoleta/parana-airlines" />
                 </div>
             </article>
             <article>
@@ -52,7 +53,7 @@ export const HomeFourthSection = () => {
                         <span>{rooms[2].players} <FaUsers /></span>
                         <span>{rooms[2].time} <TbClock /></span>
                     </p>
-                    <LinkComponent href={'/recoleta/el-otro-lado'}>{buttons('roomInfo')}</LinkComponent>
+                    <RoomCardActions roomKey="elOtroLado" href="/recoleta/el-otro-lado" />
                 </div>
             </article>
         </div>

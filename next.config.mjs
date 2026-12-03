@@ -4,6 +4,7 @@ import { getSiteIndexingHeaders } from './app/lib/siteIndexing.mjs';
 const withNextIntl = createNextIntlPlugin("./i18n/request.js");
 
 const translatedEnglishRoutes = [
+  { internalPath: "/precios", localizedPath: "/prices" },
   { internalPath: "/reservar/datos", localizedPath: "/book/details" },
   { internalPath: "/reservar/completada", localizedPath: "/book/completed" },
   {

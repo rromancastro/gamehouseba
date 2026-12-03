@@ -13,6 +13,7 @@ import { bookingStepPath, bookingStepFromPath } from "@/app/lib/bookingFlow";
 import { getBookingPhoneError, normalizeBookingPhone } from "@/app/lib/bookingPhone";
 import { EmpresasSeventhSection, HomeSeventhSection } from "../sections";
 import { FaUsers } from "react-icons/fa";
+import { PiMoonStarsFill } from "react-icons/pi";
 import { TbClock } from "react-icons/tb";
 import { MdOutlineRemoveRedEye } from "react-icons/md";
 import { useIsMobile } from "../helpers/useIsMobile";
@@ -20,8 +21,11 @@ import { LinkComponent } from "./LinkComponent";
 import { useLocale, useTranslations } from "next-intl";
 import { useTranslatedSalas } from "../helpers/useTranslatedSalas";
 import { fetchPublicPricing } from "@/app/lib/publicPricesClient";
-import { getPriceForPlayers, parsePriceAmount } from "@/app/lib/bookingPricing.mjs";
+import { estimateBookingPrice, getPriceForPlayers, parsePriceAmount } from "@/app/lib/bookingPricing.mjs";
 import { BookingPriceSimulator } from "./BookingPriceSimulator";
+import { BookingRoomCard } from "./BookingRoomCard";
+import { BookingDateSelector } from "./BookingDateSelector";
+import { getNextBookingCardDate, isBookingSlotAvailable, getBookingCardSlotKey as getSlotKey } from "@/app/lib/bookingCard.mjs";
 import { mergeSlotsWithOccupiedSlots } from "@/app/lib/availabilitySlots.mjs";
 import { BOOKING_DEPOSIT_AMOUNT, formatBookingDepositAmount, requiresBookingDeposit } from "@/app/lib/bookingDepositPolicy.mjs";
 import { createBookeoRequestError, getBookeoErrorMessage, shouldRefreshBookingAvailability } from "@/app/lib/bookeoRequestErrors.mjs";
@@ -169,7 +173,6 @@ const formatPrice = (amount) => {
 
 const getProductId = (product) => product?.productId || product?.id || product?.productCode;
 
-const getSlotKey = (slot) => slot?.eventId || slot?.slotId || `${slot?.productId}-${slot?.startTime}`;
 
 const getPeopleCategoryId = (product, categories = []) => {
     const productCategory =
@@ -623,7 +626,6 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
     const searchParams = useSearchParams();
     const pathname = usePathname();
     const t = useTranslations('booking');
-    const header = t.raw('header');
     const theBarberShop = useTranslations('rooms.theBarberShop');
     const roomCard = t.raw('roomCard');
     const detail = t.raw('detail');
@@ -642,10 +644,36 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
     }, [selectedSedeQuery]);
 
     const isMobile = useIsMobile(901);
-    const isMobileNavStep1 = useIsMobile(769);
 
     const [showCalendar, setShowCalendar] = useState(false);
     const [showHorarios, setShowHorarios] = useState(false);
+    const bookingScheduleRef = useRef(null);
+    const timeButtonRef = useRef(null);
+    const dateButtonRef = useRef(null);
+
+    useEffect(() => {
+        if (!showCalendar && !showHorarios) return;
+
+        const closePanels = () => {
+            setShowCalendar(false);
+            setShowHorarios(false);
+        };
+        const onOutsidePointer = (event) => {
+            if (!bookingScheduleRef.current?.contains(event.target)) closePanels();
+        };
+        const onEscape = (event) => {
+            if (event.key !== 'Escape') return;
+            closePanels();
+            (showCalendar ? dateButtonRef : timeButtonRef).current?.focus();
+        };
+
+        document.addEventListener('pointerdown', onOutsidePointer);
+        document.addEventListener('keydown', onEscape);
+        return () => {
+            document.removeEventListener('pointerdown', onOutsidePointer);
+            document.removeEventListener('keydown', onEscape);
+        };
+    }, [showCalendar, showHorarios]);
     const [showCantidadJugadores, setShowCantidadJugadores] = useState(false);
     const [showIngresarCodigo, setShowIngresarCodigo] = useState(false);
     const [carouselIndexes, setCarouselIndexes] = useState({});
@@ -669,7 +697,6 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
     const [bookingRetrySeconds, setBookingRetrySeconds] = useState(0);
     const [bookingDateError, setBookingDateError] = useState("");
     const [availabilityRefreshVersion, setAvailabilityRefreshVersion] = useState(0);
-    const cardsContainerRef = useRef(null);
     const choiceOptionsRef = useRef(null);
     const lastSuccessfulSlotsRef = useRef([]);
     const lastAvailabilityRefreshAtRef = useRef(0);
@@ -679,18 +706,17 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
     const [discountMessage, setDiscountMessage] = useState("");
     const [createdBooking, setCreatedBooking] = useState(null);
     const [nombreApellido, setNombreApellido] = useState('');
-    const [apellido, setApellido] = useState('');
     const [email, setEmail] = useState('');
     const [telefono, setTelefono] = useState('');
     const [cantidadJugadores, setCantidadJugadores] = useState(4);
     const [codigoDescuento, setCodigoDescuento] = useState("");
+    const discountCodeRef = useRef(null);
     const [descuentoAplicado, setDescuentoAplicado] = useState(null);
     const [bookingChoiceAnswers, setBookingChoiceAnswers] = useState({});
     const [openChoiceOption, setOpenChoiceOption] = useState(null);
     const [aceptaTerminos, setAceptaTerminos] = useState(false);
     const [dataError, setDataError] = useState({
         nombreApellido: false,
-        apellido: false,
         email: false,
         telefono: false,
         aceptaTerminos: false,
@@ -758,7 +784,6 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
         return fecha;
     }, []);
 
-    const estaEnFechaActual = getNormalizedDate(fechaSeleccionada).getTime() <= getNormalizedDate(new Date()).getTime();
     const estaFueraDelRangoReserva = useCallback((fecha) => {
         const fechaNormalizada = getNormalizedDate(fecha);
         const hoy = getNormalizedDate(new Date());
@@ -779,14 +804,6 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
         return false;
     }, [estaFueraDelRangoReserva, mostrarErrorFechaReserva]);
 
-    const formatearFechaSeleccionada = (fecha) => {
-        return new Intl.DateTimeFormat(getDateLocale(locale), {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-        }).format(fecha);
-    };
-
     const diaSiguiente = () => {
         setFechaSeleccionada(prevFecha => {
             const fecha = new Date(prevFecha);
@@ -797,17 +814,6 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                 return prevFecha;
             }
 
-            setBookingDateError("");
-            return fecha;
-        });
-    }
-
-    const diaAnterior = () => {
-        setFechaSeleccionada(prevFecha => {
-            if (getNormalizedDate(prevFecha).getTime() <= getNormalizedDate(new Date()).getTime()) return prevFecha;
-
-            const fecha = new Date(prevFecha);
-            fecha.setDate(fecha.getDate() - 1);
             setBookingDateError("");
             return fecha;
         });
@@ -982,7 +988,15 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
         onceKey: event === "view_item" ? undefined : `${selectedSlot?.productId}|${selectedSlot?.startTime}`,
     });
     const unitPriceLabel = formatPrice(unitPriceAmount);
-    const totalPriceLabel = `Total ${formatPrice(totalPriceAmount)}`;
+    const totalPriceLabel = `${detail.cardTransferTotal} ${formatPrice(baseTotalPriceAmount)}`;
+    const cashEstimate = estimateBookingPrice(precios, cantidadJugadores, cashDiscount);
+    const cashTotal = isLoadingPrices ? null : cashEstimate?.cashTotal;
+    const cashSaving = cashTotal == null ? null : cashEstimate.total - cashTotal;
+    const formatCashPrice = (amount) => amount == null ? '—' : `$${new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'es-AR').format(amount)}`;
+
+    useEffect(() => {
+        if (showIngresarCodigo) discountCodeRef.current?.focus();
+    }, [showIngresarCodigo]);
     const reservationNumber = getReservationNumber(createdBooking, selectedSlot, confirmation.reservationNumber.bold);
     const printReservation = async () => {
         if (typeof window === "undefined") return;
@@ -1195,18 +1209,28 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
         }
     }, [isLoadingSlots, selectSlot, selectedProduct, selectedProductSlots, selectedSlot, step]);
 
-    const goToBookingDetail = () => {
-        if (!selectedSlot) return;
-        setCantidadJugadores(count => Math.min(Math.max(count, selectedCapacity.min), selectedCapacity.max));
+    const openBookingSlot = (product, slot) => {
+        if (!isBookingSlotAvailable(slot)) return;
+        const room = product.localSala || getSalaForProduct(product);
+        const capacity = getCapacityRange(room?.cantidad);
+        const players = Math.min(Math.max(cantidadJugadores, capacity.min), capacity.max);
+        const unitPrice = getPriceForPlayers(precios, players, getPriceAmount(slot, parsePriceAmount(detail.price.unit)));
+        selectSlot(product, slot);
         setCreatedBooking(null);
-        // Whoever enters straight into the booking page sees the room here.
-        trackBookingStep("view_item");
-        trackBookingStep("add_to_cart");
+        const tracking = {
+            roomKey: room?.key,
+            roomName: room?.nombre || product.name,
+            value: unitPrice * players,
+            onceKey: getProductId(product) + "|" + slot.startTime,
+        };
+        trackJourney("view_item", tracking);
+        trackJourney("add_to_cart", tracking);
         setStep(2);
     };
 
-    const applyDiscountCode = async () => {
-        const normalizedCode = codigoDescuento.trim().toUpperCase();
+    const applyDiscountCode = async (code = codigoDescuento) => {
+        if (isApplyingDiscount) return;
+        const normalizedCode = code.trim().toUpperCase();
 
         if (!normalizedCode) {
             setDescuentoAplicado(null);
@@ -1305,15 +1329,13 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
     const confirmBooking = async () => {
         if (bookingSubmissionRef.current || bookingRetrySeconds > 0) return;
         const nombreInvalido = !NAME_REGEX.test(nombreApellido.trim());
-        const apellidoInvalido = isMobile && !NAME_REGEX.test(apellido.trim());
         const emailInvalido = !EMAIL_REGEX.test(email.trim());
         const telefonoInvalido = getBookingPhoneError(telefono);
         const terminosInvalido = !aceptaTerminos;
 
-        if (nombreInvalido || apellidoInvalido || emailInvalido || telefonoInvalido || terminosInvalido) {
+        if (nombreInvalido || emailInvalido || telefonoInvalido || terminosInvalido) {
             setDataError({
                 nombreApellido: nombreInvalido,
-                apellido: apellidoInvalido,
                 email: emailInvalido,
                 telefono: telefonoInvalido,
                 aceptaTerminos: terminosInvalido,
@@ -1323,7 +1345,6 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
 
         setDataError({
             nombreApellido: false,
-            apellido: false,
             email: false,
             telefono: false,
             aceptaTerminos: false,
@@ -1345,8 +1366,8 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
         }
 
         const nameParts = nombreApellido.trim().split(/\s+/);
-        const firstName = isMobile ? nombreApellido.trim() : nameParts[0];
-        const lastName = isMobile ? apellido.trim() : nameParts.slice(1).join(" ") || nameParts[0];
+        const firstName = nameParts[0];
+        const lastName = nameParts.slice(1).join(" ") || nameParts[0];
         const peopleCategoryId = getPeopleCategoryId(selectedProduct, peopleCategories);
 
         if (!peopleCategoryId) {
@@ -1476,19 +1497,6 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
         });
     };
 
-    const getSedeButtonStyle = (sede) => {
-        const isSelected = sedeSeleccionada === sede;
-
-        return {
-            color: isSelected ? "#000" : "#9d99a3",
-            backgroundColor: isSelected ? (sede === "recoleta" ? "#C6EF4C" : "#FF9869") : "transparent",
-        };
-    };
-
-    const getSedeIconStyle = (sede) => ({
-        fill: sedeSeleccionada === sede ? "#000" : "#9d99a3",
-    });
-
     const getChoiceOptionKey = (option, index) => option?.id || option?.name || `choice-option-${index}`;
     const getChoiceValueLabel = (value) => value?.value || value?.name || value?.label || String(value || "");
     const getChoiceValueId = (value) => value?.id || value?.valueId || value?.optionValueId || getChoiceValueLabel(value);
@@ -1509,150 +1517,54 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
         setOpenChoiceOption(null);
     };
 
-    const selectSede = (sede) => {
-        if (sedeSeleccionada === sede) return;
-
-        setSedeSeleccionada(sede);
-        window.requestAnimationFrame(() => {
-            const cardsContainer = cardsContainerRef.current;
-            if (!cardsContainer) return;
-
-            const navHeight = document.getElementById("turneraStep1SelectNav")?.offsetHeight || 0;
-            const scrollTop = cardsContainer.getBoundingClientRect().top + window.scrollY - navHeight - 24;
-
-            window.scrollTo({
-                top: scrollTop,
-                behavior: "smooth",
-            });
-        });
-    };
-
-
     return (
         <main id="turneraComponent">
-            <ReservationHeader />
+            {step !== 2 && <ReservationHeader />}
             {step === 1 && <div id="turneraStep1">
-                <div className="booking-price-simulator-container">
-                    <BookingPriceSimulator prices={precios} cashDiscount={cashDiscount} isLoading={isLoadingPrices} players={cantidadJugadores} onPlayersChange={setCantidadJugadores} />
-                </div>
                 <section id="turneraStep1SelectContainer">
-                    <div id="turneraStep1SelectNav">
-                        <div>
-                            <button onClick={diaAnterior} disabled={estaEnFechaActual} aria-disabled={estaEnFechaActual}><svg width="8" height="15" viewBox="0 0 8 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M8 13.3559L6.8102 14.5445L0.329634 8.06622C0.225171 7.96242 0.142267 7.83898 0.0856951 7.70301C0.0291229 7.56704 -1.29757e-06 7.42122 -1.27182e-06 7.27395C-1.24607e-06 7.12668 0.029123 6.98087 0.0856953 6.8449C0.142268 6.70893 0.225171 6.58549 0.329634 6.48168L6.8102 1.19073e-06L7.99888 1.18868L1.91641 7.27227L8 13.3559Z" fill="#0A001A" />
-                            </svg>
-                                {header.previousDay}</button>
-                            <h2>{formatearFechaSeleccionada(fechaSeleccionada)}<svg onClick={() => setShowCalendar(!showCalendar)} width="58" height="58" viewBox="0 0 58 58" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <rect width="58" height="58" rx="29" fill="null" />
-                                <path d="M35.6667 31.6667C36.0203 31.6667 36.3594 31.5262 36.6095 31.2761C36.8595 31.0261 37 30.687 37 30.3333C37 29.9797 36.8595 29.6406 36.6095 29.3905C36.3594 29.1405 36.0203 29 35.6667 29C35.313 29 34.9739 29.1405 34.7239 29.3905C34.4738 29.6406 34.3333 29.9797 34.3333 30.3333C34.3333 30.687 34.4738 31.0261 34.7239 31.2761C34.9739 31.5262 35.313 31.6667 35.6667 31.6667ZM35.6667 37C36.0203 37 36.3594 36.8595 36.6095 36.6095C36.8595 36.3594 37 36.0203 37 35.6667C37 35.313 36.8595 34.9739 36.6095 34.7239C36.3594 34.4738 36.0203 34.3333 35.6667 34.3333C35.313 34.3333 34.9739 34.4738 34.7239 34.7239C34.4738 34.9739 34.3333 35.313 34.3333 35.6667C34.3333 36.0203 34.4738 36.3594 34.7239 36.6095C34.9739 36.8595 35.313 37 35.6667 37ZM30.3333 30.3333C30.3333 30.687 30.1929 31.0261 29.9428 31.2761C29.6928 31.5262 29.3536 31.6667 29 31.6667C28.6464 31.6667 28.3072 31.5262 28.0572 31.2761C27.8071 31.0261 27.6667 30.687 27.6667 30.3333C27.6667 29.9797 27.8071 29.6406 28.0572 29.3905C28.3072 29.1405 28.6464 29 29 29C29.3536 29 29.6928 29.1405 29.9428 29.3905C30.1929 29.6406 30.3333 29.9797 30.3333 30.3333ZM30.3333 35.6667C30.3333 36.0203 30.1929 36.3594 29.9428 36.6095C29.6928 36.8595 29.3536 37 29 37C28.6464 37 28.3072 36.8595 28.0572 36.6095C27.8071 36.3594 27.6667 36.0203 27.6667 35.6667C27.6667 35.313 27.8071 34.9739 28.0572 34.7239C28.3072 34.4738 28.6464 34.3333 29 34.3333C29.3536 34.3333 29.6928 34.4738 29.9428 34.7239C30.1929 34.9739 30.3333 35.313 30.3333 35.6667ZM22.3333 31.6667C22.687 31.6667 23.0261 31.5262 23.2761 31.2761C23.5262 31.0261 23.6667 30.687 23.6667 30.3333C23.6667 29.9797 23.5262 29.6406 23.2761 29.3905C23.0261 29.1405 22.687 29 22.3333 29C21.9797 29 21.6406 29.1405 21.3905 29.3905C21.1405 29.6406 21 29.9797 21 30.3333C21 30.687 21.1405 31.0261 21.3905 31.2761C21.6406 31.5262 21.9797 31.6667 22.3333 31.6667ZM22.3333 37C22.687 37 23.0261 36.8595 23.2761 36.6095C23.5262 36.3594 23.6667 36.0203 23.6667 35.6667C23.6667 35.313 23.5262 34.9739 23.2761 34.7239C23.0261 34.4738 22.687 34.3333 22.3333 34.3333C21.9797 34.3333 21.6406 34.4738 21.3905 34.7239C21.1405 34.9739 21 35.313 21 35.6667C21 36.0203 21.1405 36.3594 21.3905 36.6095C21.6406 36.8595 21.9797 37 22.3333 37Z" fill="#0A001A" />
-                                <path fillRule="evenodd" clipRule="evenodd" d="M22.3333 15.3334C22.5985 15.3334 22.8529 15.4387 23.0404 15.6263C23.2279 15.8138 23.3333 16.0682 23.3333 16.3334V17.3507C24.216 17.3334 25.188 17.3334 26.2573 17.3334H31.7413C32.812 17.3334 33.784 17.3334 34.6666 17.3507V16.3334C34.6666 16.0682 34.772 15.8138 34.9595 15.6263C35.1471 15.4387 35.4014 15.3334 35.6666 15.3334C35.9319 15.3334 36.1862 15.4387 36.3737 15.6263C36.5613 15.8138 36.6666 16.0682 36.6666 16.3334V17.436C37.0133 17.4627 37.3417 17.4965 37.652 17.5374C39.2146 17.748 40.48 18.1907 41.4786 19.188C42.476 20.1867 42.9186 21.452 43.1293 23.0147C43.3333 24.5347 43.3333 26.4747 43.3333 28.9254V31.7414C43.3333 34.192 43.3333 36.1334 43.1293 37.652C42.9186 39.2147 42.476 40.48 41.4786 41.4787C40.48 42.476 39.2146 42.9187 37.652 43.1294C36.132 43.3334 34.192 43.3334 31.7413 43.3334H26.26C23.8093 43.3334 21.868 43.3334 20.3493 43.1294C18.7866 42.9187 17.5213 42.476 16.5226 41.4787C15.5253 40.48 15.0826 39.2147 14.872 37.652C14.668 36.132 14.668 34.192 14.668 31.7414V28.9254C14.668 26.4747 14.668 24.5334 14.872 23.0147C15.0826 21.452 15.5253 20.1867 16.5226 19.188C17.5213 18.1907 18.7866 17.748 20.3493 17.5374C20.6604 17.4965 20.9889 17.4627 21.3346 17.436V16.3334C21.3346 16.0684 21.4398 15.8142 21.6271 15.6267C21.8143 15.4392 22.0683 15.3337 22.3333 15.3334ZM20.6133 19.52C19.2733 19.7 18.5 20.0387 17.936 20.6027C17.372 21.1667 17.0333 21.94 16.8533 23.28C16.8231 23.5067 16.7973 23.7463 16.776 23.9987H41.224C41.2026 23.7463 41.1769 23.5063 41.1466 23.2787C40.9666 21.9387 40.628 21.1654 40.064 20.6014C39.5 20.0374 38.7266 19.6987 37.3853 19.5187C36.016 19.3347 34.2093 19.332 31.6666 19.332H26.3333C23.7906 19.332 21.9853 19.336 20.6133 19.52ZM16.6666 29C16.6666 27.8614 16.6666 26.8707 16.684 26H41.316C41.3333 26.8707 41.3333 27.8614 41.3333 29V31.6667C41.3333 34.2094 41.3306 36.016 41.1466 37.3867C40.9666 38.7267 40.628 39.5 40.064 40.064C39.5 40.628 38.7266 40.9667 37.3853 41.1467C36.016 41.3307 34.2093 41.3334 31.6666 41.3334H26.3333C23.7906 41.3334 21.9853 41.3307 20.6133 41.1467C19.2733 40.9667 18.5 40.628 17.936 40.064C17.372 39.5 17.0333 38.7267 16.8533 37.3854C16.6693 36.016 16.6666 34.2094 16.6666 31.6667V29Z" fill="#0A001A" />
-                            </svg>
-                            </h2>
-                            {showCalendar && <CalendarComponent fechaDeEntrega={fechaSeleccionada} setFechaDeEntrega={setFechaSeleccionada} setShowCalendar={setShowCalendar} onInvalidDate={validarFechaReserva} maxDate={fechaMaximaReserva} />}
-                            <button onClick={diaSiguiente}>{header.nextDay} <svg width="8" height="15" viewBox="0 0 8 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M7.39743e-07 1.18871L1.1898 2.34835e-05L7.67036 6.47834C7.77483 6.58214 7.85773 6.70558 7.9143 6.84155C7.97088 6.97752 8 7.12334 8 7.27061C8 7.41788 7.97088 7.56369 7.9143 7.69966C7.85773 7.83563 7.77483 7.95907 7.67036 8.06287L1.18981 14.5446L0.00112285 13.3559L6.08359 7.27229L7.39743e-07 1.18871Z" fill="#0A001A" />
-                            </svg>
-                            </button>
-                        </div>
-                    </div>
+                    <BookingDateSelector value={fechaSeleccionada} maxDate={fechaMaximaReserva}
+                        onChange={setFechaSeleccionada} onInvalidDate={validarFechaReserva} />
                     {bookingDateError && <p className="turneraBookeoStatus">{bookingDateError}</p>}
                     {bookeoError && <p className="turneraBookeoStatus">{bookeoError}</p>}
                     {(isLoadingProducts || isLoadingSlots) && <p className="turneraBookeoStatus">Cargando disponibilidad...</p>}
                     {!isLoadingProducts && !bookingDateError && !bookeoError && productsToRender.length === 0 && (
                         <p className="turneraBookeoStatus">No hay salas disponibles para esta sede.</p>
                     )}
-                    <div id="cardsContainer" ref={cardsContainerRef}>
+                    {fechaSeleccionada.getDay() === 6 && <p className="turneraSaturdayNotice" role="status">
+                        {t("saturdayNotice")}
+                    </p>}
+                    <div id="cardsContainer">
                         {productsToRender.map((product) => {
                             const productId = getProductId(product);
-                            const slots = (slotsByProductId[productId] || [])
+                            const slots = [...(slotsByProductId[productId] || [])]
                                 .sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
-                            const productImages = getSalaCarouselImages(product.localSala?.imagen);
-                            const productImage = productImages[carouselIndexes[productId] || 0];
-                            const productLink = product.localSala?.link || "/";
-                            const productDisplayName = product.localSala?.nombre || product.name;
-                            const productSiteLabel = roomCard.sites?.[product.localSala?.sede] || roomCard.site;
-
-                            return (
-                                <article className="cardReservar" key={productId}>
-                                    <div className="cardReservarFotosContainer">
-                                        <Image src={productImage} alt={productDisplayName || "foto sala"} width={400} height={400} unoptimized={productImage.startsWith('/reservas/salas/')} />
-                                        <button
-                                            type="button"
-                                            aria-label="Imagen anterior"
-                                            onClick={() => changeCarouselImage(productId, -1, productImages.length)}
-                                        >
-                                            <svg width="9" height="16" viewBox="0 0 9 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M9 14.6924L7.66147 16L0.37084 8.8734C0.253319 8.75921 0.160052 8.62342 0.0964085 8.47384C0.0327647 8.32426 0 8.16386 0 8.00185C0 7.83984 0.0327647 7.67944 0.0964085 7.52986C0.160052 7.38029 0.253319 7.24449 0.37084 7.1303L7.66147 0L8.99874 1.30763L2.15597 8L9 14.6924Z" fill="white" />
-                                            </svg>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            aria-label="Imagen siguiente"
-                                            onClick={() => changeCarouselImage(productId, 1, productImages.length)}
-                                        >
-                                            <svg width="9" height="16" viewBox="0 0 9 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M1.28445e-06 1.30763L1.33853 -6.69787e-07L8.62916 7.1266C8.74668 7.24079 8.83995 7.37658 8.90359 7.52616C8.96724 7.67574 9 7.83614 9 7.99815C9 8.16016 8.96724 8.32056 8.90359 8.47014C8.83995 8.61971 8.74668 8.75551 8.62916 8.8697L1.33853 16L0.00126087 14.6924L6.84403 8L1.28445e-06 1.30763Z" fill="white" />
-                                            </svg>
-                                        </button>
-                                        <p>{productSiteLabel} <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M18.2082 3.073C14.0429 -1.02433 7.28955 -1.02433 3.12422 3.073C2.13526 4.03918 1.34943 5.19331 0.812907 6.46755C0.276384 7.74178 0 9.11042 0 10.493C0 11.8756 0.276384 13.2442 0.812907 14.5185C1.34943 15.7927 2.13526 16.9468 3.12422 17.913L10.6656 25.333L18.2082 17.913C19.1972 16.9468 19.983 15.7927 20.5195 14.5185C21.0561 13.2442 21.3324 11.8756 21.3324 10.493C21.3324 9.11042 21.0561 7.74178 20.5195 6.46755C19.983 5.19331 19.1972 4.03918 18.2082 3.073ZM10.6656 13.9997C9.77489 13.9997 8.93889 13.653 8.30822 13.0237C7.68389 12.398 7.33325 11.5502 7.33325 10.6663C7.33325 9.78245 7.68389 8.93467 8.30822 8.309C8.93755 7.67967 9.77489 7.333 10.6656 7.333C11.5562 7.333 12.3936 7.67967 13.0229 8.309C13.6472 8.93467 13.9979 9.78245 13.9979 10.6663C13.9979 11.5502 13.6472 12.398 13.0229 13.0237C12.3936 13.653 11.5562 13.9997 10.6656 13.9997Z" fill="white" />
-                                        </svg>
-                                        </p>
-                                    </div>
-                                    <h3>{productDisplayName}</h3>
-                                    <p>{roomCard.selectTime}</p>
-                                    <div className="cardReservarHorariosContainer">
-                                        {slots.map((slot) => {
-                                            const isAvailable = slot.numSeatsAvailable === undefined || slot.numSeatsAvailable > 0;
-                                            const isSelected = selectedSlot?.productId === productId && getSlotKey(selectedSlot) === getSlotKey(slot);
-                                            const isTrasnoche = isTrasnocheSlot(slot.startTime);
-
-                                            return (
-                                                <button
-                                                    className={`${isSelected ? "selected" : ""} ${!isAvailable ? "unavailable" : ""} ${isTrasnoche ? "trasnoche" : ""}`.trim()}
-                                                    key={`${productId}-${getSlotKey(slot)}`}
-                                                    type="button"
-                                                    onClick={() => selectSlot(product, slot)}
-                                                    disabled={!isAvailable}
-                                                    aria-pressed={isSelected}
-                                                >
-                                                    {
-                                                        isTrasnoche ? <>
-                                                            <p>
-                                                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                    <path d="M17.465 12.7709C17.635 12.3659 17.1492 12.0209 16.7417 12.2009C15.927 12.5581 15.047 12.7419 14.1575 12.7409C10.67 12.7409 7.84333 9.97088 7.84333 6.55338C7.84298 5.39963 8.17072 4.26957 8.78833 3.29505C9.025 2.92172 8.74083 2.40505 8.3075 2.51505C4.96667 3.36755 2.5 6.34422 2.5 9.88505C2.5 14.0909 5.97917 17.5 10.2717 17.5C13.5217 17.5 16.305 15.5459 17.465 12.7709Z" fill="#9B3FAA" />
-                                                                    <path d="M13.0092 2.58591C12.5675 2.29091 12.0408 2.81757 12.335 3.25924L12.86 4.04674C13.0732 4.36596 13.187 4.74121 13.187 5.12507C13.187 5.50893 13.0732 5.88418 12.86 6.20341L12.335 6.99091C12.0408 7.43257 12.5683 7.95924 13.01 7.66424L13.7967 7.13924C14.1159 6.92606 14.4911 6.81228 14.875 6.81228C15.2589 6.81228 15.6341 6.92606 15.9533 7.13924L16.7408 7.66424C17.1825 7.95924 17.7092 7.43257 17.4142 6.99091L16.8892 6.20341C16.676 5.88418 16.5622 5.50893 16.5622 5.12507C16.5622 4.74121 16.676 4.36596 16.8892 4.04674L17.4142 3.25924C17.7092 2.81757 17.1825 2.29091 16.74 2.58591L15.9533 3.11091C15.6341 3.32409 15.2589 3.43787 14.875 3.43787C14.4911 3.43787 14.1159 3.32409 13.7967 3.11091L13.0092 2.58591Z" fill="#9B3FAA" />
-                                                                </svg>
-                                                            </p>
-                                                            <p>
-                                                                {formatSlotTimeLabel(slot.startTime)}
-                                                                <span>{isAvailable ? roomCard.available : roomCard.unavailable}</span>
-                                                            </p>
-                                                        </>
-                                                            : <>
-                                                                <p><TbClock />{formatSlotTimeLabel(slot.startTime)}</p>
-                                                                <p>{isAvailable ? roomCard.available : roomCard.unavailable}</p>
-                                                            </>
-                                                    }
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                    <div className="cardReservarContainer">
-                                        <Link href={productLink}>{roomCard.moreInfo}</Link>
-                                        <button
-                                            onClick={goToBookingDetail}
-                                            disabled={!selectedSlot || selectedSlot.productId !== productId}
-                                            type="button"
-                                        >
-                                            {roomCard.book}
-                                        </button>
-                                    </div>
-                                    <Textura select={product.localSala?.textura || 'espiral-rosa-verde'} />
-                                </article>
-                            );
+                            const images = getSalaCarouselImages(product.localSala?.imagen);
+                            return <BookingRoomCard
+                                key={productId}
+                                product={product}
+                                roomName={product.localSala?.nombre || product.name}
+                                siteLabel={roomCard.sites?.[product.localSala?.sede] || roomCard.site}
+                                capacity={getCapacityRange(product.localSala?.cantidad)}
+                                image={images[carouselIndexes[productId] || 0]}
+                                imageCount={images.length}
+                                slots={slots}
+                                date={fechaSeleccionada}
+                                selectedSlot={selectedSlot}
+                                loading={isLoadingProducts || isLoadingSlots}
+                                availabilityError={Boolean(bookeoError || bookingDateError)}
+                                canGoNextDay={!estaFueraDelRangoReserva(getNextBookingCardDate(fechaSeleccionada))}
+                                onPreviousImage={() => changeCarouselImage(productId, -1, images.length)}
+                                onNextImage={() => changeCarouselImage(productId, 1, images.length)}
+                                onSelectSlot={(slot) => openBookingSlot(product, slot)}
+                                onNextDay={diaSiguiente}
+                                formatTime={formatSlotTimeLabel}
+                                isNightSlot={isTrasnocheSlot}
+                            />;
                         })}
                     </div>
+                    {requestedSala && productsToRender.length === 1 && <Link className="turneraViewAllRooms" href={bookingStepPath(locale, 1)}>
+                        {t('viewAllRooms')}
+                    </Link>}
                     <p id="bookeo">Powered by <b>Bookeo</b></p>
                 </section>
                 <EmpresasSeventhSection />
@@ -1668,18 +1580,24 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                                 <path d="M18.2082 3.073C14.0429 -1.02433 7.28955 -1.02433 3.12422 3.073C2.13526 4.03918 1.34943 5.19331 0.812907 6.46755C0.276384 7.74178 0 9.11042 0 10.493C0 11.8756 0.276384 13.2442 0.812907 14.5185C1.34943 15.7927 2.13526 16.9468 3.12422 17.913L10.6656 25.333L18.2082 17.913C19.1972 16.9468 19.983 15.7927 20.5195 14.5185C21.0561 13.2442 21.3324 11.8756 21.3324 10.493C21.3324 9.11042 21.0561 7.74178 20.5195 6.46755C19.983 5.19331 19.1972 4.03918 18.2082 3.073ZM10.6656 13.9997C9.77489 13.9997 8.93889 13.653 8.30822 13.0237C7.68389 12.398 7.33325 11.5502 7.33325 10.6663C7.33325 9.78245 7.68389 8.93467 8.30822 8.309C8.93755 7.67967 9.77489 7.333 10.6656 7.333C11.5562 7.333 12.3936 7.67967 13.0229 8.309C13.6472 8.93467 13.9979 9.78245 13.9979 10.6663C13.9979 11.5502 13.6472 12.398 13.0229 13.0237C12.3936 13.653 11.5562 13.9997 10.6656 13.9997Z" fill="#0A001A" />
                             </svg>
                             </p>
-                            <div>
-                                <button onClick={() => setShowHorarios(!showHorarios)}><svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <div ref={bookingScheduleRef}>
+                                <button type="button" ref={timeButtonRef} aria-expanded={showHorarios} aria-controls="horariosContainer" onClick={() => {
+                                    setShowCalendar(false);
+                                    setShowHorarios((open) => !open);
+                                }}><svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M11.0015 0C17.0776 0 22.003 4.92537 22.003 11.0015C22.003 17.0776 17.0776 22.003 11.0015 22.003C4.92537 22.003 0 17.0776 0 11.0015C0 4.92537 4.92537 0 11.0015 0ZM11.0015 2.2003C8.66728 2.2003 6.42866 3.12757 4.77811 4.77811C3.12757 6.42866 2.2003 8.66728 2.2003 11.0015C2.2003 13.3357 3.12757 15.5743 4.77811 17.2249C6.42866 18.8754 8.66728 19.8027 11.0015 19.8027C13.3357 19.8027 15.5743 18.8754 17.2249 17.2249C18.8754 15.5743 19.8027 13.3357 19.8027 11.0015C19.8027 8.66728 18.8754 6.42866 17.2249 4.77811C15.5743 3.12757 13.3357 2.2003 11.0015 2.2003ZM11.0015 4.4006C11.271 4.40064 11.531 4.49956 11.7324 4.67862C11.9338 4.85768 12.0624 5.10442 12.0939 5.37203L12.1016 5.50075V10.546L15.0798 13.5241C15.2771 13.7221 15.3916 13.9878 15.4001 14.2672C15.4087 14.5465 15.3105 14.8187 15.1257 15.0284C14.9408 15.238 14.6831 15.3694 14.4048 15.3959C14.1266 15.4224 13.8487 15.342 13.6276 15.1711L13.5241 15.0798L10.2237 11.7793C10.0527 11.6082 9.94289 11.3855 9.91125 11.1456L9.90135 11.0015V5.50075C9.90135 5.20897 10.0173 4.92914 10.2236 4.72283C10.4299 4.51651 10.7097 4.4006 11.0015 4.4006Z" fill="black" />
                                 </svg>
                                     {selectedTimeLabel}</button>
-                                <button onClick={() => setShowCalendar(!showCalendar)}>
+                                <button type="button" ref={dateButtonRef} aria-expanded={showCalendar} aria-controls="calendarContainer" onClick={() => {
+                                    setShowHorarios(false);
+                                    setShowCalendar((open) => !open);
+                                }}>
                                     {selectedDateLabel}
                                 </button>
                                 {showCalendar && <CalendarComponent fechaDeEntrega={fechaSeleccionada} setFechaDeEntrega={setFechaSeleccionada} setShowCalendar={setShowCalendar} onInvalidDate={validarFechaReserva} maxDate={fechaMaximaReserva} />}
-                                {showHorarios && <div id="horariosContainer">
+                                {showHorarios && <div id="horariosContainer" role="group" aria-label={roomCard.selectTime}>
                                     {selectedProductSlots.map((slot) => {
-                                        const isAvailable = slot.numSeatsAvailable === undefined || slot.numSeatsAvailable > 0;
+                                        const isAvailable = isBookingSlotAvailable(slot);
                                         const isSelected = getSlotKey(selectedSlot) === getSlotKey(slot);
                                         const isTrasnoche = isTrasnocheSlot(slot.startTime);
 
@@ -1687,7 +1605,7 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                                             <button
                                                 key={`${slot.productId}-${getSlotKey(slot)}`}
                                                 type="button"
-                                                className={`${isSelected ? "selected" : ""} ${!isAvailable ? "unavailable" : ""} ${isTrasnoche ? "trasnoche" : ""}`.trim()}
+                                                className={`bookingRoomCard__slot${isSelected ? " bookingRoomCard__slot--selected" : ""}${isTrasnoche ? " bookingRoomCard__slot--night" : ""}`}
                                                 onClick={() => {
                                                     if (!selectedProduct || !isAvailable) return;
                                                     selectSlot(selectedProduct, slot);
@@ -1695,26 +1613,10 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                                                 }}
                                                 disabled={!isAvailable}
                                                 aria-pressed={isSelected}
+                                                aria-label={t(`roomCard.${isTrasnoche ? "nightSlotLabel" : "slotLabel"}`, { time: formatSlotTimeLabel(slot.startTime), status: isAvailable ? roomCard.available : roomCard.unavailable })}
                                             >
-                                                {
-                                                        isTrasnoche ? <>
-                                                            <p>
-                                                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                    <path d="M17.465 12.7709C17.635 12.3659 17.1492 12.0209 16.7417 12.2009C15.927 12.5581 15.047 12.7419 14.1575 12.7409C10.67 12.7409 7.84333 9.97088 7.84333 6.55338C7.84298 5.39963 8.17072 4.26957 8.78833 3.29505C9.025 2.92172 8.74083 2.40505 8.3075 2.51505C4.96667 3.36755 2.5 6.34422 2.5 9.88505C2.5 14.0909 5.97917 17.5 10.2717 17.5C13.5217 17.5 16.305 15.5459 17.465 12.7709Z" fill="#9B3FAA" />
-                                                                    <path d="M13.0092 2.58591C12.5675 2.29091 12.0408 2.81757 12.335 3.25924L12.86 4.04674C13.0732 4.36596 13.187 4.74121 13.187 5.12507C13.187 5.50893 13.0732 5.88418 12.86 6.20341L12.335 6.99091C12.0408 7.43257 12.5683 7.95924 13.01 7.66424L13.7967 7.13924C14.1159 6.92606 14.4911 6.81228 14.875 6.81228C15.2589 6.81228 15.6341 6.92606 15.9533 7.13924L16.7408 7.66424C17.1825 7.95924 17.7092 7.43257 17.4142 6.99091L16.8892 6.20341C16.676 5.88418 16.5622 5.50893 16.5622 5.12507C16.5622 4.74121 16.676 4.36596 16.8892 4.04674L17.4142 3.25924C17.7092 2.81757 17.1825 2.29091 16.74 2.58591L15.9533 3.11091C15.6341 3.32409 15.2589 3.43787 14.875 3.43787C14.4911 3.43787 14.1159 3.32409 13.7967 3.11091L13.0092 2.58591Z" fill="#9B3FAA" />
-                                                                </svg>
-
-                                                            </p>
-                                                            <p>
-                                                                {formatSlotTimeLabel(slot.startTime)}
-                                                                <span>{isAvailable ? roomCard.available : roomCard.unavailable}</span>
-                                                            </p>
-                                                        </>
-                                                            : <>
-                                                                <p><TbClock />{formatSlotTimeLabel(slot.startTime)}</p>
-                                                                <p>{isAvailable ? roomCard.available : roomCard.unavailable}</p>
-                                                            </>
-                                                    }
+                                                {isTrasnoche && <PiMoonStarsFill aria-hidden="true" />}
+                                                {formatSlotTimeLabel(slot.startTime)}
                                             </button>
                                         );
                                     })}
@@ -1748,16 +1650,29 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                             </div>
                             <p>{detail.price.label} <span>{detail.price.unitLabel} <b>{isLoadingPrices ? "Cargando..." : unitPriceLabel}</b></span></p>
                             <p>
-                                {discountAmount > 0 && (
-                                    <span className="turneraDiscountSummary">
-                                        Subtotal {formatPrice(baseTotalPriceAmount)}
-                                        <b>-{formatPrice(discountAmount)}</b>
-                                    </span>
-                                )}
                                 {totalPriceLabel}
                             </p>
-                            <p>{detail.promoQuestion}</p>
-                            <p>{detail.promoNotice.before} <b>{detail.promoNotice.bold}</b>{detail.promoNotice.after}</p>
+                            <aside className="turneraCashOffer" aria-label={detail.cashOffer.title}>
+                                <div className="turneraCashOffer__summary">
+                                    <div>
+                                        <p>{detail.cashOffer.title}</p>
+                                        <strong className="turneraCashOffer__price">{formatCashPrice(cashTotal)}</strong>
+                                    </div>
+                                    {cashSaving != null && <span className="turneraCashOffer__saving">{t('detail.cashOffer.saving', { amount: formatCashPrice(cashSaving) })}</span>}
+                                </div>
+                                <div className="turneraCashOffer__coupon">
+                                    <div><p>{detail.cashOffer.code}</p><strong>SOLO_EFECTIVO</strong></div>
+                                    <button type="button" disabled={isApplyingDiscount} aria-busy={isApplyingDiscount} onClick={() => {
+                                        setCodigoDescuento('SOLO_EFECTIVO');
+                                        setDescuentoAplicado(null);
+                                        setDiscountMessage('');
+                                        setShowIngresarCodigo(true);
+                                        discountCodeRef.current?.focus();
+                                        void applyDiscountCode('SOLO_EFECTIVO');
+                                    }}>{isApplyingDiscount ? '...' : detail.cashOffer.use}</button>
+                                </div>
+                            </aside>
+                            <p className="turneraPromoQuestion">{detail.promoQuestion}</p>
                             <div>
                                 <button onClick={() => setShowIngresarCodigo(!showIngresarCodigo)}>{detail.enterCode} <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M17.1585 6.84369C16.7686 6.4536 16.5403 5.93069 16.5192 5.37951C16.4982 4.82834 16.686 4.28955 17.0451 3.87088C17.0748 3.83606 17.0902 3.7913 17.0883 3.74557C17.0864 3.69985 17.0673 3.65653 17.0348 3.62431L14.9662 1.55338C14.932 1.5192 14.8856 1.5 14.8373 1.5C14.7889 1.5 14.7426 1.5192 14.7084 1.55338L11.4112 4.85056C11.2895 4.97217 11.1979 5.12047 11.1435 5.28369C11.0894 5.44727 10.9978 5.59599 10.8762 5.71804C10.7546 5.84009 10.6062 5.93211 10.4428 5.98681C10.2794 6.04123 10.131 6.13286 10.0092 6.25447L1.55338 14.7084C1.5192 14.7426 1.5 14.7889 1.5 14.8373C1.5 14.8856 1.5192 14.932 1.55338 14.9662L3.62197 17.0348C3.65419 17.0673 3.6975 17.0864 3.74323 17.0883C3.78895 17.0902 3.83371 17.0748 3.86853 17.0451C4.28711 16.6856 4.82603 16.4975 5.37739 16.5184C5.92875 16.5393 6.45187 16.7677 6.84203 17.1579C7.23218 17.548 7.46057 18.0711 7.48148 18.6225C7.50239 19.1739 7.31427 19.7128 6.95478 20.1313C6.92508 20.1662 6.90964 20.2109 6.91155 20.2567C6.91347 20.3024 6.93259 20.3457 6.9651 20.3779L9.03369 22.4465C9.06788 22.4807 9.11425 22.4999 9.1626 22.4999C9.21094 22.4999 9.25731 22.4807 9.2915 22.4465L17.7478 13.9907C17.8694 13.8689 17.961 13.7204 18.0154 13.5571C18.0696 13.3935 18.1611 13.2448 18.2827 13.1228C18.4044 13.0007 18.5528 12.9087 18.7162 12.854C18.8794 12.7997 19.0277 12.708 19.1493 12.5863L22.4465 9.28916C22.4807 9.25496 22.4999 9.2086 22.4999 9.16025C22.4999 9.11191 22.4807 9.06554 22.4465 9.03135L20.3779 6.96275C20.3457 6.93025 20.3024 6.91112 20.2567 6.90921C20.2109 6.9073 20.1662 6.92274 20.1313 6.95244C19.7133 7.31215 19.1748 7.50078 18.6236 7.48061C18.0725 7.46045 17.5492 7.23298 17.1585 6.84369Z" stroke="white" strokemiterlimiterlimit="10" />
@@ -1771,6 +1686,7 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                                             type="text"
                                             name="codigo"
                                             id="codigo"
+                                            ref={discountCodeRef}
                                             value={codigoDescuento}
                                             onChange={(e) => {
                                                 setCodigoDescuento(e.target.value);
@@ -1778,25 +1694,23 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                                                 setDiscountMessage("");
                                             }}
                                         />
-                                        <button onClick={applyDiscountCode} disabled={isApplyingDiscount}>
+                                        <button onClick={() => applyDiscountCode()} disabled={isApplyingDiscount}>
                                             {isApplyingDiscount ? "..." : detail.verify}
                                         </button>
                                     </div>
                                 )}
-                                {discountMessage && <span className="turneraDiscountMessage">{discountMessage}</span>}
+                                {discountMessage && <span className="turneraDiscountMessage">{discountMessage}{discountAmount > 0 && ` · ${detail.discountedTotal} ${formatPrice(totalPriceAmount)}`}</span>}
                             </div>
                             <button onClick={() => setStep(1)}>{detail.cancel}</button>
                         </div>
                         <div>
                             <p>{detail.yourData}</p>
-                            <form>
-                                <input style={{ border: dataError.nombreApellido ? '3px solid #F8773D' : null }} type="text" name="nombreApellido" id="nombreApellido" placeholder={isMobile ? detail.placeholders.name : detail.placeholders.fullName} value={nombreApellido} onChange={(e) => setNombreApellido(e.target.value)} />
+                            <form autoComplete="on">
+                                <input style={{ border: dataError.nombreApellido ? '3px solid #F8773D' : null }} type="text" name="nombreApellido" id="nombreApellido" autoComplete="name" aria-label={detail.placeholders.fullName} placeholder={detail.placeholders.fullName} value={nombreApellido} onChange={(e) => setNombreApellido(e.target.value)} />
                                 {dataError.nombreApellido && <label htmlFor="nombreApellido">{errors('required')}</label>}
-                                {isMobile && <input style={{ border: dataError.apellido ? '3px solid #F8773D' : null }} type="text" name="apellido" id="apellido" placeholder={detail.placeholders.lastName} value={apellido} onChange={(e) => setApellido(e.target.value)} />}
-                                {isMobile && dataError.apellido && <label htmlFor="apellido">{errors('required')}</label>}
-                                <input style={{ border: dataError.email ? '3px solid #F8773D' : null }} type="email" name="email" id="email" placeholder={detail.placeholders.email} value={email} onChange={(e) => setEmail(e.target.value)} />
+                                <input style={{ border: dataError.email ? '3px solid #F8773D' : null }} type="email" name="email" id="email" autoComplete="email" aria-label={detail.placeholders.email} placeholder={detail.placeholders.email} value={email} onChange={(e) => setEmail(e.target.value)} />
                                 {dataError.email && <label htmlFor="email">{errors('required')}</label>}
-                                <input style={{ border: dataError.telefono ? '3px solid #F8773D' : null }} type="tel" name="telefono" id="telefono" placeholder={detail.placeholders.phone} value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+                                <input style={{ border: dataError.telefono ? '3px solid #F8773D' : null }} type="tel" name="telefono" id="telefono" autoComplete="tel" aria-label={detail.placeholders.phone} placeholder={detail.placeholders.phone} value={telefono} onChange={(e) => setTelefono(e.target.value)} />
                                 {dataError.telefono && <label htmlFor="telefono">{dataError.telefono === 'required' ? errors('required') : t(`detail.phoneErrors.${dataError.telefono}`)}</label>}
                                 {selectedChoiceOptions.length > 0 && (
                                     <fieldset className="turneraChoiceOptions" ref={choiceOptionsRef}>
@@ -1846,19 +1760,20 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                                 {bookingDateError && <span className="turneraBookeoStatus turneraBookeoStatus--form">{bookingDateError}</span>}
                                 {bookeoError && <span className="turneraBookeoStatus turneraBookeoStatus--form">{bookeoError}</span>}
                             </form>
-                            <p>{detail.termsTitle}</p>
-                            <p>{detail.terms[0]}</p>
-                            <p>{detail.terms[1]}</p>
-                            <p>{detail.terms[2]}</p>
-                            <p>
-                                <button onClick={() => {
-                                    setAceptaTerminos(!aceptaTerminos);
-                                    setDataError((prevError) => ({ ...prevError, aceptaTerminos: false }));
-                                }}>{aceptaTerminos && <svg width="16" height="12" viewBox="0 0 16 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M5.28846 8.775L13.7635 0.3C13.9635 0.1 14.1968 0 14.4635 0C14.7301 0 14.9635 0.1 15.1635 0.3C15.3635 0.5 15.4635 0.737667 15.4635 1.013C15.4635 1.28833 15.3635 1.52567 15.1635 1.725L5.98846 10.925C5.78846 11.125 5.55513 11.225 5.28846 11.225C5.02179 11.225 4.78846 11.125 4.58846 10.925L0.288462 6.625C0.0884617 6.425 -0.00753846 6.18767 0.000461538 5.913C0.00846154 5.63833 0.112795 5.40067 0.313461 5.2C0.514128 4.99933 0.751795 4.89933 1.02646 4.9C1.30113 4.90067 1.53846 5.00067 1.73846 5.2L5.28846 8.775Z" fill="black" />
-                                </svg>}
-                                </button>
-                                Acepto
+                            <p className="turneraTermsTitle">{detail.termsTitle}</p>
+                            <p className="turneraTermsText">{detail.terms[0]}</p>
+                            <p className="turneraTermsText">{detail.terms[1]}</p>
+                            <p className="turneraTermsText">{detail.terms[2]}</p>
+                            <p className="turneraTermsAcceptance">
+                                <label htmlFor="aceptaTerminos">
+                                    <input type="checkbox" id="aceptaTerminos" name="aceptaTerminos"
+                                        checked={aceptaTerminos} aria-invalid={dataError.aceptaTerminos || undefined}
+                                        onChange={(event) => {
+                                            setAceptaTerminos(event.target.checked);
+                                            setDataError((prevError) => ({ ...prevError, aceptaTerminos: false }));
+                                        }} />
+                                    {detail.acceptTerms}
+                                </label>
                             </p>
                             {dataError.aceptaTerminos && <label className="turneraTermsError">{errors('required')}</label>}
                             {bookingSubmitError && <p className="turneraBookingSubmitError" role="alert" ref={bookingFeedbackRef}>

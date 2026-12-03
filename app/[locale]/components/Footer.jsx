@@ -149,10 +149,11 @@ export const Footer = () => {
           width={486}
           height={181}
         />
-        <p>
+        <p className="footerUtilityLinks">
           <LinkComponent href={"/politicas-de-privacidad"} target="_blank">
             {t("privacy")}
           </LinkComponent>
+          <LinkComponent href="/gift-card">{t("giftCard")}</LinkComponent>
         </p>
         <Textura select={"espiral-rosa-verde"} />
       </article>

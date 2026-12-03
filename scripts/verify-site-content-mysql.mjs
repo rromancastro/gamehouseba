@@ -5,6 +5,7 @@ import { loadSiteContentSnapshot, verifySiteContent, importSiteContent } from '.
 import { getDashboardDatabaseConfig } from '../app/lib/dashboard/database.mjs';
 import { getSqlSiteRevision, listSqlPrices, readSqlCashDiscount, readSqlPopup, updateSqlPrice, writeSqlPopup } from '../app/lib/siteContentRepository.mjs';
 import { moneyNumber } from '../app/lib/siteContentModel.mjs';
+import { validatePopupConfig, selectActivePopup } from '../app/lib/popupConfig.js';
 
 // Integration writes are confined to this exact database, never the configured
 // production database. Data changed by the test is restored before final checks.
@@ -71,13 +72,14 @@ export async function verifyTestDatabase(pool, snapshot, server) {
     assert.equal(await getSqlSiteRevision(connection), beforeMissing);
 
     const popup = await readSqlPopup(connection);
-    const updated = { ...popup, enabled: !popup.enabled, updatedBy: 'local-integration-test' };
+    const updated = { ...validatePopupConfig(popup), updatedBy: 'local-integration-test' };
+    updated.variants[0].enabled = !updated.variants[0].enabled;
     await writeSqlPopup(pool, updated);
     assert.deepEqual(await readSqlPopup(connection), updated);
     if (server) {
       const response = await get('/api/popup');
       assert.equal(response.status, 200);
-      assert.equal((await response.json()).enabled, updated.enabled);
+      assert.equal((await response.json()).enabled, Boolean(selectActivePopup(updated)));
     }
     assert.equal(BigInt(await getSqlSiteRevision(connection)), BigInt(beforeMissing) + 1n);
     return { counts, concurrentWriters: 2, exactAmounts: true, missingUpdateRolledBack: true, popupVerified: true, exactDiscountCode: true, httpVerified: Boolean(server) };

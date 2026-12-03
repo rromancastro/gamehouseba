@@ -3,8 +3,7 @@
     height: 100vh;
     position: fixed;
     z-index: 200;
-    backdrop-filter: blur(40px);
-    background-color: #0A001A33;
+    background-color: #0a001ac0;
     display: flex;
     top: 0;
     left: 0;
@@ -148,7 +147,7 @@
 @media (max-width: 768px) {
     #popUpEditableContent {
         padding: 24px 16px;
-        padding-top: 64px;
+        padding-top: 72px;
         flex-direction: column-reverse;
         gap: 16px;
         align-items: center;
@@ -157,8 +156,18 @@
 
         >svg {
             &:nth-child(3) {
-                width: 142px;
-                height: 142px;
+                width: 35px;
+                height: 35px;
+                position: absolute;
+                left: 16;
+                top: 24;
+            display: none;
+            }
+            &:nth-child(1) {
+                width: 45px;
+                height: 45px;
+                right: 16;
+                top: 16;
             }
         }
     }

@@ -1,3 +1,4 @@
+import { RoomCardActions } from "../../components/RoomCardActions";
 import Image from "next/image"
 import { FaUsers } from "react-icons/fa6";
 import { TbClock } from "react-icons/tb";
@@ -26,7 +27,7 @@ export const CumpleaniosSeventhSection = () => {
                         <span>{rooms[0].time} <TbClock /></span>
                         <span>{cards('difficultyLabel')} <b>{rooms[0].difficulty}</b></span>
                     </p>
-                    <LinkComponent href={'/recoleta/parana-airlines'}>{buttons('roomInfo')}</LinkComponent>
+                    <RoomCardActions roomKey="paranaAirlines" href="/recoleta/parana-airlines" />
                 </div>
             </article>
             <article>
@@ -39,7 +40,7 @@ export const CumpleaniosSeventhSection = () => {
                         <span>{rooms[1].time} <TbClock /></span>
                         <span>{cards('difficultyLabel')} <b>{rooms[1].difficulty}</b></span>
                     </p>
-                    <LinkComponent href={'/recoleta/operacion-medellin'}>{buttons('roomInfo')}</LinkComponent>
+                    <RoomCardActions roomKey="operacionMedellin" href="/recoleta/operacion-medellin" />
                 </div>
             </article>
             <article>
@@ -52,7 +53,7 @@ export const CumpleaniosSeventhSection = () => {
                         <span>{rooms[2].time} <TbClock /></span>
                         <span>{cards('difficultyLabel')} <b>{rooms[2].difficulty}</b></span>
                     </p>
-                    <LinkComponent href={'/recoleta/el-otro-lado'}>{buttons('roomInfo')}</LinkComponent>
+                    <RoomCardActions roomKey="elOtroLado" href="/recoleta/el-otro-lado" />
                 </div>
             </article>
         </div>

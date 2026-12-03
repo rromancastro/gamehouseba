@@ -1,3 +1,4 @@
+import { RoomBookingFloat } from "@/app/[locale]/components/RoomBookingFloat";
 import "@/app/[locale]/sass/pages/room.scss";
 import { TrackRoomView } from "@/app/[locale]/components/TrackRoomView";
 import { FooterMini, Navbar} from "@/app/[locale]/components";
@@ -37,8 +38,9 @@ export default async function OperacionMedellin({ params }) {
             }}
         />
         <TrackRoomView roomKey="operacionMedellin" />
-        <Navbar />
+        <Navbar roomKey="operacionMedellin" />
         <OperacionMedellinComponent />
         <FooterMini />
+        <RoomBookingFloat roomKey="operacionMedellin" locale={locale} />
     </>
 }
