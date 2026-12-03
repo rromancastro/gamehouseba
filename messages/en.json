@@ -1102,6 +1102,8 @@
       },
       "total": "Total 96.000 ARS",
       "cardTransferTotal": "Total card / transfer",
+      "cashTotal": "Cash total:",
+      "subtotal": "Subtotal",
       "discountedTotal": "Total with code:",
       "cashOffer": {
         "title": "Pay in cash",

@@ -1102,6 +1102,8 @@
       },
       "total": "Total 96.000 ARS",
       "cardTransferTotal": "Total tarjeta / transf.",
+      "cashTotal": "Total efectivo:",
+      "subtotal": "Subtotal",
       "discountedTotal": "Total con código:",
       "cashOffer": {
         "title": "En efectivo pagás",

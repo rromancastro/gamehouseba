@@ -26,7 +26,7 @@ import { BookingPriceSimulator } from "./BookingPriceSimulator";
 import { BookingRoomCard } from "./BookingRoomCard";
 import { BookingDateSelector } from "./BookingDateSelector";
 import { getNextBookingCardDate, isBookingSlotAvailable, getBookingCardSlotKey as getSlotKey } from "@/app/lib/bookingCard.mjs";
-import { mergeSlotsWithOccupiedSlots } from "@/app/lib/availabilitySlots.mjs";
+import { loadPublicBookingAvailability } from "@/app/lib/availabilitySlots.mjs";
 import { BOOKING_DEPOSIT_AMOUNT, formatBookingDepositAmount, requiresBookingDeposit } from "@/app/lib/bookingDepositPolicy.mjs";
 import { createBookeoRequestError, getBookeoErrorMessage, shouldRefreshBookingAvailability } from "@/app/lib/bookeoRequestErrors.mjs";
 import { getReservationCarouselImages as getSalaCarouselImages } from "@/app/lib/reservationCarouselImages.mjs";
@@ -920,10 +920,6 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
         }, {});
     }, [bookeoSlots, fechaSeleccionada]);
 
-    const productIdsToFetchKey = useMemo(() => {
-        return productsToRender.map(getProductId).filter(Boolean).join("|");
-    }, [productsToRender]);
-
     const selectedProduct = useMemo(() => {
         if (!selectedSlot?.productId) return null;
 
@@ -988,7 +984,10 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
         onceKey: event === "view_item" ? undefined : `${selectedSlot?.productId}|${selectedSlot?.startTime}`,
     });
     const unitPriceLabel = formatPrice(unitPriceAmount);
-    const totalPriceLabel = `${detail.cardTransferTotal} ${formatPrice(baseTotalPriceAmount)}`;
+    const cashCodeApplied = discountAmount > 0 && (descuentoAplicado?.codigo || descuentoAplicado?.code) === 'SOLO_EFECTIVO';
+    const totalPriceLabel = cashCodeApplied
+        ? `${detail.cashTotal} ${formatPrice(totalPriceAmount)}`
+        : `${detail.cardTransferTotal} ${formatPrice(baseTotalPriceAmount)}`;
     const cashEstimate = estimateBookingPrice(precios, cantidadJugadores, cashDiscount);
     const cashTotal = isLoadingPrices ? null : cashEstimate?.cashTotal;
     const cashSaving = cashTotal == null ? null : cashEstimate.total - cashTotal;
@@ -1107,27 +1106,12 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
         const controller = new AbortController();
 
         const getSlots = async () => {
-            const productIds = productIdsToFetchKey ? productIdsToFetchKey.split("|") : [];
-
-            if (productIds.length === 0) {
-                setBookeoSlots([]);
-                setIsLoadingSlots(false);
-                return;
-            }
-
             try {
                 setIsLoadingSlots(true);
                 lastAvailabilityRefreshAtRef.current = Date.now();
 
-                const params = new URLSearchParams({ action: "publicSlots" });
-                const occupiedParams = new URLSearchParams({ action: "publicOccupiedSlots" });
-                const [slots, occupiedSlots] = await Promise.all([
-                    fetchAllBookeoPages(params, controller.signal),
-                    fetchAllBookeoPages(occupiedParams, controller.signal),
-                ]);
-                const availableSlots = slots.filter((slot) => productIds.includes(slot?.productId));
-                const relevantOccupiedSlots = occupiedSlots.filter((slot) => productIds.includes(slot?.productId));
-                const mergedSlots = mergeSlotsWithOccupiedSlots(availableSlots, relevantOccupiedSlots);
+                const mergedSlots = await loadPublicBookingAvailability(fetchAllBookeoPages, controller.signal);
+                if (controller.signal.aborted) return;
 
                 lastSuccessfulSlotsRef.current = mergedSlots;
                 lastAvailabilityRefreshAtRef.current = Date.now();
@@ -1135,7 +1119,7 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                 setBookeoSlots(mergedSlots);
                 setBookeoError('');
             } catch (error) {
-                if (error.name !== "AbortError") {
+                if (!controller.signal.aborted && error.name !== "AbortError") {
                     if (isBookeoRateLimitError(error)) {
                         availabilityRetryAtRef.current = Date.now() + (error.retryAfter || 60) * 1000;
                     }
@@ -1147,14 +1131,14 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                     setBookeoError(error.message);
                 }
             } finally {
-                setIsLoadingSlots(false);
+                if (!controller.signal.aborted) setIsLoadingSlots(false);
             }
         };
 
         getSlots();
 
         return () => controller.abort();
-    }, [availabilityRefreshVersion, productIdsToFetchKey]);
+    }, [availabilityRefreshVersion]);
 
     useEffect(() => {
         const refreshWhenReturning = () => {
@@ -1650,6 +1634,10 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                             </div>
                             <p>{detail.price.label} <span>{detail.price.unitLabel} <b>{isLoadingPrices ? "Cargando..." : unitPriceLabel}</b></span></p>
                             <p>
+                                {discountAmount > 0 && <span className="turneraDiscountSummary">
+                                    {detail.subtotal} {formatPrice(baseTotalPriceAmount)}
+                                    <b>-{formatPrice(discountAmount)}</b>
+                                </span>}
                                 {totalPriceLabel}
                             </p>
                             <aside className="turneraCashOffer" aria-label={detail.cashOffer.title}>
@@ -1699,7 +1687,7 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                                         </button>
                                     </div>
                                 )}
-                                {discountMessage && <span className="turneraDiscountMessage">{discountMessage}{discountAmount > 0 && ` · ${detail.discountedTotal} ${formatPrice(totalPriceAmount)}`}</span>}
+                                {discountMessage && <span className="turneraDiscountMessage">{discountMessage}{discountAmount > 0 && !cashCodeApplied && ` · ${detail.discountedTotal} ${formatPrice(totalPriceAmount)}`}</span>}
                             </div>
                             <button onClick={() => setStep(1)}>{detail.cancel}</button>
                         </div>

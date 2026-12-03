@@ -101,11 +101,11 @@ test('empty and sold-out dates offer the following calendar day and respect the 
         const html = renderToStaticMarkup(tree);
         assert.match(html, /Sin turnos Dom 6/);
         assert.match(html, /Ver Lun 7/);
-        elements(tree).find(node => node.type === 'button' && node.props.children === 'Ver Lun 7').props.onClick();
+        elements(tree).find(node => node.props.className === 'bookingRoomCard__empty').props.children.props.onClick();
     }
     assert.equal(nextDayCalls, 2);
     const tree = Card({ ...props, slots: [], canGoNextDay: false });
-    assert.equal(elements(tree).find(node => node.type === 'button' && node.props.children === 'Ver Lun 7').props.disabled, true);
+    assert.equal(elements(tree).find(node => node.props.className === 'bookingRoomCard__empty').props.children.props.disabled, true);
 });
 
 test('loading and API failures do not falsely claim that a date is sold out', async () => {
