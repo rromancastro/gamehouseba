@@ -9,7 +9,7 @@ import * as popupModel from '../app/lib/popupConfig.js';
 
 const plain = value => JSON.parse(JSON.stringify(value));
 async function load(file, mocks, globals = {}) {
-  const context = createContext({ Response, Request, URL, console: { error() {}, warn() {} }, ...globals });
+  const context = createContext({ Response, Request, URL, process: { env: { LOCAL_SQL_MODE: 'true' } }, console: { error() {}, warn() {} }, ...globals });
   const targetModule = new SourceTextModule(await readFile(new URL(file, import.meta.url), 'utf8'), { context });
   await targetModule.link(async name => {
     assert.ok(mocks[name], 'Unexpected import: ' + name);
@@ -86,6 +86,7 @@ test('separate workers observe the shared committed revision even without sharin
   async function worker() {
     return load('../app/lib/publicPrices.js', {
       'server-only': {},
+      './bookeoCashDiscount': { readBookeoCashDiscount: forbidden },
       'next/cache': { unstable_cache: (fn, key) => {
         const entries = new Map();
         return async (...args) => {

@@ -31,6 +31,14 @@ La limpieza exige que `game-house` esté online desde la carpeta canónica con `
 
 ## Actualizaciones posteriores
 
+El descuento público `SOLO_EFECTIVO` se obtiene de Bookeo y se cachea durante
+15 minutos. Los simuladores y el bloque de efectivo comparten ese importe;
+no requieren actualizar `site_discount_codes` en producción. La comprobación
+crea y libera dos bloqueos de 30 segundos, sin crear reservas ni pagos. Si no
+se puede comprobar un descuento fijo por jugador, no publica un importe
+supuesto. El perfil SQL local conserva su configuración aislada porque bloquea
+las escrituras a Bookeo. La validación de “USAR” consulta el turno elegido.
+
 En la PC: commit y push a `main`. En el VPS:
 
 ```bash

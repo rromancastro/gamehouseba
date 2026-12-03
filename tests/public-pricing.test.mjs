@@ -6,7 +6,7 @@ import { SiteContentError } from '../app/lib/siteContentModel.mjs';
 
 const plain = value => JSON.parse(JSON.stringify(value));
 async function moduleAt(path, mocks = {}, globals = {}) {
-    const context = createContext({ Response, console: { error() {}, warn() {} }, ...globals });
+    const context = createContext({ Response, process: { env: { LOCAL_SQL_MODE: 'true' } }, console: { error() {}, warn() {} }, ...globals });
     const targetModule = new SourceTextModule(await readFile(new URL(path, import.meta.url), 'utf8'), { context });
     await targetModule.link(async name => {
         const values = mocks[name];
@@ -46,6 +46,7 @@ async function pricesModule(discount) {
         'server-only': {},
         'next/cache': { unstable_cache: (fn, key, options) => { cache.push({key:plain(key),options:plain(options)}); return fn; } },
         './siteContentServer': source,
+        './bookeoCashDiscount': { readBookeoCashDiscount: () => { throw Error('Local profile must not query Bookeo'); } },
     });
     return { pricing: targetModule, calls, cache };
 }
@@ -58,6 +59,7 @@ test('public cash discount reads only SOLO_EFECTIVO and uses the existing public
     assert.deepEqual(cache.map(item => item.options), [
         {revalidate:43200,tags:['public-prices']},
         {revalidate:43200,tags:['public-prices']},
+        {revalidate:900,tags:['public-prices']},
     ]);
     assert.notDeepEqual(cache[0].key,cache[1].key);
 });
@@ -67,6 +69,52 @@ test('missing or invalid cash configuration never exposes a guessed discount', a
         const {pricing} = await pricesModule(discount);
         assert.equal(await pricing.getCachedPublicCashDiscount(), null);
     }
+});
+
+test('production cash discounts come from Bookeo with a 15 minute cache, without reading stored discounts', async () => {
+    const cache = [];
+    let calls = 0;
+    const pricing = await moduleAt('../app/lib/publicPrices.js', {
+        'server-only': {},
+        'next/cache': { unstable_cache: (fn, key, options) => {
+            cache.push({ key, options });
+            return fn;
+        } },
+        './siteContentServer': {
+            getSiteContentContext: () => { throw Error('Discount must not depend on storage'); },
+            readSitePrices: () => [],
+            readSiteCashDiscount: () => { throw Error('Stored discount must be unused'); },
+        },
+        './bookeoCashDiscount': { readBookeoCashDiscount: async () => { calls++; return { code: 'SOLO_EFECTIVO', perPerson: 5000 }; } },
+    }, { process: { env: {} } });
+    assert.deepEqual(plain(await pricing.getCachedPublicCashDiscount()), { code: 'SOLO_EFECTIVO', perPerson: 5000 });
+    assert.equal(calls, 1);
+    assert.equal(cache.at(-1).options.revalidate, 900);
+});
+
+test('concurrent Bookeo refreshes share one probe and failures return no guessed discount', async () => {
+    let resolveProbe, calls = 0;
+    const reader = await moduleAt('../app/lib/bookeoCashDiscount.js', {
+        'server-only': {},
+        './bookeoClient': { requestBookeo() {} },
+        './bookeoCashDiscount.mjs': { discoverBookeoCashDiscount: () => {
+            calls++;
+            return new Promise(resolve => { resolveProbe = resolve; });
+        } },
+    });
+    const first = reader.readBookeoCashDiscount();
+    const second = reader.readBookeoCashDiscount();
+    assert.equal(calls, 1);
+    resolveProbe({ code: 'SOLO_EFECTIVO', perPerson: 4000 });
+    assert.deepEqual(plain(await Promise.all([first, second])), [
+        { code: 'SOLO_EFECTIVO', perPerson: 4000 }, { code: 'SOLO_EFECTIVO', perPerson: 4000 },
+    ]);
+    const failed = await moduleAt('../app/lib/bookeoCashDiscount.js', {
+        'server-only': {},
+        './bookeoClient': { requestBookeo() {} },
+        './bookeoCashDiscount.mjs': { discoverBookeoCashDiscount: async () => { throw Error('Bookeo unavailable'); } },
+    });
+    assert.equal(await failed.readBookeoCashDiscount(), null);
 });
 
 test('prices endpoint preserves items and stays available when only the cash discount lookup fails', async () => {
