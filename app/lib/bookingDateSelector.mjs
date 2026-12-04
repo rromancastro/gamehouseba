@@ -9,7 +9,6 @@ export function getBookingDayOptions(today, maxDate) {
     const visibleEnd = new Date(end);
     visibleEnd.setDate(visibleEnd.getDate() + 2);
     const date = new Date(start);
-    date.setDate(date.getDate() - 2);
     const days = [];
     while (date <= visibleEnd) {
         days.push({ date: new Date(date), key: bookingDateKey(date), past: date < start,

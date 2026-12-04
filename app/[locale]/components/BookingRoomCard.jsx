@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { PiMapPinFill, PiMoonStarsFill } from "react-icons/pi";
-import { Textura } from "./Textura";
 import { formatBookingCardDay, getNextBookingCardDate, getBookingCardSlotKey, isBookingSlotAvailable } from "@/app/lib/bookingCard.mjs";
 
 export function BookingRoomCard({ product, roomName, siteLabel, capacity, image, imageCount, slots, date, selectedSlot,
@@ -20,10 +19,11 @@ export function BookingRoomCard({ product, roomName, siteLabel, capacity, image,
     const status = loading ? t("loading") : availabilityError ? t("availabilityError")
         : availableCount > 0 ? t("freeSlots", { count: availableCount, date: day }) : t("noSlots", { date: day });
 
-    return <article className="bookingRoomCard" aria-label={roomName}>
+    return <article className="bookingRoomCard" data-room={room?.key} aria-label={roomName}>
         <div className="bookingRoomCard__photo">
             <Image src={image} alt={roomName} className={image.endsWith("/el-otro-lado/card.avif") ? "bookingRoomCard__referencePhoto" : undefined} width={421} height={265} sizes="(max-width: 768px) calc(100vw - 32px), 421px" unoptimized={image.startsWith("/reservas/salas/")} />
             <p className="bookingRoomCard__capacity">{t("capacity", { min: capacity.min, max: capacity.max })} · {room?.tiempo || "60 min"}</p>
+            <p className="bookingRoomCard__capacity bookingRoomCard__price">$35.000 p/p · 4 pers.</p>
             {imageCount > 1 && <>
                 <button className="bookingRoomCard__previous" type="button" onClick={onPreviousImage} aria-label={t("previousImage")}>
                     <svg width="10" height="18" viewBox="0 0 10 18" fill="none" aria-hidden="true"><path d="M8.5 1.5 1.5 9l7 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -35,8 +35,6 @@ export function BookingRoomCard({ product, roomName, siteLabel, capacity, image,
             <h3>{title}</h3>
         </div>
         <div className="bookingRoomCard__body">
-            {room?.key === "elOtroLado" ? <div className="bookingRoomCard__referenceTexture" aria-hidden="true" />
-                : <Textura select={room?.textura || "espiral-rosa-verde"} />}
             <div className="bookingRoomCard__summary">
                 <p role="status">{status}</p>
                 <p className="bookingRoomCard__site">{siteLabel} <PiMapPinFill aria-hidden="true" /></p>

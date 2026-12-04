@@ -71,7 +71,8 @@ test('cards render real availability, disabled occupied times, selected state, c
     const html = renderToStaticMarkup(tree);
     assert.match(html, /3 turnos libres · Dom 6/);
     assert.match(html, /2 a 6 jugadores/);
-    assert.match(html, /bookingRoomCard__referenceTexture/);
+    assert.match(html, /data-room="elOtroLado"/);
+    assert.doesNotMatch(html, /bookingRoomCard__referenceTexture|data-texture/);
     assert.match(html, /data-night="true"/);
     const buttons = elements(tree).filter(node => node.type === 'button' && node.props.className?.includes('bookingRoomCard__slot'));
     assert.equal(buttons.length, slots.length);

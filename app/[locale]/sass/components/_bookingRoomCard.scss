@@ -3,6 +3,15 @@
 }
 
 .bookingRoomCard {
+    --room-color: #FFB9F4;
+    --room-text-color: #0A001A;
+    &[data-room="theBarberShop"] { --room-color: #FD9B72; }
+    &[data-room="laGranEstafa"] { --room-color: #FFB9F4; }
+    &[data-room="elOtroLado"] { --room-color: #00E1A6; }
+    &[data-room="operacionMedellin"] { --room-color: #C6EF4C; }
+    &[data-room="paranaAirlines"] { --room-color: #48AEFD; }
+    &[data-room="infiltrados"] { --room-color: #0084FA; }
+    &[data-room="guardian"] { --room-color: #5A189A; --room-text-color: #fff; }
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -69,22 +78,20 @@
         font-weight: 700;
         line-height: 1;
     }
+    &__price {
+        left: auto;
+        right: 20px;
+    }
     &__previous { left: 16px; }
     &__next { right: 16px; }
     &__body {
+        background-color: var(--room-color);
         flex: 1;
         padding: 20px 24px 24px;
         min-height: 180px;
         isolation: isolate;
         overflow: hidden;
 
-        .texturaContainer > div { transform: scale(3); transform-origin: center; }
-    }
-    &__referenceTexture {
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        background: #FFB9F4 url('/reservas/salas/el-otro-lado/card-texture.svg') center top / cover;
     }
     &__summary {
         display: flex;
@@ -93,7 +100,7 @@
         gap: 12px;
         margin-bottom: 16px;
         min-height: 24px;
-        p { color: #0A001A; font-size: 14px; font-weight: 700; line-height: 1.3; }
+        p { color: var(--room-text-color); font-size: 14px; font-weight: 700; line-height: 1.3; }
     }
     &__site { display: flex; align-items: center; gap: 4px; flex-shrink: 0; svg { width: 20px; height: 24px; } }
     &__slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -114,7 +121,7 @@
         line-height: 1;
         svg { width: 18px; height: 18px; flex-shrink: 0; color: #9B3FAA; }
         &--night { border-color: #9B3FAA; &:last-child { grid-column: 3; } }
-        &:disabled { opacity: .4; cursor: default; }
+        &:disabled { opacity: .4; cursor: default; text-decoration: line-through; }
         &:hover:not(:disabled), &--selected {
             background: #5A189A;
             color: #fff;
@@ -156,5 +163,8 @@
 }
 
 @media (max-width: 768px) {
+    #turneraComponent .bookingRoomCard .bookingRoomCard__photo h3 {
+        font-size: 28px !important;
+    }
     #turneraStep1SelectContainer { padding: 0 !important; }
 }

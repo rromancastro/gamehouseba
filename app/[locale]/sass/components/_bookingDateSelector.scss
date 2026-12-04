@@ -105,14 +105,14 @@
     .bookingDateSelector {
         width: calc(100% - 32px);
         margin-top: 32px;
-        padding: 12px;
-        &__header { gap: 8px; margin-bottom: 12px; }
+        padding: 8px 12px;
+        &__header { gap: 8px; margin-bottom: 8px; }
         &__header h2 { font-size: 16px !important; }
         &__actions { gap: 4px; }
         &__actions .bookingDateSelector__scrollButton { display: none; }
         &__actions button { width: 32px; height: 32px; }
         &__track { gap: 8px; }
-        &__day { flex-basis: calc((100% - 32px) / 5); min-height: 76px; border-radius: 16px; gap: 4px; padding: 12px 2px 8px; }
+        &__day { flex-basis: calc((100% - 32px) / 5); min-height: 60px; border-radius: 16px; gap: 2px; padding: 6px 2px; }
         &__weekday { font-size: 10px; }
         &__number { font-size: 22px; }
         &__calendar .giftCardCalendar { width: min(380px, calc(100vw - 32px)); padding: 24px 16px; }

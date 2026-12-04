@@ -697,7 +697,6 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
     const [bookingRetrySeconds, setBookingRetrySeconds] = useState(0);
     const [bookingDateError, setBookingDateError] = useState("");
     const [availabilityRefreshVersion, setAvailabilityRefreshVersion] = useState(0);
-    const choiceOptionsRef = useRef(null);
     const lastSuccessfulSlotsRef = useRef([]);
     const lastAvailabilityRefreshAtRef = useRef(0);
     const availabilityRetryAtRef = useRef(0);
@@ -711,9 +710,10 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
     const [cantidadJugadores, setCantidadJugadores] = useState(4);
     const [codigoDescuento, setCodigoDescuento] = useState("");
     const discountCodeRef = useRef(null);
+    const skipDiscountFocusRef = useRef(false);
     const [descuentoAplicado, setDescuentoAplicado] = useState(null);
     const [bookingChoiceAnswers, setBookingChoiceAnswers] = useState({});
-    const [openChoiceOption, setOpenChoiceOption] = useState(null);
+    const [choiceErrors, setChoiceErrors] = useState({});
     const [aceptaTerminos, setAceptaTerminos] = useState(false);
     const [dataError, setDataError] = useState({
         nombreApellido: false,
@@ -950,23 +950,8 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
 
     useEffect(() => {
         setBookingChoiceAnswers({});
-        setOpenChoiceOption(null);
+        setChoiceErrors({});
     }, [selectedProduct?.productId, selectedSala?.key]);
-
-    useEffect(() => {
-        if (!openChoiceOption) return;
-
-        const handleOutsideClick = (event) => {
-            if (choiceOptionsRef.current?.contains(event.target)) return;
-            setOpenChoiceOption(null);
-        };
-
-        document.addEventListener("mousedown", handleOutsideClick);
-
-        return () => {
-            document.removeEventListener("mousedown", handleOutsideClick);
-        };
-    }, [openChoiceOption]);
 
     const selectedSlotRealDate = selectedSlot?.startTime ? new Date(selectedSlot.startTime) : fechaSeleccionada;
     const requiresDeposit = bookingDepositsEnabled && requiresBookingDeposit(selectedSlot?.startTime);
@@ -994,7 +979,9 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
     const formatCashPrice = (amount) => amount == null ? '—' : `$${new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'es-AR').format(amount)}`;
 
     useEffect(() => {
-        if (showIngresarCodigo) discountCodeRef.current?.focus();
+        if (!showIngresarCodigo) return;
+        if (!skipDiscountFocusRef.current) discountCodeRef.current?.focus();
+        skipDiscountFocusRef.current = false;
     }, [showIngresarCodigo]);
     const reservationNumber = getReservationNumber(createdBooking, selectedSlot, confirmation.reservationNumber.bold);
     const printReservation = async () => {
@@ -1316,8 +1303,13 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
         const emailInvalido = !EMAIL_REGEX.test(email.trim());
         const telefonoInvalido = getBookingPhoneError(telefono);
         const terminosInvalido = !aceptaTerminos;
+        const missingChoices = Object.fromEntries(selectedChoiceOptions
+            .map((option, index) => getChoiceOptionKey(option, index))
+            .filter((key) => !bookingChoiceAnswers[key]?.label)
+            .map((key) => [key, true]));
+        setChoiceErrors(missingChoices);
 
-        if (nombreInvalido || emailInvalido || telefonoInvalido || terminosInvalido) {
+        if (nombreInvalido || emailInvalido || telefonoInvalido || terminosInvalido || Object.keys(missingChoices).length > 0) {
             setDataError({
                 nombreApellido: nombreInvalido,
                 email: emailInvalido,
@@ -1498,7 +1490,7 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                 label,
             },
         }));
-        setOpenChoiceOption(null);
+        setChoiceErrors((previous) => ({ ...previous, [optionKey]: false }));
     };
 
     return (
@@ -1654,8 +1646,8 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                                         setCodigoDescuento('SOLO_EFECTIVO');
                                         setDescuentoAplicado(null);
                                         setDiscountMessage('');
+                                        skipDiscountFocusRef.current = !showIngresarCodigo;
                                         setShowIngresarCodigo(true);
-                                        discountCodeRef.current?.focus();
                                         void applyDiscountCode('SOLO_EFECTIVO');
                                     }}>{isApplyingDiscount ? '...' : detail.cashOffer.use}</button>
                                 </div>
@@ -1701,27 +1693,20 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                                 <input style={{ border: dataError.telefono ? '3px solid #F8773D' : null }} type="tel" name="telefono" id="telefono" autoComplete="tel" aria-label={detail.placeholders.phone} placeholder={detail.placeholders.phone} value={telefono} onChange={(e) => setTelefono(e.target.value)} />
                                 {dataError.telefono && <label htmlFor="telefono">{dataError.telefono === 'required' ? errors('required') : t(`detail.phoneErrors.${dataError.telefono}`)}</label>}
                                 {selectedChoiceOptions.length > 0 && (
-                                    <fieldset className="turneraChoiceOptions" ref={choiceOptionsRef}>
+                                    <fieldset className="turneraChoiceOptions">
                                         <legend>{detail.choiceOptions?.title || "Opciones"}</legend>
                                         {selectedChoiceOptions.map((option, index) => {
                                             const optionKey = getChoiceOptionKey(option, index);
                                             const values = getChoiceValues(option);
                                             const selectedAnswer = bookingChoiceAnswers[optionKey]?.label || "";
-                                            const isOpen = openChoiceOption === optionKey;
 
                                             return (
                                                 <div className="turneraChoiceOption" key={optionKey}>
-                                                    <p>{option.name}</p>
-                                                    <button
-                                                        type="button"
-                                                        className={`turneraChoiceSelect ${selectedAnswer ? "has-value" : ""}`.trim()}
-                                                        aria-expanded={isOpen}
-                                                        onClick={() => setOpenChoiceOption(isOpen ? null : optionKey)}
-                                                    >
-                                                        {selectedAnswer || detail.choiceOptions?.placeholder || "Respuestas"}
-                                                    </button>
-                                                    {isOpen && (
-                                                        <div className="turneraChoiceDropdown">
+                                                    <p id={`choice-title-${index}`}>{option.name}</p>
+                                                        <div className="turneraChoiceButtons" role="group"
+                                                            aria-labelledby={`choice-title-${index}`}
+                                                            aria-describedby={choiceErrors[optionKey] ? `choice-error-${index}` : undefined}
+                                                            data-invalid={choiceErrors[optionKey] || undefined}>
                                                         {values.map((value, valueIndex) => {
                                                             const valueLabel = getChoiceValueLabel(value);
                                                             const valueKey = value?.id || valueLabel || valueIndex;
@@ -1732,6 +1717,7 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                                                                     type="button"
                                                                     key={valueKey}
                                                                     className={isSelected ? "selected" : ""}
+                                                                    aria-pressed={isSelected}
                                                                     onClick={() => handleChoiceAnswerChange(optionKey, option, value)}
                                                                 >
                                                                     {valueLabel}
@@ -1739,7 +1725,7 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                                                             );
                                                         })}
                                                         </div>
-                                                    )}
+                                                    {choiceErrors[optionKey] && <span className="turneraChoiceError" id={`choice-error-${index}`} role="alert">{errors('required')}</span>}
                                                 </div>
                                             );
                                         })}
@@ -1760,7 +1746,7 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                                             setAceptaTerminos(event.target.checked);
                                             setDataError((prevError) => ({ ...prevError, aceptaTerminos: false }));
                                         }} />
-                                    {detail.acceptTerms}
+                                    <small className="turneraTermsTaxNotice">{t.rich('detail.creditCardTaxNotice', { strong: (chunks) => <strong>{chunks}</strong> })}</small>
                                 </label>
                             </p>
                             {dataError.aceptaTerminos && <label className="turneraTermsError">{errors('required')}</label>}

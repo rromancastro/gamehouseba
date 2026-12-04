@@ -23,9 +23,6 @@ export default async function Salas({ params }) {
         />
         <Navbar />
         <SalasPageHeader />
-        <div className="salasPagePricing">
-            <PricingSimulator />
-        </div>
         <SalasPageSecondSection />
         <FooterMini />
     </>

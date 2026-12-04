@@ -1037,7 +1037,7 @@
   },
   "booking": {
     "viewAllRooms": "Ver todas las salas",
-    "saturdayNotice": "¡Asegurá tu lugar! Los sábados, confirmá tu reserva con una seña de $30.000 (no reembolsable).",
+    "saturdayNotice": "Los sábados, confirmá tu reserva con una seña de $30.000 (no reembolsable).",
     "header": {
       "title": "LAS MEJORES\nsalas no esperan",
       "subtitle": "Reserva ahora",
@@ -1139,6 +1139,7 @@
       },
       "termsTitle": "Términos y Condiciones",
       "acceptTerms": "Acepto",
+      "creditCardTaxNotice": "Entiendo que el precio de la reserva <strong>no incluye IVA</strong> si pago con <strong>tarjeta de crédito</strong>.",
       "terms": [
         "Recordar que el valor de la reserva no incluye IVA, al abonar con crédito.",
         "Los esperamos!"

@@ -18,7 +18,7 @@
       "copied": "Copied",
       "copyError": "Could not copy. Select the code and copy it manually.",
       "weekdays": "No deposit is required from Sunday to Friday.",
-      "saturday": "Secure your spot! On Saturdays, confirm your booking with a $30,000 deposit (non-refundable).",
+      "saturday": "On Saturdays, confirm your booking with a $30,000 deposit (non-refundable).",
       "reserve": "Book now",
       "loading": "Loading prices…",
       "unavailable": "We could not load the prices. Please try again.",
@@ -1139,6 +1139,7 @@
       },
       "termsTitle": "Terms and Conditions",
       "acceptTerms": "I agree",
+      "creditCardTaxNotice": "I understand that the booking price <strong>does not include VAT</strong> if I pay by <strong>credit card</strong>.",
       "terms": [
         "Remember that the reservation value does not include VAT, when paying with credit.",
         "We look forward to seeing you!"
