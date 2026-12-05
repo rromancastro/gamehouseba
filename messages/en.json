@@ -1165,6 +1165,7 @@
         "invalid": "*Enter a valid phone number with country code (e.g. +54 9 11 1234 5678)."
       },
       "choiceOptions": {
+        "kidsVersion": "Version for ages 9 to 13",
         "title": "Please answer",
         "placeholder": "Answers"
       },

@@ -1691,10 +1691,12 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                                             const optionKey = getChoiceOptionKey(option, index);
                                             const values = getChoiceValues(option);
                                             const selectedAnswer = bookingChoiceAnswers[optionKey]?.label || "";
+                                            const optionLabel = /(?:version|adaptacion).*(?:chicos|ninos)/.test(normalizeText(option.name))
+                                                ? detail.choiceOptions.kidsVersion : option.name;
 
                                             return (
                                                 <div className="turneraChoiceOption" data-binary={values.length === 2 || undefined} key={optionKey}>
-                                                    <p id={`choice-title-${index}`}>{option.name}</p>
+                                                    <p id={`choice-title-${index}`}>{optionLabel}</p>
                                                         <div className="turneraChoiceButtons" role="group"
                                                             aria-labelledby={`choice-title-${index}`}
                                                             aria-describedby={choiceErrors[optionKey] ? `choice-error-${index}` : undefined}
@@ -1726,10 +1728,7 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                                 {bookingDateError && <span className="turneraBookeoStatus turneraBookeoStatus--form">{bookingDateError}</span>}
                                 {bookeoError && <span className="turneraBookeoStatus turneraBookeoStatus--form">{bookeoError}</span>}
                             </form>
-                            <p className="turneraTermsTitle">{detail.termsTitle}</p>
-                            <p className="turneraTermsText">{detail.terms[0]}</p>
-                            <p className="turneraTermsText">{detail.terms[1]}</p>
-                            <p className="turneraTermsText">{detail.terms[2]}</p>
+                            <p className="turneraTermsText">{t('detail.taxNotice')}</p>
                             {bookingSubmitError && <p className="turneraBookingSubmitError" role="alert" ref={bookingFeedbackRef}>
                                 {bookingSubmitError}{bookingRetrySeconds > 0 && ` Podés volver a intentar en ${bookingRetrySeconds} segundos.`}
                             </p>}
@@ -1740,10 +1739,8 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                             {isMobile && requiresDeposit && <span className="turneraDepositNotice" id="bookingDepositNotice">Te redireccionaremos a MercadoPago para que abones una seña de {formatBookingDepositAmount(bookingDepositAmount)}</span>}
                             {isMobile && <div className="turneraMobileActions">
                                 <button onClick={confirmBooking} disabled={isCreatingBooking || bookingRetrySeconds > 0} aria-describedby={requiresDeposit ? "bookingDepositNotice" : undefined}>{roomCard.book}</button>
-                                <p className="turneraTaxNotice">{t('detail.taxNotice')}</p>
                                 <button type="button" onClick={() => setStep(1)}>{t('detail.back')}</button>
                             </div>}
-                            {!isMobile && <p className="turneraTaxNotice">{t('detail.taxNotice')}</p>}
                         </div>
                     </article>
                     <p id="bookeo">Powered by <b>Bookeo</b></p>
