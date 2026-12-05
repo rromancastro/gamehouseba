@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { PiMapPinFill, PiMoonStarsFill } from "react-icons/pi";
 import { formatBookingCardDay, getNextBookingCardDate, getBookingCardSlotKey, isBookingSlotAvailable } from "@/app/lib/bookingCard.mjs";
+import { localizeHref } from "@/app/lib/routes";
 
 export function BookingRoomCard({ product, roomName, siteLabel, capacity, image, imageCount, slots, date, selectedSlot,
     loading, availabilityError, canGoNextDay, onPreviousImage, onNextImage, onSelectSlot, onNextDay, formatTime, isNightSlot }) {
@@ -18,10 +20,11 @@ export function BookingRoomCard({ product, roomName, siteLabel, capacity, image,
     const nextDay = formatBookingCardDay(getNextBookingCardDate(date), locale);
     const status = loading ? t("loading") : availabilityError ? t("availabilityError")
         : availableCount > 0 ? t("freeSlots", { count: availableCount, date: day }) : t("noSlots", { date: day });
+    const photo = <Image src={image} alt={roomName} className={image.endsWith("/el-otro-lado/card.avif") ? "bookingRoomCard__referencePhoto" : undefined} width={421} height={265} sizes="(max-width: 768px) calc(100vw - 32px), 421px" unoptimized={image.startsWith("/reservas/salas/")} />;
 
     return <article className="bookingRoomCard" data-room={room?.key} aria-label={roomName}>
         <div className="bookingRoomCard__photo">
-            <Image src={image} alt={roomName} className={image.endsWith("/el-otro-lado/card.avif") ? "bookingRoomCard__referencePhoto" : undefined} width={421} height={265} sizes="(max-width: 768px) calc(100vw - 32px), 421px" unoptimized={image.startsWith("/reservas/salas/")} />
+            {room?.link ? <Link className="bookingRoomCard__photoLink" href={localizeHref(room.link, locale)}>{photo}</Link> : photo}
             {imageCount > 1 && <>
                 <button className="bookingRoomCard__previous" type="button" onClick={onPreviousImage} aria-label={t("previousImage")}>
                     <svg width="10" height="18" viewBox="0 0 10 18" fill="none" aria-hidden="true"><path d="M8.5 1.5 1.5 9l7 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>

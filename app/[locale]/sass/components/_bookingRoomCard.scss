@@ -63,6 +63,12 @@
             &:hover { background: #0A001A80; }
         }
     }
+    &__photoLink {
+        position: absolute;
+        inset: 0;
+        display: block;
+        &:focus-visible { outline: 3px solid #C6EF4C; outline-offset: -4px; }
+    }
     &__referencePhoto { transform: scale(1.17); }
     &__caption {
         position: absolute;

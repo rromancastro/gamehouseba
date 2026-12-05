@@ -8,6 +8,7 @@ import * as jsxRuntime from 'react/jsx-runtime';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createTranslator } from 'next-intl';
 import * as cardModel from '../app/lib/bookingCard.mjs';
+import * as routes from '../app/lib/routes.js';
 
 const require = createRequire(import.meta.url);
 const { transformSync } = require('next/dist/build/swc');
@@ -24,10 +25,12 @@ async function component(locale = 'es') {
     const mocks = {
         'react/jsx-runtime': jsxRuntime,
         'next/image': { default: ({ src, alt, width, height }) => createElement('img', { src, alt, width, height }) },
+        'next/link': { default: ({ href, children, ...props }) => createElement('a', { href, ...props }, children) },
         'next-intl': { useLocale: () => locale, useTranslations: namespace => createTranslator({ locale, messages, namespace }) },
         'react-icons/pi': { PiMapPinFill: () => createElement('svg'), PiMoonStarsFill: () => createElement('svg', { 'data-night': true }) },
         './Textura': { Textura: ({ select }) => createElement('div', { 'data-texture': select }) },
         '@/app/lib/bookingCard.mjs': cardModel,
+        '@/app/lib/routes': routes,
     };
     const cardModule = new SourceTextModule(code, { context });
     await cardModule.link(async name => {
@@ -57,7 +60,7 @@ const slots = [
     { eventId: 'night', productId: 'room', startTime: '2026-12-07T01:00:00', numSeatsAvailable: 6 },
 ];
 const props = {
-    product: { productId: 'room', localSala: { key: 'elOtroLado', tiempo: '60 min', textura: 'gotas-rosas-aqua' } },
+    product: { productId: 'room', localSala: { key: 'elOtroLado', tiempo: '60 min', textura: 'gotas-rosas-aqua', link: '/recoleta/el-otro-lado' } },
     roomName: 'El Otro Lado', siteLabel: 'Sede Recoleta', capacity: { min: 2, max: 6 },
     image: '/reservas/salas/el-otro-lado/1.avif', imageCount: 3, slots, date,
     selectedSlot: slots[0], loading: false, availabilityError: false, canGoNextDay: true,
@@ -92,6 +95,17 @@ test('time selection and carousel controls invoke their own callbacks', async ()
     buttons.find(node => node.props.className?.includes('bookingRoomCard__slot') && !node.props.disabled).props.onClick();
     assert.deepEqual(images, [-1, 1]);
     assert.deepEqual(chosen, ['free']);
+});
+
+test('photo links to the room page in the current language without enclosing carousel controls', async () => {
+    for (const [locale, href] of [['es', '/es/recoleta/el-otro-lado'], ['en', '/en/recoleta/the-other-side']]) {
+        const Card = await component(locale);
+        const tree = Card(props);
+        const photoLink = elements(tree).find(node => node.props.className === 'bookingRoomCard__photoLink');
+        assert.equal(photoLink.props.href, href);
+        assert.equal(elements(photoLink).some(node => node.type === 'button'), false);
+        assert.match(renderToStaticMarkup(tree), new RegExp(`href="${href}"`));
+    }
 });
 
 test('empty and sold-out dates offer the following calendar day and respect the booking window', async () => {
