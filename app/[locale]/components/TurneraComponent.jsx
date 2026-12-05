@@ -714,12 +714,10 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
     const [descuentoAplicado, setDescuentoAplicado] = useState(null);
     const [bookingChoiceAnswers, setBookingChoiceAnswers] = useState({});
     const [choiceErrors, setChoiceErrors] = useState({});
-    const [aceptaTerminos, setAceptaTerminos] = useState(false);
     const [dataError, setDataError] = useState({
         nombreApellido: false,
         email: false,
         telefono: false,
-        aceptaTerminos: false,
     });
 
     useEffect(() => {
@@ -1302,19 +1300,17 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
         const nombreInvalido = !NAME_REGEX.test(nombreApellido.trim());
         const emailInvalido = !EMAIL_REGEX.test(email.trim());
         const telefonoInvalido = getBookingPhoneError(telefono);
-        const terminosInvalido = !aceptaTerminos;
         const missingChoices = Object.fromEntries(selectedChoiceOptions
             .map((option, index) => getChoiceOptionKey(option, index))
             .filter((key) => !bookingChoiceAnswers[key]?.label)
             .map((key) => [key, true]));
         setChoiceErrors(missingChoices);
 
-        if (nombreInvalido || emailInvalido || telefonoInvalido || terminosInvalido || Object.keys(missingChoices).length > 0) {
+        if (nombreInvalido || emailInvalido || telefonoInvalido || Object.keys(missingChoices).length > 0) {
             setDataError({
                 nombreApellido: nombreInvalido,
                 email: emailInvalido,
                 telefono: telefonoInvalido,
-                aceptaTerminos: terminosInvalido,
             });
             return;
         }
@@ -1323,7 +1319,6 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
             nombreApellido: false,
             email: false,
             telefono: false,
-            aceptaTerminos: false,
         });
 
         if (!selectedSlot || !selectedProduct) {
@@ -1633,12 +1628,22 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                                 {totalPriceLabel}
                             </p>
                             <aside className="turneraCashOffer" aria-label={detail.cashOffer.title}>
+                                {isMobile && <div className="turneraMobilePlayers">
+                                    <span>{detail.players}</span>
+                                    <button type="button" aria-label={t('detail.removePlayer')} disabled={cantidadJugadores <= selectedCapacity.min} onClick={reducirCantidadJugadores}>−</button>
+                                    <strong aria-live="polite">{cantidadJugadores}</strong>
+                                    <button type="button" aria-label={t('detail.addPlayer')} disabled={cantidadJugadores >= selectedCapacity.max} onClick={aumentarCantidadJugadores}>+</button>
+                                </div>}
                                 <div className="turneraCashOffer__summary">
                                     <div>
                                         <p>{detail.cashOffer.title}</p>
                                         <strong className="turneraCashOffer__price">{formatCashPrice(cashTotal)}</strong>
                                     </div>
                                     {cashSaving != null && <span className="turneraCashOffer__saving">{t('detail.cashOffer.saving', { amount: formatCashPrice(cashSaving) })}</span>}
+                                    {isMobile && <div className="turneraMobileCardPrice">
+                                        <p>{t('detail.cardTransferLabel')}</p>
+                                        <strong>{isLoadingPrices ? '...' : formatCashPrice(baseTotalPriceAmount)}</strong>
+                                    </div>}
                                 </div>
                                 <div className="turneraCashOffer__coupon">
                                     <div><p>{detail.cashOffer.code}</p><strong>SOLO_EFECTIVO</strong></div>
@@ -1654,7 +1659,7 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                             </aside>
                             <p className="turneraPromoQuestion">{detail.promoQuestion}</p>
                             <div>
-                                <button onClick={() => setShowIngresarCodigo(!showIngresarCodigo)}>{detail.enterCode} <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <button onClick={() => setShowIngresarCodigo(!showIngresarCodigo)}>{isMobile ? detail.enterOtherCode : detail.enterCode} <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M17.1585 6.84369C16.7686 6.4536 16.5403 5.93069 16.5192 5.37951C16.4982 4.82834 16.686 4.28955 17.0451 3.87088C17.0748 3.83606 17.0902 3.7913 17.0883 3.74557C17.0864 3.69985 17.0673 3.65653 17.0348 3.62431L14.9662 1.55338C14.932 1.5192 14.8856 1.5 14.8373 1.5C14.7889 1.5 14.7426 1.5192 14.7084 1.55338L11.4112 4.85056C11.2895 4.97217 11.1979 5.12047 11.1435 5.28369C11.0894 5.44727 10.9978 5.59599 10.8762 5.71804C10.7546 5.84009 10.6062 5.93211 10.4428 5.98681C10.2794 6.04123 10.131 6.13286 10.0092 6.25447L1.55338 14.7084C1.5192 14.7426 1.5 14.7889 1.5 14.8373C1.5 14.8856 1.5192 14.932 1.55338 14.9662L3.62197 17.0348C3.65419 17.0673 3.6975 17.0864 3.74323 17.0883C3.78895 17.0902 3.83371 17.0748 3.86853 17.0451C4.28711 16.6856 4.82603 16.4975 5.37739 16.5184C5.92875 16.5393 6.45187 16.7677 6.84203 17.1579C7.23218 17.548 7.46057 18.0711 7.48148 18.6225C7.50239 19.1739 7.31427 19.7128 6.95478 20.1313C6.92508 20.1662 6.90964 20.2109 6.91155 20.2567C6.91347 20.3024 6.93259 20.3457 6.9651 20.3779L9.03369 22.4465C9.06788 22.4807 9.11425 22.4999 9.1626 22.4999C9.21094 22.4999 9.25731 22.4807 9.2915 22.4465L17.7478 13.9907C17.8694 13.8689 17.961 13.7204 18.0154 13.5571C18.0696 13.3935 18.1611 13.2448 18.2827 13.1228C18.4044 13.0007 18.5528 12.9087 18.7162 12.854C18.8794 12.7997 19.0277 12.708 19.1493 12.5863L22.4465 9.28916C22.4807 9.25496 22.4999 9.2086 22.4999 9.16025C22.4999 9.11191 22.4807 9.06554 22.4465 9.03135L20.3779 6.96275C20.3457 6.93025 20.3024 6.91112 20.2567 6.90921C20.2109 6.9073 20.1662 6.92274 20.1313 6.95244C19.7133 7.31215 19.1748 7.50078 18.6236 7.48061C18.0725 7.46045 17.5492 7.23298 17.1585 6.84369Z" stroke="white" strokemiterlimiterlimit="10" />
                                     <path d="M11.7422 6.58348L10.9683 5.80957M13.8056 8.64691L13.2895 8.13129M15.869 10.7108L15.3534 10.1947M18.1908 13.0321L17.4169 12.2582" stroke="white" strokemiterlimiterlimit="10" strokelinecapnecap="round" />
                                 </svg>
@@ -1682,6 +1687,11 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                                 {discountMessage && <span className="turneraDiscountMessage">{discountMessage}{discountAmount > 0 && !cashCodeApplied && ` · ${detail.discountedTotal} ${formatPrice(totalPriceAmount)}`}</span>}
                             </div>
                             <button onClick={() => setStep(1)}>{detail.cancel}</button>
+                            {isMobile && <header className="turneraMobileHeading">
+                                <h3>{selectedRoomName}</h3>
+                                <button type="button" onClick={() => setStep(1)}>{t('detail.change')}</button>
+                                <p>{selectedDateLabel} · {selectedTimeLabel} · {selectedSiteLabel}</p>
+                            </header>}
                         </div>
                         <div>
                             <p>{detail.yourData}</p>
@@ -1701,7 +1711,7 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                                             const selectedAnswer = bookingChoiceAnswers[optionKey]?.label || "";
 
                                             return (
-                                                <div className="turneraChoiceOption" key={optionKey}>
+                                                <div className="turneraChoiceOption" data-binary={values.length === 2 || undefined} key={optionKey}>
                                                     <p id={`choice-title-${index}`}>{option.name}</p>
                                                         <div className="turneraChoiceButtons" role="group"
                                                             aria-labelledby={`choice-title-${index}`}
@@ -1738,18 +1748,6 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                             <p className="turneraTermsText">{detail.terms[0]}</p>
                             <p className="turneraTermsText">{detail.terms[1]}</p>
                             <p className="turneraTermsText">{detail.terms[2]}</p>
-                            <p className="turneraTermsAcceptance">
-                                <label htmlFor="aceptaTerminos">
-                                    <input type="checkbox" id="aceptaTerminos" name="aceptaTerminos"
-                                        checked={aceptaTerminos} aria-invalid={dataError.aceptaTerminos || undefined}
-                                        onChange={(event) => {
-                                            setAceptaTerminos(event.target.checked);
-                                            setDataError((prevError) => ({ ...prevError, aceptaTerminos: false }));
-                                        }} />
-                                    <small className="turneraTermsTaxNotice">{t.rich('detail.creditCardTaxNotice', { strong: (chunks) => <strong>{chunks}</strong> })}</small>
-                                </label>
-                            </p>
-                            {dataError.aceptaTerminos && <label className="turneraTermsError">{errors('required')}</label>}
                             {bookingSubmitError && <p className="turneraBookingSubmitError" role="alert" ref={bookingFeedbackRef}>
                                 {bookingSubmitError}{bookingRetrySeconds > 0 && ` Podés volver a intentar en ${bookingRetrySeconds} segundos.`}
                             </p>}
@@ -1758,10 +1756,12 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                                 <button onClick={confirmBooking} disabled={isCreatingBooking || bookingRetrySeconds > 0} aria-describedby="bookingDepositNotice">{roomCard.book}</button>
                             </div> : <button onClick={confirmBooking} disabled={isCreatingBooking || bookingRetrySeconds > 0}>{roomCard.book}</button>)}
                             {isMobile && requiresDeposit && <span className="turneraDepositNotice" id="bookingDepositNotice">Te redireccionaremos a MercadoPago para que abones una seña de {formatBookingDepositAmount(bookingDepositAmount)}</span>}
-                            {isMobile && <div>
-                                <button onClick={() => setStep(1)}>{detail.cancel}</button>
+                            {isMobile && <div className="turneraMobileActions">
                                 <button onClick={confirmBooking} disabled={isCreatingBooking || bookingRetrySeconds > 0} aria-describedby={requiresDeposit ? "bookingDepositNotice" : undefined}>{roomCard.book}</button>
+                                <p className="turneraTaxNotice">{t('detail.taxNotice')}</p>
+                                <button type="button" onClick={() => setStep(1)}>{t('detail.back')}</button>
                             </div>}
+                            {!isMobile && <p className="turneraTaxNotice">{t('detail.taxNotice')}</p>}
                         </div>
                     </article>
                     <p id="bookeo">Powered by <b>Bookeo</b></p>
@@ -1772,7 +1772,10 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
             {
                 step === 3 && <BookingConfirmation roomName={selectedRoomName} siteLabel={selectedSiteLabel}
                     timeLabel={selectedTimeLabel} dateLabel={selectedDateLabel} reservationNumber={reservationNumber}
-                    totalAmount={totalPriceAmount} email={email} onPrint={printReservation} recommendedRooms={salasRandom} />
+                    totalAmount={totalPriceAmount} email={email} onPrint={printReservation} recommendedRooms={salasRandom}
+                    roomKey={selectedSala?.key} players={cantidadJugadores} startTime={selectedSlot?.startTime} endTime={selectedSlot?.endTime}
+                    siteAddress={selectedSala?.key === 'theBarberShop' ? 'Av. Santa Fe 4569, CABA' : 'Paraná 1022, CABA'}
+                    cashDiscountAvailable={Boolean(cashDiscount)} cashCodeApplied={cashCodeApplied} />
             }
         </main>
     );

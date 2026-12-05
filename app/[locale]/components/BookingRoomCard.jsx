@@ -22,8 +22,6 @@ export function BookingRoomCard({ product, roomName, siteLabel, capacity, image,
     return <article className="bookingRoomCard" data-room={room?.key} aria-label={roomName}>
         <div className="bookingRoomCard__photo">
             <Image src={image} alt={roomName} className={image.endsWith("/el-otro-lado/card.avif") ? "bookingRoomCard__referencePhoto" : undefined} width={421} height={265} sizes="(max-width: 768px) calc(100vw - 32px), 421px" unoptimized={image.startsWith("/reservas/salas/")} />
-            <p className="bookingRoomCard__capacity">{t("capacity", { min: capacity.min, max: capacity.max })} · {room?.tiempo || "60 min"}</p>
-            <p className="bookingRoomCard__capacity bookingRoomCard__price">$35.000 p/p · 4 pers.</p>
             {imageCount > 1 && <>
                 <button className="bookingRoomCard__previous" type="button" onClick={onPreviousImage} aria-label={t("previousImage")}>
                     <svg width="10" height="18" viewBox="0 0 10 18" fill="none" aria-hidden="true"><path d="M8.5 1.5 1.5 9l7 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -32,12 +30,19 @@ export function BookingRoomCard({ product, roomName, siteLabel, capacity, image,
                     <svg width="10" height="18" viewBox="0 0 10 18" fill="none" aria-hidden="true"><path d="m1.5 1.5 7 7.5-7 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </button>
             </>}
-            <h3>{title}</h3>
+            <div className="bookingRoomCard__caption">
+                <h3>{title}</h3>
+                <div className="bookingRoomCard__metadata">
+                    <p>{t("capacity", { min: capacity.min, max: capacity.max })} · {room?.tiempo || "60 min"}</p>
+                    <span aria-hidden="true">·</span>
+                    <p className="bookingRoomCard__site"><PiMapPinFill aria-hidden="true" />{siteLabel}</p>
+                </div>
+            </div>
         </div>
         <div className="bookingRoomCard__body">
             <div className="bookingRoomCard__summary">
                 <p role="status">{status}</p>
-                <p className="bookingRoomCard__site">{siteLabel} <PiMapPinFill aria-hidden="true" /></p>
+                <p className="bookingRoomCard__price"><strong>$35.000</strong> <span>{rooms("floatingBooking.priceContext")}</span></p>
             </div>
             {!loading && !availabilityError && <>
                 {availableCount > 0 ? <div className="bookingRoomCard__slots" role="group" aria-label={t("slotGroup", { room: roomName, date: day })}>

@@ -5,6 +5,7 @@
 @use "../components/bookingPriceSimulator";
 @use "../components/bookingRoomCard";
 @use "../components/bookingDateSelector";
+@use "../components/bookingConfirmation";
 @use "../sections/home/homeFourthSection";
 @use "../sections/home/homeSeventhSection";
 
@@ -106,60 +107,7 @@
 .turneraStep2Card > div:nth-child(2) {
     > p.turneraTermsTitle { margin-bottom: 12px; }
     > p.turneraTermsText { margin-bottom: 6px; line-height: 1.4; }
-    > p.turneraTermsAcceptance {
-        margin-top: 12px;
-        margin-bottom: 24px;
-        font-size: 20px;
-        font-weight: 700;
 
-        label {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            min-height: 44px;
-            color: #000;
-            font-size: 20px;
-            font-weight: 700;
-            line-height: 1.2;
-            cursor: pointer;
-        }
-
-        .turneraTermsTaxNotice {
-            font-size: 12px;
-            font-weight: 400;
-            line-height: 1.4;
-        }
-
-        input {
-            appearance: none;
-            display: grid;
-            place-content: center;
-            flex-shrink: 0;
-            width: 28px;
-            height: 28px;
-            margin: 0;
-            padding: 0;
-            border: 2px solid #000;
-            border-radius: 7px;
-            background: transparent;
-            cursor: pointer;
-
-            &::before {
-                content: "";
-                width: 6px;
-                height: 12px;
-                border: solid #fff;
-                border-width: 0 2px 2px 0;
-                transform: translateY(-2px) rotate(45deg);
-                visibility: hidden;
-            }
-
-            &:checked { background: #000; }
-            &:checked::before { visibility: visible; }
-            &:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
-            &[aria-invalid="true"] { outline: 2px solid #F8773D; outline-offset: 2px; }
-        }
-    }
 }
 
 .turneraSaturdayNotice {
@@ -215,6 +163,150 @@
 }
 
 .turneraStep2Card button:disabled { opacity: .55; cursor: wait; }
+
+.turneraTaxNotice {
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: center;
+}
+
+@media (max-width: 900px) {
+    #turneraStep2 .turneraStep2Card {
+        max-width: 560px;
+        margin-inline: auto;
+        gap: 16px;
+
+        > div:first-child {
+            > h3, > p, > div:nth-child(3), > div:nth-child(4), > button {
+                display: none;
+            }
+
+            .turneraMobileHeading {
+                order: -2;
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                align-items: start;
+                gap: 6px 16px;
+                margin-bottom: 16px;
+
+                h3 { font-size: 24px; line-height: 1.1; }
+                p { grid-column: 1 / -1; font-size: 14px; line-height: 1.4; }
+                button {
+                    border: 0;
+                    background: transparent;
+                    font-size: 14px;
+                    text-decoration: underline;
+                    min-height: 32px;
+                }
+            }
+
+            .turneraCashOffer {
+                order: -1;
+                margin: 0 0 16px;
+                padding: 14px;
+
+                .turneraMobilePlayers {
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    padding-bottom: 12px;
+                    margin-bottom: 12px;
+                    border-bottom: 1px solid #ffffff30;
+
+                    span { margin-right: auto; font-size: 14px; }
+                    strong { min-width: 16px; text-align: center; }
+                    button {
+                        width: 36px;
+                        height: 36px;
+                        border: 0;
+                        border-radius: 50%;
+                        background: #fff;
+                        color: #0A001A;
+                        font-size: 20px;
+                    }
+                    button:disabled { cursor: default; }
+                }
+
+                &__summary {
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr) auto;
+                    gap: 6px 8px;
+                    margin-bottom: 12px;
+
+                    > div:first-child { grid-column: 1; }
+                    p { font-size: 12px; font-weight: 400; }
+                }
+                &__price { font-size: clamp(22px, 6vw, 32px); }
+                &__saving {
+                    grid-column: 1;
+                    justify-self: start;
+                    padding: 4px 8px;
+                    font-size: 12px;
+                }
+                .turneraMobileCardPrice {
+                    grid-column: 2;
+                    grid-row: 1 / 3;
+                    text-align: right;
+                    strong { margin-top: 4px; color: #fff; font-size: 18px; }
+                }
+                &__coupon {
+                    flex-wrap: nowrap;
+                    gap: 8px;
+                    padding: 8px;
+                    > div { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+                    p, strong { font-size: 13px; }
+                    button { min-height: 36px; min-width: 60px; padding: 8px 12px; font-size: 14px; }
+                }
+            }
+
+            > div:nth-child(9) {
+                margin: 0;
+                > button { width: fit-content; max-width: 100%; height: 44px; padding: 0 16px; }
+                > div { position: relative; height: 48px; margin-top: 8px; gap: 8px; input { min-width: 0; padding: 0 12px; } }
+                .turneraDiscountMessage { display: block; position: static; margin-top: 8px; line-height: 1.4; }
+            }
+        }
+
+        > div:nth-child(2) {
+            > p:first-child { margin-bottom: 8px; }
+            form {
+                gap: 8px;
+                margin-bottom: 16px;
+                input { width: 100%; min-width: 0; padding: 0 16px; height: 46px; }
+                .turneraChoiceOptions {
+                    gap: 12px;
+                    margin-top: 8px;
+                    legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+                    .turneraChoiceOption > p { font-weight: 500; line-height: 1.3; }
+                    .turneraChoiceOption[data-binary] {
+                        display: grid;
+                        grid-template-columns: minmax(0, 1fr) auto;
+                        align-items: center;
+                        .turneraChoiceButtons { min-width: 104px; }
+                        .turneraChoiceError { grid-column: 1 / -1; }
+                    }
+                    .turneraChoiceButtons {
+                        flex-wrap: nowrap;
+                        gap: 0;
+                        button { flex: 1 1 0; min-width: 0; padding: 8px; font-size: 12px; }
+                    }
+                }
+            }
+            > p.turneraTermsTitle { margin-bottom: 6px; font-size: 12px; }
+            > p.turneraTermsText { margin-bottom: 6px; font-size: 12px; }
+            > .turneraMobileActions {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+                margin-top: 12px;
+                > button:first-child { height: 52px; border: 0; background: #00E1A6; font-weight: 700; }
+                > p { margin: 0; font-size: 12px; }
+                > button:last-child { width: auto; align-self: center; height: 32px; border: 0; background: transparent; text-decoration: underline; font-size: 14px; }
+            }
+        }
+    }
+}
 
 .bookingDepositResult {
     min-height: 70vh;

@@ -426,31 +426,45 @@
                         >p {
                             color: #000;
                             font-size: 14px;
-                            font-weight: 300;
-                            line-height: 1;
+                            font-weight: 500;
+                            line-height: 1.3;
+                        }
+
+                        &[data-binary] {
+                            display: grid;
+                            grid-template-columns: minmax(0, 1fr) auto;
+                            align-items: center;
+
+                            .turneraChoiceButtons { min-width: 104px; }
+                            .turneraChoiceError { grid-column: 1 / -1; }
                         }
                     }
 
                     .turneraChoiceButtons {
                         display: flex;
-                        flex-wrap: wrap;
-                        gap: 8px;
+                        flex-wrap: nowrap;
+                        gap: 0;
+                        padding: 3px;
+                        border-radius: 40px;
+                        background-color: #fff;
 
                         button {
-                            flex: 1 1 120px;
-                            min-height: 44px;
-                            padding: 10px 16px;
+                            flex: 1 1 0;
+                            min-width: 0;
+                            min-height: 36px;
+                            padding: 8px 12px;
                             border: none;
                             border-radius: 24px;
-                            background-color: #fff;
+                            background-color: transparent;
                             color: #0A001A;
                             font-size: 14px;
+                            font-weight: 700;
                             line-height: 1.3;
                             cursor: pointer;
 
                             &:hover { background-color: #E7D4F8; }
                             &.selected {
-                                background-color: #0084FA;
+                                background-color: #0A001A;
                                 color: #fff !important;
                             }
                             &:focus-visible { outline: 2px solid #0A001A; outline-offset: 3px; }

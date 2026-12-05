@@ -73,7 +73,10 @@ export function BookingDepositResult({ locale, reference }) {
             <BookingConfirmation roomName={details.roomName} siteLabel={siteLabel}
                 timeLabel={details.timeLabel} dateLabel={details.dateLabel} reservationNumber={details.reservationNumber}
                 totalAmount={details.totalAmount} email={details.customerEmail} onPrint={printReservation}
-                depositAmount={details.depositAmount} balanceAmount={details.balanceAmount} testMode={result.testMode} />
+                depositAmount={details.depositAmount} balanceAmount={details.balanceAmount} testMode={result.testMode}
+                roomKey={details.roomKey} players={players} siteAddress={details.siteAddress}
+                startTime={booking.startTime || booking.event?.startTime || booking.slot?.startTime}
+                endTime={booking.endTime || booking.event?.endTime || booking.slot?.endTime} />
         </main>;
     }
 
