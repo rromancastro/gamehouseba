@@ -27,6 +27,7 @@ import { BookingRoomCard } from "./BookingRoomCard";
 import { BookingDateSelector } from "./BookingDateSelector";
 import { getNextBookingCardDate, isBookingSlotAvailable, getBookingCardSlotKey as getSlotKey } from "@/app/lib/bookingCard.mjs";
 import { loadPublicBookingAvailability } from "@/app/lib/availabilitySlots.mjs";
+import { isBookingOvernightSlot as isTrasnocheSlot, getBookingSlotDisplayDate as getSlotDisplayDate } from "@/app/lib/bookingSlotDates.mjs";
 import { BOOKING_DEPOSIT_AMOUNT, formatBookingDepositAmount, requiresBookingDeposit } from "@/app/lib/bookingDepositPolicy.mjs";
 import { createBookeoRequestError, getBookeoErrorMessage, shouldRefreshBookingAvailability } from "@/app/lib/bookeoRequestErrors.mjs";
 import { getReservationCarouselImages as getSalaCarouselImages } from "@/app/lib/reservationCarouselImages.mjs";
@@ -63,25 +64,6 @@ const getDateKey = (date) => {
 };
 
 const getNormalizedDate = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
-
-const isTrasnocheSlot = (time) => {
-    if (!time) return false;
-
-    const date = new Date(time);
-    const isWeekendMorning = date.getDay() === 0 || date.getDay() === 6;
-
-    return isWeekendMorning && date.getHours() === 1 && [0, 15].includes(date.getMinutes());
-};
-
-const getSlotDisplayDate = (time) => {
-    const date = new Date(time);
-
-    if (isTrasnocheSlot(time)) {
-        date.setDate(date.getDate() - 1);
-    }
-
-    return date;
-};
 
 const isSlotInSelectedDate = (slot, selectedDate) => {
     if (!slot?.startTime) return false;

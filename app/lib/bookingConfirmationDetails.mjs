@@ -1,3 +1,5 @@
+import { isBookingOvernightSlot } from './bookingSlotDates.mjs';
+
 const TIME_ZONE = 'America/Argentina/Buenos_Aires';
 const ROOM_ALIASES = {
     operacionMedellin: ['operacion medellin', 'operation medellin'],
@@ -41,7 +43,7 @@ function dateDetails(value, locale) {
     const hours = Number(parts.hour);
     const hour12 = hours % 12 || 12;
     const period = hours >= 12 ? 'pm' : 'am';
-    const overnight = ['Sat', 'Sun'].includes(parts.weekday) && hours === 1 && ['00', '15'].includes(parts.minute);
+    const overnight = isBookingOvernightSlot(value);
     const pdfTime = `${overnight ? 'TRASNOCHE ' : ''}${hour12}:${parts.minute} ${locale === 'en' ? period.toUpperCase() : period}`;
     const dateLabel = new Intl.DateTimeFormat(language, { timeZone: TIME_ZONE,
         weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
