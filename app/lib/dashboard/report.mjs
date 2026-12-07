@@ -291,9 +291,9 @@ export function buildDashboardReport({
   const roomPeriod = PERIODS.includes(query.roomPeriod)
       ? query.roomPeriod
       : "Mes",
-    clientPeriod = PERIODS.includes(query.clientPeriod)
+    clientPeriod = [...PERIODS, "Últimos 6 meses"].includes(query.clientPeriod)
       ? query.clientPeriod
-      : "Mes";
+      : "Últimos 6 meses";
   const nowUtc = now.toISOString().slice(0, 23).replace("T", " ");
   const today = localParts(nowUtc).date;
   const enriched = rows.map((r) => {
@@ -439,7 +439,7 @@ export function buildDashboardReport({
           : period === "Año"
             ? r.date.startsWith(String(year))
             : r.date >=
-                new Date(Date.UTC(year, monthNumber - 12, 1))
+                new Date(Date.UTC(year, monthNumber - (period === "Últimos 6 meses" ? 6 : 12), 1))
                   .toISOString()
                   .slice(0, 10) && r.date < month + "-32"),
     );

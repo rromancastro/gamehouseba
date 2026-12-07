@@ -51,12 +51,12 @@ test('switching from month to year changes counts even when weekend percentages 
   assert.equal(year.summary.played,1);
 });
 
-test('exact client counts respect all four periods, venue and confirmed reservations',()=>{
+test('exact client counts respect all five periods, venue and confirmed reservations',()=>{
   const rows=[row('1','2026-10-02','2026-09-30'),row('2','2026-01-05','2026-01-04'),row('3','2026-09-08','2026-09-06'),row('4','2025-11-01','2025-10-30'),row('5','2024-06-02','2024-06-01'),
     row('p','2026-01-09','2026-01-08',{product_id:'b',product_name:'THE BARBER SHOP'}),
     row('c','2026-10-02',undefined,{canceled:1}),row('r','2026-10-02',undefined,{accepted:0})];
   for (const [period,played,sold] of [
-    ['Mes',[1,0],[0,1]], ['Año',[1,2],[2,1]], ['Últimos 12 meses',[2,2],[2,2]], ['Todo',[3,2],[3,2]],
+    ['Mes',[1,0],[0,1]], ['Año',[1,2],[2,1]], ['Últimos 6 meses',[1,1],[1,1]], ['Últimos 12 meses',[2,2],[2,2]], ['Todo',[3,2],[3,2]],
   ]) {
     const r=report(rows,period,'Recoleta');
     assert.deepEqual(r.clients.weekendCounts,[{weekend:played[0],weekday:played[1]},{weekend:sold[0],weekday:sold[1]}],period);
@@ -65,6 +65,18 @@ test('exact client counts respect all four periods, venue and confirmed reservat
     assert.ok(html.includes('Lun a jue: '+played[1]),period);
   }
   assert.deepEqual(report(rows,'Año','Palermo').clients.weekendCounts,[{weekend:1,weekday:0},{weekend:0,weekday:1}]);
+});
+
+test('clients default to six months with inclusive boundaries across years',()=>{
+  const rows=[row('before','2025-07-31'),row('first','2025-08-01'),row('last','2026-01-31'),row('after','2026-02-01')];
+  const build=clientPeriod=>buildDashboardReport({rows,products,runs:[],query:{month:'2026-01',clientPeriod},now:new Date('2026-01-31T15:00:00Z')});
+  const initial=build();
+  assert.equal(initial.filters.clientPeriod,'Últimos 6 meses');
+  assert.equal(initial.filters.roomPeriod,'Mes');
+  assert.equal(initial.clients.weekendCounts[0].weekend+initial.clients.weekendCounts[0].weekday,2);
+  assert.deepEqual(initial.clients,build('Últimos 6 meses').clients);
+  assert.match(render(initial),/reservas confirmadas · últimos 6 meses hasta/);
+  assert.equal(build('invalid').filters.clientPeriod,'Últimos 6 meses');
 });
 
 test('counts are never reconstructed from rounded percentages',()=>{

@@ -191,7 +191,7 @@
                 margin-bottom: 16px;
 
                 h3 { font-size: 24px; line-height: 1.1; }
-                p { grid-column: 1 / -1; font-size: 14px; line-height: 1.4; }
+                p { grid-column: 1 / -1; font-size: 16px; line-height: 1.4; }
                 button {
                     border: 0;
                     background: transparent;
@@ -210,19 +210,21 @@
                     display: flex;
                     align-items: center;
                     gap: 12px;
-                    padding-bottom: 12px;
-                    margin-bottom: 12px;
-                    border-bottom: 1px solid #ffffff30;
+                    padding: 14px;
+                    margin: -14px -14px 12px;
+                    border-radius: 24px 24px 0 0;
+                    background: #C6EF4C;
+                    color: #000;
 
-                    span { margin-right: auto; font-size: 14px; }
-                    strong { min-width: 16px; text-align: center; }
+                    span { margin-right: auto; font-size: 14px; color: #000; }
+                    strong { min-width: 16px; text-align: center; color: #000; }
                     button {
                         width: 36px;
                         height: 36px;
                         border: 0;
                         border-radius: 50%;
-                        background: #fff;
-                        color: #0A001A;
+                        background: #000;
+                        color: #fff;
                         font-size: 20px;
                     }
                     button:disabled { cursor: default; }
@@ -272,7 +274,7 @@
                     gap: 6px;
                     svg { width: 16px; height: 16px; flex-shrink: 0; }
                 }
-                > div { position: relative; height: 48px; margin-top: 8px; gap: 8px; input { min-width: 0; padding: 0 12px; } }
+                > div { position: relative; height: 48px; margin-top: 0; gap: 8px; input { min-width: 0; padding: 0 12px; } }
                 .turneraDiscountMessage { display: block; position: static; margin-top: 8px; line-height: 1.4; }
             }
         }

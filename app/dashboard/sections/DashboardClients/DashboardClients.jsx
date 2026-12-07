@@ -11,6 +11,7 @@ export const DashboardClients = ({
   const periodLabel = {
     Mes: monthName,
     Año: `año ${report.year}`,
+    "Últimos 6 meses": `últimos 6 meses hasta ${monthName}`,
     "Últimos 12 meses": `últimos 12 meses hasta ${monthName}`,
     Todo: "todo el historial",
   }[period];
@@ -38,7 +39,7 @@ export const DashboardClients = ({
         </h2>
         <SegmentControl
           label="Período de clientes"
-          options={["Mes", "Año", "Últimos 12 meses", "Todo"]}
+          options={["Últimos 6 meses", "Mes", "Año", "Últimos 12 meses", "Todo"]}
           value={period}
           onChange={setPeriod}
         />

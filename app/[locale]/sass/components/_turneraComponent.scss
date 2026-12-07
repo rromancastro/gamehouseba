@@ -253,25 +253,27 @@
                         align-items: center;
                         font-size: 16px;
                         border-radius: 40px;
-                        color: #fff !important;
+                        color: #000 !important;
                         display: flex;
                         gap: 10px;
-                        background-color: #0084FA;
+                        background-color: #ddd;
                         border: none;
                         width: 233px;
                         justify-content: center;
 
                         &:hover {
-                            background-color: #47B3FF;
+                            background-color: #ccc;
                         }
+
+                        svg path { stroke: currentColor; }
 
                     }
 
                     >div {
-                        position: absolute;
+                        position: relative;
                         top: 0;
-                        height: 100%;
-                        background-color: #0084FA;
+                        height: 56px;
+                        background-color: #ddd;
                         width: 100%;
                         border-radius: 40px;
                         padding: 8px;

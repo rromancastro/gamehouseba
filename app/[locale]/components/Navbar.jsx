@@ -6,8 +6,6 @@ import Link from "next/link"
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FaWhatsapp } from "react-icons/fa";
-import { fetchPublicPrices } from "@/app/lib/publicPricesClient";
-import { parsePriceAmount } from "@/app/lib/bookingPricing.mjs";
 import { PopUpComponent } from "./PopUpComponent";
 import { getInternalPathname, localizeHref, switchLocaleHref } from "@/app/lib/routes";
 
@@ -19,6 +17,7 @@ export const Navbar = ({ roomKey }) => {
     const languageButtonLabel = locale;
     const basePath = pathname.replace(/^\/(es|en)(?=\/|$)/, '') || '/';
     const internalPath = getInternalPathname(basePath, locale);
+    const showBookingButton = internalPath !== '/reservar/datos';
     const showWhatsapp = !roomKey && internalPath !== '/reservar/datos';
     const localizedPath = switchLocaleHref(pathname, locale, nextLocale);
     const withLocale = (path) => localizeHref(path, locale);
@@ -29,17 +28,6 @@ export const Navbar = ({ roomKey }) => {
     const [dropPath, setDropPath] = useState(null);
     const drop = dropPath === pathname;
     const setDrop = (nextDrop) => setDropPath(nextDrop ? pathname : null);
-    const [menuPrice, setMenuPrice] = useState(null);
-
-    useEffect(() => {
-        if (!drop) return;
-        const controller = new AbortController();
-        fetchPublicPrices(controller.signal).then(prices => {
-            const amounts = prices.map(price => parsePriceAmount(price.precio)).filter(amount => amount > 0);
-            if (amounts.length) setMenuPrice(Math.min(...amounts));
-        }).catch(() => { /* Keep the booking link usable if pricing is unavailable. */ });
-        return () => controller.abort();
-    }, [drop]);
 
     useEffect(() => {
         if (!drop) return;
@@ -84,14 +72,14 @@ export const Navbar = ({ roomKey }) => {
         </div>
 
         <div>
-            <Link className="button-g" href={bookingHref}>{t('button')}</Link>
+            {showBookingButton && <Link className="button-g" href={bookingHref}>{t('button')}</Link>}
             <Link className="languageSwitcher" href={localizedPath} hrefLang={nextLocale}>
                 {languageButtonLabel}
             </Link>
         </div>
 
         <div id="navDivMobile">
-            <Link className="button-g" href={bookingHref}>{t('button')}</Link>
+            {showBookingButton && <Link className="button-g" href={bookingHref}>{t('button')}</Link>}
             <button type="button" aria-expanded={drop} aria-controls="navDrop" aria-label={t(drop ? 'mobile.close' : 'mobile.open')} onClick={() => setDrop(!drop)}>
                 {!drop ? <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <rect width="40" height="40" rx="8" fill="white" />
@@ -116,10 +104,6 @@ export const Navbar = ({ roomKey }) => {
 
         <div id="navDrop" hidden={!drop} role="navigation" aria-label={t('mobile.navigation')}>
             <article>
-                <Link className="button-g navDropBooking" href={bookingHref} onClick={() => setDrop(false)}>
-                    <strong>{t('mobile.book')}</strong>
-                    {menuPrice != null && <span>{t('mobile.fromPrice', { price: '$' + new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'es-AR').format(menuPrice) })}</span>}
-                </Link>
                 <div className="navDropLinks">
                     {[
                         ['/salas', 'rooms', 'roomsHint'],
