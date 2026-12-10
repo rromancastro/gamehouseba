@@ -13,7 +13,7 @@ export function requiresBookingDeposit(startTime) {
         timeZone: 'America/Argentina/Buenos_Aires', weekday: 'short',
         hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
     }).formatToParts(date).map(({ type, value }) => [type, value]));
-    return parts.weekday === 'Sat' || (
+    return ['Fri', 'Sat'].includes(parts.weekday) || (
         parts.weekday === 'Sun' && parts.hour === '01' && ['00', '15'].includes(parts.minute)
     );
 }

@@ -13,13 +13,13 @@ process.env.BOOKEO_API_KEY = 'unit-test-only';
 process.env.BOOKEO_SECRET_KEY = 'unit-test-only';
 process.env.BOOKING_DEPOSITS_ENABLED = 'true';
 
-async function setup({ localTest = false } = {}) {
+async function setup({ localTest = false, day = 6 } = {}) {
     const records = new Map(), calls = [], preferences = [], remote = [], snapshots = [], captured = [];
     let payment, postError, preferenceError, sideEffectError, permissions = ['payments_rw_own'];
     let responseCustomer, responsePrice, detailsError;
     let sandboxUrl = 'https://sandbox.mercadopago.com.ar/checkout/v1/redirect';
     const future = new Date(Date.now() + 2 * 86400_000);
-    while (future.getUTCDay() !== 6) future.setUTCDate(future.getUTCDate() + 1);
+    while (future.getUTCDay() !== day) future.setUTCDate(future.getUTCDate() + 1);
     future.setUTCHours(23, 0, 0, 0);
     const startTime = future.toISOString();
     let availabilityTime = startTime;
@@ -117,12 +117,18 @@ async function setup({ localTest = false } = {}) {
     };
 }
 
-test('deposit policy uses Buenos Aires: every Saturday plus Sunday 01:00 and 01:15', () => {
+test('deposit policy uses Buenos Aires: every Friday and Saturday plus Sunday 01:00 and 01:15', () => {
+    for (const time of ['00:00', '01:00', '01:15', '12:00', '23:59']) assert.equal(policy.requiresBookingDeposit(`2026-11-27T${time}:00-03:00`), true);
     for (const time of ['00:00', '01:00', '01:15', '12:00', '23:59']) assert.equal(policy.requiresBookingDeposit(`2026-11-28T${time}:00-03:00`), true);
     for (const time of ['01:00', '01:15']) assert.equal(policy.requiresBookingDeposit(`2026-11-29T${time}:00-03:00`), true);
     for (const time of ['00:00', '01:01', '01:30', '12:00']) assert.equal(policy.requiresBookingDeposit(`2026-11-29T${time}:00-03:00`), false);
     assert.equal(policy.requiresBookingDeposit('2026-11-28T23:00:00+09:00'), true);
-    assert.equal(policy.requiresBookingDeposit('2026-11-28T01:00:00Z'), false);
+    assert.equal(policy.requiresBookingDeposit('2026-11-28T01:00:00Z'), true);
+    assert.equal(policy.requiresBookingDeposit('2026-11-27T01:00:00Z'), false);
+    assert.equal(policy.requiresBookingDeposit('2026-11-27T03:00:00Z'), true);
+    for (const date of ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26']) {
+        for (const time of ['00:00', '12:00', '23:59']) assert.equal(policy.requiresBookingDeposit(`${date}T${time}:00-03:00`), false);
+    }
     assert.equal(policy.requiresBookingDeposit('invalid'), false);
     assert.equal(policy.requiresBookingDeposit(undefined), false);
 });
@@ -415,18 +421,21 @@ async function bookeoRoute(app) {
     });
 }
 
-test('public Bookeo endpoint redirects Saturday bookings to checkout and strips client payment claims', async () => {
-    const app = await setup(); const route = await bookeoRoute(app);
-    const response = await route.POST(new Request('https://gamehouseba.com/api/bookeo?notifyCustomer=true', {
-        method: 'POST', body: JSON.stringify({ action: 'booking', ...app.payload, bookingStartTime: app.startTime,
-            initialPayments: [{ amount: 'fake' }], externalRef: 'forged' }),
-    }));
-    assert.equal(response.status, 200);
-    assert.equal((await response.json()).requiresDeposit, true);
-    assert.equal(app.remote.length, 0);
-    const hold = app.calls.find((call) => call.path === '/holds');
-    assert.equal(hold.body.initialPayments, undefined); assert.equal(hold.body.externalRef, undefined);
-});
+for (const day of [5, 6]) {
+    test(`public Bookeo endpoint redirects day ${day} bookings to checkout and strips client payment claims`, async () => {
+        const app = await setup({ day }); const route = await bookeoRoute(app);
+        const response = await route.POST(new Request('https://gamehouseba.com/api/bookeo?notifyCustomer=true', {
+            method: 'POST', body: JSON.stringify({ action: 'booking', ...app.payload, bookingStartTime: app.startTime,
+                initialPayments: [{ amount: 'fake' }], externalRef: 'forged' }),
+        }));
+        assert.equal(response.status, 200);
+        assert.equal((await response.json()).requiresDeposit, true);
+        assert.equal(app.preferences[0].items[0].unit_price, depositConfig.getBookingDepositAmount());
+        assert.equal(app.remote.length, 0);
+        const hold = app.calls.find((call) => call.path === '/holds');
+        assert.equal(hold.body.initialPayments, undefined); assert.equal(hold.body.externalRef, undefined);
+    });
+}
 
 test('weekday reservations keep direct Bookeo creation without charging a deposit', async () => {
     const app = await setup(); const route = await bookeoRoute(app);

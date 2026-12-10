@@ -12,7 +12,7 @@ export function getBookingDayOptions(today, maxDate) {
     const days = [];
     while (date <= visibleEnd) {
         days.push({ date: new Date(date), key: bookingDateKey(date), past: date < start,
-            beyond: date > end, today: date.getTime() === start.getTime(), saturday: date.getDay() === 6 });
+            beyond: date > end, today: date.getTime() === start.getTime(), depositDay: [5, 6].includes(date.getDay()) });
         date.setDate(date.getDate() + 1);
     }
     return days;

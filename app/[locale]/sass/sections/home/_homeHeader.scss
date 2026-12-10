@@ -59,6 +59,14 @@
             width: 100%;
             max-width: 717px;
         }
+
+        .homeHeader__titleDesktop {
+            white-space: pre-line;
+        }
+
+        .homeHeader__titleMobile {
+            display: none;
+        }
     }
 
     #homeHeaderImg {
@@ -85,9 +93,6 @@
                 width: 440px;
             }
 
-            &:last-child {
-                font-size: 12px;
-            }
         }
 
         a {
@@ -98,12 +103,25 @@
 
 @media (max-width: 1252px) {
     #homeHeader {
-        h1 {
-            font-size: 42px;
+        .homeHeader__content h1 {
+            font-size: clamp(28px, 8.75vw, 42px);
             opacity: 1;
             position: relative;
             text-align: center;
-            max-width: 320px !important;
+            max-width: 440px;
+        }
+
+        .homeHeader__content .homeHeader__titleDesktop {
+            display: none;
+        }
+
+        .homeHeader__content .homeHeader__titleMobile {
+            display: block;
+
+            > span {
+                display: block;
+                white-space: nowrap;
+            }
         }
 
         .homeHeader__content {
@@ -112,6 +130,7 @@
             align-items: center;
             justify-content: center;
             gap: 24px;
+            padding-inline: clamp(16px, 5vw, 64px);
         }
 
         #homeHeaderImg {
@@ -129,24 +148,25 @@
             height: auto;
             margin-bottom: 0;
             padding-bottom: 0;
+            width: 100%;
+            align-items: center;
 
             p {
                 &:first-child {
-                    font-size: 20px;
-                    max-width: 260px;
+                    font-size: clamp(14px, 4vw, 20px);
+                    width: auto;
+                    max-width: 100%;
+                    white-space: nowrap;
                     text-align: center;
                     align-self: center;
                 }
 
-                &:nth-child(3) {
-                    text-align: center;
-                    font-size: 14px;
-                }
             }
 
             a {
                 height: 40px;
                 width: 350px;
+                max-width: 100%;
                 font-size: 16px;
                 padding: 0 16px;
             }

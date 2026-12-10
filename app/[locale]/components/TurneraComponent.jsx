@@ -1484,7 +1484,7 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                     {!isLoadingProducts && !bookingDateError && !bookeoError && productsToRender.length === 0 && (
                         <p className="turneraBookeoStatus">No hay salas disponibles para esta sede.</p>
                     )}
-                    {fechaSeleccionada.getDay() === 6 && <p className="turneraSaturdayNotice" role="status">
+                    {[5, 6].includes(fechaSeleccionada.getDay()) && <p className="turneraSaturdayNotice" role="status">
                         {t("saturdayNotice")}
                     </p>}
                     <div id="cardsContainer">

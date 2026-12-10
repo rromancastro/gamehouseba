@@ -17,10 +17,10 @@ test('the strip starts today and includes two disabled days after the booking wi
     assert.equal(max.getDate(), 18);
 });
 
-test('Saturday markers include all Saturdays and no other weekdays', () => {
+test('deposit markers include Fridays and Saturdays and no other weekdays', () => {
     const days = getBookingDayOptions(new Date(2026, 11, 3), new Date(2026, 11, 18));
-    assert.deepEqual(days.filter(day => day.saturday).map(day => day.key), ['2026-12-05', '2026-12-12', '2026-12-19']);
-    for (const day of days) assert.equal(day.saturday, day.date.getDay() === 6);
+    assert.deepEqual(days.filter(day => day.depositDay).map(day => day.key), ['2026-12-04', '2026-12-05', '2026-12-11', '2026-12-12', '2026-12-18', '2026-12-19']);
+    for (const day of days) assert.equal(day.depositDay, [5, 6].includes(day.date.getDay()));
 });
 
 test('date options remain consecutive across leap days and year boundaries', () => {

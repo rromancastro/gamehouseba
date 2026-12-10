@@ -17,8 +17,8 @@
       "copy": "Copiar",
       "copied": "Copiado",
       "copyError": "No se pudo copiar. Seleccioná el código y copialo manualmente.",
-      "weekdays": "De domingo a viernes no se paga seña.",
-      "saturday": "¡Asegurá tu lugar! Los sábados, confirmá tu reserva con una seña de $30.000 (no reembolsable).",
+      "weekdays": "De domingo a jueves no se paga seña.",
+      "saturday": "¡Asegurá tu lugar! Los viernes y sábados, confirmá tu reserva con una seña de $30.000 (no reembolsable).",
       "reserve": "Reservar",
       "loading": "Cargando precios…",
       "unavailable": "No pudimos cargar los precios. Volvé a intentarlo.",
@@ -73,11 +73,11 @@
         },
         {
           "question": "¿Cómo se paga?",
-          "answer": "Reservás online y pagás en el local el día que jugás. Los sábados se paga una seña para confirmar el turno y el saldo se abona en el local."
+          "answer": "Reservás online y pagás en el local el día que jugás. Los viernes y sábados se paga una seña para confirmar el turno y el saldo se abona en el local."
         },
         {
           "question": "¿Hay que pagar seña?",
-          "answer": "De domingo a viernes no: reservás online y pagás todo en el local. Los sábados sí: para confirmar el turno se paga una seña de $30.000 por reserva. La seña no se devuelve ni se puede pasar a otra fecha."
+          "answer": "De domingo a jueves no: reservás online y pagás todo en el local. Los viernes y sábados sí: para confirmar el turno se paga una seña de $30.000 por reserva. La seña no se devuelve ni se puede pasar a otra fecha."
         },
         {
           "question": "¿Puedo reprogramar mi turno?",
@@ -449,9 +449,9 @@
     "header": {
       "eyebrow": "Salas de Escape",
       "title": "LAS SALAS DE\nESCAPE MÁS\nELEGIDAS DE BUENOS AIRES.",
+      "mobileTitle": "LAS SALAS DE\nESCAPE MÁS\nELEGIDAS DE\nBUENOS AIRES.",
       "subtitle": "Diversión garantizada. Escapar no.",
       "button": "Ver turnos disponibles",
-      "p": "*Cupos limitados, reserva con tiempo.",
       "imageAlt": "header"
     },
     "secondSection": {
@@ -1061,7 +1061,7 @@
   },
   "booking": {
     "viewAllRooms": "Ver todas las salas",
-    "saturdayNotice": "Los sábados, confirmá tu reserva con una seña de $30.000 (no reembolsable).",
+    "saturdayNotice": "Los viernes y sábados, confirmá tu reserva con una seña de $30.000 (no reembolsable).",
     "header": {
       "title": "LAS MEJORES\nsalas no esperan",
       "subtitle": "Reserva ahora",
@@ -1234,7 +1234,7 @@
         },
         {
           "question": "¿Puedo cambiar o cancelar mi reserva?",
-          "answer": "Sí. Podés cancelar o reprogramar tu turno hasta 24 horas antes del juego. De domingo a viernes no se paga seña. Los sábados se paga una seña de $30.000 por reserva, que no se devuelve ni se puede pasar a otra fecha."
+          "answer": "Sí. Podés cancelar o reprogramar tu turno hasta 24 horas antes del juego. De domingo a jueves no se paga seña. Los viernes y sábados se paga una seña de $30.000 por reserva, que no se devuelve ni se puede pasar a otra fecha."
         },
         {
           "question": "¿Que pasa si me quedo trabado durante el juego?",

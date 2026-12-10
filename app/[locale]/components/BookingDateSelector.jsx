@@ -95,7 +95,7 @@ export function BookingDateSelector({ value, maxDate, onChange, onInvalidDate })
                 aria-current={day.today ? "date" : undefined} aria-label={fullDate.format(day.date)} onClick={() => selectDate(day.date)}>
                 <span className="bookingDateSelector__weekday">{day.today ? t("today") : weekday.format(day.date).replace(/\./g, "")}</span>
                 <span className="bookingDateSelector__number">{day.date.getDate()}</span>
-                <span className="bookingDateSelector__marker" aria-hidden="true">{day.saturday && <span className="bookingDateSelector__dot" />}</span>
+                <span className="bookingDateSelector__marker" aria-hidden="true">{day.depositDay && <span className="bookingDateSelector__dot" />}</span>
                 </button>
             </Fragment>)}
         </div>

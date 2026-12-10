@@ -2,7 +2,7 @@
 
 Las señas se habilitan con `BOOKING_DEPOSITS_ENABLED=true`. Si falta la variable o vale
 `false`, las reservas siguen siendo directas y no muestran el aviso de Mercado Pago.
-Con señas habilitadas, la regla incluye todas las salas/sedes los sábados y los
+Con señas habilitadas, la regla incluye todas las salas/sedes los viernes y sábados y los
 turnos del domingo a la 01:00 y 01:15, usando la zona de Buenos Aires.
 Las gift cards conservan su configuración y sus rutas.
 
@@ -76,7 +76,7 @@ señas: usan la colección de documentos `booking-deposits` del backend ya prepa
 
 Prueba manual:
 
-1. Elegir un sábado futuro o la trasnoche del domingo. El aviso junto a Reservar
+1. Elegir un viernes o sábado futuro o la trasnoche del domingo. El aviso junto a Reservar
    debe mostrar el importe configurado.
 2. Pulsar Reservar: debe abrir Mercado Pago por ese importe; todavía no debe
    existir una reserva confirmada en Bookeo.

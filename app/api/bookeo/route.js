@@ -787,7 +787,7 @@ export async function POST(req) {
                     return jsonResponse(await createBookingDeposit(req, bookeoBody, startTime, locale));
                 }
             }
-            if (process.env.LOCAL_SQL_MODE === 'true') return jsonResponse({ error: 'El perfil de pagos de prueba solo permite probar reservas con seña. Elegí un sábado o su trasnoche.' }, 400);
+            if (process.env.LOCAL_SQL_MODE === 'true') return jsonResponse({ error: 'El perfil de pagos de prueba solo permite probar reservas con seña. Elegí un viernes, un sábado o su trasnoche.' }, 400);
         }
 
         const result = await bookeoFetch(config.path, {

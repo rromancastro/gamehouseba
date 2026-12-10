@@ -23,16 +23,12 @@ export const HomeHeader = () => {
 
                 <div className="homeHeader__content">
                     <h1>
-                        {t('title').split('\n')[0]}
-                        <br />
-                        {t('title').split('\n')[1]}
-                        <br />
-                        {t('title').split('\n')[2]}
+                        <span className="homeHeader__titleDesktop">{t('title')}</span>
+                        <span className="homeHeader__titleMobile">{t('mobileTitle').split('\n').map((line) => <span key={line}>{line}</span>)}</span>
                     </h1>
                     <div className="homeHeader__copy">
                         <p>{t('subtitle')}</p>
                         <LinkComponent className="button-g" href={"/reservar"}>{t('button')}</LinkComponent>
-                        <p>{t('p')}</p>
                     </div>
                 </div>
             </div>
