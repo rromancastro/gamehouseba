@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {buildDashboardReport,productVenue} from '../app/lib/dashboard/report.mjs';
 const runs=[{range_start_utc:'2026-10-01 03:00:00.000',range_end_utc:'2026-10-16 02:59:59.999',finished_at_utc:'2026-10-23 12:00:00.000'}];
 const products=[{product_id:'a',product_name:'EL OTRO LADO',venue_id:null},{product_id:'b',product_name:'THE BARBER SHOP',venue_id:null}];
-const base={product_id:'a',product_name:'EL OTRO LADO',creation_time_utc:'2026-09-30 23:00:00.000',start_time_utc:'2026-10-01 22:00:00.000',participants_count:4,canceled:0,accepted:1,no_show:0,is_event:0,adapted_for_children:0,experience:'PRIMERA VEZ',promotion_name:null,currency:'ARS',total_gross:'100.10',total_paid:'20.00'};
-const rows=[base,{...base,total_gross:'200.20',canceled:1},{...base,product_id:'b',product_name:'THE BARBER SHOP',no_show:1,is_event:1,total_gross:'50.20',adapted_for_children:1}];
+const base={product_id:'a',product_name:'EL OTRO LADO',creation_time_utc:'2026-09-30 23:00:00.000',start_time_utc:'2026-10-01 22:00:00.000',participants_count:4,canceled:0,accepted:1,no_show:0,is_event:0,adapted_for_children:0,experience:'PRIMERA VEZ',promotion_name:null,currency:'ARS',total_gross:'100.10',total_paid:'0.00'};
+const rows=[{...base,total_paid:'20.00'},{...base,total_gross:'200.20',canceled:1},{...base,product_id:'b',product_name:'THE BARBER SHOP',no_show:1,is_event:1,total_gross:'50.20',adapted_for_children:1}];
 const report=(query={},list=rows)=>buildDashboardReport({rows:list,runs,products,query,now:new Date('2026-10-23T15:00:00Z')});
 
 test('sales totals and projections use creation dates even when bookings play in another month',()=>{
@@ -115,17 +115,20 @@ test('historical imports feed year comparisons and exclude exclusive range bound
  assert.equal(old.yearSummary.played,1);
 });
 
-test('billing includes PUERTA with cash promotions and extracts VAT from the remaining fiscal gross',()=>{
+test('billing includes every promotion code as cash and extracts VAT from the remaining fiscal gross',()=>{
  const r=report({},[
   {...base,promotion_name:'PROMO EFECTIVO',total_gross:'121.00'},
   {...base,promotion_name:'SOLO EFECTIVO',total_gross:'121.00'},
   {...base,promotion_name:'PUERTA',total_gross:'121.00'},
+  {...base,promotion_name:'SOLO_EFECTIVO',total_gross:'121.00'},
+  {...base,promotion_name:'PROMO MARTES',total_gross:'121.00'},
+  {...base,promotion_name:'NUEVO_CODIGO',total_gross:'121.00'},
   {...base,promotion_name:null,total_gross:'121.00'},
   {...base,promotion_name:'PROMO EFECTIVO',total_gross:'999.00',canceled:1},
   {...base,promotion_name:'PROMO EFECTIVO',total_gross:'999.00',accepted:0},
  ]);
- assert.equal(r.summary.revenue,484);assert.equal(r.summary.cash,363);assert.equal(r.summary.fiscal,121);
- assert.equal(r.summary.cashRate,75);assert.equal(r.summary.fiscalRate,25);assert.equal(r.summary.vat,21);
+ assert.equal(r.summary.revenue,847);assert.equal(r.summary.cash,726);assert.equal(r.summary.fiscal,121);
+ assert.equal(r.summary.cashRate,86);assert.equal(r.summary.fiscalRate,14);assert.equal(r.summary.vat,21);
  const unknown=report({},[{...base,total_gross:null,promotion_name:'PROMO EFECTIVO'}]).summary;
  assert.equal(unknown.cash,null);assert.equal(unknown.fiscal,null);assert.equal(unknown.vat,null);
  const empty=report({},[]).summary;assert.equal(empty.cash,0);assert.equal(empty.fiscal,0);assert.equal(empty.cashRate,null);assert.equal(empty.vat,0);

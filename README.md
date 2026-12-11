@@ -218,6 +218,14 @@ La interfaz de `dashboard-bookeo` está integrada en `/dashboard`, sin prefijo d
 - `app/dashboard/sections/data/dashboard.js`: datos ficticios actuales.
 - `public/fonts/dashboard/`: Inter y Libre Franklin del proyecto original.
 
+### Facturación y medios de pago
+
+El saldo sin pagos registrados se estima en efectivo cuando la reserva tiene cualquier código de promoción, y en fiscal cuando no tiene código. Los pagos registrados prevalecen sobre esa estimación: una seña de $30.000 por Mercado Pago se cuenta en fiscal y se resta del saldo, sin sumarla nuevamente a la facturación. Si también se abona el saldo por un medio fiscal, toda la reserva queda en fiscal.
+
+El detalle se consulta con `GET /bookings/{bookingNumber}/payments` de [Bookeo](https://www.bookeo.com/apiref/). La clave necesita `payments_r_all` o `payments_rw_all` para ver también los pagos cargados por otros usuarios; permisos limitados a pagos propios pueden dejar el desglose pendiente. Se verifica que la suma del detalle coincida con `totalPaid` antes de clasificarlo. Los importes pendientes muestran `—` y un aviso, mientras el total de facturación permanece disponible.
+
+Las consultas se realizan después de renderizar, en lotes de hasta 10 reservas y con un límite de 20 segundos por lote, priorizando el mes seleccionado. Se guardan en `dashboard_sync_state` con prefijo `billing-payments:` y se invalidan al cambiar la fecha de modificación o el total pagado de la reserva. Los errores se reintentan después de cinco minutos en una carga posterior del dashboard. El modo SQL local no consulta Bookeo.
+
 ### Acceso
 
 Se utilizan las cuentas existentes de Firebase Authentication. `/api/admin/dashboard-session` valida el token en el servidor y crea una cookie HttpOnly de 8 horas (Secure en producción, SameSite Strict). La página verifica la cookie y el permiso antes de renderizar el dashboard. El dashboard permite exclusivamente la cuenta `gamehouse@admin.com`, con su contraseña existente de Firebase Authentication. La restricción se aplica al emitir la sesión y al validar cada acceso, incluso a sesiones anteriores. Las variables de entorno no habilitan otras cuentas. Cerrar la sesión del dashboard no cierra otras sesiones de administración de la web.

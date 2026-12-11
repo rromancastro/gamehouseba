@@ -3,7 +3,7 @@ const normalize = email => String(email || '').trim().toLowerCase();
 export const canViewDashboardBilling = email => normalize(email) === 'gamehouse@admin.com';
 export const canAccessDashboard = email => canViewDashboardBilling(email) || normalize(email) === 'jhonatan@staff.com';
 const billingFields = new Set([
-  'revenue', 'revenueChange', 'revenueGrowth', 'cash', 'cashRate',
+  'revenue', 'revenueChange', 'revenueGrowth', 'cash', 'cashRate', 'billingPending',
   'fiscal', 'fiscalRate', 'vat', 'paid', 'ticket', 'perPerson',
 ]);
 // Strip billing at every nesting level before serializing the report to the client.

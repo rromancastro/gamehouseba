@@ -3,6 +3,7 @@ import {weeklySales} from './weeklySales.mjs';
 import {classifyCustomerHistory, repeatCustomerSummary} from './customerHistory.mjs';
 import { classifyCancellations, cancellationTotals, recoveredSlots } from './cancellations.mjs';
 import {createOccupancyCalculator} from './occupancy.mjs';
+import {moneyCents as cents, bookingCashCents} from './billing.mjs';
 // Business goal confirmed by the owner on 26 October 2026.
 export const MONTHLY_ROOM_TARGET = 143;
 export const MONTHS = [
@@ -71,17 +72,6 @@ const rangeEndDate = (run) => localParts(
   new Date(Date.parse(run.range_end_utc.replace(' ', 'T') + 'Z') - 1)
     .toISOString().slice(0, 23).replace('T', ' '),
 ).date;
-function cents(value) {
-  if (value == null) return null;
-  const text = String(value);
-  if (!/^-?\d+(\.\d{1,2})?$/.test(text))
-    throw Error("INVALID_AMOUNT_IN_DATABASE");
-  const [whole, fraction = ""] = text.replace("-", "").split(".");
-  return (
-    (Number(whole) * 100 + Number(fraction.padEnd(2, "0"))) *
-    (text.startsWith("-") ? -1 : 1)
-  );
-}
 function group(rows, key) {
   const counts = new Map();
   for (const row of rows) {
@@ -212,8 +202,8 @@ function aggregate(rows, now, {includeScheduled = false} = {}) {
       ? null
       : values.reduce((a, b) => a + b, 0) / 100;
   const pax = billing.reduce((a, r) => a + r.participants_count, 0);
-  const cashRows = billing.filter(r => ['promo efectivo', 'solo efectivo', 'puerta'].includes(clean(r.promotion_name)));
-  const cash = sum(cashRows.map(r => r.gross));
+  const cashAmounts = billing.map(bookingCashCents);
+  const cash = sum(cashAmounts);
   const revenue = sum(gross);
   const fiscalCents = revenue == null || cash == null ? null : Math.round(revenue * 100) - Math.round(cash * 100);
   const fiscal = fiscalCents == null ? null : fiscalCents / 100;
@@ -225,6 +215,7 @@ function aggregate(rows, now, {includeScheduled = false} = {}) {
     cancelRate: percent(rows.filter((r) => r.canceled).length, rows.length),
     noShow: active.filter((r) => r.no_show).length,
     revenue,
+    billingPending: cashAmounts.filter((value,index) => value == null && billing[index].gross != null).length,
     cash,
     fiscal,
     cashRate: revenue == null || cash == null ? null : percent(cash, revenue),

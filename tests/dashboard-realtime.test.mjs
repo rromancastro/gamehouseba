@@ -115,6 +115,9 @@ test('a committed revision invalidates the report cache immediately and concurre
  }};
  const mocks={
   'server-only':{},
+  'next/server':{after:()=>{}},
+  '../bookeoClient.js':{requestBookeo:async()=>{throw Error('UNEXPECTED_BOOKEO_CALL');}},
+  './paymentSync.mjs':{attachBookingPayments:rows=>rows,refreshBookingPayments:async()=>{}},
   './database.mjs':{getDashboardDatabasePool:()=>({getConnection:async()=>db})},
   './report.mjs':{buildDashboardReport:({rows,query})=>({rows:rows.length,query})},
   './realtime':{getRevisionMonitor:()=>({current:async()=>revision})},
