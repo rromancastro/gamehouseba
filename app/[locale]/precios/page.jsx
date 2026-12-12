@@ -1,6 +1,5 @@
 import "@/app/[locale]/sass/pages/precios.scss";
 import { Navbar } from "../components/Navbar";
-import { FooterMini } from "../components/FooterMini";
 import { Textura } from "../components/Textura";
 import { PricingSimulator } from "../components/PricingSimulator";
 import { getLocaleMessages } from "@/app/lib/localeMessages";
@@ -15,6 +14,7 @@ export default async function Precios({ params }) {
     return <>
         <Navbar />
         <main id="pricesPage">
+        <span className="skipTarget" id="main-content" tabIndex={-1} />
             <header id="pricesHeader">
                 <h1>{messages.pricingPage.title}</h1>
                 <p>{messages.pricingPage.subtitle}</p>
@@ -24,6 +24,5 @@ export default async function Precios({ params }) {
                 <PricingSimulator />
             </div>
         </main>
-        <FooterMini />
     </>;
 }

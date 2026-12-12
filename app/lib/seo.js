@@ -1,13 +1,20 @@
 import { defaultLocale, getLocalizedPathname, locales } from "./routes";
-import { getCachedPublicPrices } from './publicPrices';
+import { getPublicPricesForRender } from './publicPrices';
 import { connection } from 'next/server';
 import { getSiteContentBackend } from './siteContentModel.mjs';
 import { parsePriceAmount as getPriceAmount } from './bookingPricing.mjs';
 import { getSiteIndexingMetadata } from './siteIndexing.mjs';
+import { getVenueOpeningHours, venues } from './venueDetails';
 
-const fallbackSiteUrl = "https://gamehouseba.com";
+const fallbackSiteUrl = "https://www.gamehouseba.com";
 const defaultOpenGraphImage = "/og-image.jpg";
-const schemaSiteUrl = "https://www.gamehouseba.com";
+const schemaSiteUrl = fallbackSiteUrl;
+const businessPriceRange = "$33.000 – $49.000 por persona";
+const socialProfiles = [
+    "https://www.instagram.com/gamehouseba/",
+    "https://www.facebook.com/gamehouseba/",
+    "https://www.youtube.com/@gamehouseba",
+];
 
 const roomProductConfig = {
     operacionMedellin: {
@@ -44,7 +51,11 @@ const trimTrailingSlash = (value) => value.replace(/\/$/, "");
 
 export const getSiteUrl = () => {
     if (process.env.NEXT_PUBLIC_SITE_URL) {
-        return trimTrailingSlash(process.env.NEXT_PUBLIC_SITE_URL);
+        const url = new URL(process.env.NEXT_PUBLIC_SITE_URL);
+        if (url.hostname === 'gamehouseba.com' || url.hostname === 'www.gamehouseba.com') {
+            return fallbackSiteUrl;
+        }
+        return trimTrailingSlash(url.toString());
     }
 
     if (process.env.VERCEL_URL) {
@@ -106,12 +117,12 @@ export const seoConfig = {
     },
     "/salas": {
         es: {
-            title: "Salas de Escape en Buenos Aires | Game House",
-            description: "Descubrí nuestras 7 salas de escape en Recoleta y Palermo. Compará temáticas, cantidad de jugadores y duración. Elegí tu experiencia y reservá en Game House.",
+            title: "Salas de Escape en Buenos Aires: 7 Juegos | Game House",
+            description: "Compará las 7 salas de Game House en Recoleta y Palermo: temática, cantidad de jugadores y sede. Elegí la tuya y reservá online en 1 minuto.",
         },
         en: {
-            title: "Escape Rooms in Buenos Aires | Game House",
-            description: "Explore our 7 escape rooms in Recoleta and Palermo, Buenos Aires. Compare themes, group sizes and duration. Choose your experience and book at Game House.",
+            title: "7 Escape Rooms in Buenos Aires | Game House",
+            description: "Compare Game House’s 7 escape rooms by theme, group size and venue in Recoleta and Palermo. Pick a room and book online in one minute.",
         },
         image: "/logo-colorido.png",
     },
@@ -128,12 +139,12 @@ export const seoConfig = {
     },
     "/recoleta": {
         es: {
-            title: "Escape Room en Recoleta, Buenos Aires | 6 Salas – Game House",
-            description: "Reservá tu escape room en Recoleta: Paraná Airlines, La Gran Estafa, Operación Medellín y más. 6 salas temáticas desde $27.000. Reservá online.",
+            title: "Sala de Escape en Recoleta: 6 Escape Rooms | Game House",
+            description: "6 escape rooms a metros del Cementerio de la Recoleta, en Paraná 1022. De 2 a 8 jugadores, 60 minutos y pistas del Game Master. Reservá online en 1 minuto.",
         },
         en: {
-            title: "Escape Room in Recoleta, Buenos Aires | Game House",
-            description: "Book an escape room in Recoleta: Parana Airlines, The Big Heist, Operation Medellin and more. 6 themed rooms from $27,000 ARS. Book online.",
+            title: "6 Escape Rooms in Recoleta, Buenos Aires | Game House",
+            description: "6 escape rooms near Recoleta Cemetery at Paraná 1022. For 2 to 8 players, with 60 minutes and Game Master clues. Book online in one minute.",
         },
         image: "/recoleta/casa.png",
     },
@@ -150,34 +161,34 @@ export const seoConfig = {
     },
     "/recoleta/el-otro-lado": {
         es: {
-            title: "El Otro Lado | Escape Room en Recoleta – Game House",
-            description: "Cruzá al Otro Lado: escape room inmersivo para 2 a 8 jugadores en Recoleta. Ideal para grupos grandes. 60 min, dificultad 6/10.",
+            title: "El Otro Lado: sala de escape de mundo paralelo | Game House",
+            description: "Algo cruzó a un mundo paralelo y tienen 60 minutos para volver. Para 2 a 8 jugadores, ideal para grupos grandes y cumpleaños. En Recoleta. Reservá online.",
         },
         en: {
-            title: "The Other Side | Escape room in Recoleta",
-            description: "Step into The Other Side, an immersive escape room in Recoleta with mystery, puzzles and a cinematic setting.",
+            title: "The Other Side: Parallel World Escape Room | Game House",
+            description: "Cross into a parallel world and find your way back in 60 minutes. An escape room for 2 to 8 players in Recoleta, ideal for groups and birthdays.",
         },
         image: "/salas/el-otro-lado/1.avif",
     },
     "/recoleta/la-gran-estafa": {
         es: {
             title: "La Gran Estafa | Escape Room en Recoleta – Dificultad 8/10",
-            description: "Vas a robar o te van a robar. La Gran Estafa, sala de escape en Recoleta para 3 a 5 jugadores. 60 min, dificultad 8/10. Reservá ahora.",
+            description: "Vas a robar o te van a robar. La Gran Estafa, sala de escape en Recoleta para 2 a 5 jugadores. 60 min, dificultad 8/10. Reservá ahora.",
         },
         en: {
             title: "La Gran Estafa | Escape room in Recoleta",
-            description: "Plan La Gran Estafa at Game House Recoleta, an escape room designed for teamwork, puzzles and immersive play.",
+            description: "Play La Gran Estafa at Game House Recoleta, an immersive escape room for 2 to 5 players.",
         },
         image: "/salas/la-gran-estafa/1.avif",
     },
     "/recoleta/infiltrados-en-la-casa-blanca": {
         es: {
             title: "Infiltrados en la Casa Blanca | Escape Room en Recoleta",
-            description: "Misión de espionaje en la Casa Blanca. Escape room para 3 a 6 jugadores en Recoleta, 60 min, dificultad 7/10. Reservá tu turno online.",
+            description: "Misión de espionaje en la Casa Blanca. Escape room para 2 a 6 jugadores en Recoleta, 60 min, dificultad 7/10. Reservá tu turno online.",
         },
         en: {
             title: "Infiltrados en la Casa Blanca | Recoleta escape room",
-            description: "Play Infiltrados en la Casa Blanca, a Game House Recoleta escape room for teams that notice every detail.",
+            description: "Play Infiltrados en la Casa Blanca, a Game House Recoleta escape room for 2 to 6 players.",
         },
         image: "/salas/infiltrados/1.avif",
     },
@@ -217,11 +228,11 @@ export const seoConfig = {
     "/palermo/the-barber-shop": {
         es: {
             title: "The Barber Shop | Escape Room en Palermo – Game House",
-            description: "Un crimen sin resolver en una barbería de Nueva York. Escape room en Palermo para 3 a 8 jugadores, 60 min, dificultad 6/10.",
+            description: "Un crimen sin resolver en una barbería de Nueva York. Escape room en Palermo para 2 a 8 jugadores, 60 min, dificultad 6/10.",
         },
         en: {
             title: "The Barber Shop | Escape room in Palermo",
-            description: "Book The Barber Shop at Game House New York, an immersive escape room experience in Palermo, Buenos Aires.",
+            description: "Book The Barber Shop at Game House New York, an immersive escape room for 2 to 8 players in Palermo, Buenos Aires.",
         },
         image: "/salas/the-barber-shop/1.avif",
     },
@@ -239,11 +250,11 @@ export const seoConfig = {
     "/reservar": {
         es: {
             title: "Reservar Escape Room en Buenos Aires | Game House",
-            description: "Elegí sede (Recoleta o Palermo), fecha y cantidad de jugadores, y reservá tu escape room en Buenos Aires en menos de 1 minuto.",
+            description: "Elegí sede (Recoleta o Palermo), sala, día y cantidad de jugadores y reservá tu escape room en menos de 1 minuto. Turnos todos los días.",
         },
         en: {
             title: "Book an escape room | Game House Buenos Aires",
-            description: "Check available slots and book your Game House Buenos Aires escape room.",
+            description: "Choose Recoleta or Palermo, your room, date and group size. Book your Buenos Aires escape room in under a minute. Times available daily.",
         },
         image: "/logo-colorido.png",
     },
@@ -407,7 +418,7 @@ export const buildLocalBusinessJsonLd = (locale = defaultLocale) => {
         logo: `${getSiteUrl()}/logo-colorido.png`,
         image: `${getSiteUrl()}${defaultOpenGraphImage}`,
         telephone: "+54 9 11 6499-0581",
-        sameAs: ["https://www.instagram.com/gamehouseba/"],
+        sameAs: socialProfiles,
         areaServed: {
             "@type": "City",
             name: "Buenos Aires",
@@ -418,7 +429,7 @@ export const buildLocalBusinessJsonLd = (locale = defaultLocale) => {
             addressCountry: "AR",
         },
         availableLanguage: [language, locale === "en" ? "es-AR" : "en-US"],
-        priceRange: "$$",
+        priceRange: businessPriceRange,
     };
 };
 
@@ -445,21 +456,11 @@ export const buildOrganizationJsonLd = () => ({
             streetAddress: "Av. Santa Fe 4569",
             addressLocality: "Buenos Aires",
             addressRegion: "CABA",
+            postalCode: venues.palermo.postalCode,
             addressCountry: "AR",
         },
     ],
-    sameAs: [
-        "https://www.instagram.com/gamehouseba/",
-        "https://www.facebook.com/gamehouseba/",
-        "https://www.youtube.com/@gamehouseba",
-    ],
-    aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: 4.8,
-        reviewCount: 3200,
-        bestRating: 5,
-        worstRating: 1,
-    },
+    sameAs: socialProfiles,
     contactPoint: {
         "@type": "ContactPoint",
         telephone: "+54-9-11-6499-0581",
@@ -469,32 +470,7 @@ export const buildOrganizationJsonLd = () => ({
     },
 });
 
-const buildFaqAnswer = (item) => {
-    return [
-        item.answer,
-        item.answerLine1,
-        item.answerLine2,
-        item.answerLine3,
-        item.important ? `${item.important.bold} ${item.important.text}` : null,
-    ]
-        .filter(Boolean)
-        .join(" ");
-};
-
-export const buildFaqPageJsonLd = (items = []) => ({
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: items
-        .filter((item) => item.question && buildFaqAnswer(item))
-        .map((item) => ({
-            "@type": "Question",
-            name: item.question,
-            acceptedAnswer: {
-                "@type": "Answer",
-                text: buildFaqAnswer(item),
-            },
-        })),
-});
+export { buildFaqPageJsonLd } from './faqSchema';
 
 const schemaAbsoluteUrl = (pathname = "/", locale = defaultLocale) => {
     const localizedPath = getLocalizedPathname(pathname, locale);
@@ -555,12 +531,8 @@ const getRoomOfferJsonLd = async (url, fallbackPrices = []) => {
     // Render price-bearing structured data at request time so another worker's
     // committed revision cannot remain embedded in a static product page.
     await connection();
-    try {
-        const prices = await getCachedPublicPrices();
-        return getOfferFromPrices(prices, url) || (getSiteContentBackend() === 'firestore' ? getOfferFromPrices(fallbackPrices, url) : null);
-    } catch {
-        return getSiteContentBackend() === 'firestore' ? getOfferFromPrices(fallbackPrices, url) : null;
-    }
+    const prices = await getPublicPricesForRender();
+    return getOfferFromPrices(prices, url) || (getSiteContentBackend() === 'firestore' ? getOfferFromPrices(fallbackPrices, url) : null);
 };
 
 const normalizeRoomName = (value = "") => {
@@ -628,96 +600,45 @@ export const buildRoomProductJsonLd = async ({
     return product;
 };
 
-export const buildRecoletaLocalBusinessJsonLd = () => ({
-    "@context": "https://schema.org",
-    "@type": "EntertainmentBusiness",
-    "@id": "https://www.gamehouseba.com/#recoleta",
-    name: "Game House Buenos Aires - Recoleta",
-    image: "https://www.gamehouseba.com/og-image.jpg",
-    url: "https://www.gamehouseba.com/es/recoleta",
-    telephone: "+54-9-11-6499-0581",
-    email: "hola@gamehouseba.com",
-    priceRange: "$$",
-    address: {
-        "@type": "PostalAddress",
-        streetAddress: "Parana 1022",
-        addressLocality: "Buenos Aires",
-        addressRegion: "CABA",
-        postalCode: "C1018",
-        addressCountry: "AR",
-    },
-    geo: {
-        "@type": "GeoCoordinates",
-        latitude: -34.59664310388527,
-        longitude: -58.38856717301269,
-    },
-    hasMap: "https://www.google.com/maps/place/GAME+HOUSE+-+Escape+Room+en+Recoleta/@-34.5968374,-58.3885028,17z/data=!3m1!4b1!4m6!3m5!1s0x95bccab929916cf3:0xa9a49a892eea7257!8m2!3d-34.5968374!4d-58.3885028!16s%2Fg%2F11gh35swrn?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D",
-    openingHoursSpecification: [
-        {
-            "@type": "OpeningHoursSpecification",
-            dayOfWeek: [
-                "Monday",
-                "Tuesday",
-                "Wednesday",
-                "Thursday",
-                "Friday",
-                "Saturday",
-                "Sunday",
-            ],
-            opens: "16:00",
-            closes: "23:00",
-        },
-    ],
-    sameAs: [
-        "https://www.instagram.com/gamehouseba/",
-        "https://www.facebook.com/gamehouseba/",
-    ],
-    aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: 4.8,
-        reviewCount: 3342,
-    },
-});
+const venueSchemaMedia = {
+    recoleta: { image: "/og-image.jpg", latitude: -34.59664310388527, longitude: -58.38856717301269 },
+    palermo: { image: "/newyork/newyork-poster.webp", latitude: -34.57841036268023, longitude: -58.42475890000001 },
+};
 
-export const buildPalermoLocalBusinessJsonLd = () => ({
-    "@context": "https://schema.org",
-    "@type": "EntertainmentBusiness",
-    "@id": "https://www.gamehouseba.com/#palermo",
-    name: "Game House Buenos Aires - Palermo",
-    image: "https://www.gamehouseba.com/home/thirdSection/bg.png",
-    url: "https://www.gamehouseba.com/es/palermo",
-    telephone: "011 2463-516",
-    priceRange: "$$",
-    address: {
-        "@type": "PostalAddress",
-        streetAddress: "Av. Santa Fe 4569",
-        addressLocality: "Buenos Aires",
-        addressRegion: "CABA",
-        postalCode: "C1018",
-        addressCountry: "AR",
-    },
-    geo: {
-        "@type": "GeoCoordinates",
-        latitude: -34.57841036268023,
-        longitude: -58.42475890000001,
-    },
-    hasMap: "https://www.google.com/maps/place/GAME+HOUSE+-+Escape+Room+en+Palermo/@-34.5785517,-58.4247589,17z/data=!3m1!4b1!4m6!3m5!1s0x95bcb5b028db021d:0x31980b684e676007!8m2!3d-34.5785517!4d-58.4247589!16s%2Fg%2F11z8jlnjtf?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D",
-    openingHoursSpecification: [
-        {
-            "@type": "OpeningHoursSpecification",
-            dayOfWeek: [
-                "Monday",
-                "Tuesday",
-                "Wednesday",
-                "Thursday",
-                "Friday",
-                "Saturday",
-                "Sunday",
-            ],
-            opens: "16:00",
-            closes: "23:00",
+const buildVenueJsonLd = (key) => {
+    const venue = venues[key];
+    const { image, latitude, longitude } = venueSchemaMedia[key];
+    return {
+        "@context": "https://schema.org",
+        "@type": "EntertainmentBusiness",
+        "@id": schemaSiteUrl + "/#" + key,
+        name: "Game House Buenos Aires - " + venue.name,
+        image: schemaSiteUrl + image,
+        url: schemaSiteUrl + "/es/" + key,
+        telephone: venue.telephone,
+        email: "hola@gamehouseba.com",
+        priceRange: businessPriceRange,
+        address: {
+            "@type": "PostalAddress",
+            streetAddress: venue.address,
+            addressLocality: "Buenos Aires",
+            addressRegion: "CABA",
+            postalCode: venue.postalCode,
+            addressCountry: "AR",
         },
-    ],
-});
+        geo: { "@type": "GeoCoordinates", latitude, longitude },
+        hasMap: venue.map,
+        openingHoursSpecification: getVenueOpeningHours(key),
+        sameAs: [...socialProfiles, venue.map],
+        aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: venue.rating,
+            reviewCount: venue.reviewCount,
+        },
+    };
+};
+
+export const buildRecoletaLocalBusinessJsonLd = () => buildVenueJsonLd("recoleta");
+export const buildPalermoLocalBusinessJsonLd = () => buildVenueJsonLd("palermo");
 
 export { defaultLocale, locales, noIndexPaths };

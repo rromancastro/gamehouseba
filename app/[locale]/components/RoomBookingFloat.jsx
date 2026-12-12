@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FaWhatsapp } from "react-icons/fa";
-import { getCachedPublicPrices } from "@/app/lib/publicPrices";
+import { getPublicPricesForRender } from "@/app/lib/publicPrices";
 import { getPriceForPlayers } from "@/app/lib/bookingPricing.mjs";
 import { getLocaleMessages } from "@/app/lib/localeMessages";
 import { localizeHref } from "@/app/lib/routes";
@@ -9,12 +9,7 @@ export async function RoomBookingFloat({ roomKey, locale }) {
     const messages = getLocaleMessages(locale);
     const labels = messages.rooms.floatingBooking;
     const roomName = messages.rooms.list.find(room => room.key === roomKey)?.name || "The Barber Shop";
-    let price = null;
-    try {
-        price = getPriceForPlayers(await getCachedPublicPrices(), 4, null);
-    } catch (error) {
-        console.error("No se pudo cargar el precio del flotante de sala.", error);
-    }
+    const price = getPriceForPlayers(await getPublicPricesForRender(), 4, null);
     const formattedPrice = price == null ? "—" : "$" + new Intl.NumberFormat(locale === "en" ? "en-US" : "es-AR").format(price);
     const whatsappMessage = labels.whatsappMessage.replace("{room}", roomName);
     const nameLength = roomName.length > 23 ? "long" : roomName.length > 17 ? "medium" : "short";

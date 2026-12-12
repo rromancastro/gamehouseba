@@ -1,7 +1,6 @@
 import "@/app/[locale]/sass/pages/privacy-policy.scss";
 import { useTranslations } from "next-intl";
 import { createGenerateMetadata } from "@/app/lib/seo";
-import { FooterMini } from "../components/FooterMini";
 import { Navbar } from "../components/Navbar";
 
 export const generateMetadata = createGenerateMetadata("/politicas-de-privacidad");
@@ -13,6 +12,7 @@ export default function PrivacyPolicyPage() {
     return (
         <>
             <main id="privacyPolicyPage">
+        <span className="skipTarget" id="main-content" tabIndex={-1} />
                 <section>
                     <header>
                         <p>{t("eyebrow")}</p>

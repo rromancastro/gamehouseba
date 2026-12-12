@@ -1,5 +1,4 @@
 import "@/app/[locale]/sass/pages/salas.scss";
-import { FooterMini } from "../components/FooterMini";
 import { Navbar } from "../components/Navbar";
 import { PricingSimulator } from "../components/PricingSimulator";
 import { SalasPageHeader, SalasPageSecondSection } from "../sections";
@@ -22,8 +21,9 @@ export default async function Salas({ params }) {
             }}
         />
         <Navbar />
+        <main id="main-content" tabIndex={-1}>
         <SalasPageHeader />
         <SalasPageSecondSection />
-        <FooterMini />
+        </main>
     </>
 }

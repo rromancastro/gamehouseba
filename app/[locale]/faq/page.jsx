@@ -1,27 +1,21 @@
-import "@/app/[locale]/sass/pages/faq.scss";
-import { FooterMini } from "../components/FooterMini";
 import { Navbar } from "../components/Navbar";
-import { FaqHeader } from "../sections";
-import { FaqSecondSection } from "../sections/faq/FaqSecondSection";
-import { buildFaqPageJsonLd, createGenerateMetadata } from "@/app/lib/seo";
-import { getLocaleMessages } from "@/app/lib/localeMessages";
+import { SiteFaq } from "../components/SiteFaq";
+import styles from "../components/siteFaq.module.scss";
+import { createGenerateMetadata } from "@/app/lib/seo";
 
 export const generateMetadata = createGenerateMetadata("/faq");
 
 export default async function FAQPage({ params }) {
     const { locale } = await params;
-    const messages = getLocaleMessages(locale);
-
+    const english = locale === "en";
     return <>
-        <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-                __html: JSON.stringify(buildFaqPageJsonLd(messages.faqPage.questions.items)).replace(/</g, "\\u003c"),
-            }}
-        />
         <Navbar />
-        <FaqHeader />
-        <FaqSecondSection />
-        <FooterMini />
-    </>
+        <main id="main-content" tabIndex={-1}>
+            <header className={styles.header}>
+                <h1>{english ? "Frequently asked questions about Game House escape rooms" : "Preguntas frecuentes sobre las salas de escape de Game House"}</h1>
+                <p>{english ? "Everything you need to know before booking your escape room in Buenos Aires." : "Todo lo que necesitás saber antes de reservar tu escape room en Buenos Aires."}</p>
+            </header>
+            <SiteFaq locale={locale} />
+        </main>
+    </>;
 }

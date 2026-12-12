@@ -102,9 +102,9 @@
     }
   },
   "salasPage": {
-    "breadcrumb": "Escape rooms",
+    "breadcrumb": "Games",
     "header": {
-      "title": "CHOOSE YOUR ESCAPE ROOM IN PALERMO OR RECOLETA",
+      "title": "CHOOSE YOUR ESCAPE GAME IN PALERMO OR RECOLETA",
       "subtitle": "And then come back for more.",
       "button": "Book now",
       "whatsappMessage": "Hi! I'd like to book an escape room."
@@ -316,7 +316,7 @@
         "Choose your room & venue",
         "Select date & time",
         "Add players",
-        "Confirm your booking (pay on site)",
+        "Confirm your booking (ARS $30,000 deposit on Fridays and Saturdays; pay at the venue on other days)",
         "Receive confirmation by email + Whatsapp",
         "Show up & play"
       ],
@@ -327,23 +327,23 @@
       "items": [
         {
           "players": "2 players",
-          "price": "$ 34.000 each"
+          "price": "$ 49.000 each"
         },
         {
           "players": "3 players",
-          "price": "$ 32.000 each"
+          "price": "$ 39.000 each"
         },
         {
           "players": "4 players",
-          "price": "$ 29.000 each"
+          "price": "$ 35.000 each"
         },
         {
           "players": "5 players",
-          "price": "$ 28.000 each"
+          "price": "$ 34.000 each"
         },
         {
           "players": "6 players",
-          "price": "$ 27.000 each"
+          "price": "$ 33.000 each"
         }
       ]
     },
@@ -377,13 +377,23 @@
     "recommendedRooms": "OTRAS SALAS\nRECOMENDADAS"
   },
   "navbar": {
+    "megaMenu": {
+      "label": "Escape rooms",
+      "firstTime": "First time",
+      "players": "players",
+      "directions": "Hours and directions",
+      "helpTitle": "Can’t decide?",
+      "helpText": "Compare all 7 rooms: locations, group sizes and stories. Rooms marked",
+      "helpEnd": "are ideal for beginners.",
+      "compare": "Compare all 7 rooms"
+    },
     "mobile": {
       "open": "Open menu",
       "close": "Close menu",
       "navigation": "Main menu",
       "book": "View times and book",
       "fromPrice": "from {price} p/p",
-      "rooms": "Rooms",
+      "rooms": "Games",
       "roomsHint": "7 games",
       "birthdays": "Birthdays",
       "birthdaysHint": "kids ages 9+",
@@ -403,7 +413,7 @@
     },
     "prices": "Prices",
     "link1": "Venues",
-    "link2": "Corporate Events",
+    "link2": "Companies",
     "link3": "Birthdays",
     "link4": "Gift Card",
     "link5": "Games",
@@ -417,7 +427,7 @@
       "recoleta": "Recoleta Venue",
       "palermo": "Palermo Venue"
     },
-    "logoAlt": "Logo"
+    "logoAlt": "Game House"
   },
   "footer": {
     "giftCard": "Gift Card",
@@ -439,7 +449,7 @@
     "consultButton": "I have a question",
     "copyright": "2026 GAME HOUSE SA ©",
     "privacy": "Privacy Policy",
-    "logoAlt": "Logo"
+    "logoAlt": "Game House"
   },
   "popup": {
     "title": "We went all in!",
@@ -608,7 +618,7 @@
         "Choose your venue and room",
         "Select a date and time",
         "Enter the number of players",
-        "Confirm without a deposit (pay at the venue)",
+        "Confirm your booking (ARS $30,000 deposit on Fridays and Saturdays; pay at the venue on other days)",
         "Get the details by email and a WhatsApp message before your visit",
         "Show up and play"
       ],
@@ -616,7 +626,7 @@
       "note": "Book in 1 minute"
     },
     "header": {
-      "rating": "4.8 (+3.200 google reviews)",
+      "rating": "4.8 on Google ? 3,500+ reviews",
       "title": "Escape Room in Recoleta — Our Original Location",
       "description": "The best scape rooms in Buenos Aires",
       "button": "See available bookings"
@@ -690,7 +700,7 @@
     },
     "visit": {
       "siteTitle": "SEDE palermo",
-      "address": "Av. Santa Fe 4569.\nEsquina Godoy Cruz.\nCABA (C1018)",
+      "address": "Av. Santa Fe 4569.\nEsquina Godoy Cruz.\nCABA (C1425)",
       "contact": "Phone: 011 5145 0354",
       "rooms": "1 tematic experience",
       "parking": "Godoy Cruz 2747, C1425\nGodoy Cruz 2750, C1425",
@@ -1395,7 +1405,7 @@
       "experienceLabel": "Experience:",
       "playersTitle": "PLAYERS",
       "playersDefault": [
-        "Ages 9+ (with adult supervision)",
+        "Recommended from age 9; children under 14 must enter with an adult",
         "Perfect for friends, couples, birthdays & corporate teams",
         "No prior experience needed"
       ],

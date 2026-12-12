@@ -1,6 +1,5 @@
 "use client";
 
-import { FooterMini } from "../components/FooterMini";
 import { Navbar } from "../components/Navbar";
 import { useIsMobile } from "../helpers/useIsMobile";
 import { CumpleaniosEighthSection, CumpleaniosFifthSection, CumpleaniosFourthSection, CumpleaniosHeader, CumpleaniosNinthSection, CumpleaniosSecondSection, CumpleaniosSixthSection, CumpleaniosThirdSection } from "../sections";
@@ -10,6 +9,7 @@ export default function CumpleaniosPageClient() {
 
     return <>
         <Navbar />
+        <main id="main-content" tabIndex={-1}>
         {!isMobile ? <>
             <CumpleaniosHeader />
             <CumpleaniosNinthSection />
@@ -27,6 +27,6 @@ export default function CumpleaniosPageClient() {
             <CumpleaniosSecondSection />
             <CumpleaniosEighthSection />
         </>}
-        <FooterMini />
+        </main>
     </>;
 }

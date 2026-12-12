@@ -27,6 +27,7 @@ export function BookingConfirmationPreview() {
     });
 
     return <main id="turneraComponent">
+        <span className="skipTarget" id="main-content" tabIndex={-1} />
         <aside className="bookingConfirmationPreview">
             <p>{english ? 'Preview with sample data. No booking is created.' : 'Vista previa con datos de ejemplo. No se crea ninguna reserva.'}</p>
             <div role="group" aria-label={english ? 'Payment example' : 'Ejemplo de pago'}>

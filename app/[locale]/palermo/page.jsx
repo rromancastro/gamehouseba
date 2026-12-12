@@ -1,7 +1,8 @@
 import "@/app/[locale]/sass/pages/new-york.scss";
-import { FooterMini, Navbar, ReviewsCarousel } from "@/app/[locale]/components";
+import { Navbar, ReviewsCarousel } from "@/app/[locale]/components";
 import { buildBreadcrumbListJsonLd, buildPalermoLocalBusinessJsonLd, createGenerateMetadata } from "@/app/lib/seo";
-import { NewYorkFifthSection, NewYorkFourthSection, NewYorkHeader, NewYorkSecondSection, NewYorkSeventhSection, NewYorkSixthSection, NewYorkThirdSection, RecoletaEigthSection } from "@/app/[locale]/sections";
+import { NewYorkFifthSection, NewYorkFourthSection, NewYorkHeader, NewYorkSecondSection, NewYorkSeventhSection, NewYorkSixthSection, RecoletaEigthSection } from "@/app/[locale]/sections";
+import { NewYorkThirdSection } from "../sections/new-york/NewYorkThirdSection";
 
 export const generateMetadata = createGenerateMetadata("/palermo");
 
@@ -24,6 +25,7 @@ export default async function NewYork({ params }) {
             }}
         />
         <Navbar />
+        <main id="main-content" tabIndex={-1}>
         <NewYorkHeader />
         <NewYorkSeventhSection />
         <NewYorkSecondSection />
@@ -32,6 +34,6 @@ export default async function NewYork({ params }) {
         <NewYorkFifthSection />
         <ReviewsCarousel />
         <NewYorkSixthSection />
-        <FooterMini />
+        </main>
     </>
 }

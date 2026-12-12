@@ -1,7 +1,7 @@
 import { RoomBookingFloat } from "@/app/[locale]/components/RoomBookingFloat";
 import "@/app/[locale]/sass/pages/room.scss";
 import { TrackRoomView } from "@/app/[locale]/components/TrackRoomView";
-import { FooterMini, Navbar} from "@/app/[locale]/components";
+import { Navbar} from "@/app/[locale]/components";
 import { buildBreadcrumbListJsonLd, buildRoomProductJsonLd, createGenerateMetadata } from "@/app/lib/seo";
 import { getLocaleMessages } from "@/app/lib/localeMessages";
 import { ParanaAirlinesComponent } from "@/app/[locale]/sections/salas/ParanaAirlinesComponent";
@@ -40,7 +40,6 @@ export default async function ParanaAirlines({ params }) {
         <TrackRoomView roomKey="paranaAirlines" />
         <Navbar roomKey="paranaAirlines" />
         <ParanaAirlinesComponent />
-        <FooterMini />
         <RoomBookingFloat roomKey="paranaAirlines" locale={locale} />
     </>
 }

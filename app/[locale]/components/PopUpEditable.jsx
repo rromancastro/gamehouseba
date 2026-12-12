@@ -1,11 +1,19 @@
 "use client"
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useLocale } from "next-intl";
 import { getInternalPathname } from "@/app/lib/routes";
 import { isPopupActive } from "@/app/lib/popupConfig";
 const PopUpEditableContent = dynamic(() => import("./PopUpEditableContent"));
+const mobileHomeQuery = "(max-width: 760px)";
+const isMobileHomeWidth = () => window.matchMedia(mobileHomeQuery).matches;
+const assumeMobileUntilHydration = () => true;
+const subscribeToMobileWidth = (callback) => {
+    const media = window.matchMedia(mobileHomeQuery);
+    media.addEventListener("change", callback);
+    return () => media.removeEventListener("change", callback);
+};
 
 export const PopUpEditable = () => {
 
@@ -16,7 +24,9 @@ export const PopUpEditable = () => {
     const isAdminPage = pathname.split("/").includes("admin");
     const basePath = pathname.replace(/^\/(es|en)(?=\/|$)/, "") || "/";
     const internalPath = getInternalPathname(basePath, locale);
-    const isPopupExcluded = isAdminPage || internalPath === "/reservar" || internalPath === "/reservar/datos";
+    const mobile = useSyncExternalStore(subscribeToMobileWidth, isMobileHomeWidth, assumeMobileUntilHydration);
+    const isHome = internalPath === "/" || internalPath === "/home-nuevo";
+    const isPopupExcluded = isAdminPage || internalPath === "/reservar" || internalPath === "/reservar/datos" || (mobile && isHome);
     const closeTimer = useRef(null);
 
     const [showPopUp, setShowPopUp] = useState(false);

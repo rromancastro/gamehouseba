@@ -1,14 +1,16 @@
 import "@/app/[locale]/sass/pages/empresas.scss";
-import { FooterMini } from "../components/FooterMini";
 import { Navbar } from "../components/Navbar";
+import { SiteFaq } from "../components/SiteFaq";
 import { createGenerateMetadata } from "@/app/lib/seo";
 import { EmpresasEighthSection, EmpresasFifthSection, EmpresasFourthSection, EmpresasHeader, EmpresasNinthSection, EmpresasSecondSection, EmpresasSeventhSection, EmpresasSixthSection, EmpresasThirdSection } from "../sections";
 
 export const generateMetadata = createGenerateMetadata("/empresas");
 
-export default function Empresas() {
+export default async function Empresas({ params }) {
+    const { locale } = await params;
     return <>
         <Navbar />
+        <main id="main-content" tabIndex={-1}>
         <EmpresasHeader />
         <EmpresasSecondSection />
         <EmpresasNinthSection />
@@ -18,6 +20,7 @@ export default function Empresas() {
         <EmpresasSixthSection />
         <EmpresasSeventhSection />
         <EmpresasEighthSection />
-        <FooterMini />
+        <SiteFaq locale={locale} page="companies" />
+        </main>
     </>
 }

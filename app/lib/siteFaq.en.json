@@ -1,0 +1,217 @@
+[
+  {
+    "title": "How escape rooms work",
+    "items": [
+      {
+        "id": "how-it-works",
+        "question": "What is an escape room and how does it work?",
+        "answer": "An escape room is a team game where you have 60 minutes to solve puzzles, find clues and get out of a themed room. Game House has seven themed rooms in Buenos Aires, in Recoleta and Palermo, for groups of 2 to 8. You don’t need any experience. A Game Master follows your progress throughout and gives you clues when you need them."
+      },
+      {
+        "id": "best",
+        "question": "What is the best escape room in Buenos Aires?",
+        "answer": "It depends on what you’re looking for, but Game House is one of the city’s highest rated escape rooms, with 4.8 on Google and more than 3,500 reviews. It has been open since 2018 and has seven rooms across two venues: Recoleta (Paraná 1022) and Palermo (Av. Santa Fe 4569). Guests praise the sets, the staff and the variety of rooms."
+      },
+      {
+        "id": "experience",
+        "question": "Do I need experience to play an escape room?",
+        "answer": "No. You don’t need any experience. Just come ready to play, think and work as a team."
+      },
+      {
+        "id": "duration",
+        "question": "How long does an escape room last?",
+        "answer": "60 minutes. We recommend arriving 10 minutes early."
+      },
+      {
+        "id": "help",
+        "question": "Can we ask for help if we get stuck?",
+        "answer": "Yes. Your Game Master watches your progress throughout the game and can give you clues to help you move forward. We want you to have fun without getting frustrated."
+      },
+      {
+        "id": "escape",
+        "question": "What happens if we don’t escape in time?",
+        "answer": "Nothing serious. The door opens after 60 minutes and you can leave. Many teams come back to try another room."
+      },
+      {
+        "id": "scary",
+        "question": "Are the escape rooms scary?",
+        "answer": "It depends on the room. Some focus on missions and strategy, while others have more tension and suspense. You can read about each room on its own page."
+      },
+      {
+        "id": "first-time",
+        "question": "Which room do you recommend for first timers?",
+        "answer": "The Barber Shop in Palermo, or The Other Side and Operation Medellín in Recoleta."
+      },
+      {
+        "id": "english",
+        "question": "Can I play an escape room in English in Buenos Aires?",
+        "answer": "Yes. All our rooms can be played in English. Just let us know before you start and we’ll set up the experience in English."
+      }
+    ]
+  },
+  {
+    "title": "Prices, payments and bookings",
+    "items": [
+      {
+        "id": "price",
+        "question": "How much does an escape room at Game House cost?",
+        "answer": "It depends on how many people are playing: the larger the group, the less you pay per person. See current rates on the Prices page."
+      },
+      {
+        "id": "payment",
+        "question": "How do I pay?",
+        "answer": "Book online and pay at the venue on the day of the game. If you pay in cash, you get a discount with the code SOLO_EFECTIVO. For credit card payments, the price does not include VAT."
+      },
+      {
+        "id": "deposit",
+        "question": "Do I need to pay a deposit?",
+        "answer": "Sunday through Thursday, no. On Fridays and Saturdays, an ARS $30,000 deposit is required per booking. It cannot be refunded or transferred to another date."
+      },
+      {
+        "id": "booking",
+        "question": "How do I book an escape room?",
+        "answer": "Book online in less than a minute: go to Book, pick a day, check the rooms and available times, choose a time and group size, then enter your details."
+      },
+      {
+        "id": "advance",
+        "question": "Should I book in advance?",
+        "answer": "We recommend it, especially on weekends, as spots are limited."
+      },
+      {
+        "id": "cancellation",
+        "question": "What is the cancellation policy?",
+        "answer": "To cancel your booking, email hola@gamehouseba.com at least 24 hours in advance. If you booked for a Friday or Saturday and already paid the deposit, you can still cancel, but the deposit is nonrefundable."
+      },
+      {
+        "id": "reschedule",
+        "question": "Can I reschedule my booking?",
+        "answer": "Yes, up to 24 hours before the game. Contact us on WhatsApp and we’ll help you find a new date. Deposits for Fridays and Saturdays cannot be transferred to another date."
+      },
+      {
+        "id": "gift-card",
+        "question": "Do you offer gift cards?",
+        "answer": "Yes. You can give someone a Game House experience with a Gift Card."
+      }
+    ]
+  },
+  {
+    "title": "Venues, opening hours and directions",
+    "items": [
+      {
+        "id": "locations",
+        "question": "Where are Game House escape rooms located?",
+        "answer": "We have two venues in Buenos Aires: Recoleta, at Paraná 1022 (six rooms), and Palermo, at Av. Santa Fe 4569 (The Barber Shop)."
+      },
+      {
+        "id": "hours",
+        "question": "What are your opening hours?",
+        "answer": "From the first to the last bookable time. Recoleta: Monday to Thursday, 16:15 to 22:30; Friday, 15:00 to 23:45; Saturday, 10:00 to 23:45; Sunday, 11:00 to 22:30. Palermo: Monday to Thursday, 16:00 to 22:00; Friday, 14:30 to 23:30; Saturday, 10:00 to 23:30; Sunday, 10:00 to 22:00. See available times for each room on the Book page."
+      },
+      {
+        "id": "transport",
+        "question": "How do I get there by public transport?",
+        "answer": "Subway line D takes you to both venues. For Recoleta, get off at Callao. For Palermo, get off at Palermo, one block from the venue. You can also take the San Martín train to Palermo station. Bus 152 stops near both venues, bus 59 also serves Recoleta, and buses 55, 60, 68, 93 and 160 serve Palermo. Use the city’s Cómo llego map to plan your trip."
+      },
+      {
+        "id": "parking",
+        "question": "Is there parking?",
+        "answer": "Yes, there’s a parking garage one block from each venue."
+      },
+      {
+        "id": "rain",
+        "question": "Is it a good rainy day activity?",
+        "answer": "Yes. Escape rooms are indoors, so you can play with friends, family or a partner in Buenos Aires, rain or shine."
+      },
+      {
+        "id": "plans",
+        "question": "What are some different things to do in Buenos Aires?",
+        "answer": "If you’ve already tried the usual activities, an escape room is a different outing with friends, a partner or family. At Game House you spend 60 minutes in a themed room, without phones, solving puzzles as a team. It’s open every day, with games until nearly midnight on Fridays and Saturdays, so you can go in the afternoon or start your evening there."
+      },
+      {
+        "id": "tourists",
+        "question": "Is it a good activity for tourists?",
+        "answer": "Yes. It’s an indoor activity for a rainy day or a different way to experience Buenos Aires. All our rooms can be played in English if you let us know before starting. Both venues are in central neighborhoods and easy to reach by subway: line D stops at Callao for Recoleta and at Palermo, one block from the venue. The San Martín train also stops at Palermo."
+      }
+    ]
+  },
+  {
+    "title": "On the day of the game",
+    "items": [
+      {
+        "id": "late",
+        "question": "What happens if we arrive late?",
+        "answer": "We recommend arriving 10 minutes early. If you arrive late, we may shorten your game to avoid delaying other bookings."
+      },
+      {
+        "id": "leave",
+        "question": "Can I leave before the game ends?",
+        "answer": "Yes. You can leave at any time if you need to. Most people choose to stay until the end."
+      },
+      {
+        "id": "phone",
+        "question": "Can I bring my phone into the room?",
+        "answer": "No. You leave it in a locker before going in. It’s part of the experience: 60 minutes completely offline."
+      },
+      {
+        "id": "age",
+        "question": "How old do children have to be to play?",
+        "answer": "We recommend the game for children aged 9 and up. Children under 14 must enter the room with an adult."
+      }
+    ]
+  },
+  {
+    "title": "Birthday parties",
+    "items": [
+      {
+        "id": "birthday",
+        "question": "Can I celebrate my birthday in an escape room?",
+        "answer": "Yes. Game House offers birthday packages for children aged 10 and up, teenagers and adults. Groups can play in several rooms at the same time and, depending on the package, spend time together in the party space. It’s one of our most popular ways to celebrate a birthday. See the birthday packages."
+      },
+      {
+        "id": "birthday-age",
+        "question": "What is the minimum age for birthday parties?",
+        "answer": "Children’s birthday parties are for ages 10 and up. We also offer packages for teenagers and adults."
+      },
+      {
+        "id": "birthday-guests",
+        "question": "How many guests can we bring?",
+        "answer": "It depends on how many rooms you book. Each room holds 2 to 8 players, and you can play several rooms at the same time with a larger group."
+      },
+      {
+        "id": "cake",
+        "question": "Can we bring our own cake?",
+        "answer": "Yes. We can keep it refrigerated until the celebration."
+      },
+      {
+        "id": "packages",
+        "question": "What’s the difference between Full, Smart and Play?",
+        "answer": "Full includes food, Smart lets you bring your own, and Play is just the game, without the party space. Choose according to how much of a celebration you want around the game."
+      }
+    ]
+  },
+  {
+    "title": "Companies and groups",
+    "items": [
+      {
+        "id": "corporate",
+        "question": "Do you offer corporate events or team building?",
+        "answer": "Yes. We organize corporate events and team building for work groups. Get a quote for your event."
+      },
+      {
+        "id": "capacity",
+        "question": "How many people can play in each room?",
+        "answer": "From 2 to 8, depending on the room: The Barber Shop (Palermo), 2 to 8; The Other Side, 2 to 8; Operation Medellín, 2 to 6; White House Infiltration, 2 to 6; The Guardian of the Shadows, 2 to 6; The Big Heist, 2 to 5; Paraná Airlines, 3 to 6. All rooms except The Barber Shop are in Recoleta."
+      },
+      {
+        "id": "large-group",
+        "question": "What if there are more than eight of us?",
+        "answer": "We split the group and you play in several rooms at the same time."
+      },
+      {
+        "id": "two-players",
+        "question": "Can two people play together?",
+        "answer": "Yes. All rooms can be played by two people except Paraná Airlines, which requires at least three."
+      }
+    ]
+  }
+]

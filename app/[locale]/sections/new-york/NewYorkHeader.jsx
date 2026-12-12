@@ -18,7 +18,7 @@ export const NewYorkHeader = () => {
         return () => clearInterval(interval);
     }, []);
 
-    return <section id="newYorkHeader">
+    return <header id="newYorkHeader">
         <h1>{t('title')}</h1>
         <p>{t('description')}</p>
         <LinkComponent href={'/reservar?sala=theBarberShop'} className="button-g">{t('button')}</LinkComponent>
@@ -31,5 +31,5 @@ export const NewYorkHeader = () => {
         </div>
         <Video src="/newyork/newyork.mp4" />
         
-    </section>
+    </header>
 }

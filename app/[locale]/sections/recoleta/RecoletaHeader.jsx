@@ -22,7 +22,7 @@ export const RecoletaHeader = () => {
         return () => clearInterval(interval);
     }, []);
 
-    return <section id="recoletaHeader">
+    return <header id="recoletaHeader">
         <p><MdStarRate />{t('rating')}</p>
         <h1>{t('title')}</h1>
         <p>{t('description')}</p>
@@ -36,5 +36,5 @@ export const RecoletaHeader = () => {
         </div>
         <Video src="/home/heroVideo.mp4" />
         
-    </section>
+    </header>
 }

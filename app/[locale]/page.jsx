@@ -1,25 +1,12 @@
-import "@/app/[locale]/sass/pages/home.scss";
-import { Footer } from "./components/Footer";
+import "./sass/pages/homeRedesign.scss";
 import { Navbar } from "./components/Navbar";
-import { Textura } from "./components/Textura";
-import { buildFaqPageJsonLd, buildPalermoLocalBusinessJsonLd, buildRecoletaLocalBusinessJsonLd, createGenerateMetadata } from "@/app/lib/seo";
-import { getLocaleMessages } from "@/app/lib/localeMessages";
-import { HomeEigthSection, HomeFifthSection, HomeFourthSection, HomeHeader, HomeSecondSection, HomeSeventhSection, HomeSixthSection, HomeThirdSection } from "./sections";
+import { buildPalermoLocalBusinessJsonLd, buildRecoletaLocalBusinessJsonLd, createGenerateMetadata } from "@/app/lib/seo";
+import { HomeRedesign } from "./sections/homeRedesign/HomeRedesign";
 
 export const generateMetadata = createGenerateMetadata("/");
 
-export default async function Home({ params }) {
-  const { locale } = await params;
-  const messages = getLocaleMessages(locale);
-  const faqItems = messages.home.eighthSection.items;
-
+export default function Home() {
   return (<>
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify(buildFaqPageJsonLd(faqItems)),
-      }}
-    />
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
@@ -33,14 +20,6 @@ export default async function Home({ params }) {
       }}
     />
     <Navbar />
-    <HomeHeader />
-    <HomeSecondSection />
-    <HomeThirdSection />
-    <HomeFourthSection />
-    <HomeFifthSection />
-    <HomeSixthSection />
-    <HomeSeventhSection />
-    <HomeEigthSection />
-    <Footer />
+    <HomeRedesign />
   </>)
 }

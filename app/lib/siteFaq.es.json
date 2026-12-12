@@ -1,0 +1,217 @@
+[
+  {
+    "title": "Cómo funciona",
+    "items": [
+      {
+        "id": "how-it-works",
+        "question": "¿Qué es un escape room y cómo funciona?",
+        "answer": "Un escape room, o sala de escape, es un juego en equipo donde tienen 60 minutos para resolver acertijos, encontrar pistas y salir de una sala ambientada. En Game House hay 7 salas temáticas en Buenos Aires, en Recoleta y Palermo, para grupos de 2 a 8 personas. No hace falta experiencia previa: un Game Master sigue al equipo todo el tiempo y da pistas cuando hacen falta."
+      },
+      {
+        "id": "best",
+        "question": "¿Cuál es el mejor escape room de Buenos Aires?",
+        "answer": "Depende de lo que busques, pero Game House es uno de los escape rooms mejor calificados de la ciudad, con 4,8 en Google y más de 3.500 reseñas. Funciona desde 2018 y tiene 7 salas en dos sedes: Recoleta (Paraná 1022) y Palermo (Av. Santa Fe 4569). Las reseñas destacan la ambientación, la atención del equipo y que hay salas para todos los niveles."
+      },
+      {
+        "id": "experience",
+        "question": "¿Hace falta experiencia para jugar un escape room?",
+        "answer": "No. No necesitás experiencia previa. Solo ganas de jugar, pensar y trabajar en equipo."
+      },
+      {
+        "id": "duration",
+        "question": "¿Cuánto dura un escape room?",
+        "answer": "60 minutos. Te recomendamos llegar 10 minutos antes."
+      },
+      {
+        "id": "help",
+        "question": "¿Podemos pedir ayuda si nos trabamos?",
+        "answer": "Sí. Tu Game Master te va a estar mirando en todo momento y te puede dar pistas para seguir avanzando. La idea es que la pasen bien, no que se frustren."
+      },
+      {
+        "id": "escape",
+        "question": "¿Qué pasa si no logramos escapar?",
+        "answer": "Nada grave, a los 60 minutos la puerta se abre igual y salís tranquilo. Muchos equipos vuelven después a probar otra sala."
+      },
+      {
+        "id": "scary",
+        "question": "¿Las salas de escape dan miedo?",
+        "answer": "Depende de la sala: hay de misión y estrategia, y otras con más tensión y suspenso. Cada sala lo cuenta en su página."
+      },
+      {
+        "id": "first-time",
+        "question": "¿Qué sala recomiendan para la primera vez?",
+        "answer": "The Barber Shop en Palermo, y El Otro Lado y Operación Medellín en Recoleta."
+      },
+      {
+        "id": "english",
+        "question": "¿Se puede jugar un escape room en inglés en Buenos Aires?",
+        "answer": "Sí. Todas nuestras salas se pueden jugar en inglés. Solo avisanos antes de comenzar y preparamos la experiencia en ese idioma."
+      }
+    ]
+  },
+  {
+    "title": "Precios, pagos y reservas",
+    "items": [
+      {
+        "id": "price",
+        "question": "¿Cuánto sale un escape room en Game House?",
+        "answer": "Depende de cuántos son: cuanto más grande es el grupo, menos pagás por persona. Mirá los precios actualizados en Precios."
+      },
+      {
+        "id": "payment",
+        "question": "¿Cómo se paga?",
+        "answer": "Reservás online y pagás en el local el día del juego. Si pagás en efectivo, tenés descuento con el código SOLO_EFECTIVO. Con tarjeta de crédito, el precio no incluye IVA."
+      },
+      {
+        "id": "deposit",
+        "question": "¿Hay que pagar seña?",
+        "answer": "De domingo a jueves, no. Los viernes y sábados se pide una seña de $30.000 por reserva, que no es reembolsable ni se pasa a otra fecha."
+      },
+      {
+        "id": "booking",
+        "question": "¿Cómo reservo un escape room?",
+        "answer": "Online, en menos de 1 minuto: entrá a Reservar, elegí el día, mirá las salas con sus horarios libres, tocá un horario, elegí cuántos son y dejá tus datos."
+      },
+      {
+        "id": "advance",
+        "question": "¿Hay que reservar con anticipación?",
+        "answer": "Conviene, sobre todo para los fines de semana: los cupos son limitados."
+      },
+      {
+        "id": "cancellation",
+        "question": "¿Cuál es la política de cancelación?",
+        "answer": "Para cancelar tu reserva, mandá un mail a hola@gamehouseba.com con al menos 24 horas de anticipación. Si la reserva es de un viernes o sábado y ya pagaste la seña, podés cancelar igual, pero la seña no se devuelve."
+      },
+      {
+        "id": "reschedule",
+        "question": "¿Puedo reprogramar mi turno?",
+        "answer": "Sí, hasta 24 horas antes del juego. Escribinos por WhatsApp y te ayudamos a mover la fecha. La seña de los viernes y sábados no se pasa a otra fecha."
+      },
+      {
+        "id": "gift-card",
+        "question": "¿Tienen gift card?",
+        "answer": "Sí. Podés regalar una experiencia en Game House con una Gift Card."
+      }
+    ]
+  },
+  {
+    "title": "Sedes, horarios y cómo llegar",
+    "items": [
+      {
+        "id": "locations",
+        "question": "¿Dónde quedan las salas de escape de Game House?",
+        "answer": "Tenemos dos sedes en la Ciudad de Buenos Aires: Recoleta, en Paraná 1022 (6 salas), y Palermo, en Av. Santa Fe 4569 (The Barber Shop)."
+      },
+      {
+        "id": "hours",
+        "question": "¿Qué horarios tienen?",
+        "answer": "Del primer al último turno que se puede reservar. Recoleta: lunes a jueves de 16:15 a 22:30 hs; viernes de 15:00 a 23:45 hs; sábados de 10:00 a 23:45 hs; domingos de 11:00 a 22:30 hs. Palermo: lunes a jueves de 16:00 a 22:00 hs; viernes de 14:30 a 23:30 hs; sábados de 10:00 a 23:30 hs; domingos de 10:00 a 22:00 hs. Los turnos libres de cada sala los ves en Reservar."
+      },
+      {
+        "id": "transport",
+        "question": "¿Cómo llego en transporte público?",
+        "answer": "En subte, la línea D te lleva a las dos sedes: a Recoleta, bajate en la estación Callao; a Palermo, en la estación Palermo, a una cuadra de la sede. A Palermo también llegás en el tren San Martín (estación Palermo). En colectivo, el 152 te deja en las dos sedes; a Recoleta llega también el 59, y a Palermo el 55, 60, 68, 93 y 160. Para armar tu viaje desde donde estés, usá el mapa de Cómo llego de la Ciudad."
+      },
+      {
+        "id": "parking",
+        "question": "¿Hay estacionamiento?",
+        "answer": "Sí, hay un estacionamiento a una cuadra de cada sede."
+      },
+      {
+        "id": "rain",
+        "question": "¿Es un buen plan para un día de lluvia?",
+        "answer": "Sí. Las salas de escape son bajo techo, así que es un plan para hacer en Buenos Aires con amigos, en familia o en pareja, llueva o no."
+      },
+      {
+        "id": "plans",
+        "question": "¿Qué planes distintos hay para hacer en Buenos Aires?",
+        "answer": "Si ya conocés los planes de siempre, un escape room es una salida diferente para hacer con amigos, en pareja o en familia. En Game House juegan 60 minutos en una sala temática, sin celulares, resolviendo acertijos en equipo. Abre todos los días, y los viernes y sábados hay turnos hasta cerca de la medianoche, así que sirve tanto para una tarde como para arrancar la noche."
+      },
+      {
+        "id": "tourists",
+        "question": "¿Es un buen plan para turistas?",
+        "answer": "Sí. Es un plan bajo techo, ideal para un día de lluvia o para conocer Buenos Aires desde otro lado, y todas las salas se pueden jugar en inglés avisando antes de empezar. Las dos sedes están en barrios céntricos y se llega fácil en subte: la línea D lleva a Recoleta (estación Callao) y a Palermo (estación Palermo, a una cuadra). A Palermo también llega el tren San Martín."
+      }
+    ]
+  },
+  {
+    "title": "El día del juego",
+    "items": [
+      {
+        "id": "late",
+        "question": "¿Qué pasa si llegamos tarde?",
+        "answer": "Te recomendamos llegar 10 minutos antes. Si llegás tarde, el tiempo de juego puede reducirse para no afectar a otros turnos."
+      },
+      {
+        "id": "leave",
+        "question": "¿Se puede salir antes?",
+        "answer": "Sí. Podés salir en cualquier momento si lo necesitás. Igual, la mayoría quiere quedarse hasta el final."
+      },
+      {
+        "id": "phone",
+        "question": "¿Se puede entrar con el celular?",
+        "answer": "No, se guarda en un locker antes de entrar. Es parte de la experiencia: 60 minutos totalmente desconectado."
+      },
+      {
+        "id": "age",
+        "question": "¿Desde qué edad pueden jugar los chicos?",
+        "answer": "Recomendamos el juego desde los 9 años. Los menores de 14 años tienen que entrar a la sala con un adulto."
+      }
+    ]
+  },
+  {
+    "title": "Cumpleaños",
+    "items": [
+      {
+        "id": "birthday",
+        "question": "¿Puedo festejar mi cumpleaños en un escape room?",
+        "answer": "Sí. Game House tiene packs de cumpleaños para chicos desde 10 años, adolescentes y adultos. Pueden jugar varias salas al mismo tiempo y, según el pack, compartir un rato en el salón de la sede. Es uno de los planes más elegidos para festejar un cumpleaños distinto. Mirá los packs de cumpleaños."
+      },
+      {
+        "id": "birthday-age",
+        "question": "¿A partir de qué edad se puede festejar?",
+        "answer": "Para chicos, los cumpleaños son desde 10 años. También hay packs para adolescentes y adultos."
+      },
+      {
+        "id": "birthday-guests",
+        "question": "¿Cuántos invitados podemos llevar?",
+        "answer": "Depende de la cantidad de salas que reserves: cada sala admite entre 2 y 8 jugadores, y podés combinar varias salas en simultáneo para grupos más grandes."
+      },
+      {
+        "id": "cake",
+        "question": "¿Podemos traer nuestra propia torta?",
+        "answer": "Sí, la guardamos en heladera hasta el momento del festejo."
+      },
+      {
+        "id": "packages",
+        "question": "¿Cuál es la diferencia entre Full, Smart y Play?",
+        "answer": "Full incluye comida, Smart la traés vos, y Play es solo el juego sin salón: elegís según cuánto festejo alrededor del juego quieras armar."
+      }
+    ]
+  },
+  {
+    "title": "Empresas y grupos",
+    "items": [
+      {
+        "id": "corporate",
+        "question": "¿Hacen eventos para empresas o team building?",
+        "answer": "Sí. Organizamos eventos corporativos y team building para equipos de trabajo. Cotizá tu evento."
+      },
+      {
+        "id": "capacity",
+        "question": "¿Cuántas personas pueden jugar en cada sala?",
+        "answer": "De 2 a 8, según la sala: The Barber Shop (Palermo), 2 a 8; El Otro Lado, 2 a 8; Operación Medellín, 2 a 6; Infiltrados en la Casa Blanca, 2 a 6; El Guardián de la Noche, 2 a 6; La Gran Estafa, 2 a 5; Paraná Airlines, 3 a 6 (todas en Recoleta menos The Barber Shop)."
+      },
+      {
+        "id": "large-group",
+        "question": "¿Qué pasa si somos más de 8?",
+        "answer": "Se divide el grupo y juegan en varias salas al mismo tiempo."
+      },
+      {
+        "id": "two-players",
+        "question": "¿Se puede jugar de a dos?",
+        "answer": "Sí. Todas las salas se pueden jugar en pareja, menos Paraná Airlines, que es desde 3 jugadores."
+      }
+    ]
+  }
+]

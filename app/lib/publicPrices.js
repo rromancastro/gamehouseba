@@ -1,5 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import { getSiteContentContext, readSitePrices, readSiteCashDiscount } from './siteContentServer';
 import { readBookeoCashDiscount } from './bookeoCashDiscount';
 
@@ -17,6 +18,19 @@ export async function getCachedPublicPrices() {
     const { backend, revision } = await getSiteContentContext();
     return cachedPrices(backend, revision);
 }
+
+export const getPublicPricesForRender = cache(async () => {
+    let timer;
+    try {
+        return await Promise.race([
+            getCachedPublicPrices().catch(() => []),
+            new Promise(resolve => { timer = setTimeout(() => resolve([]), 2500); }),
+        ]);
+    } finally {
+        clearTimeout(timer);
+    }
+});
+
 export async function getCachedPublicCashDiscount() {
     // The isolated local profile forbids Bookeo writes, including holds.
     if (process.env.LOCAL_SQL_MODE !== 'true') return cachedBookeoDiscount();

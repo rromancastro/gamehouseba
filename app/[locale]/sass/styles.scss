@@ -1,21 +1,9 @@
 // Shared styles. Page-specific styles live in sass/pages and are imported by each route.
 
 @use "./components/navbar";
-@use "./components/footer";
-@use "./components/footerMini";
+@use "./components/siteFooter";
 @use "./components/popUpComponent";
 @use "./components/popUpEditable";
-
-#footer .footerUtilityLinks,
-#footerMini .footerUtilityLinks {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 16px 24px;
-    flex-shrink: 0;
-    line-height: 1.4;
-}
 
 @font-face {
     font-family: "Roboto";
@@ -115,16 +103,50 @@ body {
     background-color: #0A001A;
 }
 
-@media (max-width: 1252px) {
-    h1, h2 {
+.siteSkipLink {
+    position: fixed;
+    inset-block-start: 12px;
+    inset-inline-start: 16px;
+    z-index: 1000;
+    transform: translateY(calc(-100% - 16px));
+    padding: 12px 16px;
+    border-radius: 8px;
+    color: #0A001A;
+    background: #C6EF4C;
+    &:focus { transform: none; outline: 2px solid #fff; }
+}
+
+#main-content { scroll-margin-top: 110px; }
+.skipTarget { position: absolute; inset-block-start: 0; inset-inline-start: 0; }
+
+.venuePricesTable {
+    width: 100%;
+    figcaption { margin-top: 12px; color: #E5DDED; font-size: 14px; line-height: 1.4; }
+}
+
+.venuePricesFallback a { color: #0A001A; text-decoration: underline; }
+
+@mixin legacy-page-sizing($filter: "") {
+    h1#{$filter}, h2#{$filter} {
         font-size: 36px !important;
     }
-    h3 {
+    h3#{$filter} {
         font-size: 24px !important;
     }
-    section {
+    section#{$filter}, #recoletaHeader, #newYorkHeader, #salasPageHeader {
         padding: 32px 16px !important;
     }
+}
+
+@media (max-width: 760px) {
+    @include legacy-page-sizing(":where(:not(.newHome *, #siteFooter *))");
+}
+
+@media (760px < width <= 1252px) {
+    @include legacy-page-sizing(":where(:not(#siteFooter *))");
+}
+
+@media (max-width: 1252px) {
     #homeHeader, #empresasHeader, #cumpleaniosHeader, #salaComponentHeader, #giftCardHeader {
         padding: 0 !important;
     }

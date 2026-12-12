@@ -50,7 +50,8 @@ export const OperacionMedellinComponent = () => {
     const galleryVersion = "20260327";
 
     return (<main id="salaComponent">
-        <section id="salaComponentHeader">
+        <span className="skipTarget" id="main-content" tabIndex={-1} />
+        <header id="salaComponentHeader">
             <Star width={isMobile ? '30px' : '17vh'} top={isMobile ? '150px' : '70vh'} right={isMobile ? '90%' : '50vw'} opacity={animStep == 1 ? 1 : 0} />
             <Star width={isMobile ? '50px' : '10vh'} top={isMobile ? '400px' : '19vh'} right={isMobile ? '4%' : '9vw'} opacity={animStep == 2 ? 1 : 0} />
             <div id="salaComponentHeaderTextura">
@@ -67,7 +68,7 @@ export const OperacionMedellinComponent = () => {
             <div id="salaComponentHeaderVideoContainer">
                 <Video src="/salas/operacionmedellin.mp4" />
             </div>
-        </section>
+        </header>
 
         <section id="salaComponentSecondSection">
             <div>

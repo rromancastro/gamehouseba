@@ -8,7 +8,7 @@ const OPTIMIZED_VIDEOS = {
     "/newyork/newyork.mp4": { src: "/newyork/newyork-optimized.mp4", poster: "/newyork/newyork-poster.webp" },
 };
 
-export const Video = ({ src, eager = false, className, style, poster }) => {
+export const Video = ({ src, eager = false, className, style, poster, description }) => {
     const { ref, shouldLoad, isVisible } = useViewportMedia();
     const media = OPTIMIZED_VIDEOS[src] ?? { src };
     const load = eager || shouldLoad;
@@ -69,7 +69,8 @@ export const Video = ({ src, eager = false, className, style, poster }) => {
     }, [load, isVisible, src, ref]);
 
     return <video ref={ref} className={className} muted loop playsInline preload="none"
-        poster={poster ?? media.poster} aria-hidden="true"
+        poster={poster ?? media.poster} role={description ? "img" : undefined}
+        aria-label={description} aria-hidden={description ? undefined : true}
         style={{ height: "100%", width: "100%", objectFit: "cover", ...style }}>
     </video>;
 };

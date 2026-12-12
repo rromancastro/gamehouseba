@@ -16,8 +16,22 @@ export default function proxy(request) {
     return response;
   }
   const pathname = request.nextUrl.pathname;
+  const host = request.headers.get("host")?.toLowerCase().replace(/:\d+$/, "");
+  if (host === "gamehouseba.com" && (request.method === "GET" || request.method === "HEAD")) {
+    const destination = new URL("https://www.gamehouseba.com");
+    destination.pathname = pathname;
+    destination.search = request.nextUrl.search;
+    return NextResponse.redirect(destination, 301);
+  }
+  if (/^\/(?:api|_next)(?:\/|$)/.test(pathname) || pathname.includes("."))
+    return NextResponse.next();
   if (pathname === "/dashboard" || pathname.startsWith("/dashboard/"))
     return NextResponse.next();
   return localeMiddleware(request);
 }
-export const config = { matcher: ["/((?!api|_next|.*\\..*).*)"] };
+export const config = {
+  matcher: [
+    "/((?!api|_next|.*\\..*).*)",
+    { source: "/:path*", has: [{ type: "host", value: "gamehouseba.com" }] },
+  ],
+};

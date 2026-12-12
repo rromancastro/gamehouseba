@@ -1,7 +1,7 @@
 import { RoomBookingFloat } from "@/app/[locale]/components/RoomBookingFloat";
 import "@/app/[locale]/sass/pages/room.scss";
 import { TrackRoomView } from "@/app/[locale]/components/TrackRoomView";
-import { FooterMini, Navbar} from "@/app/[locale]/components";
+import { Navbar} from "@/app/[locale]/components";
 import { buildBreadcrumbListJsonLd, buildRoomProductJsonLd, createGenerateMetadata } from "@/app/lib/seo";
 import { getLocaleMessages } from "@/app/lib/localeMessages";
 import { InfiltradosComponent } from "@/app/[locale]/sections/salas/InfiltradosComponent";
@@ -40,7 +40,6 @@ export default async function Infiltrados({ params }) {
         <TrackRoomView roomKey="infiltrados" />
         <Navbar roomKey="infiltrados" />
         <InfiltradosComponent />
-        <FooterMini />
         <RoomBookingFloat roomKey="infiltrados" locale={locale} />
     </>
 }

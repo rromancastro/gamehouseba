@@ -22,7 +22,7 @@ export const CumpleaniosHeader = () => {
     }, []);
 
     return (
-        <section id="cumpleaniosHeader">
+        <header id="cumpleaniosHeader">
             <div>
                 <Textura select={"curvas-verde-aqua"} rotate="0deg" />
                 <h1>{t('title')}</h1>
@@ -34,6 +34,6 @@ export const CumpleaniosHeader = () => {
             <article>
                 <Video src="/cumpleanios/cumpleanios.mp4" />
             </article>
-        </section>
+        </header>
     );
 };

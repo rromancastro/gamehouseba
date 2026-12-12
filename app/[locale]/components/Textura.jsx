@@ -47,6 +47,7 @@ export const Textura = ({ select, speed = 1, autoplay = true, id = '' }) => {
         ref={ref}
         id={id}
         className="texturaContainer"
+        aria-hidden="true"
             style={{
                 backgroundColor: textura?.backgroundColor ?? null,
                 width: "100%",

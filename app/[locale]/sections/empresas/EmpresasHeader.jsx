@@ -22,7 +22,7 @@ export const EmpresasHeader = () => {
     }, []);
 
     return (
-        <section id="empresasHeader">
+        <header id="empresasHeader">
         <div>
             <Textura select={"espiral-naranja-verde"} rotate="0deg" />
             <h1>{t('title')}</h1>
@@ -34,6 +34,6 @@ export const EmpresasHeader = () => {
         <article>
             <Video src="/empresas/empresas.mp4" />
         </article>
-    </section>
+    </header>
     );
 };

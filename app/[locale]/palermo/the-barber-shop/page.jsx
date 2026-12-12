@@ -1,7 +1,7 @@
 import { RoomBookingFloat } from "@/app/[locale]/components/RoomBookingFloat";
 import "@/app/[locale]/sass/pages/room.scss";
 import { TrackRoomView } from "@/app/[locale]/components/TrackRoomView";
-import { FooterMini, Navbar } from "@/app/[locale]/components";
+import { Navbar } from "@/app/[locale]/components";
 import { buildBreadcrumbListJsonLd, buildRoomProductJsonLd, createGenerateMetadata } from "@/app/lib/seo";
 import { getLocaleMessages } from "@/app/lib/localeMessages";
 import { TheBarberShopComponent } from "@/app/[locale]/sections/salas/TheBarberShopComponent";
@@ -40,7 +40,6 @@ export default async function TheBarberShop({ params }) {
         <TrackRoomView roomKey="theBarberShop" />
         <Navbar roomKey="theBarberShop" />
         <TheBarberShopComponent />
-        <FooterMini />
         <RoomBookingFloat roomKey="theBarberShop" locale={locale} />
     </>
 }

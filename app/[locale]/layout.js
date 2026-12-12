@@ -6,6 +6,8 @@ import Script from "next/script";
 import { buildLocalBusinessJsonLd, buildOrganizationJsonLd, getPageMetadata } from "../lib/seo";
 import { getLocaleMessages, supportedLocales } from "../lib/localeMessages";
 import { PopUpEditable } from "./components/PopUpEditable";
+import { Footer } from "./components/Footer";
+import { SkipToContent } from "./components/SkipToContent";
 import { tagManagerBootstrap } from "../lib/tagManager.mjs";
 
 const locales = supportedLocales;
@@ -64,8 +66,10 @@ export default async function RootLayout({ children, params }) {
           }}
         />
         <NextIntlClientProvider locale={locale} messages={messages}>
+          <SkipToContent locale={locale} />
           <SmoothScroll />
           {children}
+          <Footer />
           <PopUpEditable />
         </NextIntlClientProvider>
       </body>

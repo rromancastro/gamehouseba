@@ -102,9 +102,9 @@
     }
   },
   "salasPage": {
-    "breadcrumb": "Salas de escape",
+    "breadcrumb": "Juegos",
     "header": {
-      "title": "ELEGÍ TU SALA DE ESCAPE EN PALERMO O RECOLETA",
+      "title": "ELEGÍ TU JUEGO DE ESCAPE EN PALERMO O RECOLETA",
       "subtitle": "Y después volver a jugar.",
       "button": "Reservar",
       "whatsappMessage": "¡Hola! Quiero reservar una sala de escape."
@@ -316,7 +316,7 @@
         "Elegí sede y sala",
         "Seleccioná fecha y horario",
         "Indicá jugadores",
-        "Confirmá sin seña (pagás en el local)",
+        "Confirmá tu turno (viernes y sábados con seña de $30.000; el resto, pagás en el local)",
         "Recibís info por mail + WhatsApp previo",
         "Venís y jugás"
       ],
@@ -327,23 +327,23 @@
       "items": [
         {
           "players": "2 Jugadores",
-          "price": "$ 34.000 c/u"
+          "price": "$ 49.000 c/u"
         },
         {
           "players": "3 Jugadores",
-          "price": "$ 32.000 c/u"
+          "price": "$ 39.000 c/u"
         },
         {
           "players": "4 Jugadores",
-          "price": "$ 29.000 c/u"
+          "price": "$ 35.000 c/u"
         },
         {
           "players": "5 Jugadores",
-          "price": "$ 28.000 c/u"
+          "price": "$ 34.000 c/u"
         },
         {
           "players": "6 Jugadores",
-          "price": "$ 27.000 c/u"
+          "price": "$ 33.000 c/u"
         }
       ]
     },
@@ -377,13 +377,23 @@
     "recommendedRooms": "OTRAS SALAS\nRECOMENDADAS"
   },
   "navbar": {
+    "megaMenu": {
+      "label": "Salas de escape",
+      "firstTime": "Primera vez",
+      "players": "jugadores",
+      "directions": "Horarios y cómo llegar",
+      "helpTitle": "¿No sabés cuál elegir?",
+      "helpText": "Compará las 7 salas: sede, jugadores y de qué se trata cada una. Las marcadas con",
+      "helpEnd": "son ideales para empezar.",
+      "compare": "Comparar las 7 salas"
+    },
     "mobile": {
       "open": "Abrir menú",
       "close": "Cerrar menú",
       "navigation": "Menú principal",
       "book": "Ver turnos y reservar",
       "fromPrice": "desde {price} p/p",
-      "rooms": "Salas",
+      "rooms": "Juegos",
       "roomsHint": "7 juegos",
       "birthdays": "Cumpleaños",
       "birthdaysHint": "chicos desde 9",
@@ -403,7 +413,7 @@
     },
     "prices": "Precios",
     "link1": "Sedes",
-    "link2": "Eventos corporativos",
+    "link2": "Empresas",
     "link3": "Cumpleaños",
     "link4": "Gift Card",
     "link5": "Juegos",
@@ -417,7 +427,7 @@
       "recoleta": "Sede Recoleta",
       "palermo": "Sede Palermo"
     },
-    "logoAlt": "Logo"
+    "logoAlt": "Game House"
   },
   "footer": {
     "giftCard": "Gift Card",
@@ -439,7 +449,7 @@
     "consultButton": "Tengo una consulta",
     "copyright": "2026 GAME HOUSE SA ©",
     "privacy": "Política de Privacidad",
-    "logoAlt": "Logo"
+    "logoAlt": "Game House"
   },
   "popup": {
     "title": "¡Se nos fue la mano!",
@@ -608,7 +618,7 @@
         "Elegí sede y sala",
         "Seleccioná fecha y horario",
         "Indicá jugadores",
-        "Confirmá sin seña (pagás en el local)",
+        "Confirmá tu turno (viernes y sábados con seña de $30.000; el resto, pagás en el local)",
         "Recibís info por mail + WhatsApp previo",
         "Venís y jugás"
       ],
@@ -616,7 +626,7 @@
       "note": "\r\n                    Reservás en 1 minuto\r\n                "
     },
     "header": {
-      "rating": "4.8 (+3.200 google reviews)",
+      "rating": "4,8 en Google ? +3.500 rese?as",
       "title": "Escape Room en Recoleta — Nuestra Sede Original",
       "description": "Las mejores salas de Buenos Aires",
       "button": "Ver turnos disponibles"
@@ -690,7 +700,7 @@
     },
     "visit": {
       "siteTitle": "SEDE palermo",
-      "address": "Av. Santa Fe 4569.\nEsquina Godoy Cruz.\nCABA (C1018)",
+      "address": "Av. Santa Fe 4569.\nEsquina Godoy Cruz.\nCABA (C1425)",
       "contact": "Teléfono: 011 5145 0354",
       "rooms": "1 experiencia temática",
       "parking": "Godoy Cruz 2747, C1425\nGodoy Cruz 2750, C1425",
@@ -1395,7 +1405,7 @@
       "experienceLabel": "Experiencia:",
       "playersTitle": "JUGADORES",
       "playersDefault": [
-        "Desde 9 años (acompañados)",
+        "Recomendado desde 9 años; menores de 14 con un adulto",
         "Ideal para amigos, parejas, cumpleaños y empresas",
         "No se necesita experiencia previa"
       ],

@@ -69,6 +69,7 @@ export function BookingDepositResult({ locale, reference }) {
             remainingBalance: formatBookingConfirmationPrice(details.balanceAmount),
         });
         return <main id="turneraComponent">
+        <span className="skipTarget" id="main-content" tabIndex={-1} />
             <ReservationHeader />
             <BookingConfirmation roomName={details.roomName} siteLabel={siteLabel}
                 timeLabel={details.timeLabel} dateLabel={details.dateLabel} reservationNumber={details.reservationNumber}
@@ -81,6 +82,7 @@ export function BookingDepositResult({ locale, reference }) {
     }
 
     return <main className="bookingDepositResult">
+        <span className="skipTarget" id="main-content" tabIndex={-1} />
         <article aria-live="polite" aria-busy={checking}>
             <h1>{english ? 'Booking deposit' : 'Seña de tu reserva'}</h1>
                 <p>{error ? (english ? 'There was a problem verifying your booking deposit. If you believe this is an error, contact us on WhatsApp.' : 'Hubo un problema al verificar el pago de tu se\u00f1a. Si cre\u00e9s que es un error, contactanos por WhatsApp.') : (result?.status === 'processing'

@@ -1,7 +1,6 @@
 import "@/app/[locale]/sass/pages/gift-card.scss";
 import Link from "next/link";
 import { createGenerateNoIndexMetadata } from "@/app/lib/seo";
-import { FooterMini } from "../../components/FooterMini";
 import { Navbar } from "../../components/Navbar";
 import Image from "next/image";
 import { GiftCardHeader } from "../../sections";
@@ -13,8 +12,9 @@ export const generateMetadata = createGenerateNoIndexMetadata("/gift-card/succes
 export default function GiftCardSuccess() {
     return (
         <>
-            <GiftCardHeader />
             <Navbar />
+            <main id="main-content" tabIndex={-1}>
+            <GiftCardHeader />
             <section id="giftCardComponent">
                 <div id="giftCardComponentStep3">
                     <div>
@@ -27,7 +27,7 @@ export default function GiftCardSuccess() {
                     <Image src={'/gift-card/gift-card.png'} alt="imagen" width={1000} height={1000} />
                 </div>
             </section>
-            <FooterMini />
+            </main>
         </>
     );
 }

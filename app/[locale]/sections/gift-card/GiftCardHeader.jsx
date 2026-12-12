@@ -22,7 +22,7 @@ export const GiftCardHeader = () => {
     }, []);
 
     return (
-        <section id="giftCardHeader">
+        <header id="giftCardHeader">
             <Star width={isMobile ? '5vh' : '10vh'} top={isMobile ? '11vh' : '22vh'} right={isMobile ? '83vw' : '80vw'} opacity={animStep == 1 ? 1 : 0} />
             <Star width={isMobile ? '8vh' : '20vh'} top={isMobile ? '30vh':'46vh'} right={isMobile ? '5vw':'15vw'} opacity={animStep == 2 ? 1 : 0} />
             <div id="giftCardHeaderTextura">
@@ -32,6 +32,6 @@ export const GiftCardHeader = () => {
                 <h1>{t('title').split('\n')[0]} <br /> {t('title').split('\n')[1]}</h1>
                 <p>{t('subtitle')}</p>
             </article>
-        </section>
+        </header>
     );
 };

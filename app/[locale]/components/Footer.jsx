@@ -1,162 +1,75 @@
 "use client";
-import Image from "next/image";
-import Link from "next/link";
-import { FaInstagram, FaWhatsapp} from "react-icons/fa";
-import { MdMailOutline } from "react-icons/md";
-import { LinkComponent } from "./LinkComponent";
-import { Textura } from "./Textura";
-import { useTranslations } from "next-intl";
-import { AiOutlineYoutube } from "react-icons/ai";
-import { RiFacebookFill } from "react-icons/ri";
+
+import Image from 'next/image';
+import {useLocale, useTranslations} from 'next-intl';
+import {usePathname} from 'next/navigation';
+import {AiFillInstagram} from 'react-icons/ai';
+import {FaFacebookF, FaInstagram, FaYoutube} from 'react-icons/fa';
+import {LinkComponent as LocalLink} from './LinkComponent';
+import {Textura} from './Textura';
+import {redesignedRooms} from '../sections/homeRedesign/content';
+import {switchLocaleHref} from '@/app/lib/routes';
+import {venues} from '@/app/lib/venueDetails';
+
+const footerCopy = {
+  es: {cta: '¿Ya armaste el grupo?', subtitle: 'Reservás online en menos de 1 minuto.', button: 'Ver turnos disponibles', locations: 'Dónde estamos', rooms: 'Juegos', plans: 'Planes', contact: 'Contacto', directions: 'Cómo llegar', hours: 'Ver horarios', privacy: 'Política de Privacidad', plansLinks: ['Cumpleaños', 'Empresas', 'Gift Card', 'Precios', 'Preguntas frecuentes']},
+  en: {cta: 'Got your group together?', subtitle: 'Book online in less than 1 minute.', button: 'See available times', locations: 'Find us', rooms: 'Games', plans: 'Plans', contact: 'Contact', directions: 'Get directions', hours: 'Opening hours', privacy: 'Privacy Policy', plansLinks: ['Birthdays', 'Corporate events', 'Gift Card', 'Prices', 'FAQs']},
+};
 
 export const Footer = () => {
-  const t = useTranslations("footer");
+  const locale = useLocale();
+  const pathname = usePathname();
+  const copy = footerCopy[locale];
+  const t = useTranslations('rooms');
+  if (pathname.split('/').includes('admin')) return null;
 
-  return (
-    <footer id="footer">
-      <article>
-        <h3>{t("where")}</h3>
-        <p>
-          <Link
-            href={"https://maps.app.goo.gl/fWmcbpJ12GNTUyL56"}
-            target="_blank"
-          >
-            {t("locations.recoleta.name")}{" "}
-            <svg
-              width="40"
-              height="40"
-              viewBox="0 0 40 40"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M29.4282 8.84003C24.2216 3.71836 15.7799 3.71836 10.5732 8.84003C9.33705 10.0478 8.35476 11.4904 7.6841 13.0832C7.01345 14.676 6.66797 16.3868 6.66797 18.115C6.66797 19.8433 7.01345 21.5541 7.6841 23.1468C8.35476 24.7396 9.33705 26.1823 10.5732 27.39L19.9999 36.665L29.4282 27.39C30.6644 26.1823 31.6467 24.7396 32.3174 23.1468C32.988 21.5541 33.3335 19.8433 33.3335 18.115C33.3335 16.3868 32.988 14.676 32.3174 13.0832C31.6467 11.4904 30.6644 10.0478 29.4282 8.84003ZM19.9999 22.4984C18.8866 22.4984 17.8416 22.065 17.0532 21.2784C16.2728 20.4963 15.8345 19.4365 15.8345 18.3317C15.8345 17.2268 16.2728 16.1671 17.0532 15.385C17.8399 14.5984 18.8866 14.165 19.9999 14.165C21.1132 14.165 22.1599 14.5984 22.9466 15.385C23.727 16.1671 24.1653 17.2268 24.1653 18.3317C24.1653 19.4365 23.727 20.4963 22.9466 21.2784C22.1599 22.065 21.1132 22.4984 19.9999 22.4984Z"
-                fill="#C6EF4C"
-              />
-            </svg>
-            <span>{t("locations.recoleta.address")} </span>
-          </Link>
-          <Link
-            href={"https://maps.app.goo.gl/waS9NMFjGD4RXT9F6"}
-            target="_blank"
-          >
-            {t("locations.palermo.name")}{" "}
-            <svg
-              width="40"
-              height="40"
-              viewBox="0 0 40 40"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M29.4282 8.84003C24.2216 3.71836 15.7799 3.71836 10.5732 8.84003C9.33705 10.0478 8.35476 11.4904 7.6841 13.0832C7.01345 14.676 6.66797 16.3868 6.66797 18.115C6.66797 19.8433 7.01345 21.5541 7.6841 23.1468C8.35476 24.7396 9.33705 26.1823 10.5732 27.39L19.9999 36.665L29.4282 27.39C30.6644 26.1823 31.6467 24.7396 32.3174 23.1468C32.988 21.5541 33.3335 19.8433 33.3335 18.115C33.3335 16.3868 32.988 14.676 32.3174 13.0832C31.6467 11.4904 30.6644 10.0478 29.4282 8.84003ZM19.9999 22.4984C18.8866 22.4984 17.8416 22.065 17.0532 21.2784C16.2728 20.4963 15.8345 19.4365 15.8345 18.3317C15.8345 17.2268 16.2728 16.1671 17.0532 15.385C17.8399 14.5984 18.8866 14.165 19.9999 14.165C21.1132 14.165 22.1599 14.5984 22.9466 15.385C23.727 16.1671 24.1653 17.2268 24.1653 18.3317C24.1653 19.4365 23.727 20.4963 22.9466 21.2784C22.1599 22.065 21.1132 22.4984 19.9999 22.4984Z"
-                fill="#C6EF4C"
-              />
-            </svg>
-            <span>{t("locations.palermo.address")} </span>
-          </Link>
-        </p>
-      </article>
-
-      <article>
-        <Image
-          src="/logo-colorido.png"
-          alt={t("logoAlt")}
-          width={486}
-          height={181}
-        />
-      </article>
-
-      <article>
-        <div>
-          <h3>{t("social")}</h3>
-
-          <div>
-            <Link
-              target="_blank"
-              href={"https://www.instagram.com/gamehouseba/"}
-            >
-              <FaInstagram />
-            </Link>
-            <Link
-              target="_blank"
-              href={"https://www.facebook.com/gamehouseba/"}
-            >
-              <RiFacebookFill />
-            </Link>
-            <Link target="_blank" href={"https://www.youtube.com/@gamehouseba"}>
-              <AiOutlineYoutube />
-            </Link>
-          </div>
+  const nextLocale = locale === 'es' ? 'en' : 'es';
+  const rooms = t.raw('list');
+  const ratingLabel = rating => new Intl.NumberFormat(locale === 'es' ? 'es-AR' : 'en-US').format(rating);
+  const destinations = ['/cumpleanios', '/empresas', '/gift-card', '/precios', '/faq'];
+  return <footer id="siteFooter">
+    <div className="siteFooter__mobile">
+      <LocalLink className="button-g siteFooter__mobileBooking" href="/reservar">{copy.button}</LocalLink>
+      {Object.entries(venues).map(([key, {name, address, rating, map, telephone, tel}]) => <section className={`siteFooter__mobileLocation siteFooter__mobileLocation--${key}`} key={key}>
+        <div><h3>{name}</h3><p>{address} · ★ {ratingLabel(rating)}</p><a className="siteFooter__venuePhone" href={`tel:${tel}`}>{telephone}</a></div>
+        <a className="siteFooter__directions" href={map} target="_blank" rel="noopener noreferrer">{copy.directions}</a>
+        <details><summary>{copy.hours}</summary><p>{locale === 'es' ? 'Consultá los turnos disponibles para esta sede.' : 'Check available times for this location.'}</p><LocalLink href={`/${name.toLowerCase()}`}>{copy.button} →</LocalLink></details>
+      </section>)}
+      <nav className="siteFooter__mobileLinks" aria-label={copy.plans}>
+        <LocalLink href="/salas">{locale === 'es' ? 'Salas de escape' : 'Escape rooms'}</LocalLink>
+        {copy.plansLinks.map((label, index) => <LocalLink href={destinations[index]} key={label}>{label}</LocalLink>)}
+      </nav>
+      <div className="siteFooter__mobileContact">
+        <div className="siteFooter__mobileSocials">
+          <a href="mailto:hola@gamehouseba.com" aria-label="Email">✉</a>
+          <a href="https://www.instagram.com/gamehouseba/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><AiFillInstagram /></a>
+          <a href="https://www.facebook.com/gamehouseba/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><FaFacebookF /></a>
+          <a href="https://www.youtube.com/@gamehouseba" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><FaYoutube /></a>
+          <a href={switchLocaleHref(pathname, locale, nextLocale)} hrefLang={nextLocale} aria-label={locale === 'es' ? 'Switch to English' : 'Cambiar a español'}>{locale === 'es' ? 'En' : 'Es'}</a>
         </div>
-
-        <div>
-          <h3>{t("contact")}</h3>
-          <div>
-            <p className="emailFooter">
-              <MdMailOutline />
-              <span>
-                hola@gamehouseba.com{" "}
-                <svg
-                  onClick={() =>
-                    navigator.clipboard.writeText("hola@gamehouseba.com")
-                  }
-                  width="20"
-                  height="20"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M16.667 1.66663H8.33366C7.41699 1.66663 6.66699 2.41663 6.66699 3.33329V11.6666C6.66699 12.5833 7.41699 13.3333 8.33366 13.3333H16.667C17.5837 13.3333 18.3337 12.5833 18.3337 11.6666V3.33329C18.3337 2.41663 17.5837 1.66663 16.667 1.66663ZM16.667 11.6666H8.33366V3.33329H16.667V11.6666Z"
-                    fill="#0A001A"
-                  />
-                  <path
-                    d="M11.667 16.6666H3.33366V8.33329H5.00033V6.66663H3.33366C2.41699 6.66663 1.66699 7.41663 1.66699 8.33329V16.6666C1.66699 17.5833 2.41699 18.3333 3.33366 18.3333H11.667C12.5837 18.3333 13.3337 17.5833 13.3337 16.6666V15H11.667V16.6666Z"
-                    fill="#0A001A"
-                  />
-                </svg>
-              </span>
-            </p>
-            <Link
-              target="_blank"
-              href={"https://wa.me/5491164990581?text=Hola!"}
-            >
-              <FaWhatsapp />
-            </Link>
-          </div>
+        <p><a href="mailto:hola@gamehouseba.com">hola@gamehouseba.com</a> · <a href="tel:+5491164990581">+54 9 11 6499-0581</a></p>
+      </div>
+    </div>
+    <div className="siteFooter__cta"><h2>{copy.cta}</h2><p>{copy.subtitle}</p><LocalLink className="button-g siteFooter__button" href="/reservar">{copy.button}</LocalLink></div>
+    <div className="siteFooter__grid">
+      <section className="siteFooter__locations"><h3>{copy.locations}</h3>
+        {Object.values(venues).map(({name, address, rating, map, telephone, tel}) => <p key={name}>
+          <strong>{name}</strong> · {address}, CABA · ★ {ratingLabel(rating)} {locale === 'es' ? 'en' : 'on'} Google ·{' '}
+          <a href={map} target="_blank" rel="noopener noreferrer">{copy.directions}</a><br />
+          <a href={`tel:${tel}`}>{telephone}</a>
+        </p>)}
+        <details><summary>{copy.hours}</summary><p>{locale === 'es' ? 'Consultá los horarios disponibles para cada sede y día.' : 'Check available times for each location and day.'}</p><LocalLink href="/reservar">{copy.button} →</LocalLink></details>
+      </section>
+      <section className="siteFooter__rooms"><h3>{copy.rooms}</h3><div>{redesignedRooms.map(room => <LocalLink href={room.href} key={room.key}>{rooms.find(item => item.key === room.key)?.name || room.name}</LocalLink>)}</div></section>
+      <section className="siteFooter__plans"><h3>{copy.plans}</h3>{copy.plansLinks.map((label, index) => <LocalLink href={destinations[index]} key={label}>{label}</LocalLink>)}</section>
+      <section className="siteFooter__contact"><h3>{copy.contact}</h3><a href="mailto:hola@gamehouseba.com">hola@gamehouseba.com</a><a href="tel:+5491164990581">+54 9 11 6499-0581</a>
+        <div className="siteFooter__socials">
+          <a href="https://www.instagram.com/gamehouseba/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><FaInstagram /></a>
+          <a href="https://www.facebook.com/gamehouseba/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><FaFacebookF /></a>
+          <a href="https://www.youtube.com/@gamehouseba" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><FaYoutube /></a>
         </div>
-        <p>
-          {t("email")} <br />
-          {t("phone")}
-        </p>
-
-        <Link
-          className="button-g"
-          target="_blank"
-          href={"https://wa.me/5491164990581?text=Hola!"}
-        >
-          {t("consultButton")}
-        </Link>
-      </article>
-
-      <article>
-        <p>{t("copyright")}</p>
-
-        <Image
-          src="/logo-llave.png"
-          alt={t("logoAlt")}
-          width={486}
-          height={181}
-        />
-        <p className="footerUtilityLinks">
-          <LinkComponent href={"/politicas-de-privacidad"} target="_blank">
-            {t("privacy")}
-          </LinkComponent>
-          <LinkComponent href="/gift-card">{t("giftCard")}</LinkComponent>
-        </p>
-        <Textura select={"espiral-rosa-verde"} />
-      </article>
-    </footer>
-  );
+      </section>
+    </div>
+    <div className="siteFooter__bottom"><Textura select="espiral-rosa-verde" /><LocalLink href="/"><Image src="/logo-llave.png" alt="Game House" width={36} height={36} /></LocalLink><p>{new Date().getFullYear()} GAME HOUSE SA ©</p><LocalLink href="/politicas-de-privacidad">{copy.privacy}</LocalLink><LocalLink href="/gift-card">Gift-Card</LocalLink></div>
+  </footer>;
 };

@@ -1,130 +1,182 @@
-nav {
-    background-color: #5A189A;
-    height: 106px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 24px 48px;
-    border-radius: 24px;
-    width: 95%;
+.siteNavigation {
+    --site-nav-top: 40px;
+    --site-nav-height: 106px;
+    --site-nav-gutter: 64px;
+    --site-nav-max-width: 1400px;
+    --site-nav-link-gap: 24px;
+    --site-nav-link-padding: 12px;
+}
+.siteNavbar {
     position: fixed;
     z-index: 100;
-    justify-self: center;
-    top: 40px;
-
-    #whatsapp {
-        position: fixed;
-        bottom: 48px;
-        right: 0px;
-        border-radius: 50px 0 0 50px;
-        padding: 16px;
-        padding-right: 64px;
-        background-color: #00E1A6;
-
-        &.whatsapp--booking {
-            padding-right: 16px;
-        }
-
-        svg {
-            width: 40px;
-            height: 41px;
-        }
+    top: var(--site-nav-top);
+    left: 0;
+    right: 0;
+    width: calc(100% - 2 * var(--site-nav-gutter));
+    max-width: var(--site-nav-max-width);
+    height: var(--site-nav-height);
+    margin-inline: auto;
+    padding: 24px 48px;
+    border-radius: 24px;
+    background: #5A189A;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    a:focus-visible, button:focus-visible { outline: 3px solid #C6EF4C; outline-offset: 4px; }
+    &__brand { display: flex; flex-shrink: 0; }
+    &__brand img { width: 119px; height: 44px; }
+    &__links { display: flex; align-items: center; gap: var(--site-nav-link-gap); }
+    &__links > .navLink, .navRoomsToggle { display: inline-flex; align-items: center; min-height: 56px; padding: 14px var(--site-nav-link-padding); }
+    .navLink { font-size: 18px; font-weight: 500; line-height: 1.3; white-space: nowrap; }
+    .navLink:hover, .navLink[aria-current='page'] { color: #C6EF4C; }
+    &__actions { display: flex; align-items: center; gap: var(--site-nav-link-gap); margin-left: auto; }
+    &__actions .button-g { min-width: 160px; font-size: 18px; }
+    .languageSwitcher { display: grid; place-items: center; min-width: 56px; height: 56px; padding: 12px; border-radius: 16px; background: #9B3FAA; color: #fff; font-size: 16px; font-weight: 600; }
+    #navDivMobile { display: none; }
+}
+.navRoomsToggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    border: 0;
+    border-radius: 18px;
+    background: transparent;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+    cursor: pointer;
+    svg { width: 16px; height: 16px; transition: transform .2s; }
+    &[aria-expanded='true'], &:hover { background: #fff; color: #5A189A; }
+    &[aria-expanded='true'] svg { transform: rotate(180deg); }
+}
+.navMega {
+    position: fixed;
+    z-index: 99;
+    top: calc(var(--site-nav-top) + var(--site-nav-height) + 10px);
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    width: calc(100% - 2 * var(--site-nav-gutter));
+    max-width: var(--site-nav-max-width);
+    max-height: calc(100dvh - var(--site-nav-top) - var(--site-nav-height) - 26px);
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1.1fr) minmax(240px, .8fr);
+    gap: 26px;
+    padding: 26px;
+    border-radius: 30px;
+    background: #180329;
+    box-shadow: 0 16px 40px #0003;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-12px) scale(.985);
+    transform-origin: top center;
+    transition: opacity .22s ease, transform .26s ease, visibility 0s linear .26s;
+    &[data-open='true'] {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0) scale(1);
+        transition-delay: 0s;
     }
-
-    div {
-        display: flex;
-        gap: 40px;
-        justify-content: center;
-        align-items: center;
-
-        .navLink {
-            font-size: 16px;
-            cursor: pointer;
-            font-weight: 500;
-
-            &:hover {
-                color: #FFB9F4;
-            }
-        }
-
-        .navLinkDiv {
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-            background-color: #5A189A;
-            justify-content: start;
-            align-items: center;
-
-            p {
-                font-size: 16px;
-                cursor: pointer;
-                font-weight: 500;
-
-            &:hover {
-                color: #FFB9F4;
-            }
-            }
-
-            .navLinkDivDrop {
-                position: absolute;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                gap: 24px;
-                background-color: #5A189A;
-                top: 60px;
-                padding-top: 10px;
-                justify-content: start;
-                border-radius: 0 0 24px 24px;
-                width: 152px;
-                height: 96px;
-                cursor: default;
-            }
-
-            a {
-                font-size: 16px;
-                cursor: pointer;
-                font-weight: 500;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                &:nth-child(2) {
-                    transform: translateX(2px);
-                }
-                &:hover {
-                    color: #FFB9F4;
-                }
-            }
-        }
-
-        &:nth-child(3) {
-            align-items: center;
-            gap: 24px;
-
-            .button-g {
-                min-width: 200px;
-            }
-
-            .languageSwitcher {
-                height: 40px;
-                width: 40px;
-                min-width: 40px;
-                border-radius: 8px;
-                background-color: #9B3FAA;
-                display: flex;
-                cursor: pointer;
-                text-transform: capitalize;
-                align-items: center;
-                justify-content: center;
-                font-weight: 500;
-                font-size: 16px;
-            }
-        }
+    a:focus-visible { outline: 3px solid #C6EF4C; outline-offset: 4px; }
+    &__recoletaRooms { display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin-top: 20px; }
+    &__palermoRooms { margin-top: 20px; }
+}
+.navMegaSite {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 74px;
+    padding: 12px 20px;
+    border-radius: 18px;
+    color: #0A001A;
+    > svg { width: 20px; height: 24px; flex-shrink: 0; }
+    > span { display: flex; flex-direction: column; gap: 6px; }
+    strong { font-family: 'Vastago Grotesk', sans-serif; font-size: 21px; font-weight: 900; text-transform: uppercase; line-height: 1.15; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    span, b { color: #0A001A; font-size: 16px; line-height: 1.3; }
+    small { border-radius: 12px; padding: 2px 10px; background: #fff; font-family: 'Roboto', sans-serif; font-size: 13px; font-weight: 700; text-transform: none; }
+    &--recoleta { background: #FF7835; }
+    &--palermo { background: #008CF0; }
+    &:hover b { text-decoration: underline; }
+}
+.navMegaRoom {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-radius: 14px;
+    padding: 2px 6px;
+    min-width: 0;
+    img { width: 60px; height: 60px; object-fit: cover; border-radius: 14px; flex-shrink: 0; }
+    &__copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    &__title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: #fff; font-size: 18px; font-weight: 700; line-height: 1.2; }
+    &__facts { color: #C8BCD6; font-size: 15px; line-height: 1.3; }
+    small { padding: 2px 8px; border-radius: 12px; background: #FFB9F4; color: #0A001A; font-size: 12px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+    &:hover { background: #ffffff0D; }
+    &:hover .navMegaRoom__title, &[aria-current='page'] .navMegaRoom__title { color: #C6EF4C; }
+}
+.navMegaHelp {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    border-radius: 24px;
+    padding: 24px;
+    background: #C6EF4C;
+    h2 { color: #0A001A; font-size: 28px; line-height: 1.05; }
+    p { color: #0A001A; font-size: 18px; line-height: 1.45; }
+    > a { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid #0A001A33; margin-top: auto; padding-top: 20px; color: #0A001A; font-size: 18px; font-weight: 700; line-height: 1.3; }
+    > a svg { width: 24px; height: 24px; flex-shrink: 0; transition: transform .2s; }
+    > a:hover svg { transform: translateX(4px); }
+}
+.siteWhatsapp {
+    position: fixed;
+    z-index: 90;
+    bottom: 48px;
+    right: 0;
+    display: grid;
+    place-items: center;
+    padding: 16px 32px 16px 16px;
+    border-radius: 50px 0 0 50px;
+    background: #00E1A6;
+    color: #000;
+    svg { width: 40px; height: 40px; }
+}
+@media (min-width: 1121px) {
+    #navDrop { display: none; }
+}
+@media (min-width: 1121px) and (max-width: 1400px) {
+    .siteNavigation { --site-nav-link-gap: 16px; --site-nav-link-padding: 8px; }
+    .siteNavbar { gap: 16px; .navLink, .navRoomsToggle { font-size: 16px; } &__actions .button-g { min-width: 130px; } }
+    .navMega { gap: 18px; padding: 20px; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(220px, .85fr); }
+    .navMegaSite { padding-inline: 14px; gap: 8px; strong { font-size: 18px; } span, b { font-size: 14px; } }
+    .navMegaRoom { gap: 10px; img { width: 52px; height: 52px; } &__title { font-size: 16px; } &__facts { font-size: 13px; } }
+    .navMegaHelp { padding: 20px; h2 { font-size: 25px; } p { font-size: 16px; } > a { font-size: 16px; } }
+}
+@media (min-width: 1121px) and (max-width: 1251px) {
+    .siteNavigation { --site-nav-height: 90px; }
+}
+@media (max-width: 1120px) {
+    .siteNavigation { --site-nav-top: 16px; --site-nav-height: 70px; --site-nav-gutter: 16px; --site-nav-max-width: none; }
+    .siteNavbar {
+        top: 16px;
+        height: 70px;
+        padding: 0 20px;
+        border-radius: 24px;
+        &__brand img { width: auto; height: 30px; }
+        &__links, &__actions { display: none; }
+        #navDivMobile { display: flex; align-items: center; gap: 24px; margin-left: auto; .button-g { height: 40px; } button { width: 40px; height: 40px; border: 0; border-radius: 8px; background: #fff; color: #000; font-size: 28px; cursor: pointer; } }
     }
+    .navMega { display: none; }
+    .siteWhatsapp svg { width: 24px; height: 24px; }
+}
 
-    #navDivMobile {
-        display: none;
-    }
+
+@media (prefers-reduced-motion: reduce) {
+    .navMega, .navRoomsToggle svg { transition: none; }
 }
 
 #navDrop {
@@ -236,91 +288,5 @@ nav {
         justify-content: center;
         font-weight: 500;
         font-size: 12px;
-    }
-}
-
-@media (min-width: 1121px) {
-    #navDrop { display: none; }
-}
-
-@media (max-width: 1120px) and (max-height: 760px) {
-    #navDrop {
-        article { gap: 12px; }
-        .navDropBooking { min-height: 48px; }
-        .navDropLinks > a { min-height: 48px; strong { font-size: 18px; } }
-        .navDropSites .navDropSiteCard { padding: 10px 12px; gap: 4px; }
-        .navDropFooter { padding-top: 12px; }
-    }
-}
-
-@media (max-width: 1251px) {
-    nav {
-        height: 90px;
-
-        div {
-            a {
-                font-size: 16px;
-            }
-
-            &:nth-child(3) {
-                .button-g {
-                    min-width: 140px;
-                }
-
-                .languageSwitcher {
-                    font-size: 16px;
-                }
-            }
-        }
-
-        #whatsapp {
-            svg {
-                width: 24px;
-                height: 24px;
-            }
-        }
-    }
-}
-
-@media (max-width:1120px) {
-    nav {
-        height: 70px;
-        padding: 0 20px;
-        width: calc(100% - 32px);
-        margin: 0 16px;
-        top: 16px;
-
-        div {
-            display: none;
-        }
-
-        img {
-            height: 30px;
-            width: auto;
-        }
-
-        #navDivMobile {
-            display: flex;
-            width: 100%;
-            justify-content: flex-end;
-            gap: 24px;
-
-            a {
-                padding: 0 24px;
-                height: 40px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-            }
-
-            button {
-                background-color: transparent;
-                border: none;
-            }
-        }
-
-        #whatsapp {
-            padding-right: 32px;
-        }
     }
 }
