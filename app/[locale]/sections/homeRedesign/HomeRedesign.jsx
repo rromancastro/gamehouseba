@@ -3,6 +3,8 @@
 import {useEffect, useRef, useState} from 'react';
 import Image from 'next/image';
 import {useLocale, useTranslations} from 'next-intl';
+import {GoDot, GoDotFill} from 'react-icons/go';
+import {IoIosArrowBack, IoIosArrowForward} from 'react-icons/io';
 import {LinkComponent as LocalLink} from '../../components/LinkComponent';
 import {Video} from '../../components/Video';
 import {Textura} from '../../components/Textura';
@@ -202,6 +204,23 @@ function SocialProof({copy}) {
           <span className="newHomeReview__author">{author} · {copy.googleReview}</span>
         </button>;
       })}
+    </div>
+    <div className="newHomeProof__dots" role="group" aria-label={locale === 'es' ? 'Elegir reseña' : 'Choose a review'}>
+      <button type="button" className="newHomeProof__arrow"
+        aria-label={locale === 'es' ? 'Reseña anterior' : 'Previous review'} onClick={() => changeReview(-1)}>
+        <IoIosArrowBack aria-hidden="true" />
+      </button>
+      <div className="newHomeProof__dotItems">
+      {homeReviews.map(([, author], index) => <button type="button" key={author}
+        aria-label={`${locale === 'es' ? 'Ver reseña de' : 'Show review by'} ${author}`}
+        aria-pressed={activeReview === index} onClick={() => setActiveReview(index)}>
+        {activeReview === index ? <GoDotFill aria-hidden="true" /> : <GoDot aria-hidden="true" />}
+      </button>)}
+      </div>
+      <button type="button" className="newHomeProof__arrow"
+        aria-label={locale === 'es' ? 'Reseña siguiente' : 'Next review'} onClick={() => changeReview(1)}>
+        <IoIosArrowForward aria-hidden="true" />
+      </button>
     </div>
   </section>;
 }

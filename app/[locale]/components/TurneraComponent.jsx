@@ -11,7 +11,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { bookingStepPath, bookingStepFromPath } from "@/app/lib/bookingFlow";
 import { getBookingPhoneError, normalizeBookingPhone } from "@/app/lib/bookingPhone";
-import { EmpresasSeventhSection, HomeSeventhSection } from "../sections";
+import { EmpresasSeventhSection } from "../sections";
 import { FaUsers } from "react-icons/fa";
 import { PiMoonStarsFill } from "react-icons/pi";
 import { TbClock } from "react-icons/tb";
@@ -1522,7 +1522,6 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                     <p id="bookeo">Powered by <b>Bookeo</b></p>
                 </section>
                 <EmpresasSeventhSection />
-                <HomeSeventhSection />
             </div>}
 
             {

@@ -15,12 +15,6 @@
 
 .newHomeContainer { width: 100%; padding-inline: clamp(16px, 3vw, 64px); margin-inline: auto; }
 
-@media (min-width: 1121px) {
-    body:has(.newHome) .siteNavigation {
-        --site-nav-gutter: clamp(16px, 3vw, 64px);
-        --site-nav-max-width: none;
-    }
-}
 .newHomeSections { display: flex; flex-direction: column; gap: 64px; padding-top: 64px; padding-bottom: 100px; }
 .newHomePanel { background: var(--home-panel); border-radius: 32px; }
 .newHome .newHomeButton {
@@ -164,9 +158,12 @@
 }
 .newHomeProof__reviews {
     --review-gap: 16px;
+    --review-width: calc((100cqw - 2 * var(--review-gap)) / 3);
+    container-type: inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
+    align-items: center;
     overflow: hidden;
     overflow: clip;
     margin-top: 20px;
@@ -174,7 +171,9 @@
 }
 .newHomeReview {
     grid-area: 1 / 1;
-    width: calc((100% - 2 * var(--review-gap)) / 3);
+    width: fit-content;
+    max-width: var(--review-width);
+    height: fit-content;
     min-width: 0;
     margin: 0;
     border: 0;
@@ -186,7 +185,7 @@
     padding: 24px;
     opacity: .5;
     cursor: pointer;
-    transform: translateX(calc(var(--review-offset) * (100% + var(--review-gap))));
+    transform: translateX(calc(var(--review-offset) * (var(--review-width) + var(--review-gap))));
     transition: transform .45s ease, opacity .45s ease, visibility 0s;
     &[aria-hidden='true'] { visibility: hidden; pointer-events: none; transition-delay: 0s, 0s, .45s; }
     &--active { opacity: 1; }
@@ -194,6 +193,17 @@
     &__author { display: block; color: #C8BCD6; font-size: 13px; line-height: 1.5; }
     &:focus-visible { outline-offset: -4px; }
 }
+.newHomeProof__dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    button { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; background: transparent; color: #fff; cursor: pointer; }
+    svg { font-size: 14px; }
+    .newHomeProof__arrow { flex-shrink: 0; width: 32px; height: 32px; svg { font-size: 32px; } }
+}
+.newHomeProof__dotItems { display: flex; justify-content: center; flex-wrap: wrap; min-width: 0; gap: 0; button { width: 18px; } }
 .newHomeStars { color: #C6EF4C; font-size: 20px; letter-spacing: 2px; }
 .newHomeBooking {
     &__steps { padding: 32px 40px; display: grid; grid-template-columns: 1.2fr 2.6fr auto; align-items: center; gap: 32px; }
@@ -450,7 +460,7 @@
         &__actions .newHomeButton:last-child { grid-column: 2; grid-row: 5; justify-self: start; min-height: 24px; padding: 0; font-size: 12px; color: var(--home-lime); background: transparent; border: 0; border-radius: 0; text-align: left; justify-content: start; }
     }
     .newHomeRoomHelp { display: none; }
-    .newHomeProof__top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .newHomeProof__top { display: none; }
     .newHomeStat {
         min-height: 132px; padding: 18px 10px;
         strong { font-size: clamp(30px, 9vw, 44px); }
@@ -459,6 +469,7 @@
     }
     .newHomeProof__reviews {
         --review-gap: 8px;
+        --review-width: calc(100cqw - 2 * var(--home-mobile-gutter) - 44px);
         padding: 0;
         margin-top: 14px;
         margin-inline: calc(-1 * var(--home-mobile-gutter));
@@ -468,8 +479,6 @@
         display: flex;
         flex-direction: column;
         align-items: flex-start;
-        width: calc(100% - 2 * var(--home-mobile-gutter) - 44px);
-        min-height: 180px;
         padding: 20px 16px;
         &__quote { font-size: 15px; line-height: 1.5; color: #fff; overflow-wrap: anywhere; }
         &__author { color: #C8BCD6; font-size: 13px; overflow-wrap: anywhere; }
@@ -563,7 +572,4 @@
         &__icon { font-size: 24px; line-height: 1; }
         &__answer p { font-size: 14px; }
     }
-    body:has(.newHome) .siteNavigation { --site-nav-gutter: var(--home-mobile-gutter); }
-    body:has(.newHome) .siteNavbar { top: 10px; padding-inline: 14px; height: 62px; border-radius: 20px; }
-    body:has(.newHome) .siteNavbar #navDivMobile { gap: 10px; .button-g { min-width: 0; padding-inline: 18px; font-size: 14px; } }
 }

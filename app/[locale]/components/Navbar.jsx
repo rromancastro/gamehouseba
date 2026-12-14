@@ -9,6 +9,7 @@ import {FaWhatsapp} from 'react-icons/fa';
 import {PiArrowRightBold, PiCaretDownBold, PiMapPinFill} from 'react-icons/pi';
 import {getInternalPathname, localizeHref, switchLocaleHref} from '@/app/lib/routes';
 import {redesignedRooms} from '../sections/homeRedesign/content';
+import {birthdayWhatsApp, trackBirthdayWhatsApp} from '@/app/lib/birthdayModel.mjs';
 
 const recoletaOrder = ['elOtroLado', 'infiltrados', 'laGranEstafa', 'operacionMedellin', 'guardian', 'paranaAirlines'];
 
@@ -25,7 +26,11 @@ export const Navbar = ({roomKey}) => {
     const showWhatsapp = !roomKey && showBookingButton;
     const localizedPath = switchLocaleHref(pathname, locale, nextLocale);
     const withLocale = path => localizeHref(path, locale);
-    const bookingHref = withLocale(roomKey ? '/reservar?sala=' + encodeURIComponent(roomKey) : '/reservar');
+    const isBirthday = internalPath === '/cumpleanios';
+    const bookingHref = isBirthday ? '#consulta-cumple' : withLocale(roomKey ? '/reservar?sala=' + encodeURIComponent(roomKey) : '/reservar');
+    const bookingLabel = isBirthday ? (locale === 'es' ? 'Consultar fecha' : 'Check a date') : t('button');
+    const whatsappHref = isBirthday ? birthdayWhatsApp({locale}) : 'https://wa.me/5491164990581?text=Hola!';
+    const onWhatsapp = source => { if (isBirthday) trackBirthdayWhatsApp('unspecified', source); };
     const isActive = path => internalPath === path || internalPath.startsWith(path + '/');
     const roomList = roomText.raw('list');
     const navigationRef = useRef(null);
@@ -126,10 +131,10 @@ export const Navbar = ({roomKey}) => {
             </div>
             <div className="siteNavbar__actions">
                 <a className="languageSwitcher" href={localizedPath} hrefLang={nextLocale}>{languageButtonLabel}</a>
-                {showBookingButton && <Link className="button-g" href={bookingHref} onClick={closeDesktop}>{t('button')}</Link>}
+                {showBookingButton && <Link className="button-g" href={bookingHref} onClick={closeDesktop}>{bookingLabel}</Link>}
             </div>
             <div id="navDivMobile">
-                {showBookingButton && <Link className="button-g" href={bookingHref}>{t('button')}</Link>}
+                {showBookingButton && <Link className="button-g" href={bookingHref}>{bookingLabel}</Link>}
                 <button type="button" aria-expanded={drop} aria-controls="navDrop" aria-label={t(drop ? 'mobile.close' : 'mobile.open')} onClick={() => setDrop(!drop)}>
                     {!drop ? <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <rect width="40" height="40" rx="8" fill="white" />
@@ -163,7 +168,7 @@ export const Navbar = ({roomKey}) => {
                 <Link href={withLocale('/salas')} onClick={closeDesktop}>{t('megaMenu.compare')}<PiArrowRightBold aria-hidden="true" /></Link>
             </aside>
         </div>
-        {showWhatsapp && <a id="whatsapp" className="siteWhatsapp" href="https://wa.me/5491164990581?text=Hola!" target="_blank" rel="noopener noreferrer" aria-label={t('mobile.whatsapp')}><FaWhatsapp aria-hidden="true" /></a>}
+        {showWhatsapp && <a id="whatsapp" className="siteWhatsapp" href={whatsappHref} onClick={() => onWhatsapp('floating')} target="_blank" rel="noopener noreferrer" aria-label={t('mobile.whatsapp')}><FaWhatsapp aria-hidden="true" /></a>}
         <div id="navDrop" hidden={!drop} role="navigation" aria-label={t('mobile.navigation')}>
             <article>
                 <div className="navDropLinks">
@@ -189,7 +194,7 @@ export const Navbar = ({roomKey}) => {
                     </div>)}
                 </div>
                 <footer className="navDropFooter">
-                    <a className="button-a navDropWhatsapp" href="https://wa.me/5491164990581?text=Hola!" target="_blank" rel="noopener noreferrer">
+                    <a className="button-a navDropWhatsapp" href={whatsappHref} onClick={() => onWhatsapp('mobile_menu')} target="_blank" rel="noopener noreferrer">
                         <FaWhatsapp aria-hidden="true" />{t('mobile.whatsapp')}
                     </a>
                     <div className="navDropUtilities">

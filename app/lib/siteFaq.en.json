@@ -170,12 +170,17 @@
       {
         "id": "birthday-age",
         "question": "What is the minimum age for birthday parties?",
-        "answer": "Children’s birthday parties are for ages 10 and up. We also offer packages for teenagers and adults."
+        "answer": "Our birthday parties are designed for children aged 9 to 13 at the Recoleta venue."
       },
       {
         "id": "birthday-guests",
         "question": "How many guests can we bring?",
         "answer": "It depends on how many rooms you book. Each room holds 2 to 8 players, and you can play several rooms at the same time with a larger group."
+      },
+      {
+        "id": "birthday-booking",
+        "question": "How do I book?",
+        "answer": "Choose Full, Smart or Play, enter your preferred date and number of children, and ask us on WhatsApp. We will reply with availability and a quote. A 50% deposit confirms your booking."
       },
       {
         "id": "cake",

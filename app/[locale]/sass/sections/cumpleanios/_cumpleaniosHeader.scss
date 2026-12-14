@@ -98,5 +98,6 @@
     #cumpleaniosHeader>div {
         padding-top: 120px;
         padding-bottom: 120px;
+        > p:first-of-type { margin-bottom: -8px; }
     }
 }

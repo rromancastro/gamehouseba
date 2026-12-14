@@ -14,7 +14,7 @@
 .item {
     border-bottom: 1px solid #ffffff26;
 
-    summary {
+    summary, .trigger {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -24,23 +24,33 @@
         cursor: pointer;
     }
 
+    .trigger { width: 100%; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
+
     summary::-webkit-details-marker { display: none; }
-    summary::after { content: '+'; color: #C6EF4C; font-size: 22px; }
+    summary::after, .trigger::after { content: '+'; color: #C6EF4C; font-size: 22px; }
+    .trigger[aria-expanded='true']::after { content: '−'; }
     &[open] summary::after { content: '−'; }
     h3 { text-transform: none; font: 700 16px/1.4 Roboto, sans-serif !important; }
 }
+
+.collapsible { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .5s ease-in-out, opacity .5s ease-in-out; }
+.collapsibleOpen { grid-template-rows: 1fr; opacity: 1; }
+.answerClip { min-height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .collapsible { transition: none; } }
 
 .answer { padding-bottom: 16px; }
 .answer p { line-height: 1.5; color: #E5DDED; }
 .answer a, .hours + p a { color: #C6EF4C; text-decoration: underline; }
 
 .hours {
+    color: #E5DDED;
     border-collapse: collapse;
     width: 100%;
     margin-block: 12px;
     font-size: clamp(12px, 3.6vw, 15px);
     text-align: left;
-    th, td { padding: 8px 4px; border-bottom: 1px solid #ffffff26; }
+    th, td { padding: 8px 4px; border-bottom: 1px solid #ffffff26; color: #E5DDED; }
+    thead th { color: #C6EF4C; }
 }
 .header {
     width: min(100%, 980px);

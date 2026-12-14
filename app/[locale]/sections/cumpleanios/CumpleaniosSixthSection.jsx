@@ -1,24 +1,27 @@
 "use client";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
-export const CumpleaniosSixthSection = () => {
+export const CumpleaniosSixthSection = ({title}) => {
     const t = useTranslations('common.gallery');
+    const locale = useLocale();
+    const photoAlt = number => locale === 'es'
+        ? `Festejo de cumpleaños de chicos en Game House Recoleta, foto ${number}`
+        : `Children celebrating a birthday at Game House Recoleta, photo ${number}`;
 
     const [fotoSelected, setFotoSelected] = useState(1);
-    const galleryVersion = "20260327";
 
     return (
         <section id="cumpleaniosSixthSection">
-            <h2>{t('title').split('\n')[0]} <br /> {t('title').split('\n')[1]}</h2>
+            <h2>{title || t('title')}</h2>
             <article>
-                <Image id="imagenPrincipal" src={`/cumpleanios/${fotoSelected}.avif`} alt={t('alt')} width={1000} height={1000} />
+                <Image id="imagenPrincipal" src={`/cumpleanios/${fotoSelected}.avif`} alt={photoAlt(fotoSelected)} width={1000} height={1000} sizes="(max-width: 760px) 75vw, 80vw" />
                 <div>
-                    <Image onClick={() => setFotoSelected(1)} style={{ opacity: fotoSelected == 1 ? '1' : '.5' }} src={`/cumpleanios/1.avif`} alt={t('alt')} width={300} height={300} />
-                    <Image onClick={() => setFotoSelected(2)} style={{ opacity: fotoSelected == 2 ? '1' : '.5' }} src={`/cumpleanios/2.avif`} alt={t('alt')} width={300} height={300} />
-                    <Image onClick={() => setFotoSelected(3)} style={{ opacity: fotoSelected == 3 ? '1' : '.5' }} src={`/cumpleanios/3.avif`} alt={t('alt')} width={300} height={300} />
-                    <Image onClick={() => setFotoSelected(4)} style={{ opacity: fotoSelected == 4 ? '1' : '.5' }} src={`/cumpleanios/4.avif`} alt={t('alt')} width={300} height={300} />
+                    {[1, 2, 3, 4].map(number => <button type="button" key={number} aria-label={photoAlt(number)}
+                        aria-pressed={fotoSelected === number} onClick={() => setFotoSelected(number)}>
+                        <Image src={`/cumpleanios/${number}.avif`} alt="" width={300} height={300} sizes="(max-width: 760px) 72px, 18vw" />
+                    </button>)}
                 </div>
             </article>
         </section>

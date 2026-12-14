@@ -8,8 +8,8 @@
     gap: 12px;
     color: #fff;
     h2, h3 { font-size: 24px; line-height: 1.1; }
-    p, a, summary { font-size: 14px; line-height: 1.5; color: inherit; }
-    a:focus-visible, summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+    p, a, .siteFooter__hoursToggle { font-size: 14px; line-height: 1.5; color: inherit; }
+    a:focus-visible, .siteFooter__hoursToggle:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
     .siteFooter__cta {
         background: linear-gradient(180deg, #5A189A 0%, #3F0F71 100%);
         border-radius: 24px;
@@ -25,16 +25,26 @@
     .siteFooter__grid { display: grid; grid-template-columns: 1.25fr 1.7fr .9fr 1.15fr; gap: 12px; }
     section { padding: 24px; border-radius: 24px; }
     section h3 { color: inherit; margin-bottom: 20px; }
+    .siteFooter__hoursToggle { width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font-family: inherit; text-align: left; }
+    .siteFooter__hoursContent { overflow: hidden; }
+    .siteFooter__hoursContentInner { display: flow-root; }
+    .siteFooter__hours { list-style: none; padding: 0; margin: 12px 0; font-size: 13px; line-height: 1.6; color: #fff; li { color: #fff; } }
+    .siteFooter__venueHours { margin-block: 16px; h4 { font-size: 14px; } .siteFooter__hours { margin-top: 4px; } }
+    .siteFooter__locationsSlot {
+        position: relative;
+        display: grid;
+        &[data-expanded='true'] { z-index: 2; }
+        &[data-expanded='true'] .siteFooter__locations { position: absolute; bottom: 0; inset-inline: 0; min-height: 100%; }
+    }
     .siteFooter__locations {
         background: linear-gradient(180deg, #F8773D 54.95%, #D1612F 110.66%);
         p { font-size: 13px; margin-bottom: 12px; }
         a { font-size: inherit; text-decoration: underline; }
-        details { border-top: 1px solid #ffffff40; padding-top: 12px; }
-        summary { list-style: none; cursor: pointer; font-weight: 700; display: flex; justify-content: space-between; }
-        summary::-webkit-details-marker { display: none; }
-        summary::after { content: '+'; }
-        details[open] summary::after { content: '−'; }
-        details p { margin-top: 12px; }
+        .siteFooter__disclosure { border-top: 1px solid #ffffff40; padding-top: 12px; }
+        .siteFooter__hoursToggle { list-style: none; cursor: pointer; font-weight: 700; display: flex; justify-content: space-between; }
+        .siteFooter__hoursToggle::after { content: '+'; }
+        .siteFooter__disclosure[data-open='true'] .siteFooter__hoursToggle::after { content: '−'; }
+        .siteFooter__disclosure p { margin-top: 12px; }
     }
     .siteFooter__rooms { background: linear-gradient(180deg, #9B3FAA 0%, #5A189A 100%); }
     .siteFooter__rooms > div { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; }
@@ -75,6 +85,7 @@
         .siteFooter__mobile { display: flex; flex-direction: column; gap: 12px; padding-top: 28px; }
         .siteFooter__mobileBooking { width: 100%; min-height: 54px; color: #000; font-size: 16px; text-align: center; }
         .siteFooter__mobileLocation {
+            .siteFooter__hours, .siteFooter__hours li { color: #000; }
             display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px;
             padding: 20px 16px; color: #0A001A; border-radius: 24px;
             &--recoleta { background: #FF7835; }
@@ -83,13 +94,12 @@
             p { font-size: 12px; }
             .siteFooter__venuePhone { display: inline-block; margin-top: 4px; font-size: 12px; text-decoration: underline; }
             .siteFooter__directions { align-self: center; background: #0A001A; color: #fff; border-radius: 30px; padding: 12px; font-size: 12px; font-weight: 700; }
-            details { grid-column: 1 / -1; border-top: 1px solid #0A001A30; padding-top: 12px; }
-            summary { display: flex; justify-content: space-between; min-height: 28px; align-items: center; list-style: none; font-weight: 700; cursor: pointer; }
-            summary::-webkit-details-marker { display: none; }
-            summary::after { content: '+'; font-size: 22px; }
-            details[open] summary::after { content: '−'; }
-            details p { margin-block: 10px; }
-            details a { text-decoration: underline; }
+            .siteFooter__disclosure { grid-column: 1 / -1; border-top: 1px solid #0A001A30; padding-top: 12px; }
+            .siteFooter__hoursToggle { display: flex; justify-content: space-between; min-height: 28px; align-items: center; list-style: none; font-weight: 700; cursor: pointer; }
+            .siteFooter__hoursToggle::after { content: '+'; font-size: 22px; }
+            .siteFooter__disclosure[data-open='true'] .siteFooter__hoursToggle::after { content: '−'; }
+            .siteFooter__disclosure p { margin-block: 10px; }
+            .siteFooter__disclosure a { text-decoration: underline; }
         }
         .siteFooter__mobileLinks { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; padding: 12px 4px; a { padding-block: 8px; font-size: 13px; } }
         .siteFooter__mobileContact { background: #18072D; padding: 20px 12px; border-radius: 24px; p { text-align: center; margin-top: 14px; font-size: 11px; color: #C8BCD6; } p a { font-size: inherit; } }

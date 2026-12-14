@@ -170,12 +170,17 @@
       {
         "id": "birthday-age",
         "question": "¿A partir de qué edad se puede festejar?",
-        "answer": "Para chicos, los cumpleaños son desde 10 años. También hay packs para adolescentes y adultos."
+        "answer": "La propuesta de cumpleaños está pensada para chicos de 9 a 13 años, en la sede Recoleta."
       },
       {
         "id": "birthday-guests",
         "question": "¿Cuántos invitados podemos llevar?",
         "answer": "Depende de la cantidad de salas que reserves: cada sala admite entre 2 y 8 jugadores, y podés combinar varias salas en simultáneo para grupos más grandes."
+      },
+      {
+        "id": "birthday-booking",
+        "question": "¿Cómo se reserva?",
+        "answer": "Elegí Full, Smart o Play, completá la fecha y la cantidad de chicos y consultanos por WhatsApp. Te respondemos con disponibilidad y presupuesto. La reserva se confirma con una seña del 50 %."
       },
       {
         "id": "cake",

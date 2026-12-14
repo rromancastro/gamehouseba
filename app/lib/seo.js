@@ -278,7 +278,7 @@ export const seoConfig = {
             title: "Birthday escape rooms | Game House Buenos Aires",
             description: "Celebrate birthdays for kids, teens or adults with escape rooms and immersive games in Buenos Aires.",
         },
-        image: "/cumpleanios/1.png",
+        image: "/cumpleanios/og-image.jpg",
     },
     "/gift-card": {
         es: {
@@ -425,7 +425,9 @@ export const buildLocalBusinessJsonLd = (locale = defaultLocale) => {
         },
         address: {
             "@type": "PostalAddress",
+            streetAddress: "Paraná 1022",
             addressLocality: "Buenos Aires",
+            addressRegion: "CABA",
             addressCountry: "AR",
         },
         availableLanguage: [language, locale === "en" ? "es-AR" : "en-US"],

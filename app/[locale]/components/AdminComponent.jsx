@@ -6,6 +6,7 @@ import { listenBookingStatuses } from "@/app/lib/adminDataClient.mjs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Calendar from "react-calendar";
 import AdminPopupSettings from "./AdminPopupSettings";
+import AdminBirthdays from "./AdminBirthdays";
 import AdminReservasRoomHeader from "./AdminReservasRoomHeader";
 import AdminExpenses from "./AdminExpenses";
 import BookingPhotoButton from "./BookingPhotoButton";
@@ -977,6 +978,7 @@ export const AdminComponent = () => {
     const canSeePopup = permissions.includes('popup');
     const canSeeGiftCards = permissions.includes('gift-cards');
     const canSeePrecios = permissions.includes('precios');
+    const canSeeBirthdays = permissions.includes('cumpleanios');
     const canSeeExpenses = permissions.includes('expenses');
 
     useEffect(() => {
@@ -2568,6 +2570,7 @@ export const AdminComponent = () => {
                             </button>
                         )}
                         {canSeePopup && <button className={settings === "popup" ? "active" : ""} onClick={() => setSettings("popup")}>Popup promocional</button>}
+                        {canSeeBirthdays && <button className={settings === "cumpleanios" ? "active" : ""} onClick={() => setSettings("cumpleanios")}>Cumpleaños</button>}
                         {canSeePrecios && (
                             <button
                                 className={settings === "precios" ? "active" : ""}
@@ -2586,6 +2589,7 @@ export const AdminComponent = () => {
                 {access && permissions.length === 0 && <p>No tenés acceso al panel de administración.</p>}
                 {canSeeExpenses && settings === "expenses" && <AdminExpenses key={user.uid} user={user} />}
                 {canSeePopup && settings === "popup" && <AdminPopupSettings key={user.uid} user={user} />}
+                {canSeeBirthdays && settings === "cumpleanios" && <AdminBirthdays key={user.uid} user={user} />}
                 {
                     canSeeGiftCards && settings === "gift-cards" && (
                         <div id="adminGiftCards">

@@ -1,0 +1,26 @@
+.panel {
+    flex: 1; min-width: 0; padding: clamp(20px, 3vw, 48px); color: #202426; background: #f6f7f5;
+    h1 { font-size: 36px; } h2 { font-size: 24px; margin: 28px 0 12px; } h3 { font-size: 18px; }
+    h1, h2, h3, h4, h5, h6, p, span, label, li, ul, ol, summary, strong, del, legend, option { color: #202426; }
+    a { color: #5A189A; text-decoration: underline; }
+    p { line-height: 1.5; margin-block: 10px; }
+    header, .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    fieldset { border: 0; padding: 0; } legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    label { display: grid; gap: 8px; margin-bottom: 16px; font-weight: 600; }
+    input, select, textarea { width: 100%; min-height: 44px; background: #fff; border: 1px solid #c5ccc8; border-radius: 8px; padding: 10px; color: #202426; font-size: 16px; }
+    input, select, textarea { color-scheme: light; }
+    input::placeholder, textarea::placeholder { color: #63716c; opacity: 1; }
+    option { background: #fff; }
+    textarea { resize: vertical; }
+    button { padding: 10px 16px; min-height: 44px; border: 1px solid #bdc7c0; border-radius: 8px; color: #202426; background: #fff; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+    .save { background: #5A189A; color: #fff; }
+    .error { background: #fce4e4; color: #821f1f; padding: 14px; }
+    .success { background: #dff1e0; color: #174a25; padding: 14px; }
+    .prices, .comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .comparison { grid-template-columns: 1fr 1fr; p { padding-bottom: 12px; border-bottom: 1px solid #ddd; } a { color: #5A189A; } }
+    .review { padding: 20px; border: 1px solid #d3d9d5; background: #fff; border-radius: 12px; margin-block: 16px; }
+    .review .row { margin-bottom: 16px; }
+    .audit { padding: 16px; margin-top: 12px; background: #fff; border: 1px solid #d3d9d5; border-radius: 8px; overflow-wrap: anywhere; summary { cursor: pointer; } ul { padding: 16px 20px 0; } }
+    @media (max-width: 760px) { .prices, .comparison { grid-template-columns: 1fr; } }
+}

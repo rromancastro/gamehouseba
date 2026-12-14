@@ -2,9 +2,9 @@ import es from './siteFaq.es.json';
 import en from './siteFaq.en.json';
 
 const pageQuestions = {
-  home: ['price', 'deposit', 'english', 'age', 'scary', 'late', 'hours'],
+  home: ['price', 'deposit', 'english', 'age', 'scary', 'hours'],
   booking: ['payment', 'deposit', 'cancellation', 'reschedule', 'late', 'age'],
-  birthdays: ['birthday-age', 'birthday-guests', 'cake', 'packages', 'large-group'],
+  birthdays: ['birthday-age', 'cake', 'birthday-booking'],
   companies: ['corporate', 'capacity', 'large-group'],
 };
 

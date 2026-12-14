@@ -26,7 +26,7 @@ export const PopUpEditable = () => {
     const internalPath = getInternalPathname(basePath, locale);
     const mobile = useSyncExternalStore(subscribeToMobileWidth, isMobileHomeWidth, assumeMobileUntilHydration);
     const isHome = internalPath === "/" || internalPath === "/home-nuevo";
-    const isPopupExcluded = isAdminPage || internalPath === "/reservar" || internalPath === "/reservar/datos" || (mobile && isHome);
+    const isPopupExcluded = isAdminPage || internalPath === "/cumpleanios" || internalPath === "/reservar" || internalPath === "/reservar/datos" || (mobile && isHome);
     const closeTimer = useRef(null);
 
     const [showPopUp, setShowPopUp] = useState(false);

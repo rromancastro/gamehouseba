@@ -31,11 +31,11 @@ test('employees receive agreed menus, Macarena all sections, other partners only
     for (const permission of ['reservas', 'gift-cards', 'whatsapp', 'popup', 'expenses']) assert.ok(permissions.includes(permission));
     assert.equal(permissions.includes('precios'), ['emi', 'lucas'].includes(employee.id));
   }
-  assert.deepEqual(adminPermissions('gamehouse@admin.com'), ['reservas', 'gift-cards', 'whatsapp', 'popup', 'precios', 'expenses']);
-  assert.deepEqual(adminPermissions('ivan.gamehouse1022@gmail.com'), ['expenses']);
-  assert.deepEqual(adminPermissions('difrancesco.daniela@gmail.com'), ['expenses']);
+  assert.deepEqual(adminPermissions('gamehouse@admin.com'), ['reservas', 'gift-cards', 'whatsapp', 'popup', 'precios', 'expenses', 'cumpleanios']);
+  assert.deepEqual(adminPermissions('ivan.gamehouse1022@gmail.com'), ['expenses', 'cumpleanios']);
+  assert.deepEqual(adminPermissions('difrancesco.daniela@gmail.com'), ['expenses', 'cumpleanios']);
   assert.equal(adminIdentity('difrancesco.daniela@gmail.com', '').id, 'daniela');
-  assert.deepEqual(adminPermissions('daniela@example.com', 'daniela@example.com'), ['expenses']);
+  assert.deepEqual(adminPermissions('daniela@example.com', 'daniela@example.com'), ['expenses', 'cumpleanios']);
   assert.equal(adminIdentity(' DANIELA@example.com ', 'daniela@example.com').id, 'daniela');
   assert.equal(adminIdentity('impostor@admin.evil.example'), null);
   assert.deepEqual(adminPermissions('stranger@example.com'), []);

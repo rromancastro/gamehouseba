@@ -1,195 +1,78 @@
-"use client"
-import { useState } from "react";
-import { SixthSectionCard } from "../../components/SixthSectionCard";
-import { GoDot, GoDotFill } from "react-icons/go";
-import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
-import { useTranslations } from "next-intl";
+"use client";
+import {useEffect, useRef, useState} from 'react';
+import {useLocale, useTranslations} from 'next-intl';
+import {SixthSectionCard} from '../../components/SixthSectionCard';
+import {GoDot, GoDotFill} from 'react-icons/go';
+import {IoIosArrowBack, IoIosArrowForward} from 'react-icons/io';
+import GoogleReviewBadge from '../../components/GoogleReviewBadge';
 
-export const CumpleaniosEighthSection = () => {
-    const t = useTranslations('common.reviews');
-    const reviews = t.raw('birthdayItems');
-
-    const [carouselPosition, setCarouselPosition] = useState(4);
-
-    const nextPosition = () => {
-        if (carouselPosition != 7) {
-            setCarouselPosition(carouselPosition + 1);
-        }
+const themes = [
+  ['#FFB9F4', '100px', '#9B3FAA', 'M'], ['#0092FA', '8px', '#C6EF4C', 'M'],
+  ['#C6EF4C', '48px', '#00E1A6', 'S'], ['#FFB9F4', '0', '#0092FA', 'A'],
+  ['#F8773D', '100px', '#0092FA', 'S'], ['#00E1A6', '0', '#9B3FAA', 'M'],
+  ['#0092FA', '100px', '#F8773D', 'M'],
+];
+export const CumpleaniosEighthSection = ({title, items, googleSummary}) => {
+  const t = useTranslations('common.reviews');
+  const locale = useLocale();
+  const reviews = items || t.raw('birthdayItems');
+  const count = reviews.length;
+  const [position, setPosition] = useState(count);
+  const [animate, setAnimate] = useState(true);
+  const moving = useRef(false);
+  const active = ((position % count) + count) % count;
+  useEffect(() => {
+    if (animate) return;
+    let secondFrame;
+    const firstFrame = requestAnimationFrame(() => {
+      secondFrame = requestAnimationFrame(() => setAnimate(true));
+    });
+    return () => { cancelAnimationFrame(firstFrame); cancelAnimationFrame(secondFrame); };
+  }, [animate]);
+  function move(direction) {
+    if (!direction || moving.current || !animate || count < 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setAnimate(false);
+      setPosition(count + ((active + direction + count) % count));
+      return;
     }
-
-    const prevPosition = () => {
-        if (carouselPosition != 1) {
-            setCarouselPosition(carouselPosition - 1);
-        }
+    moving.current = true;
+    setPosition(current => current + direction);
+  }
+  function select(index) {
+    let distance = (index - active + count) % count;
+    if (distance > count / 2) distance -= count;
+    move(distance);
+  }
+  function settle(event) {
+    if (event.target !== event.currentTarget || event.propertyName !== 'transform') return;
+    moving.current = false;
+    if (position < count || position >= count * 2) {
+      setAnimate(false);
+      setPosition(count + active);
     }
-    return <section id="reviewsCarousel">
-        <h2>{t('someCommentsTitle').split('\n')[0]} <br /> {t('someCommentsTitle').split('\n')[1]}</h2>
-        <p>{t('subtitle')}</p>
-        <div
-            style={{
-                transform:
-                    carouselPosition === 1 ? 'translateX(1164px)' :
-                        carouselPosition === 2 ? "translateX(776px)" :
-                            carouselPosition === 3 ? "translateX(388px)" :
-                                carouselPosition === 4 ? "translateX(0px)" :
-                                    carouselPosition === 5 ? "translateX(-388px)" :
-                                        carouselPosition === 6 ? "translateX(-776px)" :
-                                            carouselPosition === 7 ? "translateX(-1164px)" :
-                                                'translateX(0px)'
-            }}
-
-            id="reviewsCarouselCardsContainer">
-            <SixthSectionCard
-                position="relative"
-                bgColor={'#FFB9F4'}
-                bRadius='100px'
-                right={0}
-                top={0}
-                x={0}
-                y={0}
-                width={360}
-                height={182}
-                opacity={1}
-                cardOpacity={carouselPosition === 1 ? 1 : 0.5}
-                onClick={() => setCarouselPosition(1)}
-                name={reviews[0].name}
-                imageUrl={"M"}
-                imageBgColor={'#9B3FAA'}
-                userDesc={reviews[0].description}
-                reviewTime={reviews[0].time}
-                reviewStatus={reviews[0].status}
-                opinion={reviews[0].opinion} />
-            <SixthSectionCard
-                position="relative"
-                bgColor={'#0092FA'}
-                bRadius='8px'
-                right={0}
-                top={0}
-                x={0}
-                y={0}
-                width={360}
-                height={182}
-                opacity={1}
-                cardOpacity={carouselPosition === 2 ? 1 : 0.5}
-                onClick={() => setCarouselPosition(2)}
-                name={reviews[1].name}
-                imageUrl={"M"}
-                imageBgColor={'#C6EF4C'}
-                userDesc={reviews[1].description}
-                reviewTime={reviews[1].time}
-                reviewStatus={reviews[1].status}
-                opinion={reviews[1].opinion} />
-            <SixthSectionCard
-                position="relative"
-                bgColor={'#C6EF4C'}
-                bRadius='48px'
-                right={0}
-                top={0}
-                x={0}
-                y={0}
-                width={360}
-                height={182}
-                opacity={1}
-                cardOpacity={carouselPosition === 3 ? 1 : 0.5}
-                onClick={() => setCarouselPosition(3)}
-                name={reviews[2].name}
-                imageUrl={"S"}
-                imageBgColor={'#00E1A6'}
-                userDesc={reviews[2].description}
-                reviewTime={reviews[2].time}
-                reviewStatus={reviews[2].status}
-                opinion={reviews[2].opinion} />
-            <SixthSectionCard
-                position="relative"
-                bgColor={'#FFB9F4'}
-                bRadius='0'
-                right={0}
-                top={0}
-                x={0}
-                y={0}
-                width={360}
-                height={182}
-                opacity={1}
-                cardOpacity={carouselPosition === 4 ? 1 : 0.5}
-                onClick={() => setCarouselPosition(4)}
-                name={reviews[3].name}
-                imageUrl={"A"}
-                imageBgColor={'#0092FA'}
-                userDesc={reviews[3].description}
-                reviewTime={reviews[3].time}
-                reviewStatus={reviews[3].status}
-                opinion={reviews[3].opinion} />
-            <SixthSectionCard
-                position="relative"
-                bgColor={'#F8773D'}
-                bRadius='100px'
-                right={0}
-                top={0}
-                x={0}
-                y={0}
-                width={360}
-                height={162}
-                opacity={1}
-                cardOpacity={carouselPosition === 5 ? 1 : 0.5}
-                onClick={() => setCarouselPosition(5)}
-                name={reviews[4].name}
-                imageUrl={"S"}
-                imageBgColor={'#0092FA'}
-                userDesc={reviews[4].description}
-                reviewTime={reviews[4].time}
-                reviewStatus={reviews[4].status}
-                opinion={reviews[4].opinion} />
-            <SixthSectionCard
-                position="relative"
-                bgColor={'#00E1A6'}
-                bRadius='0'
-                right={0}
-                top={0}
-                x={0}
-                y={0}
-                width={360}
-                height={142}
-                opacity={1}
-                cardOpacity={carouselPosition === 6 ? 1 : 0.5}
-                onClick={() => setCarouselPosition(6)}
-                name={reviews[5].name}
-                imageUrl={"M"}
-                imageBgColor={'#9B3FAA'}
-                userDesc={reviews[5].description}
-                reviewTime={reviews[5].time}
-                reviewStatus={reviews[5].status}
-                opinion={reviews[5].opinion} />
-            <SixthSectionCard
-                position="relative"
-                bgColor={'#0092FA'}
-                bRadius='100px'
-                right={0}
-                top={0}
-                x={0}
-                y={0}
-                width={360}
-                height={162}
-                opacity={1}
-                cardOpacity={carouselPosition === 7 ? 1 : 0.5}
-                onClick={() => setCarouselPosition(7)}
-                name={reviews[6].name}
-                imageUrl={"M"}
-                imageBgColor={'#F8773D'}
-                userDesc={reviews[6].description}
-                reviewTime={reviews[6].time}
-                reviewStatus={reviews[6].status}
-                opinion={reviews[6].opinion} />
-        </div>
-        <div id="carouselController">
-            <IoIosArrowBack onClick={prevPosition} className="carouselControllerIcon" />
-            {carouselPosition === 1 ? <GoDotFill /> : <GoDot onClick={() => setCarouselPosition(1)} />}
-            {carouselPosition === 2 ? <GoDotFill /> : <GoDot onClick={() => setCarouselPosition(2)} />}
-            {carouselPosition === 3 ? <GoDotFill /> : <GoDot onClick={() => setCarouselPosition(3)} />}
-            {carouselPosition === 4 ? <GoDotFill /> : <GoDot onClick={() => setCarouselPosition(4)} />}
-            {carouselPosition === 5 ? <GoDotFill /> : <GoDot onClick={() => setCarouselPosition(5)} />}
-            {carouselPosition === 6 ? <GoDotFill /> : <GoDot onClick={() => setCarouselPosition(6)} />}
-            {carouselPosition === 7 ? <GoDotFill /> : <GoDot onClick={() => setCarouselPosition(7)} />}
-            <IoIosArrowForward onClick={nextPosition} className="carouselControllerIcon" />
-        </div>
-    </section>
-}
+  }
+  return <section id="reviewsCarousel">
+    <div className="birthdayReviewHeading"><h2>{title || t('someCommentsTitle')}</h2><GoogleReviewBadge summary={googleSummary} /></div>
+    <div id="reviewsCarouselCardsContainer" onTransitionEnd={settle} style={{transition: animate ? undefined : 'none', transform: 'translateX(' + (((count * 3 - 1) / 2 - position) * 388) + 'px)'}}>
+      {[...reviews, ...reviews, ...reviews].map((review, virtualIndex) => {
+        const index = virtualIndex % count;
+        const duplicate = virtualIndex < count || virtualIndex >= count * 2;
+        const [bgColor, bRadius, imageBgColor, initial] = themes[index % themes.length];
+        const card = <SixthSectionCard position="relative" bgColor={bgColor} bRadius={bRadius} width={360}
+          opacity={1} cardOpacity={active === index ? 1 : .5} name={review.name} imageUrl={review.name.slice(0, 1).toUpperCase() || initial} imageBgColor={imageBgColor}
+          userDesc={review.description} reviewTime={review.date ? new Intl.DateTimeFormat(locale === 'es' ? 'es-AR' : 'en-GB', {dateStyle: 'medium', timeZone: 'UTC'}).format(new Date(review.date + 'T12:00:00Z')) : review.time}
+          reviewStatus={review.status} opinion={review.text || review.opinion} rating={review.stars || 5} googleLogo />;
+        return items ? <a className="birthdayReviewLink" key={`${virtualIndex}-${review.id}`} href={review.url} target="_blank" rel="noopener noreferrer"
+          aria-hidden={duplicate || undefined} tabIndex={duplicate ? -1 : undefined}
+          aria-label={(locale === 'es' ? 'Leer en Google la reseña de ' : 'Read the Google review by ') + review.name} onClick={() => select(index)}>{card}</a>
+          : <div key={`${virtualIndex}-${review.name}`} aria-hidden={duplicate || undefined} onClick={() => select(index)}>{card}</div>;
+      })}
+    </div>
+    <div id="carouselController">
+      <button type="button" className="carouselControllerIcon" aria-label={locale === 'es' ? 'Reseña anterior' : 'Previous review'} onClick={() => move(-1)}><IoIosArrowBack /></button>
+      {reviews.map((review, index) => <button type="button" key={review.id || review.name} aria-label={(locale === 'es' ? 'Ver reseña ' : 'Show review ') + (index + 1)} aria-pressed={active === index} onClick={() => select(index)}>{active === index ? <GoDotFill /> : <GoDot />}</button>)}
+      <button type="button" className="carouselControllerIcon" aria-label={locale === 'es' ? 'Reseña siguiente' : 'Next review'} onClick={() => move(1)}><IoIosArrowForward /></button>
+    </div>
+  </section>;
+};

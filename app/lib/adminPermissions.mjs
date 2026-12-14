@@ -19,7 +19,7 @@ export function adminIdentity(email, danielaEmail = '') {
   const partner = PARTNERS.find(person => (person.id === 'daniela' ? normalizeEmail(danielaEmail) || person.email : person.email) === normalized);
   return partner ? { ...partner, email: normalized, role: 'partner' } : null;
 }
-export function adminPermissions(email, danielaEmail = '') {
+function baseAdminPermissions(email, danielaEmail = '') {
   const identity = adminIdentity(email, danielaEmail);
   if (identity?.id === 'macarena') return ['reservas', 'gift-cards', 'whatsapp', 'popup', 'precios', 'expenses'];
   if (identity?.role === 'partner') return ['expenses'];
@@ -30,5 +30,10 @@ export function adminPermissions(email, danielaEmail = '') {
     return ['reservas', 'gift-cards', 'whatsapp', ...(/@(admin|dev)(\.|$)/.test(normalized) || normalized === 'flucero.gamehouse@gmail.com' ? ['popup', 'precios'] : [])];
   }
   return [];
+}
+export function adminPermissions(email, danielaEmail = '') {
+  const permissions = baseAdminPermissions(email, danielaEmail);
+  const identity = adminIdentity(email, danielaEmail);
+  return ['macarena', 'daniela', 'ivan', 'flor'].includes(identity?.id) ? [...permissions, 'cumpleanios'] : permissions;
 }
 export const hasAdminPermission = (email, section) => adminPermissions(email, typeof process !== 'undefined' ? process.env.EXPENSE_DANIELA_EMAIL : '').includes(section);
