@@ -10,7 +10,14 @@ export function SiteFaq({locale, page}) {
     ? [{title: english ? 'Frequently asked questions' : 'Preguntas frecuentes', items: getPageFaq(locale, page)}]
     : getFaqGroups(locale).map(group => ({
       ...group,
-      items: group.items.filter(item => item.id !== 'late'),
+      items: group.items
+        .filter(item => item.id !== 'birthday-booking' && item.id !== 'late')
+        .map(item => item.id === 'birthday-age' ? {
+          ...item,
+          answer: english
+            ? 'Children’s birthday parties start at age 10. Packages are also available for teenagers and adults.'
+            : 'Para chicos, los cumpleaños son desde 10 años. También hay packs para adolescentes y adultos.',
+        } : item),
     }));
 
   return <section className={styles.faq} aria-label={english ? 'Frequently asked questions' : 'Preguntas frecuentes'}>

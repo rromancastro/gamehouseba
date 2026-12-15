@@ -291,11 +291,11 @@ function HomeQuestions({copy}) {
   const [openQuestion, setOpenQuestion] = useState(0);
   const locale = useLocale();
   const price = useFourPlayerPrice();
-  const fourPlayerPrice = price == null ? '' : locale === 'es'
+  const currentPrice = price == null ? '' : locale === 'es'
     ? `Para un grupo de 4 personas, el precio es de $${new Intl.NumberFormat('es-AR').format(price)} por persona pagando por transferencia o débito. `
     : `For a group of 4, the price is ARS $${new Intl.NumberFormat('en-US').format(price)} per person by bank transfer or debit card. `;
   const items = getPageFaq(locale, 'home').map(item => item.id === 'price'
-    ? {...item, answer: fourPlayerPrice + item.answer}
+    ? {...item, answer: currentPrice + item.answer}
     : item);
   return <section className="newHomeFaq" aria-labelledby="new-home-faq">
     <FaqSchema items={items} />
