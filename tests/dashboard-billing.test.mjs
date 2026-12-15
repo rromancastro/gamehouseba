@@ -13,7 +13,7 @@ const booking = (payments, extra={}) => ({booking_number:'123',product_id:'a',pr
 const report = rows => buildDashboardReport({rows,runs:[],products:[{product_id:'a',product_name:'EL OTRO LADO'}],
   query:{month:'2026-12'},now:new Date('2026-12-11T15:00:00Z')});
 
-test('deposit, mixed payments and full fiscal payment override any promotion without duplicating revenue',()=>{
+test('every promotion classifies the full booking as cash regardless of recorded payments',()=>{
   for (const [payments, cash] of [
     [[],120000],
     [[payment(30000,'other','Mercado Pago')],90000],
@@ -24,19 +24,20 @@ test('deposit, mixed payments and full fiscal payment override any promotion wit
     [[payment(120000,'other','Efectivo')],120000],
   ]) {
     const r=report([booking(payments)]);
+    const expectedCash=120000;
     assert.equal(r.summary.revenue,120000);
-    assert.equal(r.summary.cash,cash);
-    assert.equal(r.summary.fiscal,120000-cash);
+    assert.equal(r.summary.cash,expectedCash);
+    assert.equal(r.summary.fiscal,120000-expectedCash);
     assert.equal(r.summary.billingPending,0);
-    assert.equal(r.dailySummaries[3].cash,cash);
-    assert.equal(r.summary.vat,Math.round((120000-cash)*100*21/121)/100);
+    assert.equal(r.dailySummaries[3].cash,expectedCash);
+    assert.equal(r.summary.vat,Math.round((120000-expectedCash)*100*21/121)/100);
   }
 });
 
 test('actual cash overrides missing codes; refunds, overpayments and exclusions preserve totals',()=>{
   assert.equal(report([booking([payment(120000,'cash')],{promotion_name:null})]).summary.cash,120000);
-  assert.equal(report([booking([payment(120000,'creditCard'),payment(-30000,'creditCard')])]).summary.cash,30000);
-  assert.equal(report([booking([payment(150000,'creditCard')])]).summary.fiscal,120000);
+  assert.equal(report([booking([payment(120000,'creditCard'),payment(-30000,'creditCard')],{promotion_name:null})]).summary.cash,0);
+  assert.equal(report([booking([payment(150000,'creditCard')],{promotion_name:null})]).summary.fiscal,120000);
   assert.equal(report([booking([payment(30000,'creditCard')],{canceled:1})]).summary.revenue,0);
   assert.equal(report([booking([payment(30000,'creditCard')],{no_show:1})]).summary.revenue,0);
 });
@@ -44,12 +45,29 @@ test('actual cash overrides missing codes; refunds, overpayments and exclusions 
 test('missing or partial payment data stays pending instead of inventing a payment method',()=>{
   for (const row of [booking([],{total_paid:'30000',booking_payments:null}),
     booking([payment(30000,'cash')],{total_paid:'120000'}),booking([payment(30000,'unknown')])]) {
-    const summary=report([row]).summary;
+    const summary=report([{...row,promotion_name:null}]).summary;
     assert.equal(summary.revenue,120000);assert.equal(summary.cash,null);assert.equal(summary.fiscal,null);
     assert.equal(summary.vat,null);assert.equal(summary.billingPending,1);
   }
   assert.equal(moneyCents('30000.15'),3000015);
   assert.equal(bookingCashCents({gross:null,paid:0,promotion_name:'PROMO'}),null);
+});
+
+test('November reference totals classify all seven promotions as cash',()=>{
+  const groups=[['PROMO EFECTIVO',204,29410000],['PUERTA',83,11558000],['XXL25',12,1210500],
+    ['PROMO DOMINGO',9,936000],['Feliz domingo',4,477700],['BLACK FRIDAY',4,354200],['VIERNER',1,127500],[null,261,38688000]];
+  const rows=groups.flatMap(([promotion_name,count,total])=>Array.from({length:count},(_,i)=>{
+    const cents=Math.floor(total*100/count)+(i<total*100%count?1:0);
+    return booking([],{booking_number:String(promotion_name)+'-'+i,promotion_name,total_gross:(cents/100).toFixed(2),
+      start_time_utc:'2026-11-15 20:00:00.000',creation_time_utc:'2026-11-01 15:00:00.000'});
+  }));
+  const result=buildDashboardReport({rows,runs:[],products:[{product_id:'a',product_name:'EL OTRO LADO'}],
+    query:{month:'2026-11'},now:new Date('2026-12-11T15:00:00Z')});
+  assert.equal(rows.length,578);
+  assert.equal(rows.filter(row=>row.promotion_name).length,317);
+  assert.equal(result.summary.revenue,82761900);
+  assert.equal(result.summary.cash,44073900);
+  assert.equal(result.summary.fiscal,38688000);
 });
 
 function database() {
@@ -72,7 +90,7 @@ test('payment sync paginates, persists methods, bumps revision and reuses only m
   assert.equal(calls.length,2);assert.equal(calls[1].pageNavigationToken,'next');
   assert.equal(calls[0].path,'/bookings/123/payments');assert.equal(db.revision,1);
   const [attached]=attachBookingPayments([row],db.states);
-  assert.equal(report([attached]).summary.cash,0);
+  assert.equal(report([attached]).summary.cash,120000);
   await refreshBookingPayments(db.pool,[attached],()=>{throw Error('CACHE_MISS');});
   assert.equal(db.states.length,1);
   assert.equal(attachBookingPayments([{...row,total_paid:'30000'}],db.states)[0].booking_payments,null);

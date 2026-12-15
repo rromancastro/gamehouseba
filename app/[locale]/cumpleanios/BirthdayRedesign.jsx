@@ -38,7 +38,7 @@ export default function BirthdayRedesign({config, faq}) {
   return <>
     <Navbar />
     <main id="main-content" className="birthdayPage" tabIndex={-1}>
-      <CumpleaniosHeader price={config.prices ? Math.min(...Object.values(config.prices)) : null} />
+      <CumpleaniosHeader />
       <section className="birthdayPacks birthdayContainer" aria-labelledby="birthday-packs-title">
         <div className="birthdayPacks__heading"><h2 id="birthday-packs-title">{copy.packsTitle}</h2><p>{copy.journey}</p></div>
         <div className="birthdayPacks__grid">{BIRTHDAY_PACKS.map(pack => {
@@ -55,7 +55,7 @@ export default function BirthdayRedesign({config, faq}) {
             </button>
             <div className="birthdayPack__body" id={`birthday-pack-${pack}`} inert={isMobile && expanded !== pack}><div className="birthdayPack__bodyInner">
               <ul>{details.features.map((feature, index) => <li key={feature} data-excluded={pack === 'play' && index > 0}><span aria-hidden="true">{pack === 'play' && index > 0 ? '×' : '✓'}</span>{feature}</li>)}</ul>
-              <a href="#consulta-cumple" className="birthdayPack__cta" onClick={() => selectPack(pack)}>{copy.consult}</a>
+              <a href="#consulta-cumple" className="birthdayPack__cta" onClick={event => { event.preventDefault(); selectPack(pack); }}>{copy.consult}</a>
             </div></div>
           </article>;
         })}</div>

@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useIsMobile } from "../../helpers/useIsMobile";
 import { useLocale, useTranslations } from "next-intl";
 
-export const CumpleaniosHeader = ({price}) => {
+export const CumpleaniosHeader = () => {
     const t = useTranslations('cumpleanios.header');
     const locale = useLocale();
 
@@ -27,8 +27,12 @@ export const CumpleaniosHeader = ({price}) => {
             <div>
                 <Textura select={"curvas-verde-aqua"} rotate="0deg" />
                 <h1>{t('title')}</h1>
-                <p>{t('subtitle')}</p>
-                <p>{locale === 'es' ? '10 a 32 chicos · 📍 Recoleta' : '10 to 32 children · 📍 Recoleta'}{typeof price === 'number' && <>{locale === 'es' ? ' · desde ' : ' · from '}<strong>${new Intl.NumberFormat('es-AR').format(price)}</strong>{locale === 'es' ? ' por chico' : ' per child'}</>}</p>
+                <p className="birthdayHeaderDescription">{locale === 'es' ? 'Una misión de 60 minutos en una sala real y después, el festejo en un salón exclusivo para ustedes.' : 'A 60-minute mission in a real room, followed by a celebration in a private party room just for you.'}</p>
+                <p className="birthdayHeaderDetails">
+                    <span>{locale === 'es' ? '🎂 Desde 10 años' : '🎂 Ages 10+'}</span>
+                    <span>{locale === 'es' ? '👥 De 10 a 32 chicos' : '👥 10 to 32 children'}</span>
+                    <span>{locale === 'es' ? 'Desde $29.000 por chico' : 'From $29,000 per child'}</span>
+                </p>
                 <Link href="#consulta-cumple" className="button-g">{t('button')}</Link>
                 <Star width={isMobile ? '5vh' : '10vh'} top={isMobile ? '11vh' : '22vh'} right={isMobile ? '83vw' : '80vw'} opacity={animStep == 1 ? 1 : 0} />
                 <Star width={isMobile ? '8vh' : '20vh'} top={isMobile ? '30vh' : '46vh'} right={isMobile ? '5vw' : '15vw'} opacity={animStep == 2 ? 1 : 0} />

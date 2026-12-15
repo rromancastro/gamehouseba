@@ -41,6 +41,17 @@
     font-size: 22px;
     color: var(--muted);
   }
+  .occupancy-blocked-chart {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #ffffff24;
+    > b { display: block; margin-bottom: 6px; font-size: 11px; }
+    &__row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 24px; align-items: center; gap: 8px; margin-top: 4px; font-size: 10px; }
+    &__row > span { color: var(--muted); }
+    &__row > b { text-align: right; }
+    &__track { height: 6px; overflow: hidden; border-radius: 10px; background: #ffffff20; }
+    &__track i { display: block; height: 100%; border-radius: inherit; background: #dc59a6; }
+  }
   .summary-bottom {
     display: grid;
     grid-template-columns: 1fr 1fr;

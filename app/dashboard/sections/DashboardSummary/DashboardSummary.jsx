@@ -20,6 +20,8 @@ export const DashboardSummary = ({
   const data=monthlyData;
   const rooms=monthlyRooms;
   const clients=report.clients;
+  const blockedByWeekday=data.occupancy.blockedByWeekday || Array(7).fill(0);
+  const maxBlockedByWeekday=Math.max(1,...blockedByWeekday);
   return (
   <section id="resumen">
     <div className="section-heading">
@@ -144,16 +146,20 @@ export const DashboardSummary = ({
         </DashboardCard>
         <DashboardCard>
           <h3>OCUPACIÓN</h3>
-          <div className="big-value" title="Jugadas únicas / turnos habilitados del mismo período. Requiere capturas completas y sin turnos ambiguos">{pct(data.occupancy.rate)}</div>
-          <p>{isDaily?'de los turnos abiertos del día, hasta el momento':'de los turnos abiertos del mes, hasta hoy'}</p>
+          <div className="big-value" title="Turnos jugados / total de turnos del mes, incluidos los bloqueados como libres">{pct(data.occupancy.rateIncludingBlocked)}</div>
+          <p>{'de ocupaci\u00f3n total del mes'}</p>
           <hr />
-          <div className="key-row">
-            <span>Turnos jugados</span>
-            <b>{number(data.occupancy.playedSlots)}</b>
-          </div>
-          <div className="key-row">
-            <span>Turnos abiertos</span>
-            <b>{number(data.occupancy.openSlots)}</b>
+          <div className="key-row"><span>Turnos totales</span><b>{number(data.occupancy.totalSlots)}</b></div>
+          <div className="key-row"><span>Turnos bloqueados</span><b>{number(data.occupancy.blockedSlots)}</b></div>
+          <div className="key-row"><span>Turnos jugados</span><b>{number(data.occupancy.playedSlots)}</b></div>
+          <div className="key-row"><span>Turnos abiertos</span><b>{number(data.occupancy.openSlots)}</b></div>
+          <div className="occupancy-blocked-chart" role="img" aria-label={'Turnos bloqueados por d\u00eda de la semana'}>
+            <b>{'Bloqueos por d\u00eda'}</b>
+            {['Lun','Mar','Mi\u00e9','Jue','Vie','S\u00e1b','Dom'].map((day,index)=><div className="occupancy-blocked-chart__row" key={day}>
+              <span>{day}</span>
+              <div className="occupancy-blocked-chart__track"><i style={{width: (blockedByWeekday[index]/maxBlockedByWeekday*100)+'%'}} /></div>
+              <b>{number(blockedByWeekday[index])}</b>
+            </div>)}
           </div>
         </DashboardCard>
       </div>

@@ -9,11 +9,12 @@ export function moneyCents(value) {
 const clean = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const fiscalMethods = new Set(['creditCard', 'paypal', 'bankTransfer', 'checque', 'debitCard', 'existingCredit', 'accountCredit', 'moneyVoucher']);
 
-// Only the unpaid balance is estimated from the promotion. Recorded payments
-// take precedence, including the Mercado Pago deposit and subsequent refunds.
+// Dashboard rule: every promotion classifies the full booking as cash.
+// Bookings without a promotion retain their recorded payment classification.
 export function bookingCashCents(row) {
   const hasCode = Boolean(clean(row.promotion_name));
   if (row.gross == null) return hasCode || row.paid > 0 ? null : 0;
+  if (hasCode) return row.gross;
   const payments = row.booking_payments;
   if (!Array.isArray(payments)) {
     return row.paid > 0 ? null : hasCode ? row.gross : 0;

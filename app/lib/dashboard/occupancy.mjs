@@ -23,7 +23,7 @@ export function createOccupancyCalculator({snapshots=[],bookings=[]}) {
 function occupancy({snapshots,bookings,productIds,from,to,nowUtc,bookingCovered},ms) {
   const ids=new Set(productIds),end=Math.min(ms(nowUtc),Date.parse(to+'T23:59:59.999-03:00'));
   const first=Date.parse(from+'T00:00:00-03:00');
-  if(!Number.isFinite(first)||!Number.isFinite(end)||first>end||!ids.size)return {rate:null,openSlots:null,playedSlots:null,coveredDays:0,totalDays:0,unknownSlots:0};
+  if(!Number.isFinite(first)||!Number.isFinite(end)||first>end||!ids.size)return {rate:null,rateIncludingBlocked:null,openSlots:null,playedSlots:null,totalSlots:null,coveredDays:0,totalDays:0,unknownSlots:0,blockedSlots:0,blockedByWeekday:Array(7).fill(0)};
   const relevant=bookings.filter(r=>ids.has(r.product_id)&&active(r)&&ms(r.start_time_utc)>=first&&ms(r.start_time_utc)<=end);
   const booked=new Map();
   for(const r of relevant){const key=cell(r),old=booked.get(key);if(!old||old.no_show&&!r.no_show)booked.set(key,r);}
@@ -59,16 +59,25 @@ function occupancy({snapshots,bookings,productIds,from,to,nowUtc,bookingCovered}
   }
   const open=new Set(booked.keys());
   let blockedSlots=0;
+  const blockedByWeekday=Array(7).fill(0);
+  const countBlocked=slot=>{
+    blockedSlots++;
+    const weekday=(new Date(dateAt(ms(slot.start_time_utc))+'T12:00:00Z').getUTCDay()+6)%7;
+    blockedByWeekday[weekday]++;
+  };
   for(const [key,slot] of observations){
     if(['blocked','closed','unavailable'].includes(slot.status)){
-      open.delete(key);booked.delete(key);blockedSlots++;continue;
+      open.delete(key);booked.delete(key);countBlocked(slot);continue;
     }
     if(booked.has(key))continue;
-    if(slot.seats===0){blockedSlots++;continue;}
+    if(slot.seats===0){countBlocked(slot);continue;}
     if(slot.seats>0)open.add(key);else unknownSlots++;
   }
   const complete=coveredDays===totalDays&&unknownSlots===0;
-  return {rate:complete&&open.size?Math.round([...booked.values()].filter(r=>!r.no_show).length/open.size*1000)/10:null,
+  const totalSlots=complete?open.size+blockedSlots:null;
+  const played=[...booked.values()].filter(r=>!r.no_show).length;
+  return {rate:complete&&open.size?Math.round(played/open.size*1000)/10:null,
+    rateIncludingBlocked:complete&&totalSlots?Math.round(played/totalSlots*1000)/10:null,
     openSlots:complete?open.size:null,playedSlots:complete?[...booked.values()].filter(r=>!r.no_show).length:null,
-    coveredDays,totalDays,unknownSlots,blockedSlots,historicalDays};
+    totalSlots,coveredDays,totalDays,unknownSlots,blockedSlots,blockedByWeekday,historicalDays};
 }

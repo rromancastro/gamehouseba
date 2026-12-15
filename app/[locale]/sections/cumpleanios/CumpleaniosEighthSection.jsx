@@ -63,9 +63,9 @@ export const CumpleaniosEighthSection = ({title, items, googleSummary}) => {
           opacity={1} cardOpacity={active === index ? 1 : .5} name={review.name} imageUrl={review.name.slice(0, 1).toUpperCase() || initial} imageBgColor={imageBgColor}
           userDesc={review.description} reviewTime={review.date ? new Intl.DateTimeFormat(locale === 'es' ? 'es-AR' : 'en-GB', {dateStyle: 'medium', timeZone: 'UTC'}).format(new Date(review.date + 'T12:00:00Z')) : review.time}
           reviewStatus={review.status} opinion={review.text || review.opinion} rating={review.stars || 5} googleLogo />;
-        return items ? <a className="birthdayReviewLink" key={`${virtualIndex}-${review.id}`} href={review.url} target="_blank" rel="noopener noreferrer"
+        return items ? <div className="birthdayReviewLink" key={`${virtualIndex}-${review.id}`} role="button"
           aria-hidden={duplicate || undefined} tabIndex={duplicate ? -1 : undefined}
-          aria-label={(locale === 'es' ? 'Leer en Google la reseña de ' : 'Read the Google review by ') + review.name} onClick={() => select(index)}>{card}</a>
+          aria-label={"Resena de " + review.name} onClick={() => select(index)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(index); } }}>{card}</div>
           : <div key={`${virtualIndex}-${review.name}`} aria-hidden={duplicate || undefined} onClick={() => select(index)}>{card}</div>;
       })}
     </div>
