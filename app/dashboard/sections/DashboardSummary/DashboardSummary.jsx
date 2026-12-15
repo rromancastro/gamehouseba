@@ -100,7 +100,7 @@ export const DashboardSummary = ({
         </DashboardCard>
         {canViewBilling ? <DashboardCard>
           <p>Facturación</p>
-          <p>{isDaily?'(sobre las reservas jugadas del día seleccionado)':'(sobre las reservas jugadas al dia de la fecha)'}</p>
+          <p>{isDaily?'(sobre las reservas del día seleccionado)':'(sobre todas las reservas del mes seleccionado)'}</p>
           <div className="big-value revenue">{money(data.revenue)}</div>
           {data.billingPending > 0 && <p>Consultando medios de pago de {number(data.billingPending)} reservas. El desglose se actualizará al recibir el detalle.</p>}
           <hr />
