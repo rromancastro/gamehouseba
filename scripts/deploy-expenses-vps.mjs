@@ -19,7 +19,7 @@ const writePrivate = (file, data) => writeFile(file, typeof data === 'string' ? 
 export function verifySharpDependency(require) {
   // Sharp does not export package.json. Its supported entry point reports
   // the loaded native module version and also verifies that it can load.
-  if (require('sharp').versions?.sharp !== '0.35.4') fail('SHARP_DEPENDENCY_REQUIRES_INSTALL');
+  if (require('sharp').versions?.sharp !== '0.35.6') fail('SHARP_DEPENDENCY_REQUIRES_INSTALL');
 }
 export function expensesProxyConfig(original, oldPort, newPort) {
   if (!original.includes('gamehouseba.com') || !Number.isInteger(oldPort) || !Number.isInteger(newPort) || oldPort === newPort) fail('UNEXPECTED_EXPENSE_PROXY');

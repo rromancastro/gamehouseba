@@ -345,7 +345,9 @@ export function buildDashboardReport({
     if (!required.length || !required.every(covered)) return null;
     return scoped.filter(r => eligible(r) && required.includes(r.date) && r.start_time_utc <= nowUtc).length;
   };
-  const summary = aggregate(selected, nowUtc);
+  // Billing for the selected month follows the report's through-today window,
+  // including active bookings later today that have not been played yet.
+  const summary = aggregate(selected.filter(r=>r.date<=today), nowUtc, {includeScheduled:true});
   summary.reservationsThroughToday = active.filter(r => r.date === today || (r.date < today && !r.no_show)).length;
   summary.occupancy = occupancyFor();
   summary.cancellations = cancellationTotals(selected,cancellationClasses,recovery);
