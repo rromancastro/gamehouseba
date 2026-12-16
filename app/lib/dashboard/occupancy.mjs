@@ -1,7 +1,12 @@
 const DAY=86400000;
-const ms=value=>Date.parse(String(value).replace(' ','T')+'Z');
+const ms=value=>{
+  const text=String(value).replace(' ','T');
+  return Date.parse(/(?:Z|[+-]\d\d:\d\d)$/.test(text)?text:text+'Z');
+};
 const dateAt=t=>new Date(t-3*3600000).toISOString().slice(0,10);
-const cell=row=>row.product_id+'|'+row.start_time_utc;
+// MySQL dateStrings omit .000 while slot snapshots retain milliseconds.
+// Compare actual instants so an occupied slot cannot also become a block.
+const cell=row=>JSON.stringify([String(row.product_id),ms(row.start_time_utc)]);
 const active=row=>!row.canceled&&row.accepted!==0&&row.accepted!==false;
 
 // Counts room/starting-time opportunities, not seats or booking documents.

@@ -1,0 +1,84 @@
+{
+  "readOnly": true,
+  "from": "2026-12-01",
+  "through": "2026-12-16",
+  "calls": 14,
+  "products": 7,
+  "seatBlockRecords": 221,
+  "resourceBlockRecords": 0,
+  "slots": 920,
+  "bookings": 460,
+  "zeroWithoutActiveBooking": 220,
+  "byRoom": [
+    {
+      "room": "INFILTRADOS",
+      "slots": 135,
+      "reserved": 44,
+      "zeroWithoutActiveBooking": 20,
+      "zeroWithSeatBlock": 20,
+      "zeroWithResourceBlock": 0,
+      "zeroWithCanceledBooking": 3,
+      "zeroWithoutExplicitBlock": 0
+    },
+    {
+      "room": "EL OTRO LADO",
+      "slots": 135,
+      "reserved": 82,
+      "zeroWithoutActiveBooking": 6,
+      "zeroWithSeatBlock": 6,
+      "zeroWithResourceBlock": 0,
+      "zeroWithCanceledBooking": 1,
+      "zeroWithoutExplicitBlock": 0
+    },
+    {
+      "room": "OPERACION MEDELLIN",
+      "slots": 135,
+      "reserved": 29,
+      "zeroWithoutActiveBooking": 74,
+      "zeroWithSeatBlock": 74,
+      "zeroWithResourceBlock": 0,
+      "zeroWithCanceledBooking": 2,
+      "zeroWithoutExplicitBlock": 0
+    },
+    {
+      "room": "EL GUARDIAN DE LA NOCHE",
+      "slots": 135,
+      "reserved": 39,
+      "zeroWithoutActiveBooking": 51,
+      "zeroWithSeatBlock": 51,
+      "zeroWithResourceBlock": 0,
+      "zeroWithCanceledBooking": 1,
+      "zeroWithoutExplicitBlock": 0
+    },
+    {
+      "room": "PARANA AIRLINES",
+      "slots": 135,
+      "reserved": 76,
+      "zeroWithoutActiveBooking": 12,
+      "zeroWithSeatBlock": 12,
+      "zeroWithResourceBlock": 0,
+      "zeroWithCanceledBooking": 0,
+      "zeroWithoutExplicitBlock": 0
+    },
+    {
+      "room": "LA GRAN ESTAFA",
+      "slots": 135,
+      "reserved": 39,
+      "zeroWithoutActiveBooking": 57,
+      "zeroWithSeatBlock": 57,
+      "zeroWithResourceBlock": 0,
+      "zeroWithCanceledBooking": 0,
+      "zeroWithoutExplicitBlock": 0
+    },
+    {
+      "room": "THE BARBER SHOP",
+      "slots": 110,
+      "reserved": 83,
+      "zeroWithoutActiveBooking": 0,
+      "zeroWithSeatBlock": 0,
+      "zeroWithResourceBlock": 0,
+      "zeroWithCanceledBooking": 0,
+      "zeroWithoutExplicitBlock": 0
+    }
+  ]
+}

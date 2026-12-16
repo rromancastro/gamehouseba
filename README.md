@@ -220,11 +220,13 @@ La interfaz de `dashboard-bookeo` está integrada en `/dashboard`, sin prefijo d
 
 ### Facturación y medios de pago
 
-El saldo sin pagos registrados se estima en efectivo cuando la reserva tiene cualquier código de promoción, y en fiscal cuando no tiene código. Los pagos registrados prevalecen sobre esa estimación: una seña de $30.000 por Mercado Pago se cuenta en fiscal y se resta del saldo, sin sumarla nuevamente a la facturación. Si también se abona el saldo por un medio fiscal, toda la reserva queda en fiscal.
+Las reservas con cualquier código de promoción se clasifican como efectivo, excepto los pagos registrados como Mercado Pago, que siempre van a Fiscal. Por ejemplo, de una reserva de $120.000 con seña de $20.000 por Mercado Pago, se clasifican $100.000 en Efectivo y $20.000 en Fiscal. La seña no se suma otra vez a la facturación: ya forma parte del total. Se usa el importe real del pago, también para señas históricas y devoluciones. Los demás medios de pago de una reserva con promoción mantienen la regla de promoción. En reservas sin promoción, se reconoce el efectivo efectivamente registrado y el resto del total se clasifica como Fiscal, incluido el saldo pendiente. Si hay dinero cobrado pero falta el detalle completo de pagos, el desglose queda pendiente, también cuando hay promoción.
 
 El detalle se consulta con `GET /bookings/{bookingNumber}/payments` de [Bookeo](https://www.bookeo.com/apiref/). La clave necesita `payments_r_all` o `payments_rw_all` para ver también los pagos cargados por otros usuarios; permisos limitados a pagos propios pueden dejar el desglose pendiente. Se verifica que la suma del detalle coincida con `totalPaid` antes de clasificarlo. Los importes pendientes muestran `—` y un aviso, mientras el total de facturación permanece disponible.
 
 Las consultas se realizan después de renderizar, en lotes de hasta 10 reservas y con un límite de 20 segundos por lote, priorizando el mes seleccionado. Se guardan en `dashboard_sync_state` con prefijo `billing-payments:` y se invalidan al cambiar la fecha de modificación o el total pagado de la reserva. Los errores se reintentan después de cinco minutos en una carga posterior del dashboard. El modo SQL local no consulta Bookeo.
+
+Las reservas activas marcadas como ausencia (`no_show`) aportan únicamente la seña de Mercado Pago retenida a Facturación y Fiscal. Se suman los pagos de Mercado Pago y se descuentan sus devoluciones, validando el detalle contra el total pagado de Bookeo. No se usa el precio total ni se presume cobrado el saldo pendiente. Sin pagos retenidos aportan cero; con detalle incompleto quedan pendientes. No cuentan como juegos realizados ni intervienen en los promedios por juego o jugador. Esta regla se aplica al resumen mensual, diario, por sala y por sede.
 
 ### Acceso
 

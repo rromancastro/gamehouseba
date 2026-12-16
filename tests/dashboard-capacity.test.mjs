@@ -19,6 +19,12 @@ test('active no-shows consume capacity once; canceled bookings do not',()=>{
   assert.equal(result.reservedSlots,1);assert.equal(result.playedSlots,0);assert.equal(result.blockedSlots,0);
   assert.equal(result.openSlots,2);assert.equal(result.freeSlots,1);assert.equal(result.rate,50);
 });
+test('MySQL dates without milliseconds match snapshot dates with milliseconds or timezone offsets',()=>{
+  for(const start_time_utc of ['2026-10-01 22:00:00','2026-10-01 22:00:00.000','2026-10-01T22:00:00Z','2026-10-01T19:00:00-03:00']){
+    const result=calculateOccupancy({...options,bookings:[{product_id:'a',start_time_utc,accepted:1}]});
+    assert.equal(result.blockedSlots,0);assert.equal(result.reservedSlots,1);assert.equal(result.totalSlots,2);assert.equal(result.openSlots,2);assert.equal(result.rate,50);
+  }
+});
 test('weekday and overall totals reconcile; sparse bands do not produce advice',()=>{
   const data=buildCapacity({rooms:[{id:'a',name:'Room'}],calculate:createOccupancyCalculator({snapshots,bookings:[]}),from:options.from,to:options.to,nowUtc:time,bookingCovered:()=>true,target:143});
   assert.equal(data.totals.total,2);assert.equal(data.totals.blocked,1);

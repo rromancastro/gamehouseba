@@ -13,18 +13,18 @@ const booking = (payments, extra={}) => ({booking_number:'123',product_id:'a',pr
 const report = rows => buildDashboardReport({rows,runs:[],products:[{product_id:'a',product_name:'EL OTRO LADO'}],
   query:{month:'2026-12'},now:new Date('2026-12-11T15:00:00Z')});
 
-test('every promotion classifies the full booking as cash regardless of recorded payments',()=>{
+test('promotions classify the booking as cash except for recorded Mercado Pago deposits',()=>{
   for (const [payments, cash] of [
     [[],120000],
     [[payment(30000,'other','Mercado Pago')],90000],
     [[payment(30000,'other','Mercado Pago'),payment(90000,'cash')],90000],
-    [[payment(30000,'other','Mercado Pago'),payment(90000,'bankTransfer')],0],
-    [[payment(120000,'creditCard')],0],
+    [[payment(30000,'other','Mercado Pago'),payment(90000,'bankTransfer')],90000],
+    [[payment(120000,'creditCard')],120000],
     [[payment(120000,'cash')],120000],
     [[payment(120000,'other','Efectivo')],120000],
   ]) {
     const r=report([booking(payments)]);
-    const expectedCash=120000;
+    const expectedCash=cash;
     assert.equal(r.summary.revenue,120000);
     assert.equal(r.summary.cash,expectedCash);
     assert.equal(r.summary.fiscal,120000-expectedCash);
@@ -39,7 +39,7 @@ test('actual cash overrides missing codes; refunds, overpayments and exclusions 
   assert.equal(report([booking([payment(120000,'creditCard'),payment(-30000,'creditCard')],{promotion_name:null})]).summary.cash,0);
   assert.equal(report([booking([payment(150000,'creditCard')],{promotion_name:null})]).summary.fiscal,120000);
   assert.equal(report([booking([payment(30000,'creditCard')],{canceled:1})]).summary.revenue,0);
-  assert.equal(report([booking([payment(30000,'creditCard')],{no_show:1})]).summary.revenue,0);
+  assert.equal(report([booking([payment(30000,'other','Mercado Pago')],{no_show:1})]).summary.revenue,30000);
 });
 
 test('missing or partial payment data stays pending instead of inventing a payment method',()=>{
@@ -51,6 +51,49 @@ test('missing or partial payment data stays pending instead of inventing a payme
   }
   assert.equal(moneyCents('30000.15'),3000015);
   assert.equal(bookingCashCents({gross:null,paid:0,promotion_name:'PROMO'}),null);
+});
+test('20000 deposit remains fiscal with any promotion and historical amounts are not replaced',()=>{
+  for(const promotion_name of ['SOLO_EFECTIVO','PUERTA','CUALQUIER_PROMO',null]){
+    const r=report([booking([payment(20000,'other','Mercado Pago'),payment(100000,'cash')],{promotion_name})]);
+    assert.equal(r.summary.revenue,120000);assert.equal(r.summary.cash,100000);assert.equal(r.summary.fiscal,20000);
+    assert.equal(r.dailySummaries[3].fiscal,20000);assert.equal(r.summary.vat,3471.07);
+  }
+  for(const amount of [3,20000,30000]){
+    const r=report([booking([payment(amount,'other','Mercado Pago')])]);
+    assert.equal(r.summary.fiscal,amount);assert.equal(r.summary.cash,120000-amount);
+  }
+});
+test('promotions cannot hide incomplete deposits; refunds reduce the net fiscal deposit',()=>{
+  for(const row of [booking([],{total_paid:'20000',booking_payments:null}),booking([payment(20000,'other','Mercado Pago')],{total_paid:'120000'})]){
+    const r=report([row]);assert.equal(r.summary.cash,null);assert.equal(r.summary.fiscal,null);assert.equal(r.summary.billingPending,1);
+  }
+  const refunded=report([booking([payment(20000,'other','Mercado Pago'),payment(-5000,'other','Mercado Pago')])]);
+  assert.equal(refunded.summary.fiscal,15000);assert.equal(refunded.summary.cash,105000);
+  const full=report([booking([payment(150000,'other','Mercado Pago')])]);
+  assert.equal(full.summary.fiscal,120000);assert.equal(full.summary.cash,0);
+  const spelling=report([booking([payment(20000,'other',' MERCADOPAGO ')])]);
+  assert.equal(spelling.summary.fiscal,20000);
+});
+test('no-shows recognize only the retained deposit as fiscal across summaries, rooms and venues',()=>{
+  for(const promotion_name of ['SOLO_EFECTIVO',null]){
+    const r=report([booking([payment(20000,'other','Mercado Pago')],{no_show:1,promotion_name})]);
+    for(const value of [r.summary,r.dailySummaries[3],r.rooms[0],r.sitesReport[0]]){
+      assert.equal(value.revenue,20000);assert.equal(value.cash,0);assert.equal(value.fiscal,20000);assert.equal(value.vat,3471.07);assert.equal(value.played,0);
+    }
+    assert.equal(r.summary.ticket,null);assert.equal(r.summary.pax,null);
+  }
+  const refunded=report([booking([payment(20000,'other','Mercado Pago'),payment(-5000,'other','Mercado Pago')],{no_show:1})]);
+  assert.equal(refunded.summary.revenue,15000);assert.equal(refunded.summary.fiscal,15000);
+  const mixed=report([booking([payment(20000,'other','Mercado Pago'),payment(100000,'cash')],{no_show:1})]);
+  assert.equal(mixed.summary.revenue,20000);assert.equal(mixed.summary.cash,0);
+  const unpaid=report([booking([],{no_show:1})]);
+  assert.equal(unpaid.summary.revenue,0);assert.equal(unpaid.summary.cash,0);assert.equal(unpaid.summary.fiscal,0);
+  const returned=report([booking([payment(20000,'other','Mercado Pago'),payment(-20000,'other','Mercado Pago')],{no_show:1})]);
+  assert.equal(returned.summary.revenue,0);
+});
+test('a no-show with unverified deposit keeps revenue pending instead of billing the full reservation',()=>{
+  const r=report([booking([],{no_show:1,total_paid:'20000',booking_payments:null})]);
+  assert.equal(r.summary.revenue,null);assert.equal(r.summary.fiscal,null);assert.equal(r.summary.billingPending,1);
 });
 
 test('November reference totals classify all seven promotions as cash',()=>{
@@ -90,7 +133,7 @@ test('payment sync paginates, persists methods, bumps revision and reuses only m
   assert.equal(calls.length,2);assert.equal(calls[1].pageNavigationToken,'next');
   assert.equal(calls[0].path,'/bookings/123/payments');assert.equal(db.revision,1);
   const [attached]=attachBookingPayments([row],db.states);
-  assert.equal(report([attached]).summary.cash,120000);
+  assert.equal(report([attached]).summary.cash,90000);
   await refreshBookingPayments(db.pool,[attached],()=>{throw Error('CACHE_MISS');});
   assert.equal(db.states.length,1);
   assert.equal(attachBookingPayments([{...row,total_paid:'30000'}],db.states)[0].booking_payments,null);

@@ -49,17 +49,17 @@ test('daily chart includes known future reservations without complete import cov
  assert.equal(buildDashboardReport({...input,query:{site:'Recoleta'}}).charts.reservations[26],1);
 });
 
-test('daily scheduled billing excludes canceled and rejected records without changing monthly played billing',()=>{
+test('daily and monthly billing include scheduled games but no-shows without retained deposits contribute zero',()=>{
  const future={...base,start_time_utc:'2026-10-10 22:00:00.000',total_gross:'121.00',promotion_name:'PUERTA'};
  const r=buildDashboardReport({rows:[future,{...future,total_gross:'242.00',promotion_name:null,no_show:1},{...future,canceled:1,total_gross:'999.00'},{...future,accepted:0,total_gross:'999.00'}],runs,products,now:new Date('2026-10-10T15:00:00Z')});
  const day=r.dailySummaries[9];
- assert.equal(day.reservations,2);assert.equal(day.revenue,363);assert.equal(day.cash,121);assert.equal(day.fiscal,242);assert.equal(day.ticket,181.5);
+ assert.equal(day.reservations,2);assert.equal(day.revenue,121);assert.equal(day.cash,121);assert.equal(day.fiscal,0);assert.equal(day.ticket,121);
  assert.equal(day.rooms.reduce((s,room)=>s+room.reservations,0),2);
- assert.equal(day.rooms.reduce((s,room)=>s+room.revenue,0),363);
- assert.equal(r.summary.revenue,0);assert.equal(r.summary.played,0);
+ assert.equal(day.rooms.reduce((s,room)=>s+room.revenue,0),121);
+ assert.equal(r.summary.revenue,121);assert.equal(r.summary.played,0);
 });
 
-test('billing and its averages use only played bookings consistently across summary, rooms and venues',()=>{
+test('monthly billing includes future games while room and venue played totals exclude them; unpaid no-shows contribute zero',()=>{
  const r=report({},[
   {...base,promotion_name:'PUERTA',total_gross:'121.00',participants_count:2},
   {...base,total_gross:'242.00',participants_count:4},
@@ -69,8 +69,8 @@ test('billing and its averages use only played bookings consistently across summ
   {...base,accepted:0,total_gross:'999.00'},
  ]);
  assert.equal(r.summary.played,2);assert.equal(r.summary.reservations,4);
- assert.equal(r.summary.revenue,363);assert.equal(r.summary.cash,121);assert.equal(r.summary.fiscal,242);assert.equal(r.summary.vat,42);
- assert.equal(r.summary.ticket,181.5);assert.equal(r.summary.perPerson,60.5);assert.equal(r.summary.pax,3);
+ assert.equal(r.summary.revenue,1362);assert.equal(r.summary.cash,1120);assert.equal(r.summary.fiscal,242);assert.equal(r.summary.vat,42);
+ assert.equal(r.summary.ticket,454);assert.equal(r.summary.perPerson,136.2);assert.equal(r.summary.pax,10/3);
  assert.equal(r.rooms.reduce((s,b)=>s+b.revenue,0),363);
  assert.equal(r.sitesReport.reduce((s,b)=>s+b.revenue,0),363);
 });

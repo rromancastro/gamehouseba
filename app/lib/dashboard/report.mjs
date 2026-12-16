@@ -4,7 +4,7 @@ import {classifyCustomerHistory, repeatCustomerSummary} from './customerHistory.
 import { classifyCancellations, cancellationTotals, recoveredSlots } from './cancellations.mjs';
 import {createOccupancyCalculator} from './occupancy.mjs';
 import {buildCapacity} from './capacity.mjs';
-import {moneyCents as cents, bookingCashCents} from './billing.mjs';
+import {moneyCents as cents, bookingCashCents, retainedDepositCents} from './billing.mjs';
 // Business goal confirmed by the owner on 26 October 2026.
 export const MONTHLY_ROOM_TARGET = 143;
 export const MONTHS = [
@@ -195,15 +195,17 @@ function aggregate(rows, now, {includeScheduled = false} = {}) {
     (r) => !r.canceled && r.accepted !== 0 && r.accepted !== false,
   );
   const played = active.filter((r) => !r.no_show && r.start_time_utc <= now);
-  const billing = includeScheduled ? active : played;
-  const gross = billing.map((r) => r.gross);
-  const paid = billing.map((r) => r.paid);
+  const billing = active.filter(r=>r.no_show || includeScheduled || r.start_time_utc <= now);
+  const gross = billing.map((r) => r.no_show ? retainedDepositCents(r) : r.gross);
+  const paid = billing.map((r,i) => r.no_show ? gross[i] : r.paid);
   const sum = (values) =>
     values.some((v) => v == null)
       ? null
       : values.reduce((a, b) => a + b, 0) / 100;
-  const pax = billing.reduce((a, r) => a + r.participants_count, 0);
-  const cashAmounts = billing.map(bookingCashCents);
+  const games = billing.filter(r=>!r.no_show);
+  const gameGross = games.map(r=>r.gross);
+  const pax = games.reduce((a, r) => a + r.participants_count, 0);
+  const cashAmounts = billing.map((r,i)=>r.no_show ? (gross[i] == null ? null : 0) : bookingCashCents(r));
   const cash = sum(cashAmounts);
   const revenue = sum(gross);
   const fiscalCents = revenue == null || cash == null ? null : Math.round(revenue * 100) - Math.round(cash * 100);
@@ -216,17 +218,17 @@ function aggregate(rows, now, {includeScheduled = false} = {}) {
     cancelRate: percent(rows.filter((r) => r.canceled).length, rows.length),
     noShow: active.filter((r) => r.no_show).length,
     revenue,
-    billingPending: cashAmounts.filter((value,index) => value == null && billing[index].gross != null).length,
+    billingPending: cashAmounts.filter((value,index) => value == null && (billing[index].no_show || billing[index].gross != null)).length,
     cash,
     fiscal,
     cashRate: revenue == null || cash == null ? null : percent(cash, revenue),
     fiscalRate: revenue == null || fiscal == null ? null : percent(fiscal, revenue),
     vat: fiscalCents == null ? null : Math.round(fiscalCents * 21 / 121) / 100,
     paid: sum(paid),
-    pax: billing.length ? pax / billing.length : null,
+    pax: games.length ? pax / games.length : null,
     ticket:
-      billing.length && sum(gross) != null ? sum(gross) / billing.length : null,
-    perPerson: pax && sum(gross) != null ? sum(gross) / pax : null,
+      games.length && sum(gameGross) != null ? sum(gameGross) / games.length : null,
+    perPerson: pax && sum(gameGross) != null ? sum(gameGross) / pax : null,
     events: active.filter((r) => r.is_event).length,
     eventRate: percent(active.filter((r) => r.is_event).length, active.length),
   };
