@@ -20,6 +20,8 @@ export const DashboardSummary = ({
   const data=monthlyData;
   const rooms=monthlyRooms;
   const clients=report.clients;
+  const monthlyOccupancy=report.capacity?.monthly;
+  const occupancy=monthlyOccupancy?.totals || {};
   return (
   <section id="resumen">
     <div className="section-heading">
@@ -144,13 +146,14 @@ export const DashboardSummary = ({
         </DashboardCard>
         <DashboardCard>
           <h3>OCUPACIÓN</h3>
-          <div className="big-value" title="Turnos reservados / turnos abiertos, incluyendo todos los horarios de hoy">{pct(data.occupancy.rate)}</div>
-          <p>de los turnos abiertos del período</p>
+          <div className="big-value" title="Turnos reservados / turnos abiertos del mes completo, incluidos los horarios futuros">{pct(occupancy.rate)}</div>
+          <p>de los turnos abiertos del mes completo</p>
+          {monthlyOccupancy?.complete===false&&<p role="status">Faltan datos para completar la capacidad del mes.</p>}
           <hr />
-          <div className="key-row"><span>Turnos totales</span><b>{number(data.occupancy.totalSlots)}</b></div>
-          <div className="key-row"><span>Turnos bloqueados</span><b>{number(data.occupancy.totalSlots==null?null:data.occupancy.blockedSlots)}</b></div>
-          <div className="key-row"><span>Turnos reservados</span><b>{number(data.occupancy.reservedSlots)}</b></div>
-          <div className="key-row"><span>Turnos abiertos</span><b>{number(data.occupancy.openSlots)}</b></div>
+          <div className="key-row"><span>Turnos totales</span><b>{number(occupancy.total)}</b></div>
+          <div className="key-row"><span>Turnos bloqueados</span><b>{number(occupancy.blocked)}</b></div>
+          <div className="key-row"><span>Turnos reservados</span><b>{number(occupancy.reserved)}</b></div>
+          <div className="key-row"><span>Turnos abiertos</span><b>{number(occupancy.open)}</b></div>
           <a href="#ocupacion">Ver ocupación y capacidad por sala →</a>
         </DashboardCard>
       </div>

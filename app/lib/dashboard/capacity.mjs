@@ -38,5 +38,9 @@ export function buildCapacity({rooms,calculate,from,to,nowUtc,bookingCovered,tar
   }
   totals.rate=complete?ratio(totals.reserved,totals.open):null;
   weekdays.forEach(b=>b.rate=complete?ratio(b.reserved,b.open):null);
-  return {from,to:end,target,dayCounts,rooms:rows,totals,weekdays,complete};
+  // Only the overview card spans the whole month. The room/day analyses retain
+  // their existing through-today scope and are labelled with that date range.
+  const month=calculate({productIds:rooms.map(room=>room.id),from,to,nowUtc,bookingCovered,includeWholeDay:true,includeFuture:true,includeCells:true});
+  const monthly={from,to,complete:month.complete===true,totals:{open:month.openSlots,reserved:month.reservedSlots,free:month.freeSlots,blocked:month.complete?month.blockedSlots:null,total:month.totalSlots,rate:month.rate},coveredDays:month.coveredDays,totalDays:month.totalDays};
+  return {from,to:end,target,dayCounts,rooms:rows,totals,weekdays,complete,monthly};
 }

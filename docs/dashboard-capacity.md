@@ -1,6 +1,15 @@
 # Ocupación y capacidad
 
-La sección usa el mes y la sede seleccionados en el dashboard. Para el mes actual
+La sección usa el mes y la sede seleccionados en el dashboard. La card «Ocupación
+real» usa el mes completo, incluidas reservas, turnos libres y bloqueos futuros.
+Muestra dos barras: reservados/libres sobre abiertos y abiertos/bloqueados sobre
+turnos totales. Al pie agrega «Ocupación real hasta hoy», con el día de hoy completo.
+La card «Ocupación» de Resumen usa los mismos totales y porcentaje del mes completo.
+El capturador diario consulta hasta el fin del mes para cubrir esa capacidad futura;
+en el último día del mes incluye también mañana para conservar la captura anticipada.
+Si faltan capturas o reservas del período futuro, el valor mensual queda pendiente.
+
+El análisis por sala y día conserva su corte anterior. Para el mes actual
 cuenta desde el día 1 hasta el final de hoy en Buenos Aires, incluidos los turnos
 que todavía no comenzaron. Para meses anteriores cuenta el mes completo.
 

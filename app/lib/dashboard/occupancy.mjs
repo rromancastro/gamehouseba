@@ -25,9 +25,10 @@ export function createOccupancyCalculator({snapshots=[],bookings=[]}) {
   return options=>occupancy({snapshots,bookings,bookingCovered:()=>true,...options},timestamp);
 }
 
-function occupancy({snapshots,bookings,productIds,from,to,nowUtc,bookingCovered,includeWholeDay=false,includeCells=false},ms) {
+function occupancy({snapshots,bookings,productIds,from,to,nowUtc,bookingCovered,includeWholeDay=false,includeCells=false,includeFuture=false},ms) {
   const cutoff=includeWholeDay?Date.parse(dateAt(ms(nowUtc))+'T23:59:59.999-03:00'):ms(nowUtc);
-  const ids=new Set(productIds),end=Math.min(cutoff,Date.parse(to+'T23:59:59.999-03:00'));
+  const periodEnd=Date.parse(to+'T23:59:59.999-03:00');
+  const ids=new Set(productIds),end=includeFuture?periodEnd:Math.min(cutoff,periodEnd);
   const first=Date.parse(from+'T00:00:00-03:00');
   if(!Number.isFinite(first)||!Number.isFinite(end)||first>end||!ids.size)return {rate:null,rateIncludingBlocked:null,openSlots:null,playedSlots:null,totalSlots:null,coveredDays:0,totalDays:0,unknownSlots:0,blockedSlots:0,blockedByWeekday:Array(7).fill(0)};
   const relevant=bookings.filter(r=>ids.has(r.product_id)&&active(r)&&ms(r.start_time_utc)>=first&&ms(r.start_time_utc)<=end);

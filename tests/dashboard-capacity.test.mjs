@@ -13,6 +13,19 @@ test('includes evening blocks today but excludes tomorrow and counts full closed
   const closed=calculateOccupancy({...options,to:'2026-10-02',nowUtc:'2026-11-01 12:00:00.000'});
   assert.equal(closed.blockedSlots,2);assert.equal(closed.totalSlots,3);
 });
+test('monthly overview includes future reservations and capacity while the until-today analysis does not',()=>{
+  const bookings=[{...slots[0],accepted:1},{...slots[2],accepted:1}];
+  const data=buildCapacity({rooms:[{id:'a',name:'Room'}],calculate:createOccupancyCalculator({snapshots,bookings}),from:'2026-10-01',to:'2026-10-02',nowUtc:time,bookingCovered:()=>true,target:143});
+  assert.equal(data.monthly.complete,true);assert.equal(data.monthly.to,'2026-10-02');
+  assert.equal(data.monthly.totals.total,3);assert.equal(data.monthly.totals.reserved,2);assert.equal(data.monthly.totals.blocked,0);assert.equal(data.monthly.totals.rate,66.7);
+  assert.equal(data.totals.total,2);assert.equal(data.totals.reserved,1);assert.equal(data.totals.rate,50);
+  assert.equal(data.to,'2026-10-01');
+});
+test('missing future coverage leaves the monthly card pending without hiding a valid until-today percentage',()=>{
+  const data=buildCapacity({rooms:[{id:'a',name:'Room'}],calculate:createOccupancyCalculator({snapshots,bookings:[]}),from:'2026-10-01',to:'2026-10-31',nowUtc:time,bookingCovered:()=>true,target:143});
+  assert.equal(data.complete,true);assert.equal(data.totals.rate,0);
+  assert.equal(data.monthly.complete,false);assert.equal(data.monthly.totals.rate,null);assert.equal(data.monthly.totals.total,null);
+});
 test('active no-shows consume capacity once; canceled bookings do not',()=>{
   const bookings=[{...slots[0],accepted:1,no_show:1},{...slots[1],accepted:1,canceled:1}];
   const result=calculateOccupancy({...options,bookings});

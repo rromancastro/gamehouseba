@@ -10,6 +10,33 @@ function Cell({value,complete=true}) {
   </td>;
 }
 function Band({value}) {return value?<div className={'capacity-band '+tone(value.rate)}><strong>{value.label} · {pct(value.rate)}</strong><small>{value.reserved} de {value.open} reservados</small></div>:<span>Sin datos suficientes</span>;}
+function OccupancyOverview({monthly,throughToday}) {
+  const totals=monthly?.totals||{};
+  const complete=monthly?.complete===true;
+  const value=key=>number(complete?totals[key]:null);
+  const reservedShare=complete&&totals.open>0?totals.reserved/totals.open*100:0;
+  const openShare=complete&&totals.total>0?totals.open/totals.total*100:0;
+  const blockedShare=complete&&totals.total>0?Math.round(totals.blocked/totals.total*100):null;
+  return <DashboardCard className="occupancy-overview">
+    <h3>OCUPACIÓN REAL</h3>
+    <div className="occupancy-overview__rate">{pct(complete?totals.rate:null)}</div>
+    <p className="occupancy-overview__description"><strong>{value('reserved')} reservas</strong> de <b>{value('open')}</b> turnos abiertos</p>
+    <div className="occupancy-overview__bar" role="img" aria-label={complete?`${value('reserved')} reservados y ${value('free')} libres en el mes completo`:'Capacidad del mes pendiente de completar'}>
+      {complete&&<><i className="occupancy-overview__reserved" style={{width:reservedShare+'%'}}/><i className="occupancy-overview__free" style={{width:(100-reservedShare)+'%'}}/></>}
+    </div>
+    <div className="occupancy-overview__legend"><span><i className="occupancy-overview__reserved"/>Reservados <b>{value('reserved')}</b></span><span><i className="occupancy-overview__free"/>Libres <b>{value('free')}</b></span></div>
+    <div className="occupancy-overview__capacity">
+      <h4>CAPACIDAD DEL MES</h4>
+      <p><b>{value('open')} abiertos</b> de <b>{value('total')}</b> turnos totales</p>
+      <div className="occupancy-overview__bar" role="img" aria-label={complete?`${value('open')} abiertos y ${value('blocked')} bloqueados en el mes completo`:'Capacidad del mes pendiente de completar'}>
+        {complete&&<><i className="occupancy-overview__open" style={{width:openShare+'%'}}/><i className="occupancy-overview__blocked" style={{width:(100-openShare)+'%'}}/></>}
+      </div>
+      <div className="occupancy-overview__legend"><span><i className="occupancy-overview__open"/>Abiertos <b>{value('open')}</b></span><span><i className="occupancy-overview__blocked"/>Bloqueados <b>{value('blocked')}</b>{blockedShare!=null&&<small> · {blockedShare}%</small>}</span></div>
+    </div>
+    {!complete&&<p className="occupancy-overview__pending" role="status">Faltan datos para completar la capacidad del mes.</p>}
+    <div className="occupancy-overview__today"><span>Ocupación real hasta hoy</span><b>{pct(throughToday.rate)}</b><small>Incluye todos los horarios de hoy.</small></div>
+  </DashboardCard>;
+}
 export function DashboardCapacity({data,monthLabel}) {
   if(!data)return null;
   const {totals,complete}=data;
@@ -20,9 +47,7 @@ export function DashboardCapacity({data,monthLabel}) {
     <p>Incluye todos los horarios del último día. Ocupación = turnos reservados ÷ turnos abiertos. Las reservas activas con ausencia también consumen capacidad.</p>
     {!complete&&<p role="status" className="capacity-warning">Cobertura incompleta: faltan capturas de horarios o reservas. Las salas sin cobertura no muestran porcentajes ni recomendaciones.</p>}
     <div className="capacity-top">
-      <DashboardCard><h3>OCUPACIÓN REAL</h3><div className="big-value">{pct(totals.rate)}</div><p>turnos reservados sobre turnos abiertos</p><hr />
-        {[['Turnos totales','total'],['Turnos bloqueados','blocked'],['Turnos abiertos (capacidad)','open'],['Turnos reservados','reserved'],['Turnos libres','free']].map(([label,key])=><div className="key-row" key={key}><span>{label}</span><b>{value(key)}{key==='blocked'&&complete&&totals.total>0?` · ${Math.round(totals.blocked/totals.total*100)}%`:''}</b></div>)}
-      </DashboardCard>
+      <OccupancyOverview monthly={data.monthly} throughToday={totals}/>
       <DashboardCard><h3>Capacidad por sala</h3><p>De mayor a menor ocupación. Cada barra representa todos los turnos de la sala.</p>
         <p className="capacity-legend"><span>🟩 Reservados</span><span>⬜ Abiertos sin reservar</span><span>🟥 Bloqueados</span><span>│ Objetivo {number(data.target)} reservas</span></p>
         <div className="table-scroll"><table><thead><tr>{['Sala','Capacidad','Abiertos','Reservas','Ocupación','Bloqueados'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>

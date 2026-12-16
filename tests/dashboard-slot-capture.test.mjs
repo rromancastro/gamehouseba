@@ -26,9 +26,9 @@ function database(snapshots=[snapshot()], acquired=1) {
   };
 }
 
-test('planner recovers only missing dates and captures tomorrow using Buenos Aires days', () => {
+test('planner recovers missing dates and captures the remaining month using Buenos Aires days', () => {
   const tasks = planSlotCaptures([snapshot('2026-10-01','2026-10-31')],NOW);
-  assert.deepEqual(tasks,[{from:'2026-11-01',through:'2026-11-06',historical:true},{from:'2026-11-06',through:'2026-11-07',historical:false}]);
+  assert.deepEqual(tasks,[{from:'2026-11-01',through:'2026-11-06',historical:true},{from:'2026-11-06',through:'2026-11-30',historical:false}]);
   assert.equal(planSlotCaptures([snapshot()],NOW).length,1);
   const late = snapshot('2026-11-01','2026-11-06',{historical:0,captured_ms:NOW});
   assert.equal(planSlotCaptures([snapshot('2026-10-01','2026-10-31'),late],NOW)[0].from,'2026-11-01');
@@ -66,7 +66,7 @@ test('worker respects the shared import lock and 429 backoff without retrying or
   const options={db,now:()=>NOW,request:async()=>{calls++;throw Object.assign(Error('rate limit'),{status:429,retryAfter:7200});}};
   await assert.rejects(captureDashboardSlots(options),/rate limit/);
   assert.equal(calls,1);
-  assert.equal(db.state.get('slot-capture:live:2026-11-06:2026-11-07').status,'failed');
+  assert.equal(db.state.get('slot-capture:live:2026-11-06:2026-11-30').status,'failed');
   assert.equal(db.state.get('slot-capture:throttle').nextAllowedAt,NOW+7200000);
   const again=await captureDashboardSlots(options);
   assert.equal(again.calls,0);assert.equal(again.status,'pending');
@@ -80,6 +80,6 @@ test('failure on a later page never records a completed daily capture',async()=>
     if(++calls===2)throw Error('PAGE_FAILED');
     return {info:{totalPages:2,totalItems:2,currentPage:1,pageNavigationToken:'token'},data:[{productId:'room',eventId:'one',startTime:'2026-11-06T12:00:00-03:00',endTime:'2026-11-06T13:00:00-03:00',numSeatsAvailable:4}]};
   }}),/PAGE_FAILED/);
-  assert.equal(db.state.get('slot-capture:live:2026-11-06:2026-11-07').status,'failed');
+  assert.equal(db.state.get('slot-capture:live:2026-11-06:2026-11-30').status,'failed');
   assert.equal(db.state.get('slot-capture:health').status,'failed');
 });

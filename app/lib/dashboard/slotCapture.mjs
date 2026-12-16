@@ -25,8 +25,12 @@ export function planSlotCaptures(snapshots, now = Date.now()) {
     } else range.through = localDay(start);
   }
   // One full backend search per local day, independent from page visits.
-  // Tomorrow's calendar is captured before its first turn.
-  tasks.push({ from: today, through: localDay(last + DAY), historical: false });
+  // Capture the remaining month for the monthly capacity card. At month end,
+  // still include tomorrow so its first turns have an advance observation.
+  const [year,month]=today.split('-').map(Number);
+  const monthEnd=new Date(Date.UTC(year,month,0)).toISOString().slice(0,10);
+  const through=[monthEnd,localDay(last+DAY)].sort().at(-1);
+  tasks.push({ from: today, through, historical: false });
   return tasks;
 }
 
