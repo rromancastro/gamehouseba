@@ -3,6 +3,23 @@ import { DashboardCard, BarChart, DailySalesChart, WeeklySalesChart } from "@/ap
 import { months, money, number, pct } from "../data/dashboard";
 import "./dashboardReservations.scss";
 import {ReservationProjection} from "./ReservationProjection";
+export const DashboardDailySalesComparison = ({data,month,year,charts}) => (
+  <section id="reservas-vendidas">
+    <div className="section-heading"><h2>Reservas vs. vendidas, día a día <small>{months[month]} {year}</small></h2></div>
+    <DashboardCard>
+      <div className="mini-stats">
+        {[
+          ['Reservas hoy',number(data.todayReservations)],
+          ['Vendidas hoy',number(data.soldToday)],
+          ['Reservas en el mes',number(data.reservations)],
+          ['Vendidas en el mes',number(data.sold)],
+        ].map(([label,value])=><div key={label}><p>{label}</p><div className="medium-value">{value}</div></div>)}
+      </div>
+      <DailySalesChart holidays={charts.holidays} reservations={charts.reservations}
+        sales={charts.sold} elapsedDays={charts.elapsedDays} year={year} month={month} />
+    </DashboardCard>
+  </section>
+);
 export const DashboardReservations = ({ data, month, year, charts, canViewBilling = true }) => (
   <section id="reservas">
     <div className="section-heading">
@@ -102,30 +119,6 @@ export const DashboardReservations = ({ data, month, year, charts, canViewBillin
             <p>Mes pasado completo: <b>{number(data.previousSoldFull)}</b> · <span className={"badge " + (data.soldProjectionGrowth < 0 ? "negative" : "positive")}>{pct(data.soldProjectionGrowth)}</span></p>
           </div>
         </div>
-      </DashboardCard>
-      <DashboardCard>
-        <h3>Reservas vs. vendidas, día a día</h3>
-        <div className="mini-stats">
-          {[
-            ["Reservas hoy", number(data.todayReservations)],
-            ["Vendidas hoy", data.soldToday],
-            ["Reservas en el mes", number(data.reservations)],
-            ["Vendidas en el mes", number(data.sold)],
-          ].map(([a, b]) => (
-            <div key={a}>
-              <p>{a}</p>
-              <div className="medium-value">{b}</div>
-            </div>
-          ))}
-        </div>
-        <DailySalesChart
-          holidays={charts.holidays}
-          reservations={charts.reservations}
-          sales={charts.sold}
-          elapsedDays={charts.elapsedDays}
-          year={year}
-          month={month}
-        />
       </DashboardCard>
       <DashboardCard>
         <h3>Vendidas por semana · {months[month]}</h3>

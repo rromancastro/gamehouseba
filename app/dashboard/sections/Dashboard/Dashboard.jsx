@@ -2,7 +2,7 @@
 import { useState, useTransition } from "react";
 import { DashboardHeader } from "../DashboardHeader/DashboardHeader";
 import { DashboardSummary } from "../DashboardSummary/DashboardSummary";
-import { DashboardReservations } from "../DashboardReservations/DashboardReservations";
+import { DashboardReservations, DashboardDailySalesComparison } from "../DashboardReservations/DashboardReservations";
 import { DashboardAnnual } from "../DashboardAnnual/DashboardAnnual";
 import { DashboardRooms } from "../DashboardRooms/DashboardRooms";
 import {DashboardCapacity} from '../DashboardCapacity/DashboardCapacity';
@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import { useDashboardRealtime } from "../../useDashboardRealtime";
 const links = [
   ["resumen", "Resumen"],
+  ["reservas-vendidas", "Reservas vs. vendidas, día a día"],
   ["reservas", "Reservas del mes"],
   ["anual", "Año"],
   ["sedes", "Por sede"],
@@ -91,6 +92,7 @@ export const Dashboard = ({ report, demo = false, canViewBilling = true }) => {
           </a>
         ))}
       </nav>
+      <DashboardDailySalesComparison data={data} month={month} year={year} charts={charts} />
       <DashboardReservations canViewBilling={canViewBilling} data={data} month={month} year={year} charts={charts} />
       <DashboardAnnual report={report} month={month} />
       <section id="sedes">
