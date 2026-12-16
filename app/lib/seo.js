@@ -151,11 +151,11 @@ export const seoConfig = {
     "/recoleta/operacion-medellin": {
         es: {
             title: "Operación Medellín | Escape Room en Recoleta – Game House",
-            description: "Infiltrate en Operación Medellín: escape room de acción para 2 a 6 jugadores en Recoleta. 60 minutos, dificultad 7,5/10. Reservá tu sala.",
+            description: "Infiltrate en Operación Medellín: escape room de acción para 2 a 6 jugadores en Recoleta. 60 minutos de juego para resolver la misión en equipo. Reservá tu sala.",
         },
         en: {
             title: "Operacion Medellin | Escape room in Recoleta",
-            description: "Play Operacion Medellin at Game House Recoleta, an immersive escape room for teams looking for adrenaline and challenge.",
+            description: "Play Operacion Medellin at Game House Recoleta, an immersive action escape room for teams of 2 to 6 players.",
         },
         image: "/salas/operacion-medellin/1.avif",
     },
@@ -172,8 +172,8 @@ export const seoConfig = {
     },
     "/recoleta/la-gran-estafa": {
         es: {
-            title: "La Gran Estafa | Escape Room en Recoleta – Dificultad 8/10",
-            description: "Vas a robar o te van a robar. La Gran Estafa, sala de escape en Recoleta para 2 a 5 jugadores. 60 min, dificultad 8/10. Reservá ahora.",
+            title: "La Gran Estafa | Escape Room en Recoleta – Game House",
+            description: "Vas a robar o te van a robar. La Gran Estafa, sala de escape en Recoleta para 2 a 5 jugadores. 60 minutos de acertijos y acción. Reservá ahora.",
         },
         en: {
             title: "La Gran Estafa | Escape room in Recoleta",
@@ -184,7 +184,7 @@ export const seoConfig = {
     "/recoleta/infiltrados-en-la-casa-blanca": {
         es: {
             title: "Infiltrados en la Casa Blanca | Escape Room en Recoleta",
-            description: "Misión de espionaje en la Casa Blanca. Escape room para 2 a 6 jugadores en Recoleta, 60 min, dificultad 7/10. Reservá tu turno online.",
+            description: "Misión de espionaje en la Casa Blanca. Escape room para 2 a 6 jugadores en Recoleta, 60 minutos de estrategia y trabajo en equipo. Reservá tu turno online.",
         },
         en: {
             title: "Infiltrados en la Casa Blanca | Recoleta escape room",
@@ -194,8 +194,8 @@ export const seoConfig = {
     },
     "/recoleta/parana-airlines": {
         es: {
-            title: "Paraná Airlines | Escape Room en Recoleta – Dificultad 9/10",
-            description: "Subite a Paraná Airlines, la sala más desafiante de Game House Recoleta: 3 a 6 jugadores, 60 minutos, dificultad 9/10. Reservá tu turno.",
+            title: "Paraná Airlines | Escape Room en Recoleta – Game House",
+            description: "Subite a Paraná Airlines, una aventura aérea en Game House Recoleta para 3 a 6 jugadores. Tienen 60 minutos para recuperar el control del avión. Reservá tu turno.",
         },
         en: {
             title: "Parana Airlines | Escape room in Recoleta",
@@ -206,11 +206,11 @@ export const seoConfig = {
     "/recoleta/el-guardian-de-la-noche": {
         es: {
             title: "El Guardián de la Noche | Escape room Recoleta",
-            description: "Descubrí El Guardián de la Noche, una sala de escape de Game House Recoleta con misterio, tensión y desafíos.",
+            description: "Descubrí El Guardián de la Noche, una sala de escape de Game House Recoleta con misterio, tensión y una mansión por salvar.",
         },
         en: {
-            title: "The Guardian of the Shadows | Escape Room in Recoleta – Difficulty 8.5/10",
-            description: "Face the Guardian of the Shadows: an escape room in Recoleta for 3 to 6 players, 60 minutes, difficulty 8.5/10. Book your experience now.",
+            title: "The Guardian of the Shadows | Escape Room in Recoleta",
+            description: "Face the Guardian of the Shadows: an escape room in Recoleta for 2 to 6 players. Solve the mystery and save the mansion in 60 minutes.",
         },
         image: "/salas/guardian/1.avif",
     },
@@ -228,7 +228,7 @@ export const seoConfig = {
     "/palermo/the-barber-shop": {
         es: {
             title: "The Barber Shop | Escape Room en Palermo – Game House",
-            description: "Un crimen sin resolver en una barbería de Nueva York. Escape room en Palermo para 2 a 8 jugadores, 60 min, dificultad 6/10.",
+            description: "Un crimen sin resolver en una barbería de Nueva York. Escape room en Palermo para 2 a 8 jugadores, 60 minutos de misterio y acertijos.",
         },
         en: {
             title: "The Barber Shop | Escape room in Palermo",
@@ -555,7 +555,6 @@ export const buildRoomProductJsonLd = async ({
     const listItem = roomList.find((item) => item.key === roomKey);
     const name = normalizeRoomName(listItem?.name || room.title);
     const url = schemaAbsoluteUrl(config.path, locale);
-    const difficulty = room.difficulty?.bold || room.difficulty?.score || listItem?.difficulty;
     const duration = listItem?.time || "60 min";
 
     const product = {
@@ -570,11 +569,6 @@ export const buildRoomProductJsonLd = async ({
             name: "Game House Buenos Aires",
         },
         additionalProperty: [
-            {
-                "@type": "PropertyValue",
-                name: locale === "en" ? "Difficulty" : "Dificultad",
-                value: difficulty,
-            },
             {
                 "@type": "PropertyValue",
                 name: locale === "en" ? "Duration" : "Duración",

@@ -3,6 +3,7 @@ import {weeklySales} from './weeklySales.mjs';
 import {classifyCustomerHistory, repeatCustomerSummary} from './customerHistory.mjs';
 import { classifyCancellations, cancellationTotals, recoveredSlots } from './cancellations.mjs';
 import {createOccupancyCalculator} from './occupancy.mjs';
+import {buildCapacity} from './capacity.mjs';
 import {moneyCents as cents, bookingCashCents} from './billing.mjs';
 // Business goal confirmed by the owner on 26 October 2026.
 export const MONTHLY_ROOM_TARGET = 143;
@@ -321,7 +322,7 @@ export function buildDashboardReport({
     // Calendar end is clamped before passing it to the occupancy calculator.
     const last=period==='Mes'||period==='Últimos 12 meses'?new Date(Date.UTC(year,monthNumber,0)).toISOString().slice(0,10):to;
     const productIds=products.filter(p=>(!id||p.product_id===id)&&(site===sites[0]||productVenue(p.product_name,p.venue_id)===site)).map(p=>p.product_id);
-    const result = calculateOccupancy({snapshots:slotSnapshots,bookings:scoped,productIds,from,to:last,nowUtc,bookingCovered:covered});
+    const result = calculateOccupancy({snapshots:slotSnapshots,bookings:scoped,productIds,from,to:last,nowUtc,bookingCovered:covered,includeWholeDay:true});
     occupancyCache.set(cacheKey,result);
     return result;
   };
@@ -602,6 +603,7 @@ export function buildDashboardReport({
         })),
       };
     }),
+    capacity:buildCapacity({rooms:monthRooms,calculate:calculateOccupancy,from:month+'-01',to:dates.at(-1),nowUtc,bookingCovered:covered,target:monthlyRoomTarget}),
     rooms: monthRooms,
     periodRooms: roomList(periodRows(roomPeriod),roomPeriod),
     sitesReport: [...new Set(selected.map((r) => r.site))].map((name) => ({

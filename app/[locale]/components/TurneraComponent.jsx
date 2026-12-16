@@ -822,7 +822,6 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                 nombre: theBarberShop('title').replace(/\n/g, " "),
                 cantidad: theBarberShop('players'),
                 tiempo: "60 min",
-                dificultad: theBarberShop('difficulty.score'),
                 imagen: "/salas/the-barber-shop/1.avif",
                 link: "/palermo/the-barber-shop",
                 textura: "ondas-naranja-verde",
@@ -1484,9 +1483,6 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
                     {!isLoadingProducts && !bookingDateError && !bookeoError && productsToRender.length === 0 && (
                         <p className="turneraBookeoStatus">No hay salas disponibles para esta sede.</p>
                     )}
-                    {[5, 6].includes(fechaSeleccionada.getDay()) && <p className="turneraSaturdayNotice" role="status">
-                        {t("saturdayNotice")}
-                    </p>}
                     <div id="cardsContainer">
                         {productsToRender.map((product) => {
                             const productId = getProductId(product);

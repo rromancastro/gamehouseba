@@ -7,7 +7,8 @@ const links = {
   es: {
     price: [['Precios', '/precios']],
     booking: [['Reservar', '/reservar']],
-    cancellation: [['hola@gamehouseba.com', 'mailto:hola@gamehouseba.com']],
+    cancellation: [['WhatsApp', 'https://wa.me/5491164990581']],
+    reschedule: [['WhatsApp', 'https://wa.me/5491164990581']],
     'gift-card': [['Gift Card', '/gift-card']],
     transport: [['Cómo llego', 'https://mapa.buenosaires.gob.ar/']],
     birthday: [['packs de cumpleaños', '/cumpleanios']],
@@ -16,7 +17,8 @@ const links = {
   en: {
     price: [['Prices', '/precios']],
     booking: [['Book,', '/reservar']],
-    cancellation: [['hola@gamehouseba.com', 'mailto:hola@gamehouseba.com']],
+    cancellation: [['WhatsApp', 'https://wa.me/5491164990581']],
+    reschedule: [['WhatsApp', 'https://wa.me/5491164990581']],
     'gift-card': [['Gift Card', '/gift-card']],
     transport: [['Cómo llego', 'https://mapa.buenosaires.gob.ar/']],
     birthday: [['birthday packages', '/cumpleanios']],

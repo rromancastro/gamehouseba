@@ -65,7 +65,7 @@
       {
         "id": "deposit",
         "question": "Do I need to pay a deposit?",
-        "answer": "Sunday through Thursday, no. On Fridays and Saturdays, an ARS $30,000 deposit is required per booking. It cannot be refunded or transferred to another date."
+        "answer": "An ARS $20,000 deposit is required to confirm every booking. It is deducted from the total game price."
       },
       {
         "id": "booking",
@@ -80,12 +80,12 @@
       {
         "id": "cancellation",
         "question": "What is the cancellation policy?",
-        "answer": "To cancel your booking, email hola@gamehouseba.com at least 24 hours in advance. If you booked for a Friday or Saturday and already paid the deposit, you can still cancel, but the deposit is nonrefundable."
+        "answer": "Request your cancellation on WhatsApp. If you request it at least 48 hours before your booking (including exactly 48 hours), your deposit will be refunded."
       },
       {
         "id": "reschedule",
         "question": "Can I reschedule my booking?",
-        "answer": "Yes, up to 24 hours before the game. Contact us on WhatsApp and we’ll help you find a new date. Deposits for Fridays and Saturdays cannot be transferred to another date."
+        "answer": "Contact us on WhatsApp to ask about rescheduling. Deposit refunds follow the cancellation policy: you can request a refund if you cancel at least 48 hours before your booking."
       },
       {
         "id": "gift-card",

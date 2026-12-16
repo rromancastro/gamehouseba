@@ -19,7 +19,6 @@ export const OperacionMedellinComponent = () => {
     const t = useTranslations('rooms.operacionMedellin');
     const shared = useTranslations('rooms.shared');
     const buttons = useTranslations('common.buttons');
-    const cards = useTranslations('common.cards');
     const gallery = useTranslations('common.gallery');
     const playersDefault = shared.raw('playersDefault');
 
@@ -200,7 +199,6 @@ export const OperacionMedellinComponent = () => {
                                 <p>
                                     <span>{sala.cantidad} <FaUsers /></span>
                                     <span>{sala.tiempo} <TbClock /></span>
-                                    <span>{cards('difficultyLabel')} <b>{sala.dificultad}</b></span>
                                 </p>
                                 <RoomCardActions roomKey={sala.key} href={sala.link} />
                             </div>

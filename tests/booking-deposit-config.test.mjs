@@ -11,8 +11,8 @@ test('reservation deposits require explicit opt-in and are disabled on an existi
     assert.equal(areBookingDepositsEnabled({ BOOKING_DEPOSITS_ENABLED: 'true' }), true);
 });
 
-test('normal hosting retains 30000 unless an explicit server setting changes the deposit', () => {
-    assert.equal(getBookingDepositAmount({}), 30000);
+test('the default deposit is 20000 unless an explicit server setting changes it', () => {
+    assert.equal(getBookingDepositAmount({}), 20000);
     assert.equal(getBookingDepositAmount({ BOOKING_DEPOSIT_AMOUNT_ARS: '1' }), 1);
     assert.equal(getBookingDepositAmount({ BOOKING_DEPOSIT_AMOUNT_ARS: '3' }), 3);
     assert.equal(getBookingDepositAmount({ BOOKING_DEPOSIT_AMOUNT_ARS: '50000' }), 50000);
@@ -25,7 +25,7 @@ test('normal hosting retains 30000 unless an explicit server setting changes the
     assert.equal(isValidBookingDepositAmount(50000), true);
     assert.equal(formatBookingDepositAmount(1), '$1 ARS');
     assert.equal(formatBookingDepositAmount(3), '$3 ARS');
-    assert.equal(formatBookingDepositAmount(30000), '$30.000 ARS');
+    assert.equal(formatBookingDepositAmount(20000), '$20.000 ARS');
 });
 
 test('deposit checkout mode can use live payments without changing gift card mode', () => {

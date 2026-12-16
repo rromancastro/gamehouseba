@@ -117,18 +117,11 @@ async function setup({ localTest = false, day = 6 } = {}) {
     };
 }
 
-test('deposit policy uses Buenos Aires: every Friday and Saturday plus Sunday 01:00 and 01:15', () => {
-    for (const time of ['00:00', '01:00', '01:15', '12:00', '23:59']) assert.equal(policy.requiresBookingDeposit(`2026-11-27T${time}:00-03:00`), true);
-    for (const time of ['00:00', '01:00', '01:15', '12:00', '23:59']) assert.equal(policy.requiresBookingDeposit(`2026-11-28T${time}:00-03:00`), true);
-    for (const time of ['01:00', '01:15']) assert.equal(policy.requiresBookingDeposit(`2026-11-29T${time}:00-03:00`), true);
-    for (const time of ['00:00', '01:01', '01:30', '12:00']) assert.equal(policy.requiresBookingDeposit(`2026-11-29T${time}:00-03:00`), false);
-    assert.equal(policy.requiresBookingDeposit('2026-11-28T23:00:00+09:00'), true);
-    assert.equal(policy.requiresBookingDeposit('2026-11-28T01:00:00Z'), true);
-    assert.equal(policy.requiresBookingDeposit('2026-11-27T01:00:00Z'), false);
-    assert.equal(policy.requiresBookingDeposit('2026-11-27T03:00:00Z'), true);
-    for (const date of ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26']) {
-        for (const time of ['00:00', '12:00', '23:59']) assert.equal(policy.requiresBookingDeposit(`${date}T${time}:00-03:00`), false);
+test('deposit policy requires a deposit for every valid date and time', () => {
+    for (const date of ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29']) {
+        for (const time of ['00:00', '01:15', '12:00', '23:59']) assert.equal(policy.requiresBookingDeposit(`${date}T${time}:00-03:00`), true);
     }
+    assert.equal(policy.requiresBookingDeposit('2026-11-28T23:00:00+09:00'), true);
     assert.equal(policy.requiresBookingDeposit('invalid'), false);
     assert.equal(policy.requiresBookingDeposit(undefined), false);
 });
@@ -149,13 +142,13 @@ test('server rejects an event with a forged date before creating checkout or boo
     assert.equal(await app.api.resolvePublicBookingStart(app.payload, app.startTime), app.startTime);
 });
 
-test('checkout creates a 10 minute hold, charges 30000 ARS and never creates a booking', async () => {
+test('checkout creates a 10 minute hold, charges 20000 ARS and never creates a booking', async () => {
     const app = await setup();
     const result = await app.create();
     assert.equal(result.requiresDeposit, true); assert.equal(app.remote.length, 0);
     assert.equal(app.calls.find((call) => call.path === '/holds').query.holdDurationSeconds, 600);
     const preference = app.preferences[0];
-    assert.equal(preference.items[0].unit_price, 30000); assert.equal(preference.items[0].currency_id, 'ARS');
+    assert.equal(preference.items[0].unit_price, 20000); assert.equal(preference.items[0].currency_id, 'ARS');
     assert.equal(preference.binary_mode, true);
     assert.match(preference.notification_url, /\/api\/booking-deposit-webhook$/);
     assert.match(preference.back_urls.success, /\/es\/reservar\/pago\?/);
@@ -188,9 +181,9 @@ test('only an approved payment creates a booking with initial payment, method, r
     assert.equal(call.body.externalRef, result.reference); assert.equal(call.query.previousHoldId, 'hold');
     assert.equal(call.query.notifyCustomer, true);
     const [paid] = call.body.initialPayments;
-    assert.equal(paid.amount.amount, '30000'); assert.equal(paid.amount.currency, 'ARS');
+    assert.equal(paid.amount.amount, '20000'); assert.equal(paid.amount.currency, 'ARS');
     assert.equal(paid.paymentMethod, 'other'); assert.equal(paid.paymentMethodOther, 'Mercado Pago');
-    assert.match(paid.comment, /30\.000 ARS.*Mercado Pago.*123/);
+    assert.match(paid.comment, /20\.000 ARS.*Mercado Pago.*123/);
 });
 
 test('approved creation retains accepted contact in snapshots and new SQL/admin records without another Bookeo read', async () => {
@@ -232,7 +225,7 @@ test('status requires the secret token and verifies payment even when return has
     const app = await setup(); const result = await app.create();
     await assert.rejects(app.api.getBookingDepositStatus({ ...result.statusInput, token: 'wrong' }), /No se encontró/);
     const status = await app.api.getBookingDepositStatus({ ...result.statusInput, paymentId: undefined });
-    assert.equal(status.status, 'confirmed'); assert.equal(status.amount, 30000);
+    assert.equal(status.status, 'confirmed'); assert.equal(status.amount, 20000);
 });
 
 test('partial creation responses recover the full total once from Bookeo without repeating a booking or losing contact', async () => {
@@ -598,12 +591,12 @@ test('live Vercel trial charges its configured amount, returns to Vercel, and re
         assert.match(result.checkout_url, /^https:\/\/www\.mercadopago\.com\//);
         assert.match(app.preferences[0].back_urls.success, /^https:\/\/gamehouseba\.com\//);
         assert.equal(app.preferences[0].notification_url, 'https://gamehouseba.com/api/booking-deposit-webhook');
-        process.env.BOOKING_DEPOSIT_AMOUNT_ARS = '30000';
+        process.env.BOOKING_DEPOSIT_AMOUNT_ARS = '20000';
         const status = await app.api.getBookingDepositStatus(result.statusInput);
         assert.equal(status.status, 'confirmed'); assert.equal(status.amount, 1);
         const payment = app.calls.find((call) => call.path === '/bookings' && call.method === 'POST').body.initialPayments[0];
         assert.equal(payment.amount.amount, '1'); assert.match(payment.comment, /\$1 ARS/);
-        assert.doesNotMatch(payment.comment, /30\.000/);
+        assert.doesNotMatch(payment.comment, /20\.000/);
     } finally {
         for (const name of names) { if (previous[name] === undefined) delete process.env[name]; else process.env[name] = previous[name]; }
     }
@@ -616,7 +609,7 @@ test('a configured 50000 ARS deposit is charged and confirmed using its saved am
     try {
         const app=await setup();const result=await app.create();
         assert.equal(result.amount,50000);assert.equal(app.preferences[0].items[0].unit_price,50000);
-        process.env.BOOKING_DEPOSIT_AMOUNT_ARS='30000';
+        process.env.BOOKING_DEPOSIT_AMOUNT_ARS='20000';
         const status=await app.api.getBookingDepositStatus(result.statusInput);
         assert.equal(status.status,'confirmed');assert.equal(status.amount,50000);
         const payment=app.calls.find(call=>call.path==='/bookings'&&call.method==='POST').body.initialPayments[0];

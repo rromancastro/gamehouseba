@@ -5,6 +5,7 @@ import { DashboardSummary } from "../DashboardSummary/DashboardSummary";
 import { DashboardReservations } from "../DashboardReservations/DashboardReservations";
 import { DashboardAnnual } from "../DashboardAnnual/DashboardAnnual";
 import { DashboardRooms } from "../DashboardRooms/DashboardRooms";
+import {DashboardCapacity} from '../DashboardCapacity/DashboardCapacity';
 import { DashboardEvents } from "../DashboardEvents/DashboardEvents";
 import { DashboardClients } from "../DashboardClients/DashboardClients";
 import { DashboardPrices } from "../DashboardPrices/DashboardPrices";
@@ -19,6 +20,7 @@ const links = [
   ["anual", "Año"],
   ["sedes", "Por sede"],
   ["juegos", "Por juego"],
+  ["ocupacion", "Ocupación y capacidad"],
   ["eventos", "Eventos"],
   ["clientes", "Clientes"],
   ["precios", "Precios"],
@@ -162,6 +164,7 @@ export const Dashboard = ({ report, demo = false, canViewBilling = true }) => {
         period={roomPeriod}
         setPeriod={setRoomPeriod}
       />
+      <DashboardCapacity data={report.capacity} monthLabel={report.monthLabel} />
       <DashboardEvents report={report} month={month} />
       <DashboardClients
         report={report}

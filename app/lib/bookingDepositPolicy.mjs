@@ -1,21 +1,14 @@
-export const BOOKING_DEPOSIT_AMOUNT = 30_000;
+export const BOOKING_DEPOSIT_AMOUNT = 20_000;
 export const BOOKING_HOLD_SECONDS = 600;
 
 export function formatBookingDepositAmount(amount) {
     return `$${new Intl.NumberFormat('es-AR').format(amount)} ARS`;
 }
 
-// Use the business timezone, independently of the browser/server timezone.
+// Every valid Bookeo slot requires a deposit, regardless of weekday or timezone.
 export function requiresBookingDeposit(startTime) {
     const date = new Date(startTime);
-    if (!startTime || Number.isNaN(date.getTime())) return false;
-    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/Argentina/Buenos_Aires', weekday: 'short',
-        hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-    }).formatToParts(date).map(({ type, value }) => [type, value]));
-    return ['Fri', 'Sat'].includes(parts.weekday) || (
-        parts.weekday === 'Sun' && parts.hour === '01' && ['00', '15'].includes(parts.minute)
-    );
+    return Boolean(startTime) && !Number.isNaN(date.getTime());
 }
 
 // Payment fields, prices, credits and external references can only be set by the server.

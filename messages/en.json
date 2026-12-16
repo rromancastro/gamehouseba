@@ -18,7 +18,6 @@
       "copied": "Copied",
       "copyError": "Could not copy. Select the code and copy it manually.",
       "weekdays": "No deposit is required from Sunday to Thursday.",
-      "saturday": "On Fridays and Saturdays, confirm your booking with a $30,000 deposit (non-refundable).",
       "reserve": "Book now",
       "loading": "Loading prices…",
       "unavailable": "We could not load the prices. Please try again.",
@@ -85,7 +84,7 @@
         },
         {
           "question": "Are the rooms scary?",
-          "answer": "It depends on which room you choose. We have mission and strategy rooms as well as more tense and suspenseful experiences. Each room lists its difficulty level and type of experience."
+          "answer": "It depends on which room you choose. We have mission and strategy rooms as well as more tense and suspenseful experiences. Each room has its own atmosphere and style, described on its page."
         },
         {
           "question": "Can I come for a birthday or corporate event?",
@@ -130,7 +129,6 @@
     "roomMeta": {
       "players": "Jugadores",
       "time": "60 min",
-      "difficulty": "Difficulty",
       "location": "Recoleta",
       "available": "Disponible",
       "comingSoon": "Próximamente"
@@ -307,8 +305,7 @@
     "cards": {
       "paranaAirlines": "PARANA\nairlines",
       "operacionMedellin": "operation\nmedellin",
-      "elOtroLado": "EL\notro lado",
-      "difficultyLabel": "Difficulty"
+      "elOtroLado": "EL\notro lado"
     },
     "bookingSteps": {
       "title": "how to book",
@@ -486,20 +483,17 @@
         {
           "title": "PARANA\nairlines",
           "players": "3 to 6",
-          "time": "60 min",
-          "difficulty": "9/10"
+          "time": "60 min"
         },
         {
           "title": "the barber shop",
           "players": "2 to 8",
-          "time": "60 min",
-          "difficulty": "6/10"
+          "time": "60 min"
         },
         {
           "title": "the\nother side",
           "players": "2 to 8",
-          "time": "60 min",
-          "difficulty": "6/10"
+          "time": "60 min"
         }
       ],
       "button": "Book Now"
@@ -637,8 +631,8 @@
         "description": "Every time you come, a new challenge awaits"
       },
       {
-        "title": "Rooms for every skill level.",
-        "description": "For first timers and also seasoned fans!"
+        "title": "Find your next adventure.",
+        "description": "A different experience to share as a team."
       },
       {
         "title": "100 % Inmersive Experience.",
@@ -673,8 +667,8 @@
         "description": "Every time you come, a new challenge awaits"
       },
       {
-        "title": "Rooms for every skill level.",
-        "description": "For first timers and also seasoned fans!"
+        "title": "Find your next adventure.",
+        "description": "A different experience to share as a team."
       },
       {
         "title": "100 % Inmersive Experience.",
@@ -687,14 +681,12 @@
         "title": "the barber shop",
         "players": "2 to 8",
         "time": "60 min",
-        "difficulty": "6/10",
         "button": "View experience"
       },
       "laundry": {
         "title": "the laundry",
         "players": "2 to 8",
         "time": "60 min",
-        "difficulty": "8/10",
         "button": "Coming soon"
       }
     },
@@ -855,24 +847,24 @@
       "questionsTitle": "Questions?",
       "questionsIntro": "Here are some <b>frequently asked questions</b> and their <b>answers.</b>",
       "questions": [
-      {
-        "question": "What is the minimum age for a birthday party?",
-        "answer": "We recommend ages 9 and up. Younger children can participate when accompanied by an adult."
-      },
-      {
-        "question": "How many guests can we bring?",
-        "answer": "It depends on how many rooms you book — each room accommodates between 2 and 8 players, and you can book several rooms at the same time for larger groups."
-      },
-      {
-        "question": "Can we bring our own cake?",
-        "answer": "Yes, we keep it in the fridge until it is time to celebrate."
-      },
-      {
-        "question": "What is the difference between Full, Smart and Play?",
-        "answer": "Full includes food, with Smart you bring your own, and Play is just the game without a party room — choose based on how much celebration you want to plan around the game."
-      }
-    ],
-    "otherQuestion": "Have another question?",
+        {
+          "question": "What is the minimum age for a birthday party?",
+          "answer": "We recommend ages 9 and up. Younger children can participate when accompanied by an adult."
+        },
+        {
+          "question": "How many guests can we bring?",
+          "answer": "It depends on how many rooms you book — each room accommodates between 2 and 8 players, and you can book several rooms at the same time for larger groups."
+        },
+        {
+          "question": "Can we bring our own cake?",
+          "answer": "Yes, we keep it in the fridge until it is time to celebrate."
+        },
+        {
+          "question": "What is the difference between Full, Smart and Play?",
+          "answer": "Full includes food, with Smart you bring your own, and Play is just the game without a party room — choose based on how much celebration you want to plan around the game."
+        }
+      ],
+      "otherQuestion": "Have another question?",
       "button": "Contact us on WhatsApp"
     }
   },
@@ -1071,7 +1063,6 @@
   },
   "booking": {
     "viewAllRooms": "View all rooms",
-    "saturdayNotice": "Secure your spot! On Fridays and Saturdays, confirm your booking with a non-refundable ARS 30,000 deposit.",
     "header": {
       "title": "THE BEST rooms\ndo not wait",
       "subtitle": "Book now",
@@ -1240,7 +1231,7 @@
       "items": [
         {
           "question": "Are the games suitable for the whole family?",
-          "answer": "Yes. Our games are designed for all ages. Some challenges may be more difficult for younger players, and certain themes like Operation Medellín or The Guardian of the Shadows can feel intense."
+          "answer": "Yes. Our games are designed for all ages. Some themes, like Operation Medellín or The Guardian of the Shadows, can feel intense."
         },
         {
           "question": "Can I change or cancel my reservation?",
@@ -1424,57 +1415,45 @@
         "key": "operacionMedellin",
         "name": "Operation Medellín",
         "players": "2 to 6",
-        "time": "60 min",
-        "difficulty": "7,5/10"
+        "time": "60 min"
       },
       {
         "key": "elOtroLado",
         "name": "the other side",
         "players": "2 to 8",
-        "time": "60 min",
-        "difficulty": "6/10"
+        "time": "60 min"
       },
       {
         "key": "laGranEstafa",
         "name": "the big heist",
         "players": "2 to 5",
-        "time": "60 min",
-        "difficulty": "8/10"
+        "time": "60 min"
       },
       {
         "key": "infiltrados",
         "name": "white house infiltration",
         "players": "2 to 6",
-        "time": "60 min",
-        "difficulty": "7/10"
+        "time": "60 min"
       },
       {
         "key": "paranaAirlines",
         "name": "Paraná Airlines",
         "players": "3 to 6",
-        "time": "60 min",
-        "difficulty": "9/10"
+        "time": "60 min"
       },
       {
         "key": "guardian",
         "name": "The Guardian of the Shadows",
         "players": "2 to 6",
-        "time": "60 min",
-        "difficulty": "8,5/10"
+        "time": "60 min"
       }
     ],
     "paranaAirlines": {
       "title": "paraná\nairlines",
       "hook": "Can you take control before the plane crashes?",
-      "description": "Takeoff marked the beginning of the end. There’s no pilot, no crew, and the plane is out of control. Your team has 60 minutes to take command, solve the puzzles on board, and prevent the mission from ending in disaster. It’s the most challenging room at our Recoleta location, designed for groups who have already played other escape rooms and are looking for something that will truly put their skills to the test.",
+      "description": "Takeoff marked the beginning of the end. There’s no pilot, no crew, and the plane is out of control. Your team has 60 minutes to take command, solve the puzzles on board, and prevent the mission from ending in disaster. An adventure at our Recoleta venue for groups ready to take on an immersive flight mission together.",
       "boldStory": "You have 60 minutes to solve puzzles, regain control of the plane, and prevent a crash.",
       "players": "3 to 6",
-      "difficulty": {
-        "label": "Difficulty:",
-        "bold": "Advanced",
-        "score": "9/10"
-      },
-      "difficultyNote": "One of the most challenging rooms. It's not for everyone.",
       "galleryText": "Tension grows in every corner and nothing is what it seems. Time is ticking... and the night does not wait."
     },
     "operacionMedellin": {
@@ -1483,12 +1462,6 @@
       "description": "An infiltration mission with no second chances. Your team enters territory controlled by others, with limited information and the clock working against you. Every decision could get you out alive—or leave you trapped inside. One of the most popular escape rooms at Game House Recoleta for groups looking for real tension and teamwork under pressure.",
       "boldStory": "You have 60 minutes to solve puzzles, make decisions under pressure, and capture the most wanted drug lord.",
       "players": "2 to 6",
-      "difficulty": {
-        "label": "Difficulty:",
-        "bold": "Intermediate",
-        "score": "7,5/10"
-      },
-      "difficultyNote": "The one you hesitate to choose... and ends up being your favorite.",
       "warning": "Not recommended for players with heart conditions",
       "galleryText": "You were chosen to dismantle the most wanted drug cartel, and you should carry out a high-risk operation before it is too late."
     },
@@ -1498,27 +1471,15 @@
       "description": "Something crossed over to the other side, and now reality no longer works the way it should. Your team enters a space where the rules keep changing and every object hides a clue leading to a parallel world. With room for up to 8 players, it’s one of the most popular escape rooms at Game House Recoleta for large groups, birthdays, and family outings. Dynamic, visually striking, and featuring an ending that surprises even the most experienced players.",
       "boldStory": "You have 60 minutes to solve puzzles and find your way back before you become trapped on The Other Side.",
       "players": "2 to 8",
-      "difficulty": {
-        "label": "Difficulty:",
-        "bold": "Intermediate",
-        "score": "6/10"
-      },
-      "difficultyNote": "The entrance door is unknown. Nobody knows who will return.",
       "galleryText": "Time is distorted and reality is no longer reliable. Every decision can bring them closer... or leave them trapped forever."
     },
     "laGranEstafa": {
       "title": "The big\nheist",
       "hook": "CAN YOU PULL OFF THE PERFECT HEIST WITHOUT LEAVING A TRACE?",
-      "description": "The goal is to break into a hidden vault inside an abandoned factory, make your way through three doors of increasing difficulty, and escape with the gem before it’s too late. Your team has 60 minutes to think like professional thieves. One of the most challenging rooms at our Recoleta location, ideal for groups of up to 5 players who have already taken on other escape rooms.",
+      "description": "The goal is to break into a hidden vault inside an abandoned factory, make your way through three doors, and escape with the gem before it’s too late. Your team has 60 minutes to think like professional thieves. An adventure at our Recoleta venue for groups of up to 5 players.",
       "boldStory": "You have 60 minutes to solve puzzles, find the Original Gem, and escape before you are crushed.",
       "players": "2 to 5",
       "age": "Ages 14+",
-      "difficulty": {
-        "label": "Difficulty:",
-        "bold": "Intermediate",
-        "score": "8/10"
-      },
-      "difficultyNote": "One of the most immersive experiences you will live.",
       "warning": "Not recommended for claustrophobic players",
       "galleryText": "Every movement has to be perfect. One mistake... and everything falls apart."
     },
@@ -1528,26 +1489,14 @@
       "description": "Sensitive information has been leaked, and your team has to get in, solve the situation, and get out without leaving a trace. A spy-and-strategy escape room where team communication matters just as much as logic.Designed for 2 to 6 players—perfect for anyone looking for an escape room in Recoleta with the pace and tension of a political thriller.",
       "boldStory": "You have 60 minutes to solve puzzles and escape the White House before the CIA discovers who you really are.",
       "players": "2 to 6",
-      "difficulty": {
-        "label": "Difficulty:",
-        "bold": "Intermediate",
-        "score": "7/10"
-      },
-      "difficultyNote": "The gateway to the unknown. Nobody comes out the same.",
       "galleryText": "The pressure increases with every minute and suspicions grow. If they fail, there is no second chance."
     },
     "guardian": {
       "title": "The guardian\nof the shadows",
       "hook": "WILL YOU SAVE THE MANSION… OR GET LOST IN THE DARK?",
-      "description": "Something has been guarding that place for years, and tonight it’s up to you to discover what it is. A tension-filled environment where every sound matters and every decision can bring you closer to the exit—or pull you farther away. Ideal for experienced teams looking for a more intense escape room experience in Buenos Aires.",
+      "description": "Something has been guarding that place for years, and tonight it’s up to you to discover what it is. A tension-filled environment where every sound matters and every decision can bring you closer to the exit—or pull you farther away. A mystery and suspense experience in Buenos Aires to enjoy as a team.",
       "boldStory": "You have 60 minutes to solve puzzles, help the Guardian, and save the mansion from darkness.",
       "players": "2 to 6",
-      "difficulty": {
-        "label": "Difficulty:",
-        "bold": "Advanced",
-        "score": "8,5/10"
-      },
-      "difficultyNote": "A favorite for everyone. Action, tension, and real adrenaline.",
       "warning": "Physical strength required",
       "galleryText": "Tension grows in every corner and nothing is what it seems. Time is ticking... and the night does not wait."
     },
@@ -1559,12 +1508,6 @@
       "boldStory": "You have 60 minutes to solve puzzles, uncover the truth about Louie’s death, and find the murder weapon.",
       "players": "2 to 8",
       "location": "Palermo",
-      "difficulty": {
-        "label": "Difficulty:",
-        "bold": "Intermediate",
-        "score": "6/10"
-      },
-      "difficultyNote": "Our most ambitious experience so far. It's not a room. It's another level.",
       "galleryText": "What begins as a common visit turns into something much darker. And when you understand the truth... it's too late to leave."
     }
   }

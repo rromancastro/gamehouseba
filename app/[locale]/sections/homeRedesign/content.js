@@ -17,7 +17,7 @@ export const homeRedesignCopy = {
     palermo: {badge: '5 estrellas en Google', eyebrow: 'Una ciudad que todavía no\nconocés', title: 'Nueva York', subtitle: 'en Buenos Aires', button: 'Descubrir la sede Palermo'},
     faq: {title: 'Preguntas\nfrecuentes sobre el\nescape room', subtitle: 'Lo que más nos preguntan.', button: 'Ver todas las preguntas', items: [
       ['¿Cuánto sale un escape room en Game House?', 'Depende de cuántos son: cuanto más grande es el grupo, menos pagás por persona. Mirá los precios actualizados en la página de Precios.'],
-      ['¿Hay que pagar seña para reservar?', 'Los viernes, sábados y su trasnoche se paga una seña de $30.000 por reserva. El saldo se abona en el local. De domingo a jueves no se paga seña.'],
+      ['¿Hay que pagar seña para reservar?', 'Sí. Para confirmar cualquier reserva se requiere una seña de $20.000 por reserva, que se descuenta del total del juego.'],
       ['¿Se puede jugar en inglés?', 'Sí, todas nuestras salas se pueden jugar en español o en inglés. Indicá el idioma al reservar.'],
       ['¿Desde qué edad se puede jugar un escape room?', 'Tenemos propuestas para chicos desde 10 años. Consultanos para elegir la sala y la adaptación indicada para tu grupo.'],
       ['¿Las salas de escape dan miedo?', 'Cada sala tiene su propia ambientación. Hay propuestas de aventura, acción y misterio. Mirá la descripción de cada juego para elegir la que más les guste.'],
@@ -37,12 +37,12 @@ export const homeRedesignCopy = {
       ['Excellent themes and presentation. Everything is beautifully maintained, and the staff are friendly and helpful. Absolutely recommended.', 'María Luisa B.'],
     ],
     googleReview: 'Google review',
-    booking: {title: 'Book your escape room in 1 minute', steps: [['Choose a day:', 'see every room and its available times.'], ['Pick a time', 'and select how many people are playing.'], ['Leave your details', 'and you’re ready. Pay at the venue on game day. (on Fridays and Saturdays we require a $30,000 deposit)']], button: 'See times', cash: 'Pay cash and save', codeBefore: 'Use code', codeAfter: 'when booking'},
+    booking: {title: 'Book your escape room in 1 minute', steps: [['Choose a day:', 'see every room and its available times.'], ['Pick a time', 'and select how many people are playing.'], ['Leave your details', 'and you’re ready. Pay the $20,000 deposit online to confirm; the balance is paid at the venue on game day.']], button: 'See times', cash: 'Pay cash and save', codeBefore: 'Use code', codeAfter: 'when booking'},
     plans: {title: 'Escape rooms for birthdays, companies and gifts', cards: [['The best birthdays are played', 'Kids aged 10 and up', 'See birthday packages'], ['More than team building', 'Corporate events', 'Get a quote'], ['Give an experience', 'Gift Card', 'Buy a gift card']]},
     palermo: {badge: '5 stars on Google', eyebrow: 'A city you haven’t discovered yet', title: 'New York', subtitle: 'in Buenos Aires', button: 'Discover our Palermo venue'},
     faq: {title: 'Frequently asked questions about escape rooms', subtitle: 'What people ask us most.', button: 'See all questions', items: [
       ['How much does an escape room at Game House cost?', 'It depends on your group size: the larger the group, the less you pay per person. See our Prices page for current rates.'],
-      ['Do I need to pay a deposit?', 'On Fridays, Saturdays and their late-night sessions, a $30,000 deposit is required per booking. Pay the balance at the venue. No deposit is required from Sunday to Thursday.'],
+      ['Do I need to pay a deposit?', 'Yes. An ARS $20,000 deposit is required to confirm every booking and is deducted from the total game price.'],
       ['Can we play in English?', 'Yes. Every room is available in Spanish or English. Choose your language when booking.'],
       ['What is the minimum age?', 'We have activities for kids aged 10 and up. Contact us to choose the right room and adaptation for your group.'],
       ['Are escape rooms scary?', 'Each room has its own atmosphere. Choose from adventure, action and mystery. Read each game’s description to find your favourite.'],

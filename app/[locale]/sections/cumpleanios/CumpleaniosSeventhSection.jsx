@@ -10,7 +10,6 @@ import { useTranslations } from "next-intl";
 export const CumpleaniosSeventhSection = () => {
     const t = useTranslations('cumpleanios.selectedRooms');
     const rooms = useTranslations('home.fourthSection').raw('rooms');
-    const cards = useTranslations('common.cards');
     const buttons = useTranslations('common.buttons');
 
     return <section id="homeFourthSection">
@@ -25,7 +24,6 @@ export const CumpleaniosSeventhSection = () => {
                     <p>
                         <span>{rooms[0].players} <FaUsers /></span>
                         <span>{rooms[0].time} <TbClock /></span>
-                        <span>{cards('difficultyLabel')} <b>{rooms[0].difficulty}</b></span>
                     </p>
                     <RoomCardActions roomKey="paranaAirlines" href="/recoleta/parana-airlines" />
                 </div>
@@ -38,7 +36,6 @@ export const CumpleaniosSeventhSection = () => {
                     <p>
                         <span>{rooms[1].players} <FaUsers /></span>
                         <span>{rooms[1].time} <TbClock /></span>
-                        <span>{cards('difficultyLabel')} <b>{rooms[1].difficulty}</b></span>
                     </p>
                     <RoomCardActions roomKey="operacionMedellin" href="/recoleta/operacion-medellin" />
                 </div>
@@ -51,7 +48,6 @@ export const CumpleaniosSeventhSection = () => {
                     <p>
                         <span>{rooms[2].players} <FaUsers /></span>
                         <span>{rooms[2].time} <TbClock /></span>
-                        <span>{cards('difficultyLabel')} <b>{rooms[2].difficulty}</b></span>
                     </p>
                     <RoomCardActions roomKey="elOtroLado" href="/recoleta/el-otro-lado" />
                 </div>

@@ -10,7 +10,7 @@
       {
         "id": "best",
         "question": "¿Cuál es el mejor escape room de Buenos Aires?",
-        "answer": "Depende de lo que busques, pero Game House es uno de los escape rooms mejor calificados de la ciudad, con 4,8 en Google y más de 3.500 reseñas. Funciona desde 2018 y tiene 7 salas en dos sedes: Recoleta (Paraná 1022) y Palermo (Av. Santa Fe 4569). Las reseñas destacan la ambientación, la atención del equipo y que hay salas para todos los niveles."
+        "answer": "Depende de lo que busques, pero Game House es uno de los escape rooms mejor calificados de la ciudad, con 4,8 en Google y más de 3.500 reseñas. Funciona desde 2018 y tiene 7 salas en dos sedes: Recoleta (Paraná 1022) y Palermo (Av. Santa Fe 4569). Las reseñas destacan la ambientación, la atención del equipo y la variedad de experiencias."
       },
       {
         "id": "experience",
@@ -65,7 +65,7 @@
       {
         "id": "deposit",
         "question": "¿Hay que pagar seña?",
-        "answer": "De domingo a jueves, no. Los viernes y sábados se pide una seña de $30.000 por reserva, que no es reembolsable ni se pasa a otra fecha."
+        "answer": "Para confirmar cualquier reserva se requiere una seña de $20.000 por reserva, que se descuenta del total del juego."
       },
       {
         "id": "booking",
@@ -80,12 +80,12 @@
       {
         "id": "cancellation",
         "question": "¿Cuál es la política de cancelación?",
-        "answer": "Para cancelar tu reserva, mandá un mail a hola@gamehouseba.com con al menos 24 horas de anticipación. Si la reserva es de un viernes o sábado y ya pagaste la seña, podés cancelar igual, pero la seña no se devuelve."
+        "answer": "Solicitá la cancelación por WhatsApp. Si la pedís con al menos 48 horas de anticipación al turno (incluido el límite exacto de 48 horas), te devolvemos la seña."
       },
       {
         "id": "reschedule",
         "question": "¿Puedo reprogramar mi turno?",
-        "answer": "Sí, hasta 24 horas antes del juego. Escribinos por WhatsApp y te ayudamos a mover la fecha. La seña de los viernes y sábados no se pasa a otra fecha."
+        "answer": "Escribinos por WhatsApp para consultar si podemos reprogramar tu turno. La devolución de la seña se rige por la política de cancelación: aplica si solicitás la cancelación con al menos 48 horas de anticipación."
       },
       {
         "id": "gift-card",

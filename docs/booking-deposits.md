@@ -2,8 +2,10 @@
 
 Las señas se habilitan con `BOOKING_DEPOSITS_ENABLED=true`. Si falta la variable o vale
 `false`, las reservas siguen siendo directas y no muestran el aviso de Mercado Pago.
-Con señas habilitadas, la regla incluye todas las salas/sedes los viernes y sábados y los
-turnos del domingo a la 01:00 y 01:15, usando la zona de Buenos Aires.
+Con señas habilitadas, todas las reservas de cualquier sala/sede y día requieren una
+seña de $20.000 ARS. La política de cancelación devuelve la seña cuando se solicita
+por WhatsApp con al menos 48 horas de anticipación al turno (incluido el límite exacto).
+El reintegro se gestiona manualmente por WhatsApp; el checkout no procesa devoluciones.
 Las gift cards conservan su configuración y sus rutas.
 
 ## Prueba con cobro real en el VPS
@@ -19,9 +21,9 @@ LOCAL_SQL_MODE=false
 LOCAL_BOOKING_PAYMENT_TEST=false
 ```
 
-El importe se expresa en pesos ARS enteros, sin puntos ni comas: `30000` cobra
-$30.000 ARS. Debe ser positivo y estar dentro del rango entero seguro. No hay un
-límite artificial de $30.000; Mercado Pago aplica los límites del medio de pago.
+El importe se expresa en pesos ARS enteros, sin puntos ni comas: `20000` cobra
+$20.000 ARS. Debe ser positivo y estar dentro del rango entero seguro. Mercado Pago
+aplica los límites del medio de pago.
 La interfaz, el checkout y el pago registrado en Bookeo usan el mismo importe.
 Cada solicitud conserva su importe aunque después cambie la variable.
 
@@ -76,8 +78,8 @@ señas: usan la colección de documentos `booking-deposits` del backend ya prepa
 
 Prueba manual:
 
-1. Elegir un viernes o sábado futuro o la trasnoche del domingo. El aviso junto a Reservar
-   debe mostrar el importe configurado.
+1. Elegir un turno futuro de cualquier día. El aviso junto a Reservar debe mostrar el
+   importe configurado.
 2. Pulsar Reservar: debe abrir Mercado Pago por ese importe; todavía no debe
    existir una reserva confirmada en Bookeo.
 3. Pagar con una cuenta/comprador y medio admitidos por Mercado Pago y volver al
@@ -91,7 +93,7 @@ comprobación informa qué medios devueltos por la cuenta admiten el importe; si
 lo admiten, cambiar `BOOKING_DEPOSIT_AMOUNT_ARS` antes de probar. El sitio nunca
 incrementa automáticamente el cobro.
 
-Después de probar, establecer `BOOKING_DEPOSIT_AMOUNT_ARS=30000` y reiniciar PM2
+Después de probar, establecer `BOOKING_DEPOSIT_AMOUNT_ARS=20000` y reiniciar PM2
 con `--update-env`. Los cambios solo de importe/habilitación se leen en el servidor:
 no requieren otro build. Una pestaña abierta antes del cambio puede mostrar el
 importe anterior hasta recargar, mientras el checkout siempre usa la variable

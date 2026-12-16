@@ -13,7 +13,7 @@ export function BookingConfirmationPreview() {
     const roomName = rooms('guardian.title').replace(/\n/g, ' ');
     const siteLabel = english ? 'Recoleta venue' : 'Sede Recoleta';
     const siteAddress = 'Paraná 1022, CABA';
-    const depositAmount = payment === 'deposit' ? 30000 : payment === 'paid' ? 105000 : null;
+    const depositAmount = payment === 'deposit' ? 20000 : payment === 'paid' ? 105000 : null;
     const balanceAmount = depositAmount == null ? null : 105000 - depositAmount;
     const dateLabel = new Intl.DateTimeFormat(english ? 'en-US' : 'es-AR', {
         timeZone: 'America/Argentina/Buenos_Aires', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',

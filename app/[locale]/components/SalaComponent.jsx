@@ -39,7 +39,6 @@ export const SalaComponent = () => {
                 <p>
                     <span>Hasta 8 <FaUsers size={24} /></span>
                     <span>60 min <TbClock size={24} /></span>
-                    <span>Dificultad <b>8/10</b></span>
                 </p>
                 <p>Recoleta <PiMapPinFill /></p>
             </div>
@@ -76,7 +75,6 @@ export const SalaComponent = () => {
                     </b></p>
                 </article>
                 <article>
-                    <p>Dificultad: <b>Intermedia <span>7,5/10</span></b></p>
                     <p><b>La que dudás en elegir... y termina siendo tu favorita.</b></p>
                 </article>
             </div>
@@ -137,7 +135,6 @@ export const SalaComponent = () => {
                         <p>
                             <span>Hasta 8 <FaUsers /></span>
                             <span>60 min <TbClock /></span>
-                            <span>Dificultad <b>8/10</b></span>
                         </p>
                         <LinkComponent href={'/recoleta/parana-airlines'}>Info sala</LinkComponent>
                     </div>
@@ -150,7 +147,6 @@ export const SalaComponent = () => {
                         <p>
                             <span>Hasta 8 <FaUsers /></span>
                             <span>60 min <TbClock /></span>
-                            <span>Dificultad <b>8/10</b></span>
                         </p>
                         <LinkComponent href={'/recoleta/operacion-medellin'}>Info sala</LinkComponent>
                     </div>
@@ -163,7 +159,6 @@ export const SalaComponent = () => {
                         <p>
                             <span>Hasta 8 <FaUsers /></span>
                             <span>60 min <TbClock /></span>
-                            <span>Dificultad <b>8/10</b></span>
                         </p>
                         <LinkComponent href={'/recoleta/infiltrados-en-la-casa-blanca'}>Info sala</LinkComponent>
                     </div>

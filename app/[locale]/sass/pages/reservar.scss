@@ -109,26 +109,6 @@
 
 }
 
-.turneraSaturdayNotice {
-    width: fit-content;
-    max-width: min(1100px, calc(100% - 128px));
-    margin: 0 auto 24px;
-    padding: 16px 24px;
-    border-radius: 12px;
-    background: #FFB9F4;
-    color: #000;
-    font-size: 16px;
-    line-height: 1.5;
-    text-align: center;
-}
-
-@media (max-width: 768px) {
-    .turneraSaturdayNotice {
-        max-width: calc(100% - 32px);
-        padding: 16px;
-    }
-}
-
 .turneraStep2Card > div:nth-child(2) > .turneraDepositActions {
     display: flex;
     align-items: center;

@@ -1,0 +1,23 @@
+.dashboard-app .dashboard-capacity {
+  display: grid; gap: 20px; scroll-margin-top: 24px;
+  > p {color: var(--muted); font-size: 12px; margin: 0;}
+  .capacity-top {display: grid; grid-template-columns: minmax(240px,1fr) minmax(0,3fr); gap: 20px;}
+  h3 {font-size: 14px; margin-bottom: 12px;}
+  p {font-size: 12px; line-height: 1.6;}
+  table {width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 12px;}
+  th, td {padding: 12px 8px; text-align: left; vertical-align: middle;}
+  th small, td small {display: block; font-size: 10px; font-weight: 400; margin-top: 5px;}
+  .capacity-legend {display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted);}
+  .capacity-cell {text-align: center; border-radius: 6px; min-width: 95px;}
+  .good {background: #187d4b; color: white;}
+  .medium {background: #e7ad24; color: #211900;}
+  .low {background: #b43c34; color: white;}
+  .unknown {background: #444; color: white;}
+  .capacity-band {padding: 10px; border-radius: 6px; min-width: 190px; small {display: block; margin-top: 6px;}}
+  .capacity-bar {display: flex; position: relative; width: 200px; height: 30px; background: #444; border-radius: 5px; overflow: hidden;
+    i {height: 100%;} .reserved {background: #28b777;} .free {background: #555;} .blocked {background: #c7473f;}
+    b {position: absolute; top: 0; bottom: 0; width: 2px; background: white;}
+  }
+  .capacity-warning {padding: 12px; border: 1px solid #bc8c2c; border-radius: 8px;}
+  @media(max-width: 1000px) {.capacity-top {grid-template-columns: 1fr;}}
+}

@@ -16,7 +16,6 @@ export const useTranslatedSalas = () => {
                 nombre: room?.name ?? sala.key,
                 cantidad: room?.players ?? "",
                 tiempo: room?.time ?? "",
-                dificultad: room?.difficulty ?? "",
             };
         });
     }, [t]);

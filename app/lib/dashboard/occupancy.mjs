@@ -5,8 +5,8 @@ const cell=row=>row.product_id+'|'+row.start_time_utc;
 const active=row=>!row.canceled&&row.accepted!==0&&row.accepted!==false;
 
 // Counts room/starting-time opportunities, not seats or booking documents.
-export function calculateOccupancy({snapshots=[],bookings=[],productIds,from,to,nowUtc,bookingCovered=()=>true}) {
-  return occupancy({snapshots,bookings,productIds,from,to,nowUtc,bookingCovered},ms);
+export function calculateOccupancy({snapshots=[],bookings=[],productIds,from,to,nowUtc,bookingCovered=()=>true,...options}) {
+  return occupancy({snapshots,bookings,productIds,from,to,nowUtc,bookingCovered,...options},ms);
 }
 
 // Share timestamp parsing across the monthly, daily and per-room calculations.
@@ -20,8 +20,9 @@ export function createOccupancyCalculator({snapshots=[],bookings=[]}) {
   return options=>occupancy({snapshots,bookings,bookingCovered:()=>true,...options},timestamp);
 }
 
-function occupancy({snapshots,bookings,productIds,from,to,nowUtc,bookingCovered},ms) {
-  const ids=new Set(productIds),end=Math.min(ms(nowUtc),Date.parse(to+'T23:59:59.999-03:00'));
+function occupancy({snapshots,bookings,productIds,from,to,nowUtc,bookingCovered,includeWholeDay=false,includeCells=false},ms) {
+  const cutoff=includeWholeDay?Date.parse(dateAt(ms(nowUtc))+'T23:59:59.999-03:00'):ms(nowUtc);
+  const ids=new Set(productIds),end=Math.min(cutoff,Date.parse(to+'T23:59:59.999-03:00'));
   const first=Date.parse(from+'T00:00:00-03:00');
   if(!Number.isFinite(first)||!Number.isFinite(end)||first>end||!ids.size)return {rate:null,rateIncludingBlocked:null,openSlots:null,playedSlots:null,totalSlots:null,coveredDays:0,totalDays:0,unknownSlots:0,blockedSlots:0,blockedByWeekday:Array(7).fill(0)};
   const relevant=bookings.filter(r=>ids.has(r.product_id)&&active(r)&&ms(r.start_time_utc)>=first&&ms(r.start_time_utc)<=end);
@@ -66,6 +67,9 @@ function occupancy({snapshots,bookings,productIds,from,to,nowUtc,bookingCovered}
     blockedByWeekday[weekday]++;
   };
   for(const [key,slot] of observations){
+    // A confirmed reservation consumes capacity even if a later calendar marks
+    // the slot closed. Count it once, never as both reserved and blocked.
+    if(includeWholeDay&&booked.has(key))continue;
     if(['blocked','closed','unavailable'].includes(slot.status)){
       open.delete(key);booked.delete(key);countBlocked(slot);continue;
     }
@@ -76,8 +80,12 @@ function occupancy({snapshots,bookings,productIds,from,to,nowUtc,bookingCovered}
   const complete=coveredDays===totalDays&&unknownSlots===0;
   const totalSlots=complete?open.size+blockedSlots:null;
   const played=[...booked.values()].filter(r=>!r.no_show).length;
-  return {rate:complete&&open.size?Math.round(played/open.size*1000)/10:null,
-    rateIncludingBlocked:complete&&totalSlots?Math.round(played/totalSlots*1000)/10:null,
+  const reserved=booked.size;
+  const cells=includeCells?[...open].map(key=>({startTime:(observations.get(key)||booked.get(key)).start_time_utc,status:booked.has(key)?'reserved':'free'})).concat([...observations].filter(([key,slot])=>!open.has(key)&&(['blocked','closed','unavailable'].includes(slot.status)||slot.seats===0)).map(([,slot])=>({startTime:slot.start_time_utc,status:'blocked'}))):undefined;
+  return {reservedSlots:complete?reserved:null,freeSlots:complete?open.size-reserved:null,
+    ...(includeCells?{cells:complete?cells:[],complete}:{}),
+    rate:complete&&open.size?Math.round((includeWholeDay?reserved:played)/open.size*1000)/10:null,
+    rateIncludingBlocked:complete&&totalSlots?Math.round((includeWholeDay?reserved:played)/totalSlots*1000)/10:null,
     openSlots:complete?open.size:null,playedSlots:complete?[...booked.values()].filter(r=>!r.no_show).length:null,
     totalSlots,coveredDays,totalDays,unknownSlots,blockedSlots,blockedByWeekday,historicalDays};
 }

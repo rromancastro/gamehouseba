@@ -26,7 +26,6 @@ export function BookingConfirmation({roomName: selectedRoomName, siteLabel: sele
     startTime, endTime, cashDiscountAvailable=false, cashCodeApplied=false}) {
     const confirmation = useTranslations('booking').raw('confirmation');
     const t = useTranslations('booking.confirmation.card');
-    const commonCards = useTranslations('common.cards');
     const commonButtons = useTranslations('common.buttons');
     const catalog = useTranslatedSalas();
     const salasRandom = recommendedRooms || catalog.filter(room => room.key !== roomKey)
@@ -97,7 +96,6 @@ export function BookingConfirmation({roomName: selectedRoomName, siteLabel: sele
                                             <p>
                                                 <span>{sala.cantidad} <FaUsers /></span>
                                                 <span>{sala.tiempo} <TbClock /></span>
-                                                <span>{commonCards('difficultyLabel')} <b>{sala.dificultad}</b></span>
                                             </p>
                                             <LinkComponent href={sala.link}>Info sala</LinkComponent>
                                         </div>
