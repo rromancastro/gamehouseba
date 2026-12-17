@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Calendar from "react-calendar";
 import AdminPopupSettings from "./AdminPopupSettings";
 import AdminBirthdays from "./AdminBirthdays";
+import AdminVenueHours from "./AdminVenueHours";
 import AdminReservasRoomHeader from "./AdminReservasRoomHeader";
 import AdminExpenses from "./AdminExpenses";
 import BookingPhotoButton from "./BookingPhotoButton";
@@ -979,6 +980,7 @@ export const AdminComponent = () => {
     const canSeeGiftCards = permissions.includes('gift-cards');
     const canSeePrecios = permissions.includes('precios');
     const canSeeBirthdays = permissions.includes('cumpleanios');
+    const canSeeVenueHours = permissions.includes('horarios');
     const canSeeExpenses = permissions.includes('expenses');
 
     useEffect(() => {
@@ -2570,6 +2572,7 @@ export const AdminComponent = () => {
                             </button>
                         )}
                         {canSeePopup && <button className={settings === "popup" ? "active" : ""} onClick={() => setSettings("popup")}>Popup promocional</button>}
+                        {canSeeVenueHours && <button className={settings === "horarios" ? "active" : ""} onClick={() => setSettings("horarios")}>Horarios</button>}
                         {canSeeBirthdays && <button className={settings === "cumpleanios" ? "active" : ""} onClick={() => setSettings("cumpleanios")}>Cumpleaños</button>}
                         {canSeePrecios && (
                             <button
@@ -2589,6 +2592,7 @@ export const AdminComponent = () => {
                 {access && permissions.length === 0 && <p>No tenés acceso al panel de administración.</p>}
                 {canSeeExpenses && settings === "expenses" && <AdminExpenses key={user.uid} user={user} />}
                 {canSeePopup && settings === "popup" && <AdminPopupSettings key={user.uid} user={user} />}
+                {canSeeVenueHours && settings === "horarios" && <AdminVenueHours key={user.uid} user={user} />}
                 {canSeeBirthdays && settings === "cumpleanios" && <AdminBirthdays key={user.uid} user={user} />}
                 {
                     canSeeGiftCards && settings === "gift-cards" && (

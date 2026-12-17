@@ -601,7 +601,7 @@ const venueSchemaMedia = {
     palermo: { image: "/newyork/newyork-poster.webp", latitude: -34.57841036268023, longitude: -58.42475890000001 },
 };
 
-const buildVenueJsonLd = (key) => {
+const buildVenueJsonLd = (key, hours) => {
     const venue = venues[key];
     const { image, latitude, longitude } = venueSchemaMedia[key];
     return {
@@ -624,7 +624,7 @@ const buildVenueJsonLd = (key) => {
         },
         geo: { "@type": "GeoCoordinates", latitude, longitude },
         hasMap: venue.map,
-        openingHoursSpecification: getVenueOpeningHours(key),
+        openingHoursSpecification: getVenueOpeningHours(key, hours),
         sameAs: [...socialProfiles, venue.map],
         aggregateRating: {
             "@type": "AggregateRating",
@@ -634,7 +634,7 @@ const buildVenueJsonLd = (key) => {
     };
 };
 
-export const buildRecoletaLocalBusinessJsonLd = () => buildVenueJsonLd("recoleta");
-export const buildPalermoLocalBusinessJsonLd = () => buildVenueJsonLd("palermo");
+export const buildRecoletaLocalBusinessJsonLd = (hours) => buildVenueJsonLd("recoleta", hours);
+export const buildPalermoLocalBusinessJsonLd = (hours) => buildVenueJsonLd("palermo", hours);
 
 export { defaultLocale, locales, noIndexPaths };

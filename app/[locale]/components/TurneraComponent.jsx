@@ -1416,7 +1416,6 @@ export const TurneraComponent = ({ bookingDepositsEnabled = false, bookingDeposi
 
             setCreatedBooking(data);
             const bookingNumber = data.bookingNumber;
-            // eslint-disable-next-line react-hooks/immutability -- GTM requires a shared browser event queue.
             window.dataLayer = window.dataLayer || [];
             window.dataLayer.push({
                 event: "booking_purchase",

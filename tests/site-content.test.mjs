@@ -6,14 +6,16 @@ import * as model from '../app/lib/siteContentModel.mjs';
 import * as repository from '../app/lib/siteContentRepository.mjs';
 import * as pricing from '../app/lib/bookingPricing.mjs';
 import * as popupModel from '../app/lib/popupConfig.js';
+import * as venueDetails from '../app/lib/venueDetails.js';
+import * as faqSchema from '../app/lib/faqSchema.js';
 
 const plain = value => JSON.parse(JSON.stringify(value));
 async function load(file, mocks, globals = {}) {
   const context = createContext({ Response, Request, URL, process: { env: { LOCAL_SQL_MODE: 'true' } }, console: { error() {}, warn() {} }, ...globals });
   const targetModule = new SourceTextModule(await readFile(new URL(file, import.meta.url), 'utf8'), { context });
   await targetModule.link(async name => {
-    assert.ok(mocks[name], 'Unexpected import: ' + name);
-    const values = mocks[name];
+    const values = name === 'react' ? {cache: fn => fn} : name === './venueDetails' ? venueDetails : name === './faqSchema' ? faqSchema : mocks[name];
+    assert.ok(values, 'Unexpected import: ' + name);
     const dependency = new SyntheticModule(Object.keys(values), function () {
       for (const [key, value] of Object.entries(values)) this.setExport(key, value);
     }, { context });
@@ -231,7 +233,7 @@ test('SEO reads the same numeric prices as checkout and never publishes fallback
   let fail = false, dynamicCalls = 0;
   const seo = await load('../app/lib/seo.js', {
     './routes': { defaultLocale: 'es', locales: ['es', 'en'], getLocalizedPathname: path => path },
-    './publicPrices': { getCachedPublicPrices: async () => { if (fail) throw Error('SQL failed'); return [{ cantidad: '3 Personas', precio: 35000.15 }]; } },
+    './publicPrices': { getPublicPricesForRender: async () => fail ? [] : [{ cantidad: '3 Personas', precio: 35000.15 }] },
     './siteContentModel.mjs': { getSiteContentBackend: () => 'mysql' },
     './bookingPricing.mjs': pricing,
     'next/server': { connection: async () => dynamicCalls++ },

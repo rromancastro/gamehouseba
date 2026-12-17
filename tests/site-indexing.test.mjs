@@ -4,19 +4,21 @@ import { readFile } from 'node:fs/promises';
 import { createContext, SourceTextModule, SyntheticModule } from 'node:vm';
 import { isSiteNoIndex, getSiteIndexingMetadata, getSiteIndexingHeaders } from '../app/lib/siteIndexing.mjs';
 import * as pricing from '../app/lib/bookingPricing.mjs';
+import * as venueDetails from '../app/lib/venueDetails.js';
+import * as faqSchema from '../app/lib/faqSchema.js';
 import { parseEnv } from 'node:util';
 
 async function load(file, environment, mocks) {
     const context = createContext({ process: { env: environment }, URL });
-    const module = new SourceTextModule(await readFile(new URL(file, import.meta.url), 'utf8'), { context });
-    await module.link(async (name) => {
+    const targetModule = new SourceTextModule(await readFile(new URL(file, import.meta.url), 'utf8'), { context });
+    await targetModule.link(async (name) => {
         const values = mocks[name]; assert.ok(values, 'Missing mock ' + name);
         const dependency = new SyntheticModule(Object.keys(values), function () {
             for (const [key, value] of Object.entries(values)) this.setExport(key, value);
         }, { context });
         await dependency.link(() => {}); await dependency.evaluate(); return dependency;
     });
-    await module.evaluate(); return module.namespace;
+    await targetModule.evaluate(); return targetModule.namespace;
 }
 
 test('indexing remains unchanged unless the noindex environment flag is explicitly true', () => {
@@ -50,7 +52,9 @@ test('public-page metadata follows the environment while admin/payment noindex r
         const environment = { SITE_NOINDEX: value };
         const seo = await load('../app/lib/seo.js', environment, {
             './routes': { defaultLocale: 'es', locales: ['es', 'en'], getLocalizedPathname: (path) => path },
-            './publicPrices': { getCachedPublicPrices: async () => { throw Error('Unexpected database read'); } },
+            './publicPrices': { getPublicPricesForRender: async () => { throw Error('Unexpected database read'); } },
+            './venueDetails': venueDetails,
+            './faqSchema': faqSchema,
             './siteContentModel.mjs': { getSiteContentBackend: () => 'firestore' },
             './bookingPricing.mjs': pricing,
             'next/server': { connection: async () => {} },

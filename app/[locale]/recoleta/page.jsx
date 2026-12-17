@@ -3,17 +3,19 @@ import { Navbar, ReviewsCarousel } from "@/app/[locale]/components";
 import { buildBreadcrumbListJsonLd, buildRecoletaLocalBusinessJsonLd, createGenerateMetadata } from "@/app/lib/seo";
 import { RecoletaEigthSection, RecoletaFifthSection, RecoletaFourthSection, RecoletaHeader, RecoletaSecondSection, RecoletaSeventhSection, RecoletaSixthSection } from "@/app/[locale]/sections";
 import { RecoletaThirdSection } from "../sections/recoleta/RecoletaThirdSection";
+import {getVenueHoursForRender} from '@/app/lib/publicVenueHours';
 
 export const generateMetadata = createGenerateMetadata("/recoleta");
 
 export default async function Recoleta({ params }) {
     const { locale } = await params;
+    const hours = await getVenueHoursForRender();
 
     return <>
         <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{
-                __html: JSON.stringify(buildRecoletaLocalBusinessJsonLd()),
+                __html: JSON.stringify(buildRecoletaLocalBusinessJsonLd(hours)),
             }}
         />
         <script

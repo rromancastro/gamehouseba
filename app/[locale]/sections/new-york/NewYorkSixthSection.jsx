@@ -1,8 +1,11 @@
+"use client";
+
 import Link from "next/link"
 import { Fragment } from "react"
 import { LinkComponent } from "../../components/LinkComponent"
 import { useLocale, useTranslations } from "next-intl"
 import { getVenueHours, venues } from "@/app/lib/venueDetails"
+import {useVenueHours} from '../../components/VenueHoursProvider';
 
 export const NewYorkSixthSection = () => {
     const common = useTranslations('common.visitPlanning')
@@ -10,7 +13,7 @@ export const NewYorkSixthSection = () => {
     const buttons = useTranslations('common.buttons')
     const locale = useLocale();
     const venue = venues.palermo;
-    const hours = getVenueHours('palermo', locale);
+    const hours = getVenueHours('palermo', locale, useVenueHours());
     const transport = t.raw('transport')
 
     return <section id="newYorkSixthSetion">

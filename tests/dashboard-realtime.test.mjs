@@ -41,14 +41,14 @@ async function routeSetup(user) {
   '@/app/lib/dashboardSession':{getDashboardUser:async()=>user},
   '@/app/lib/dashboard/realtime':{getRevisionMonitor:()=>({subscribe:(rev,error)=>{subscriptions++;onRevision=rev;onError=error;return()=>{closed++;};}})},
  };
- const module=new SourceTextModule(await readFile(new URL('../app/api/admin/dashboard-events/route.js',import.meta.url),'utf8'));
- await module.link(async name=>{
+ const targetModule=new SourceTextModule(await readFile(new URL('../app/api/admin/dashboard-events/route.js',import.meta.url),'utf8'));
+ await targetModule.link(async name=>{
   assert.ok(values[name],name);
   const mock=new SyntheticModule(Object.keys(values[name]),function(){for(const [key,value] of Object.entries(values[name]))this.setExport(key,value);});
   await mock.link(()=>{});await mock.evaluate();return mock;
  });
- await module.evaluate();
- return {GET:module.namespace.GET,revision:v=>onRevision(v),error:()=>onError(),get subscriptions(){return subscriptions;},get closed(){return closed;}};
+ await targetModule.evaluate();
+ return {GET:targetModule.namespace.GET,revision:v=>onRevision(v),error:()=>onError(),get subscriptions(){return subscriptions;},get closed(){return closed;}};
 }
 
 test('SSE rejects missing sessions before subscribing, never discloses bookings',async()=>{
@@ -84,15 +84,15 @@ test('client coalesces revisions, ignores older events and closes hidden tabs',a
   emit(revision){this.handlers.revision({data:JSON.stringify({revision})});}
  }
  const document={hidden:false,addEventListener:(name,fn)=>visibility.add(fn),removeEventListener:(name,fn)=>visibility.delete(fn)};
- const module=new SourceTextModule(await readFile(new URL('../app/dashboard/useDashboardRealtime.js',import.meta.url),'utf8'),{
+ const targetModule=new SourceTextModule(await readFile(new URL('../app/dashboard/useDashboardRealtime.js',import.meta.url),'utf8'),{
   context:(await import('node:vm')).createContext({document,EventSource:Source,setTimeout:fn=>{const id=++nextTimer;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id)}),
  });
  const mocks={react:{useEffect:fn=>effects.push(fn),useRef:value=>({current:value})},'next/navigation':{useRouter:()=>router}};
- await module.link(async name=>{
-  const mock=new SyntheticModule(Object.keys(mocks[name]),function(){for(const [key,value] of Object.entries(mocks[name]))this.setExport(key,value);},{context:module.context});
+ await targetModule.link(async name=>{
+  const mock=new SyntheticModule(Object.keys(mocks[name]),function(){for(const [key,value] of Object.entries(mocks[name]))this.setExport(key,value);},{context:targetModule.context});
   await mock.link(()=>{});await mock.evaluate();return mock;
  });
- await module.evaluate();module.namespace.useDashboardRealtime('10');
+ await targetModule.evaluate();targetModule.namespace.useDashboardRealtime('10');
  const cleanups=effects.map(fn=>fn());
  const source=sources[0];source.emit('9');source.emit('10');assert.equal(timers.size,0);
  source.emit('11');source.emit('12');assert.equal(timers.size,1);
@@ -125,13 +125,13 @@ test('a committed revision invalidates the report cache immediately and concurre
   './cancellationFields.mjs':{CANCELLATION_FIELDS_SQL:'NULL AS canceled_at_utc'},
   './slotSnapshots.mjs':{hydrateSlotSnapshots:()=>[]},
  };
- const module=new SourceTextModule(await readFile(new URL('../app/lib/dashboard/loadReport.js',import.meta.url),'utf8'));
- await module.link(async name=>{
+ const targetModule=new SourceTextModule(await readFile(new URL('../app/lib/dashboard/loadReport.js',import.meta.url),'utf8'));
+ await targetModule.link(async name=>{
   assert.ok(mocks[name],name);
   const mock=new SyntheticModule(Object.keys(mocks[name]),function(){for(const [key,value] of Object.entries(mocks[name]))this.setExport(key,value);});
   await mock.link(()=>{});await mock.evaluate();return mock;
  });
- await module.evaluate();const load=module.namespace.loadDashboardReport;
+ await targetModule.evaluate();const load=targetModule.namespace.loadDashboardReport;
  assert.equal((await load({month:'2026-10'})).revision,'1');assert.equal(reads,1);
  await load({month:'2025-10'});assert.equal(reads,1);
  revision='2';const results=await Promise.all([load({}),load({})]);

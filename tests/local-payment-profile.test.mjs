@@ -34,13 +34,13 @@ async function adapter(env) {
         runTransaction: (run) => run({ get: async (ref) => ({ exists: records.has(ref.id), data: () => records.get(ref.id) }), set: (ref, value) => records.set(ref.id, value) }) };
     const mocks = { 'node:crypto': crypto, '@/app/lib/firebaseAdmin': { getAdminDb: () => db },
         '@/app/lib/bookeoClient': { requestBookeo: async (path, options) => { calls.push({ path, ...options }); return { data: [] }; } } };
-    const module = new SourceTextModule(await readFile(new URL('../app/lib/bookingDepositBookeo.js', import.meta.url), 'utf8'), { context });
-    await module.link(async (name) => {
+    const targetModule = new SourceTextModule(await readFile(new URL('../app/lib/bookingDepositBookeo.js', import.meta.url), 'utf8'), { context });
+    await targetModule.link(async (name) => {
         const values = mocks[name]; assert.ok(values, name);
         const dep = new SyntheticModule(Object.keys(values), function () { for (const [key, value] of Object.entries(values)) this.setExport(key, value); }, { context });
         await dep.link(() => {}); await dep.evaluate(); return dep;
     });
-    await module.evaluate(); return { api: module.namespace, records, calls };
+    await targetModule.evaluate(); return { api: targetModule.namespace, records, calls };
 }
 
 test('local Bookeo adapter only reads real availability and stores simulated bookings in local SQL', async () => {

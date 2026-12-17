@@ -12,12 +12,26 @@ import {LinkComponent as LocalLink} from './LinkComponent';
 import {Textura} from './Textura';
 import {redesignedRooms} from '../sections/homeRedesign/content';
 import {switchLocaleHref} from '@/app/lib/routes';
-import {getVenueHours, venues} from '@/app/lib/venueDetails';
+import {getVenueHours, venueDays, venues} from '@/app/lib/venueDetails';
+import {useVenueHours} from './VenueHoursProvider';
 
 function VenueHours({venue, locale}) {
+  const hours = useVenueHours();
   return <ul className="siteFooter__hours">
-    {getVenueHours(venue, locale).map(hour => <li key={hour}>{hour}</li>)}
+    {getVenueHours(venue, locale, hours).map(hour => <li key={hour}>{hour}</li>)}
   </ul>;
+}
+
+function FooterHoursTable({locale}) {
+  const hours = useVenueHours();
+  return <div className="siteFooter__hoursTableWrap">
+    <table className="siteFooter__hoursTable" aria-label={locale === 'es' ? 'Horarios por sede' : 'Opening hours by venue'}>
+      <thead><tr><th scope="col">{locale === 'es' ? 'Día' : 'Day'}</th><th scope="col">Recoleta</th><th scope="col">Palermo</th></tr></thead>
+      <tbody>{venueDays[locale].map((day, index) => <tr key={day}>
+        <th scope="row">{day}</th><td>{hours.recoleta[index].join('–')}</td><td>{hours.palermo[index].join('–')}</td>
+      </tr>)}</tbody>
+    </table>
+  </div>;
 }
 
 function HoursDisclosure({label, children, onExpand, onCollapseComplete}) {
@@ -100,9 +114,7 @@ export const Footer = () => {
         <HoursDisclosure label={copy.hours}
           onExpand={event => setLocationsHeight(event.currentTarget.closest('.siteFooter__locationsSlot').getBoundingClientRect().height)}
           onCollapseComplete={() => setLocationsHeight(null)}>
-          {Object.entries(venues).map(([key, {name}]) => <div className="siteFooter__venueHours" key={key}>
-            <h4>{name}</h4><VenueHours venue={key} locale={locale} />
-          </div>)}
+          <FooterHoursTable locale={locale} />
           <LocalLink href="/reservar">{copy.button} →</LocalLink>
         </HoursDisclosure>
       </section>

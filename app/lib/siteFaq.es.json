@@ -105,7 +105,7 @@
       {
         "id": "hours",
         "question": "¿Qué horarios tienen?",
-        "answer": "Del primer al último turno que se puede reservar. Recoleta: lunes a jueves de 16:15 a 22:30 hs; viernes de 15:00 a 23:45 hs; sábados de 10:00 a 23:45 hs; domingos de 11:00 a 22:30 hs. Palermo: lunes a jueves de 16:00 a 22:00 hs; viernes de 14:30 a 23:30 hs; sábados de 10:00 a 23:30 hs; domingos de 10:00 a 22:00 hs. Los turnos libres de cada sala los ves en Reservar."
+        "answer": "Del primer al último turno que se puede reservar. Los turnos libres de cada sala los ves en Reservar."
       },
       {
         "id": "transport",
@@ -125,7 +125,7 @@
       {
         "id": "plans",
         "question": "¿Qué planes distintos hay para hacer en Buenos Aires?",
-        "answer": "Si ya conocés los planes de siempre, un escape room es una salida diferente para hacer con amigos, en pareja o en familia. En Game House juegan 60 minutos en una sala temática, sin celulares, resolviendo acertijos en equipo. Abre todos los días, y los viernes y sábados hay turnos hasta cerca de la medianoche, así que sirve tanto para una tarde como para arrancar la noche."
+        "answer": "Si ya conocés los planes de siempre, un escape room es una salida diferente para hacer con amigos, en pareja o en familia. En Game House juegan 60 minutos en una sala temática, sin celulares, resolviendo acertijos en equipo. Abre todos los días. Consultá los horarios de cada sede y los turnos disponibles en Reservar."
       },
       {
         "id": "tourists",
@@ -155,7 +155,7 @@
       {
         "id": "age",
         "question": "¿Desde qué edad pueden jugar los chicos?",
-        "answer": "Recomendamos el juego desde los 9 años. Los menores de 14 años tienen que entrar a la sala con un adulto."
+        "answer": "Recomendamos el juego desde los 10 años. Los menores de 14 años tienen que entrar a la sala con un adulto."
       }
     ]
   },

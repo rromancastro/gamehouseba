@@ -13,16 +13,16 @@ test('target updates require authorization, validate input and commit the revisi
     '@/app/lib/dashboard/database.mjs':{getDashboardDatabasePool:()=>({getConnection:async()=>connection})},
     '@/app/lib/dashboard/revision.mjs':{bumpReportRevision:async()=>calls.push('revision')},
   };
-  const module=new SourceTextModule(await readFile(new URL('../app/dashboard/actions.js',import.meta.url),'utf8'));
-  await module.link(async name=>{const values=mocks[name];const mock=new SyntheticModule(Object.keys(values),function(){for(const [k,v] of Object.entries(values))this.setExport(k,v);});await mock.link(()=>{});await mock.evaluate();return mock;});
-  await module.evaluate();const save=module.namespace.saveRoomTarget;
+  const targetModule=new SourceTextModule(await readFile(new URL('../app/dashboard/actions.js',import.meta.url),'utf8'));
+  await targetModule.link(async name=>{const values=mocks[name];const mock=new SyntheticModule(Object.keys(values),function(){for(const [k,v] of Object.entries(values))this.setExport(k,v);});await mock.link(()=>{});await mock.evaluate();return mock;});
+  await targetModule.evaluate();const save=targetModule.namespace.saveRoomTarget;
   assert.ok((await save(200)).error);assert.deepEqual(calls,[]);
   authorized=true;
   email='jhonatan@staff.com';
   assert.deepEqual(await save(200),{saved:true});
   assert.deepEqual(calls,['begin',[200],'revision','commit','release']);
   calls.length=0;
-  assert.deepEqual(await module.namespace.setDashboardHoliday('2026-11-05',true),{saved:true});
+  assert.deepEqual(await targetModule.namespace.setDashboardHoliday('2026-11-05',true),{saved:true});
   assert.equal(calls.includes('commit'),true);
   calls.length=0;
   email='gamehouse@admin.com';

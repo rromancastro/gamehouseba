@@ -9,7 +9,7 @@ async function moduleAt(path, mocks = {}, globals = {}) {
     const context = createContext({ Response, process: { env: { LOCAL_SQL_MODE: 'true' } }, console: { error() {}, warn() {} }, ...globals });
     const targetModule = new SourceTextModule(await readFile(new URL(path, import.meta.url), 'utf8'), { context });
     await targetModule.link(async name => {
-        const values = mocks[name];
+        const values = name === 'react' ? {cache: fn => fn} : mocks[name];
         assert.ok(values, 'Unexpected import: ' + name);
         const dependency = new SyntheticModule(Object.keys(values), function () {
             for (const [key, value] of Object.entries(values)) this.setExport(key, value);

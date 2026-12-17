@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { FaCheck, FaExclamation } from "react-icons/fa";
+import { FaCheck } from "react-icons/fa";
 import { estimateBookingPrice } from "@/app/lib/bookingPricing.mjs";
 import { fetchPublicPricing } from "@/app/lib/publicPricesClient";
 import { LinkComponent } from "./LinkComponent";
@@ -102,7 +102,6 @@ export function PricingSimulator() {
 
         <div className="pricingSimulator__notices">
             <p className="pricingSimulator__weekdays"><span aria-hidden="true"><FaCheck /></span>{t("weekdays")}</p>
-            <p className="pricingSimulator__saturday"><span aria-hidden="true"><FaExclamation /></span>{t("saturday")}</p>
         </div>
         <LinkComponent href="/reservar" className="button-g pricingSimulator__reserve">{t("reserve")}</LinkComponent>
     </section>;

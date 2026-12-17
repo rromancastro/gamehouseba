@@ -6,14 +6,15 @@
 
 .bookingRoomCard {
     --room-color: #FFB9F4;
+    --room-color-end: #D775C8;
     --room-text-color: #000;
-    &[data-room="theBarberShop"] { --room-color: #FD9B72; }
-    &[data-room="laGranEstafa"] { --room-color: #FFB9F4; }
-    &[data-room="elOtroLado"] { --room-color: #00E1A6; }
-    &[data-room="operacionMedellin"] { --room-color: #C6EF4C; }
-    &[data-room="paranaAirlines"] { --room-color: #48AEFD; }
-    &[data-room="infiltrados"] { --room-color: #0084FA; }
-    &[data-room="guardian"] { --room-color: #5A189A; }
+    &[data-room="theBarberShop"] { --room-color: #FD9B72; --room-color-end: #D1612F; }
+    &[data-room="laGranEstafa"] { --room-color: #FFB9F4; --room-color-end: #D775C8; }
+    &[data-room="elOtroLado"] { --room-color: #00E1A6; --room-color-end: #00A77D; }
+    &[data-room="operacionMedellin"] { --room-color: #C6EF4C; --room-color-end: #8EBA28; }
+    &[data-room="paranaAirlines"] { --room-color: #48AEFD; --room-color-end: #0084FA; }
+    &[data-room="infiltrados"] { --room-color: #0084FA; --room-color-end: #0155A0; }
+    &[data-room="guardian"] { --room-color: #5A189A; --room-color-end: #3F0F71; }
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -21,7 +22,7 @@
     min-width: 0;
     border-radius: 24px;
     overflow: hidden;
-    background: #FFB9F4;
+    background: linear-gradient(180deg, var(--room-color) 0%, var(--room-color-end) 100%);
 
     &__photo {
         container-type: inline-size;
@@ -105,7 +106,7 @@
     &__next { right: 16px; }
     &__body {
         position: relative;
-        background-color: var(--room-color);
+        background: linear-gradient(180deg, var(--room-color) 0%, var(--room-color-end) 100%);
         color: #000;
         padding: 20px;
         isolation: isolate;

@@ -24,12 +24,9 @@ export function SiteFaq({locale, page}) {
     <FaqSchema items={groups.flatMap(group => group.items)} />
     {groups.map(group => <div className={styles.group} key={group.title}>
       <h2>{group.title}</h2>
-      {group.items.map(item => page === 'birthdays' ? <AnimatedSiteFaqItem key={item.id} question={item.question}>
+      {group.items.map(item => <AnimatedSiteFaqItem key={item.id} question={item.question}>
         <FaqAnswer item={item} locale={locale} showHoursTable />
-      </AnimatedSiteFaqItem> : <details className={styles.item} key={item.id}>
-        <summary><h3>{item.question}</h3></summary>
-        <div className={styles.answer}><FaqAnswer item={item} locale={locale} showHoursTable /></div>
-      </details>)}
+      </AnimatedSiteFaqItem>)}
     </div>)}
   </section>;
 }

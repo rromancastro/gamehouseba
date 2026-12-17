@@ -25,17 +25,17 @@ async function load(file, mocks, globals = {}) {
   });
   await target.evaluate(); return target.namespace;
 }
-test('employees receive agreed menus, Macarena all sections, other partners only expenses', () => {
+test('employees and partners keep their agreed menus and all receive venue hours', () => {
   for (const employee of EMPLOYEES) {
     const permissions = adminPermissions(employee.email);
-    for (const permission of ['reservas', 'gift-cards', 'whatsapp', 'popup', 'expenses']) assert.ok(permissions.includes(permission));
+    for (const permission of ['reservas', 'gift-cards', 'whatsapp', 'popup', 'expenses', 'horarios']) assert.ok(permissions.includes(permission));
     assert.equal(permissions.includes('precios'), ['emi', 'lucas'].includes(employee.id));
   }
-  assert.deepEqual(adminPermissions('gamehouse@admin.com'), ['reservas', 'gift-cards', 'whatsapp', 'popup', 'precios', 'expenses', 'cumpleanios']);
-  assert.deepEqual(adminPermissions('ivan.gamehouse1022@gmail.com'), ['expenses', 'cumpleanios']);
-  assert.deepEqual(adminPermissions('difrancesco.daniela@gmail.com'), ['expenses', 'cumpleanios']);
+  assert.deepEqual(adminPermissions('gamehouse@admin.com'), ['reservas', 'gift-cards', 'whatsapp', 'popup', 'precios', 'expenses', 'horarios', 'cumpleanios']);
+  assert.deepEqual(adminPermissions('ivan.gamehouse1022@gmail.com'), ['expenses', 'horarios', 'cumpleanios']);
+  assert.deepEqual(adminPermissions('difrancesco.daniela@gmail.com'), ['expenses', 'horarios', 'cumpleanios']);
   assert.equal(adminIdentity('difrancesco.daniela@gmail.com', '').id, 'daniela');
-  assert.deepEqual(adminPermissions('daniela@example.com', 'daniela@example.com'), ['expenses', 'cumpleanios']);
+  assert.deepEqual(adminPermissions('daniela@example.com', 'daniela@example.com'), ['expenses', 'horarios', 'cumpleanios']);
   assert.equal(adminIdentity(' DANIELA@example.com ', 'daniela@example.com').id, 'daniela');
   assert.equal(adminIdentity('impostor@admin.evil.example'), null);
   assert.deepEqual(adminPermissions('stranger@example.com'), []);

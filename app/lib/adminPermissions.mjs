@@ -33,6 +33,7 @@ function baseAdminPermissions(email, danielaEmail = '') {
 }
 export function adminPermissions(email, danielaEmail = '') {
   const permissions = baseAdminPermissions(email, danielaEmail);
+  if (permissions.length > 0) permissions.push('horarios');
   const identity = adminIdentity(email, danielaEmail);
   return ['macarena', 'daniela', 'ivan', 'flor'].includes(identity?.id) ? [...permissions, 'cumpleanios'] : permissions;
 }

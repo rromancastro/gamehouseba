@@ -20,6 +20,16 @@ export async function readSqlPopup(db) {
   const [[row]] = await db.execute('SELECT config FROM site_settings WHERE id=?', ['editable-popup']);
   return row ? json(row.config) : null;
 }
+export async function readSqlVenueHours(db) {
+  const [[row]] = await db.execute('SELECT config FROM site_settings WHERE id=?', ['venue-hours']);
+  return row ? json(row.config) : null;
+}
+export async function writeSqlVenueHours(pool, config) {
+  await writeWithRevision(pool, connection => connection.execute(
+    'INSERT INTO site_settings (id,config,source_fields,updated_at_utc) VALUES (?,?,?,UTC_TIMESTAMP(6)) ON DUPLICATE KEY UPDATE config=?,updated_at_utc=UTC_TIMESTAMP(6)',
+    ['venue-hours', JSON.stringify(config), '{}', JSON.stringify(config)],
+  ));
+}
 async function writeWithRevision(pool, write) {
   const connection = await pool.getConnection();
   try {

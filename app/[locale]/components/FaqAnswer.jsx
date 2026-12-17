@@ -1,6 +1,9 @@
+"use client";
+
 import Link from 'next/link';
 import {localizeHref} from '@/app/lib/routes';
-import {venues, venueDays} from '@/app/lib/venueDetails';
+import {getHoursFaqAnswer, getHoursFaqParts, venueDays} from '@/app/lib/venueDetails';
+import {useVenueHours} from './VenueHoursProvider';
 import styles from './siteFaq.module.scss';
 
 const links = {
@@ -27,11 +30,10 @@ const links = {
 };
 
 export function FaqAnswer({item, locale, showHoursTable = false}) {
+  const hours = useVenueHours();
   const english = locale === 'en';
   if (item.id === 'hours' && showHoursTable) {
-    const [intro] = item.answer.split(' Recoleta:');
-    const footerStart = item.answer.lastIndexOf(english ? 'See available times' : 'Los turnos libres');
-    const footer = item.answer.slice(footerStart);
+    const {intro, footer} = getHoursFaqParts(item.answer, locale);
     const bookLabel = english ? 'Book' : 'Reservar';
     const [before, after] = footer.split(bookLabel);
     return <>
@@ -39,12 +41,13 @@ export function FaqAnswer({item, locale, showHoursTable = false}) {
       <table className={styles.hours}>
         <thead><tr><th scope="col">{english ? 'Day' : 'Día'}</th><th scope="col">Recoleta</th><th scope="col">Palermo</th></tr></thead>
         <tbody>{venueDays[locale].map((day, index) => <tr key={day}>
-          <th scope="row">{day}</th><td>{venues.recoleta.hours[index].join('–')}</td><td>{venues.palermo.hours[index].join('–')}</td>
+          <th scope="row">{day}</th><td>{hours.recoleta[index].join('–')}</td><td>{hours.palermo[index].join('–')}</td>
         </tr>)}</tbody>
       </table>
       <p>{before}<Link href={localizeHref('/reservar', locale)}>{bookLabel}</Link>{after}</p>
     </>;
   }
+  if (item.id === 'hours') return <p>{getHoursFaqAnswer(item.answer, locale, hours)}</p>;
   const [link] = links[english ? 'en' : 'es'][item.id] ?? [];
   if (!link || !item.answer.includes(link[0])) return <p>{item.answer}</p>;
   const [label, href] = link;

@@ -10,7 +10,8 @@ test('Firebase Auth and Firestore initialize with the corrected gRPC dependency 
   const firebaseRequire = createRequire(require.resolve('firebase/firestore'));
   const firestoreRequire = createRequire(firebaseRequire.resolve('@firebase/firestore'));
   const grpc = firestoreRequire('@grpc/grpc-js');
-  assert.equal(firestoreRequire('@grpc/grpc-js/package.json').version, '1.14.5');
+  const [major, minor, patch] = firestoreRequire('@grpc/grpc-js/package.json').version.split('.').map(Number);
+  assert.ok(major > 1 || major === 1 && (minor > 14 || minor === 14 && patch >= 5), 'gRPC must be at least 1.14.5');
   const client = new grpc.Client('localhost:1', grpc.credentials.createInsecure());
   assert.equal(client.getChannel().getTarget(), 'dns:localhost:1');
   client.close();

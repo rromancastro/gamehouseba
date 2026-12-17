@@ -17,7 +17,7 @@
       "copy": "Copy",
       "copied": "Copied",
       "copyError": "Could not copy. Select the code and copy it manually.",
-      "weekdays": "No deposit is required from Sunday to Thursday.",
+      "weekdays": "ARS $20,000 deposit per booking, every day. Deducted from the total.",
       "reserve": "Book now",
       "loading": "Loading prices…",
       "unavailable": "We could not load the prices. Please try again.",
@@ -72,11 +72,11 @@
         },
         {
           "question": "How do we pay?",
-          "answer": "You book online and pay at the venue on the day you play. On Fridays and Saturdays, a deposit is required to confirm your booking, and the remaining balance is paid at the venue."
+          "answer": "Book online and confirm with an ARS $20,000 deposit per booking, every day. The remaining balance is paid at the venue on game day."
         },
         {
           "question": "Is a deposit required?",
-          "answer": "From Sunday to Thursday, no: you book online and pay the full amount at the venue. On Fridays and Saturdays, yes: a deposit of ARS 30,000 per booking is required to confirm your time slot. The deposit is non-refundable and cannot be transferred to another date."
+          "answer": "Yes, every day: an ARS $20,000 deposit per booking is required to confirm your time slot and is deducted from the total game price. The deposit is non-refundable and cannot be transferred to another date."
         },
         {
           "question": "Can I reschedule my booking?",
@@ -313,7 +313,7 @@
         "Choose your room & venue",
         "Select date & time",
         "Add players",
-        "Confirm your booking (ARS $30,000 deposit on Fridays and Saturdays; pay at the venue on other days)",
+        "Confirm your booking (ARS $20,000 deposit every day; pay the balance at the venue)",
         "Receive confirmation by email + Whatsapp",
         "Show up & play"
       ],
@@ -378,7 +378,7 @@
       "label": "Escape rooms",
       "firstTime": "First time",
       "players": "players",
-      "directions": "Hours and directions",
+      "directions": "Watch",
       "helpTitle": "Can’t decide?",
       "helpText": "Compare all 7 rooms: locations, group sizes and stories. Rooms marked",
       "helpEnd": "are ideal for beginners.",
@@ -612,7 +612,7 @@
         "Choose your venue and room",
         "Select a date and time",
         "Enter the number of players",
-        "Confirm your booking (ARS $30,000 deposit on Fridays and Saturdays; pay at the venue on other days)",
+        "Confirm your booking (ARS $20,000 deposit every day; pay the balance at the venue)",
         "Get the details by email and a WhatsApp message before your visit",
         "Show up and play"
       ],
@@ -1235,7 +1235,7 @@
         },
         {
           "question": "Can I change or cancel my reservation?",
-          "answer": "Yes. You can cancel or reschedule your booking up to 24 hours before the game. No deposit is required from Sunday to Thursday. On Fridays and Saturdays, a deposit of ARS 30,000 per booking is required. It is non-refundable and cannot be transferred to another date."
+          "answer": "Yes. You can cancel or reschedule your booking up to 24 hours before the game. An ARS $20,000 deposit per booking is required every day. It is non-refundable and cannot be transferred to another date."
         },
         {
           "question": "What if we get stuck during the game?",
@@ -1501,6 +1501,7 @@
       "galleryText": "Tension grows in every corner and nothing is what it seems. Time is ticking... and the night does not wait."
     },
     "theBarberShop": {
+      "name": "The Barber Shop",
       "title": "the\nbarber shop",
       "headerSubtitle": "You are not entering a room, you are entering a city.",
       "hook": "ARE YOU READY TO DISCOVER WHAT HIDES BEHIND THE BARBERSHOP?",

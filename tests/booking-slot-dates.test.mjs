@@ -15,7 +15,7 @@ test('Monday 01:00 and 01:15 appear on Sunday across browser timezones', () => {
                 const time = `2026-12-07T01:${minute}:00-03:00`;
                 assert.equal(isBookingOvernightSlot(time), true);
                 assert.deepEqual(key(getBookingSlotDisplayDate(time)), [2026, 12, 6]);
-                assert.equal(requiresBookingDeposit(time), false);
+                assert.equal(requiresBookingDeposit(time), true);
                 const details = getBookingConfirmationDetails({ booking: { startTime: time } });
                 assert.match(details.pdfTime, /^TRASNOCHE /);
                 assert.equal(details.dateLabel, 'lunes, 7 de diciembre de 2026');

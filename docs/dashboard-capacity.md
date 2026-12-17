@@ -6,6 +6,7 @@ Muestra dos barras: reservados/libres sobre abiertos y abiertos/bloqueados sobre
 turnos totales. Al pie agrega «Ocupación real hasta hoy», con el día de hoy completo.
 La card «Ocupación» de Resumen usa los mismos totales y porcentaje del mes completo.
 El capturador diario consulta hasta el fin del mes para cubrir esa capacidad futura;
+el proceso de cobertura de reservas también certifica hasta el fin del mes.
 en el último día del mes incluye también mañana para conservar la captura anticipada.
 Si faltan capturas o reservas del período futuro, el valor mensual queda pendiente.
 

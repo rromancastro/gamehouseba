@@ -17,7 +17,7 @@
       "copy": "Copiar",
       "copied": "Copiado",
       "copyError": "No se pudo copiar. Seleccioná el código y copialo manualmente.",
-      "weekdays": "De domingo a jueves no se paga seña.",
+      "weekdays": "Seña de $20.000 por reserva, todos los días. Se descuenta del total.",
       "reserve": "Reservar",
       "loading": "Cargando precios…",
       "unavailable": "No pudimos cargar los precios. Volvé a intentarlo.",
@@ -72,11 +72,11 @@
         },
         {
           "question": "¿Cómo se paga?",
-          "answer": "Reservás online y pagás en el local el día que jugás. Los viernes y sábados se paga una seña para confirmar el turno y el saldo se abona en el local."
+          "answer": "Reservás online y confirmás con una seña de $20.000 por reserva, todos los días. El saldo se abona en el local el día del juego."
         },
         {
           "question": "¿Hay que pagar seña?",
-          "answer": "De domingo a jueves no: reservás online y pagás todo en el local. Los viernes y sábados sí: para confirmar el turno se paga una seña de $30.000 por reserva. La seña no se devuelve ni se puede pasar a otra fecha."
+          "answer": "Sí, todos los días: para confirmar el turno se paga una seña de $20.000 por reserva, que se descuenta del total del juego. La seña no se devuelve ni se puede pasar a otra fecha."
         },
         {
           "question": "¿Puedo reprogramar mi turno?",
@@ -313,7 +313,7 @@
         "Elegí sede y sala",
         "Seleccioná fecha y horario",
         "Indicá jugadores",
-        "Confirmá tu turno (viernes y sábados con seña de $30.000; el resto, pagás en el local)",
+        "Confirmá tu turno (Seña de $20.000; el resto, pagás en el local)",
         "Recibís info por mail + WhatsApp previo",
         "Venís y jugás"
       ],
@@ -378,7 +378,7 @@
       "label": "Salas de escape",
       "firstTime": "Primera vez",
       "players": "jugadores",
-      "directions": "Horarios y cómo llegar",
+      "directions": "Ver",
       "helpTitle": "¿No sabés cuál elegir?",
       "helpText": "Compará las 7 salas: sede, jugadores y de qué se trata cada una. Las marcadas con",
       "helpEnd": "son ideales para empezar.",
@@ -612,7 +612,7 @@
         "Elegí sede y sala",
         "Seleccioná fecha y horario",
         "Indicá jugadores",
-        "Confirmá tu turno (viernes y sábados con seña de $30.000; el resto, pagás en el local)",
+        "Confirmá tu turno (Seña de $20.000; el resto, pagás en el local)",
         "Recibís info por mail + WhatsApp previo",
         "Venís y jugás"
       ],
@@ -1235,7 +1235,7 @@
         },
         {
           "question": "¿Puedo cambiar o cancelar mi reserva?",
-          "answer": "Sí. Podés cancelar o reprogramar tu turno hasta 24 horas antes del juego. De domingo a jueves no se paga seña. Los viernes y sábados se paga una seña de $30.000 por reserva, que no se devuelve ni se puede pasar a otra fecha."
+          "answer": "Sí. Podés cancelar o reprogramar tu turno hasta 24 horas antes del juego. Todos los días se paga una seña de $20.000 por reserva, que no se devuelve ni se puede pasar a otra fecha."
         },
         {
           "question": "¿Que pasa si me quedo trabado durante el juego?",
@@ -1501,6 +1501,7 @@
       "galleryText": "La tensión crece en cada rincón y nada es lo que parece. El tiempo corre… y la noche no espera."
     },
     "theBarberShop": {
+      "name": "The Barber Shop",
       "title": "the\nbarber shop",
       "headerSubtitle": "No entras a una sala, entras a una ciudad.",
       "hook": "¿Te animás a descubrir lo que se esconde detrás de la barbería?",

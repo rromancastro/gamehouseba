@@ -1,3 +1,5 @@
+import {DEFAULT_VENUE_HOURS} from './venueHoursModel.mjs';
+
 export const venues = {
   recoleta: {
     name: 'Recoleta',
@@ -8,7 +10,6 @@ export const venues = {
     map: 'https://maps.app.goo.gl/fWmcbpJ12GNTUyL56',
     rating: 4.8,
     reviewCount: 3512,
-    hours: [['16:15', '22:30'], ['15:00', '23:45'], ['10:00', '23:45'], ['11:00', '22:30']],
   },
   palermo: {
     name: 'Palermo',
@@ -19,7 +20,6 @@ export const venues = {
     map: 'https://maps.app.goo.gl/waS9NMFjGD4RXT9F6',
     rating: 5,
     reviewCount: 456,
-    hours: [['16:00', '22:00'], ['14:30', '23:30'], ['10:00', '23:30'], ['10:00', '22:00']],
   },
 };
 
@@ -30,15 +30,27 @@ export const venueDays = {
 
 const schemaDays = [['Monday', 'Tuesday', 'Wednesday', 'Thursday'], ['Friday'], ['Saturday'], ['Sunday']];
 
-export function getVenueHours(venue, locale) {
-  return venues[venue].hours.map(([first, last], index) => `${venueDays[locale][index]}: ${first}–${last}`);
+export function getVenueHours(venue, locale, hours = DEFAULT_VENUE_HOURS) {
+  return hours[venue].map(([first, last], index) => `${venueDays[locale][index]}: ${first}–${last}`);
 }
 
-export function getVenueOpeningHours(venue) {
-  return venues[venue].hours.map(([opens, closes], index) => ({
+export function getVenueOpeningHours(venue, hours = DEFAULT_VENUE_HOURS) {
+  return hours[venue].map(([opens, closes], index) => ({
     '@type': 'OpeningHoursSpecification',
     dayOfWeek: schemaDays[index],
     opens,
     closes,
   }));
+}
+
+export function getHoursFaqParts(answer, locale) {
+  const footerStart = answer.lastIndexOf(locale === 'en' ? 'See available times' : 'Los turnos libres');
+  const intro = answer.slice(0, footerStart).split(' Recoleta:')[0].trim();
+  const footer = answer.slice(footerStart);
+  return {intro, footer};
+}
+
+export function getHoursFaqAnswer(answer, locale, hours) {
+  const {intro, footer} = getHoursFaqParts(answer, locale);
+  return `${intro} ${Object.keys(venues).map(key => `${venues[key].name}: ${getVenueHours(key, locale, hours).join('; ')}.`).join(' ')} ${footer}`;
 }

@@ -12,7 +12,7 @@ export const homeRedesignCopy = {
       ['Excelente los temas y toda la presentación. Todo está excelentemente mantenido, el personal tiene mucha onda y muy buena disposición. Sin duda 100% recomendable.', 'María Luisa B.'],
     ],
     googleReview: 'reseña en Google',
-    booking: {title: 'Reservá tu escape\nroom en 1 minuto', steps: [['Elegí el día:', 'ves todas las salas con sus horarios libres.'], ['Tocá un horario', 'y elegí cuántos jugadores son.'], ['Dejá tus datos', 'y listo. Pagás en el local el día del juego. (viernes y sábados solicitamos seña de $30,000)']], button: 'Ver turnos', cash: 'Pagá en efectivo y ahorrá', codeBefore: 'Usá el código', codeAfter: 'al reservar'},
+    booking: {title: 'Reservá tu escape\nroom en 1 minuto', steps: [['Elegí el día:', 'ves todas las salas con sus horarios libres.'], ['Tocá un horario', 'y elegí cuántos jugadores son.'], ['Dejá tus datos', 'y confirmá con una seña de $20.000. Pagás el saldo en el local el día del juego.']], button: 'Ver turnos', cash: 'Pagá en efectivo y ahorrá', codeBefore: 'Usá el código', codeAfter: 'al reservar'},
     plans: {title: 'Escape room para\ncumpleaños,\nempresas y regalos', cards: [['El mejor cumple es el\nque se juega', 'Chicos desde 10 años', 'Ver packs de cumpleaños'], ['No es un team\nbuilding más', 'Eventos para empresas', 'Cotizar evento'], ['Regalá una\nexperiencia', 'Gift Card', 'Comprar gift card']]},
     palermo: {badge: '5 estrellas en Google', eyebrow: 'Una ciudad que todavía no\nconocés', title: 'Nueva York', subtitle: 'en Buenos Aires', button: 'Descubrir la sede Palermo'},
     faq: {title: 'Preguntas\nfrecuentes sobre el\nescape room', subtitle: 'Lo que más nos preguntan.', button: 'Ver todas las preguntas', items: [

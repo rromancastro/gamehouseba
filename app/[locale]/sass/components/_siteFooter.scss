@@ -29,7 +29,15 @@
     .siteFooter__hoursContent { overflow: hidden; }
     .siteFooter__hoursContentInner { display: flow-root; }
     .siteFooter__hours { list-style: none; padding: 0; margin: 12px 0; font-size: 13px; line-height: 1.6; color: #fff; li { color: #fff; } }
-    .siteFooter__venueHours { margin-block: 16px; h4 { font-size: 14px; } .siteFooter__hours { margin-top: 4px; } }
+    .siteFooter__hoursTableWrap { margin-block: 12px 16px; overflow-x: auto; }
+    .siteFooter__hoursTable {
+        width: 100%; border-collapse: collapse; text-align: left; font-size: clamp(10px, .85vw, 12px); line-height: 1.4;
+        th, td { padding: 8px 3px; border-bottom: 1px solid #ffffff40; color: #fff; }
+        th:first-child { padding-left: 0; }
+        th:last-child, td:last-child { padding-right: 0; }
+        tbody th { width: 32%; font-weight: 500; }
+        td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    }
     .siteFooter__locationsSlot {
         position: relative;
         display: grid;

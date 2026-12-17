@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useId, useRef, useState} from 'react';
 import Image from 'next/image';
 import {useLocale, useTranslations} from 'next-intl';
 import {GoDot, GoDotFill} from 'react-icons/go';
@@ -16,6 +16,7 @@ import {homeReviews} from './reviews';
 import {getPageFaq} from '@/app/lib/siteFaq';
 import {FaqAnswer} from '../../components/FaqAnswer';
 import {FaqSchema} from '../../components/FaqSchema';
+import {useFaqAccordion} from '../../components/FaqAccordionProvider';
 
 const reviewHref = 'https://maps.app.goo.gl/fWmcbpJ12GNTUyL56';
 const mediaDescriptions = {
@@ -288,7 +289,8 @@ function PalermoSpotlight({copy}) {
 }
 
 function HomeQuestions({copy}) {
-  const [openQuestion, setOpenQuestion] = useState(0);
+  const {openId, setOpenId} = useFaqAccordion();
+  const faqId = useId();
   const locale = useLocale();
   const price = useFourPlayerPrice();
   const currentPrice = price == null ? '' : locale === 'es'
@@ -305,19 +307,20 @@ function HomeQuestions({copy}) {
     </div>
     <div className="newHomeFaq__items">{items.map((item, index) => {
       const {question} = item;
-      const isOpen = openQuestion === index;
-      const questionId = `new-home-question-${index}`;
-      const answerId = `new-home-answer-${index}`;
+      const questionId = `${faqId}-question-${index}`;
+      const answerId = `${faqId}-answer-${index}`;
+      const isOpen = openId === questionId;
       return <article className="newHomeFaq__item" key={question}
-        onPointerEnter={event => { if (event.pointerType === 'mouse') setOpenQuestion(index); }}>
+        onPointerEnter={event => { if (event.pointerType === 'mouse') setOpenId(questionId); }}>
         <h3><button type="button" id={questionId} aria-expanded={isOpen} aria-controls={answerId}
-          onClick={() => setOpenQuestion(index)}>
+          onClick={() => setOpenId(current => current === questionId ? null : questionId)}
+          onKeyDown={event => { if (event.key === 'Escape') setOpenId(current => current === questionId ? null : current); }}>
           {question}<span className="newHomeFaq__icon" aria-hidden="true">{isOpen ? '−' : '+'}</span>
         </button></h3>
         <div className={`newHomeFaq__answer${isOpen ? ' newHomeFaq__answer--open' : ''}`}
           id={answerId} role="region" aria-labelledby={questionId} aria-hidden={!isOpen} inert={!isOpen}>
           <div className="newHomeFaq__answerInner"><div className="newHomeFaq__answerCopy">
-            <FaqAnswer item={item} locale={locale} />
+            <FaqAnswer item={item} locale={locale} showHoursTable />
           </div></div>
         </div>
       </article>;

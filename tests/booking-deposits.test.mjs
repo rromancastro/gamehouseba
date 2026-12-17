@@ -80,8 +80,8 @@ async function setup({ localTest = false, day = 6 } = {}) {
         './bookingDepositConfig.mjs': depositConfig,
         './bookingConfirmationDetails.mjs': confirmationDetails,
     };
-    const module = new SourceTextModule(await readFile(new URL('../app/lib/bookingDeposits.js', import.meta.url), 'utf8'));
-    await module.link(async (name) => {
+    const targetModule = new SourceTextModule(await readFile(new URL('../app/lib/bookingDeposits.js', import.meta.url), 'utf8'));
+    await targetModule.link(async (name) => {
         assert.ok(mocks[name], 'Missing mock ' + name);
         const values = mocks[name];
         const dependency = new SyntheticModule(Object.keys(values), function () {
@@ -89,8 +89,8 @@ async function setup({ localTest = false, day = 6 } = {}) {
         });
         await dependency.link(() => {}); await dependency.evaluate(); return dependency;
     });
-    await module.evaluate();
-    const api = module.namespace;
+    await targetModule.evaluate();
+    const api = targetModule.namespace;
     async function create() {
         const result = await api.createBookingDeposit(new Request('https://gamehouseba.com/api/bookeo'), payload, startTime);
         const record = records.get('booking-deposits/' + result.reference);
@@ -230,12 +230,12 @@ test('status requires the secret token and verifies payment even when return has
 
 test('partial creation responses recover the full total once from Bookeo without repeating a booking or losing contact', async () => {
     const app = await setup();
-    app.setResponsePrice({ totalPaid: { amount: '30000', currency: 'ARS' } });
+    app.setResponsePrice({ totalPaid: { amount: '20000', currency: 'ARS' } });
     const result = await app.create();
     const status = await app.api.getBookingDepositStatus(result.statusInput);
     assert.equal(status.status, 'confirmed');
     assert.equal(status.booking.price.totalGross.amount, '100000');
-    assert.equal(status.amount, 30000);
+    assert.equal(status.amount, 20000);
     assert.equal(status.analyticsPending, undefined);
     assert.equal(status.booking.customer.emailAddress, app.payload.customer.emailAddress);
     await app.api.getBookingDepositStatus(result.statusInput);
@@ -383,8 +383,8 @@ test('cache/snapshot/dashboard failures after creation never lose the confirmed 
 });
 
 async function loadRoute(file, mocks) {
-    const module = new SourceTextModule(await readFile(new URL(file, import.meta.url), 'utf8'));
-    await module.link(async (name) => {
+    const targetModule = new SourceTextModule(await readFile(new URL(file, import.meta.url), 'utf8'));
+    await targetModule.link(async (name) => {
         assert.ok(mocks[name], 'Missing mock ' + name);
         const values = mocks[name];
         const dependency = new SyntheticModule(Object.keys(values), function () {
@@ -392,7 +392,7 @@ async function loadRoute(file, mocks) {
         });
         await dependency.link(() => {}); await dependency.evaluate(); return dependency;
     });
-    await module.evaluate(); return module.namespace;
+    await targetModule.evaluate(); return targetModule.namespace;
 }
 
 async function bookeoRoute(app) {
@@ -414,7 +414,7 @@ async function bookeoRoute(app) {
     });
 }
 
-for (const day of [5, 6]) {
+for (const day of [0, 1, 2, 3, 4, 5, 6]) {
     test(`public Bookeo endpoint redirects day ${day} bookings to checkout and strips client payment claims`, async () => {
         const app = await setup({ day }); const route = await bookeoRoute(app);
         const response = await route.POST(new Request('https://gamehouseba.com/api/bookeo?notifyCustomer=true', {
@@ -429,25 +429,6 @@ for (const day of [5, 6]) {
         assert.equal(hold.body.initialPayments, undefined); assert.equal(hold.body.externalRef, undefined);
     });
 }
-
-test('weekday reservations keep direct Bookeo creation without charging a deposit', async () => {
-    const app = await setup(); const route = await bookeoRoute(app);
-    const weekday = new Date(Date.parse(app.startTime) + 2 * 86400_000).toISOString();
-    app.setAvailabilityTime(weekday);
-    const original = globalThis.fetch; const calls = [];
-    globalThis.fetch = async (url, options) => {
-        calls.push({ url: String(url), body: JSON.parse(options.body) });
-        return Response.json({ bookingNumber: 'weekday' });
-    };
-    try {
-        const response = await route.POST(new Request('https://gamehouseba.com/api/bookeo?notifyCustomer=true', {
-            method: 'POST', body: JSON.stringify({ action: 'booking', ...app.payload, bookingStartTime: weekday }),
-        }));
-        assert.equal(response.status, 200); assert.equal((await response.json()).bookingNumber, 'weekday');
-        assert.equal(app.preferences.length, 0); assert.equal(calls.length, 1);
-        assert.match(calls[0].url, /\/bookings\?/); assert.equal(calls[0].body.initialPayments, undefined);
-    } finally { globalThis.fetch = original; }
-});
 
 test('disabled deposits keep Saturday bookings direct without availability matching, holds or Mercado Pago', async () => {
     const previous = process.env.BOOKING_DEPOSITS_ENABLED;

@@ -9,6 +9,9 @@ import { PopUpEditable } from "./components/PopUpEditable";
 import { Footer } from "./components/Footer";
 import { SkipToContent } from "./components/SkipToContent";
 import { tagManagerBootstrap } from "../lib/tagManager.mjs";
+import {getVenueHoursForRender} from '../lib/publicVenueHours';
+import {VenueHoursProvider} from './components/VenueHoursProvider';
+import {FaqAccordionProvider} from './components/FaqAccordionProvider';
 
 const locales = supportedLocales;
 
@@ -34,6 +37,7 @@ export default async function RootLayout({ children, params }) {
   }
 
   const messages = getLocaleMessages(locale);
+  const hours = await getVenueHoursForRender();
 
   return (
     <html lang={locale}>
@@ -66,11 +70,13 @@ export default async function RootLayout({ children, params }) {
           }}
         />
         <NextIntlClientProvider locale={locale} messages={messages}>
+          <VenueHoursProvider initialHours={hours}>
           <SkipToContent locale={locale} />
           <SmoothScroll />
-          {children}
+          <FaqAccordionProvider>{children}</FaqAccordionProvider>
           <Footer />
           <PopUpEditable />
+          </VenueHoursProvider>
         </NextIntlClientProvider>
       </body>
     </html>

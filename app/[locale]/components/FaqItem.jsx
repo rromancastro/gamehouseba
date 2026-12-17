@@ -1,11 +1,12 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId } from "react";
 import { IoIosArrowDown } from "react-icons/io";
+import {useFaqItemState} from './FaqAccordionProvider';
 
 export const FaqItem = ({ question, children, id: articleId, showArrow = true }) => {
     const answerId = useId();
-    const [open, setOpen] = useState(false);
+    const [open, setOpen] = useFaqItemState(answerId);
 
     const toggle = () => setOpen(value => !value);
 
@@ -15,12 +16,6 @@ export const FaqItem = ({ question, children, id: articleId, showArrow = true })
                 rowGap: open ? undefined : 0, transition: "grid-template-rows .5s ease-in-out, row-gap .5s ease-in-out" }}
             onPointerEnter={(event) => {
                 if (event.pointerType === 'mouse') setOpen(true);
-            }}
-            onPointerLeave={(event) => {
-                if (event.pointerType === 'mouse' && !event.currentTarget.contains(document.activeElement)) setOpen(false);
-            }}
-            onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
             }}>
             <p role="button" tabIndex={0} aria-expanded={open}
                 aria-controls={answerId} style={{ flexShrink: 0 }}

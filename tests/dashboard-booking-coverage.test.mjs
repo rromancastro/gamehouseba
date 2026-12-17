@@ -30,12 +30,13 @@ test('planner recovers missing days across month boundaries and uses Buenos Aire
   const runs = [{ range_start_utc: '2026-10-01 03:00:00.000', range_end_utc: '2026-11-11 02:59:59.999' }];
   assert.deepEqual(planBookingCoverage(runs, NOW), [
     { from: '2026-11-11', through: '2026-11-11' },
-    { from: '2026-11-12', through: '2026-11-13' },
+    { from: '2026-11-12', through: '2026-11-30' },
   ]);
   const tasks = planBookingCoverage([], Date.parse('2026-12-01T02:00:00Z'));
   assert.deepEqual(tasks.at(-1), { from: '2026-11-30', through: '2026-12-01' });
   assert.equal(tasks[0].from, '2026-10-25');
-  assert.ok(tasks.every(t => Date.parse(t.through) - Date.parse(t.from) < 7 * 86400000));
+  assert.ok(tasks.slice(0,-1).every(t => Date.parse(t.through) - Date.parse(t.from) < 7 * 86400000));
+  assert.equal(planBookingCoverage([],Date.parse('2026-12-01T12:00:00Z')).at(-1).through,'2026-12-31');
 });
 
 test('publishes coverage only after all pages, throttles and skips a completed daily task', async () => {
@@ -48,7 +49,7 @@ test('publishes coverage only after all pages, throttles and skips a completed d
   assert.equal((await refreshBookingCoverage(options)).completed, 1);
   assert.deepEqual(sleeps, [20000]);
   assert.equal(requests[0].query.startTime, '2026-11-12T03:00:00.000Z');
-  assert.equal(requests[0].query.endTime, '2026-11-14T02:59:59.999Z');
+  assert.equal(requests[0].query.endTime, '2026-12-01T02:59:59.999Z');
   assert.equal(requests[0].query.includeCanceled, true);
   assert.deepEqual(requests[1].query, { pageNavigationToken: 'token', pageNumber: 2 });
   assert.deepEqual(saves.map(args => args.at(-1)), [false, true]);
@@ -66,7 +67,7 @@ test('incomplete or duplicate pages never certify a range', async () => {
         const result = payload(++calls);
         if (invalid === 'count') result.info.totalItems = 3;
         if (invalid === 'duplicate') result.data[0].bookingNumber = 'same';
-        if (invalid === 'range') result.data[0].startTime = '2026-11-15T12:00:00Z';
+        if (invalid === 'range') result.data[0].startTime = '2026-12-01T12:00:00Z';
         return result;
       }, save: async (...args) => completed.push(args.at(-1)),
     }), /BOOKING/);

@@ -19,8 +19,12 @@ export function planBookingCoverage(runs, now = Date.now()) {
       range = { from: day(start), through: day(start) }; tasks.push(range);
     } else range.through = day(start);
   }
-  // Certify today and tomorrow once per day. Webhooks still apply later changes.
-  tasks.push({ from: today, through: day(midnight(today) + DAY) });
+  // The monthly occupancy needs certified reservations through month end too,
+  // not just future slots. Webhooks still apply changes after this daily scan.
+  const [year,month]=today.split('-').map(Number);
+  const monthEnd=new Date(Date.UTC(year,month,0)).toISOString().slice(0,10);
+  const through=[monthEnd,day(midnight(today)+DAY)].sort().at(-1);
+  tasks.push({ from: today, through });
   return tasks;
 }
 

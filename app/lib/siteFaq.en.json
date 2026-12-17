@@ -105,7 +105,7 @@
       {
         "id": "hours",
         "question": "What are your opening hours?",
-        "answer": "From the first to the last bookable time. Recoleta: Monday to Thursday, 16:15 to 22:30; Friday, 15:00 to 23:45; Saturday, 10:00 to 23:45; Sunday, 11:00 to 22:30. Palermo: Monday to Thursday, 16:00 to 22:00; Friday, 14:30 to 23:30; Saturday, 10:00 to 23:30; Sunday, 10:00 to 22:00. See available times for each room on the Book page."
+        "answer": "From the first to the last bookable time. See available times for each room on the Book page."
       },
       {
         "id": "transport",
@@ -125,7 +125,7 @@
       {
         "id": "plans",
         "question": "What are some different things to do in Buenos Aires?",
-        "answer": "If you’ve already tried the usual activities, an escape room is a different outing with friends, a partner or family. At Game House you spend 60 minutes in a themed room, without phones, solving puzzles as a team. It’s open every day, with games until nearly midnight on Fridays and Saturdays, so you can go in the afternoon or start your evening there."
+        "answer": "If you’ve already tried the usual activities, an escape room is a different outing with friends, a partner or family. At Game House you spend 60 minutes in a themed room, without phones, solving puzzles as a team. It’s open every day. Check each venue’s opening hours and available times on the Book page."
       },
       {
         "id": "tourists",

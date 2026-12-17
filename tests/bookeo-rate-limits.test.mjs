@@ -17,18 +17,18 @@ async function security(environment) {
         },
     };
     const context = createContext({ process: { env: environment }, URL, Response });
-    const module = new SourceTextModule(await readFile(new URL('../app/lib/bookeoRouteSecurity.js', import.meta.url), 'utf8'), { context });
+    const targetModule = new SourceTextModule(await readFile(new URL('../app/lib/bookeoRouteSecurity.js', import.meta.url), 'utf8'), { context });
     const mocks = { './adminPermissions.mjs': { hasAdminPermission: () => false }, 'node:crypto': crypto,
         '@/app/lib/firebaseAdmin': { getAdminDb: () => db, getAdminAuth: () => ({}) } };
-    await module.link(async (name) => {
+    await targetModule.link(async (name) => {
         const values = mocks[name]; assert.ok(values, name);
         const dep = new SyntheticModule(Object.keys(values), function () {
             for (const [key, value] of Object.entries(values)) this.setExport(key, value);
         }, { context });
         await dep.link(() => {}); await dep.evaluate(); return dep;
     });
-    await module.evaluate();
-    return { api: module.namespace, records, dbAccesses: () => dbAccesses };
+    await targetModule.evaluate();
+    return { api: targetModule.namespace, records, dbAccesses: () => dbAccesses };
 }
 
 test('localhost development uses isolated in-memory quotas and never writes the production rate-limit store', async () => {
